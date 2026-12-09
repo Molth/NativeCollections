@@ -27,13 +27,6 @@ namespace NativeCollections
     ///         to a shared queue.
     ///     </para>
     ///     <para>
-    ///         The deque, its copies, and its stealer views share a single native allocation.
-    ///         Publish the initialized handles to other threads with synchronization. Call
-    ///         <see cref="Dispose" /> exactly once after all users have finished, then stop using
-    ///         every copy and view. <see cref="IsCreated" /> checks the handle value and cannot
-    ///         detect disposal through another copy.
-    ///     </para>
-    ///     <para>
     ///         This deque is intended for workers that usually process their own tasks and steal
     ///         when idle. When other threads consume most of the items, especially small task
     ///         handles, <see cref="NativeArrayQueue{T}" /> can have higher throughput.
@@ -84,7 +77,6 @@ namespace NativeCollections
         ///     Thrown when <paramref name="capacity" /> is less than or equal to zero.
         /// </exception>
         /// <exception cref="OverflowException">The allocation size does not fit in a native-sized integer.</exception>
-        /// <exception cref="OutOfMemoryException">Native allocation failed.</exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static NativeWorkStealingDeque<T> Create(int capacity)
         {
@@ -183,9 +175,8 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Releases the deque's storage. Finish all owner and stealer operations first.
+        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
         /// </summary>
-        /// <remarks>A default value has no allocation to release.</remarks>
         public void Dispose() => NativeMemoryAllocator.AlignedFree(_state);
 
         /// <summary>
@@ -196,7 +187,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public bool Equals(NativeWorkStealingDeque<T> other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public bool Equals(NativeWorkStealingDeque<T> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -247,12 +238,17 @@ namespace NativeCollections
         ///     A delayed stealer can observe a distance greater than the capacity and still
         ///     needs to attempt the CAS so it can refresh its front snapshot.
         /// </summary>
+        /// <param name="distance">The modular distance between the back and front indices.</param>
+        /// <returns>
+        ///     <see langword="true" /> if the back index is ahead of the front index; otherwise, <see langword="false" />.
+        /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static bool IsPositiveDistance(ulong distance) => distance.WrappingSub(1UL) < ulong.MaxValue >> 1;
 
         /// <summary>
         ///     The slot width rounded up to the alignment of the largest chunk used for this value.
         /// </summary>
+        /// <returns>The slot width in bytes, rounded up to the alignment of the largest chunk.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static nuint GetSlotStride()
         {
@@ -264,6 +260,9 @@ namespace NativeCollections
         /// <summary>
         ///     Maps the native-width part of an index to its aligned ring slot.
         /// </summary>
+        /// <param name="state">The state that owns the ring.</param>
+        /// <param name="position">The index whose slot is resolved.</param>
+        /// <returns>A reference to the aligned ring slot.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static ref byte GetSlot(State* state, nuint position)
         {
@@ -275,18 +274,26 @@ namespace NativeCollections
         /// <summary>
         ///     Stores one aligned native word from the unaligned source.
         /// </summary>
+        /// <param name="slot">The aligned destination slot.</param>
+        /// <param name="source">The unaligned source.</param>
+        /// <param name="offset">The byte offset within both buffers.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static void WriteWord(ref byte slot, ref byte source, nint offset) => Volatile.Write(ref Unsafe.As<byte, nuint>(ref Unsafe.Add(ref slot, offset)), Unsafe.ReadUnaligned<nuint>(ref Unsafe.Add(ref source, offset)));
+        private static void WriteWord(ref byte slot, ref byte source, nint offset) => Volatile.Write(ref Unsafe.As<byte, nuint>(ref Unsafe.AddByteOffset(ref slot, offset)), Unsafe.ReadUnaligned<nuint>(ref Unsafe.AddByteOffset(ref source, offset)));
 
         /// <summary>
         ///     Copies one aligned native word to the unaligned destination.
         /// </summary>
+        /// <param name="slot">The aligned source slot.</param>
+        /// <param name="destination">The unaligned destination.</param>
+        /// <param name="offset">The byte offset within both buffers.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static void ReadWord(ref byte slot, ref byte destination, nint offset) => Unsafe.WriteUnaligned(ref Unsafe.Add(ref destination, offset), Volatile.Read(ref Unsafe.As<byte, nuint>(ref Unsafe.Add(ref slot, offset))));
+        private static void ReadWord(ref byte slot, ref byte destination, nint offset) => Unsafe.WriteUnaligned(ref Unsafe.AddByteOffset(ref destination, offset), Volatile.Read(ref Unsafe.As<byte, nuint>(ref Unsafe.AddByteOffset(ref slot, offset))));
 
         /// <summary>
         ///     Publishes each chunk with a naturally aligned atomic store.
         /// </summary>
+        /// <param name="slot">The aligned destination slot.</param>
+        /// <param name="item">The item to publish.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static void WriteSlot(ref byte slot, ref T item)
         {
@@ -318,24 +325,27 @@ namespace NativeCollections
             var offset = wordCount.WrappingMul(Unsafe.SizeOf<nuint>());
             if (Environment.Is64BitProcess && (Unsafe.SizeOf<T>() & 4) != 0)
             {
-                Volatile.Write(ref Unsafe.As<byte, uint>(ref Unsafe.Add(ref slot, Isize.FromI32Unchecked(offset))), Unsafe.ReadUnaligned<uint>(ref Unsafe.Add(ref source, Isize.FromI32Unchecked(offset))));
+                Volatile.Write(ref Unsafe.As<byte, uint>(ref Unsafe.AddByteOffset(ref slot, Isize.FromI32Unchecked(offset))), Unsafe.ReadUnaligned<uint>(ref Unsafe.AddByteOffset(ref source, Isize.FromI32Unchecked(offset))));
                 offset = offset.WrappingAdd(4);
             }
 
             if ((Unsafe.SizeOf<T>() & 2) != 0)
             {
-                Volatile.Write(ref Unsafe.As<byte, ushort>(ref Unsafe.Add(ref slot, Isize.FromI32Unchecked(offset))), Unsafe.ReadUnaligned<ushort>(ref Unsafe.Add(ref source, Isize.FromI32Unchecked(offset))));
+                Volatile.Write(ref Unsafe.As<byte, ushort>(ref Unsafe.AddByteOffset(ref slot, Isize.FromI32Unchecked(offset))), Unsafe.ReadUnaligned<ushort>(ref Unsafe.AddByteOffset(ref source, Isize.FromI32Unchecked(offset))));
                 offset = offset.WrappingAdd(2);
             }
 
             if ((Unsafe.SizeOf<T>() & 1) != 0)
-                Volatile.Write(ref Unsafe.Add(ref slot, Isize.FromI32Unchecked(offset)), Unsafe.Add(ref source, Isize.FromI32Unchecked(offset)));
+                Volatile.Write(ref Unsafe.AddByteOffset(ref slot, Isize.FromI32Unchecked(offset)), Unsafe.AddByteOffset(ref source, Isize.FromI32Unchecked(offset)));
         }
 
         /// <summary>
         ///     Copies atomic chunks to private storage before the caller confirms ownership.
         /// </summary>
+        /// <param name="slot">The aligned source slot.</param>
+        /// <param name="item">The item read from the slot.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [SkipLocalsInit]
         private static void ReadSlot(ref byte slot, out T item)
         {
             Unsafe.SkipInit(out item);
@@ -367,18 +377,18 @@ namespace NativeCollections
             var offset = wordCount.WrappingMul(Unsafe.SizeOf<nuint>());
             if (Environment.Is64BitProcess && (Unsafe.SizeOf<T>() & 4) != 0)
             {
-                Unsafe.WriteUnaligned(ref Unsafe.Add(ref destination, Isize.FromI32Unchecked(offset)), Volatile.Read(ref Unsafe.As<byte, uint>(ref Unsafe.Add(ref slot, Isize.FromI32Unchecked(offset)))));
+                Unsafe.WriteUnaligned(ref Unsafe.AddByteOffset(ref destination, Isize.FromI32Unchecked(offset)), Volatile.Read(ref Unsafe.As<byte, uint>(ref Unsafe.AddByteOffset(ref slot, Isize.FromI32Unchecked(offset)))));
                 offset = offset.WrappingAdd(4);
             }
 
             if ((Unsafe.SizeOf<T>() & 2) != 0)
             {
-                Unsafe.WriteUnaligned(ref Unsafe.Add(ref destination, Isize.FromI32Unchecked(offset)), Volatile.Read(ref Unsafe.As<byte, ushort>(ref Unsafe.Add(ref slot, Isize.FromI32Unchecked(offset)))));
+                Unsafe.WriteUnaligned(ref Unsafe.AddByteOffset(ref destination, Isize.FromI32Unchecked(offset)), Volatile.Read(ref Unsafe.As<byte, ushort>(ref Unsafe.AddByteOffset(ref slot, Isize.FromI32Unchecked(offset)))));
                 offset = offset.WrappingAdd(2);
             }
 
             if ((Unsafe.SizeOf<T>() & 1) != 0)
-                Unsafe.Add(ref destination, Isize.FromI32Unchecked(offset)) = Volatile.Read(ref Unsafe.Add(ref slot, Isize.FromI32Unchecked(offset)));
+                Unsafe.AddByteOffset(ref destination, Isize.FromI32Unchecked(offset)) = Volatile.Read(ref Unsafe.AddByteOffset(ref slot, Isize.FromI32Unchecked(offset)));
         }
 
         /// <summary>
@@ -454,7 +464,7 @@ namespace NativeCollections
             ///     <see langword="true" /> if this instance is equal to
             ///     the other object; otherwise, <see langword="false" />.
             /// </returns>
-            public bool Equals(Stealer other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+            public bool Equals(Stealer other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
             /// <summary>
             ///     Indicates whether the current object is equal to another object.

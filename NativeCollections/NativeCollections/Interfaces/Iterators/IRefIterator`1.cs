@@ -12,6 +12,12 @@ namespace NativeCollections
 #endif
     {
         /// <summary>
+        ///     Gets the element in the collection at the current position of the enumerator.
+        /// </summary>
+        /// <value>The element in the collection at the current position of the enumerator.</value>
+        ref T Current { get; }
+
+        /// <summary>
         ///     Advances the enumerator to the next element of the collection.
         /// </summary>
         /// <returns>
@@ -24,11 +30,5 @@ namespace NativeCollections
         ///     Sets the enumerator to its initial position, which is before the first element in the collection.
         /// </summary>
         void Reset();
-
-        /// <summary>
-        ///     Gets the element in the collection at the current position of the enumerator.
-        /// </summary>
-        /// <value>The element in the collection at the current position of the enumerator.</value>
-        ref T Current { get; }
     }
 }

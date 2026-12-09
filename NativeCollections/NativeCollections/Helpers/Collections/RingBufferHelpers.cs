@@ -11,32 +11,31 @@ namespace NativeCollections
     internal static class RingBufferHelpers
     {
         /// <summary>
-        ///     Copies elements from the source ring buffer to the destination address
-        ///     without assuming architecture dependent alignment of the addresses.
+        ///     Copies elements from the source ring buffer to the destination address.
         /// </summary>
-        /// <typeparam name="T">The unmanaged element type of the values to copy.</typeparam>
         /// <param name="destination">A reference to the first element of the destination memory.</param>
         /// <param name="source">A reference to the first element of the source ring buffer.</param>
         /// <param name="size">The number of elements to copy.</param>
         /// <param name="length">The total number of elements in the source ring buffer.</param>
         /// <param name="head">The zero-based index of the first element to copy within the source ring buffer.</param>
+        /// <typeparam name="T">The unmanaged element type of the values to copy.</typeparam>
         /// <remarks>
         ///     This method performs no range validation; callers must ensure that <paramref name="head" /> is
         ///     less than <paramref name="length" />, that the source ring buffer holds <paramref name="length" />
         ///     elements, and that <paramref name="destination" /> has room for <paramref name="size" /> elements.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void Copy<T>(ref T destination, ref T source, int size, int length, int head) where T : unmanaged
+        public static void Copy<T>(ref T destination, [MustNotSelfAlias] ref T source, int size, int length, int head) where T : unmanaged
         {
             if (size == 0)
                 return;
 
             var length1 = length.WrappingSub(head);
             var length2 = Math.Min(length1, size);
-            SpanHelpers.Copy(ref Unsafe.As<T, byte>(ref destination), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref source, Isize.FromI32Unchecked(head))), Usize.FromI32Unchecked(length2).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
+            UnsafeUtilities.Copy(ref Unsafe.As<T, byte>(ref destination), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref source, Isize.FromI32Unchecked(head))), Usize.FromI32Unchecked(length2).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
             var length3 = size.WrappingSub(length2);
             if (length3 > 0)
-                SpanHelpers.Copy(ref Unsafe.As<T, byte>(ref Unsafe.Add(ref destination, Isize.FromI32Unchecked(length1))), ref Unsafe.As<T, byte>(ref source), Usize.FromI32Unchecked(length3).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
+                UnsafeUtilities.Copy(ref Unsafe.As<T, byte>(ref Unsafe.Add(ref destination, Isize.FromI32Unchecked(length1))), ref Unsafe.As<T, byte>(ref source), Usize.FromI32Unchecked(length3).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
         }
 
         /// <summary>

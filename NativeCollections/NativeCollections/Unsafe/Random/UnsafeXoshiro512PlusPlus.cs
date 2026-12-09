@@ -86,7 +86,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public readonly bool Equals(UnsafeXoshiro512PlusPlus other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public readonly bool Equals(UnsafeXoshiro512PlusPlus other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -175,8 +175,8 @@ namespace NativeCollections
         /// <summary>
         ///     Performs an in-place shuffle of a buffer.
         /// </summary>
-        /// <typeparam name="T">The type of buffer.</typeparam>
         /// <param name="buffer">The buffer to shuffle.</param>
+        /// <typeparam name="T">The type of buffer.</typeparam>
         /// <remarks>
         ///     This method uses <see cref="NextI32(int, int)" /> to choose
         ///     values for shuffling. This method is an O(n) operation.
@@ -187,9 +187,9 @@ namespace NativeCollections
         /// <summary>
         ///     Fills the elements of a specified buffer with items chosen at random from the provided set of choices.
         /// </summary>
-        /// <typeparam name="T">The type of buffer.</typeparam>
         /// <param name="source">The items to use to populate the buffer.</param>
         /// <param name="destination">The buffer to be filled with items.</param>
+        /// <typeparam name="T">The type of buffer.</typeparam>
         /// <exception cref="ArgumentException">Thrown when <paramref name="source" /> is empty.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void GetItems<T>(ReadOnlySpan<T> source, Span<T> destination) => _state.GetItems(source, destination);
@@ -197,8 +197,8 @@ namespace NativeCollections
         /// <summary>
         ///     Chooses the random element in the buffer.
         /// </summary>
-        /// <typeparam name="T">The type of elements in the buffer.</typeparam>
         /// <param name="buffer">The buffer of elements.</param>
+        /// <typeparam name="T">The type of elements in the buffer.</typeparam>
         /// <returns>Randomly selected element from the buffer.</returns>
         /// <exception cref="ArgumentException">Thrown when <paramref name="buffer" /> is empty.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -207,8 +207,8 @@ namespace NativeCollections
         /// <summary>
         ///     Chooses the random element in the buffer.
         /// </summary>
-        /// <typeparam name="T">The type of elements in the buffer.</typeparam>
         /// <param name="buffer">The buffer of elements.</param>
+        /// <typeparam name="T">The type of elements in the buffer.</typeparam>
         /// <returns>Randomly selected element from the buffer.</returns>
         /// <exception cref="ArgumentException">Thrown when <paramref name="buffer" /> is empty.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -524,15 +524,23 @@ namespace NativeCollections
         /// <typeparam name="T">The blittable type.</typeparam>
         /// <returns>The randomly generated value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public T Next<T>() where T : unmanaged => _state.Next<State, T>();
+        public T Next<T>() where T : unmanaged
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
+            => _state.Next<State, T>();
 
         /// <summary>
         ///     Fills the specified reference with a random value of the specified blittable type.
         /// </summary>
-        /// <typeparam name="T">The blittable type.</typeparam>
         /// <param name="destination">The reference to the memory location to fill with random data.</param>
+        /// <typeparam name="T">The blittable type.</typeparam>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void Next<T>(ref T destination) where T : unmanaged => _state.Next(ref destination);
+        public void Next<T>(ref T destination) where T : unmanaged
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
+            => _state.Next(ref destination);
 
         /// <summary>
         ///     Provides a thread-safe instance that may be used concurrently from any thread.
@@ -675,7 +683,7 @@ namespace NativeCollections
                 if (!buffer.IsEmpty)
                 {
                     var num2 = state.Next();
-                    SpanHelpers.Copy(ref MemoryMarshal.GetReference(buffer), ref Unsafe.As<ulong, byte>(ref num2), Usize.FromI32Unchecked(buffer.Length));
+                    UnsafeUtilities.Copy(ref MemoryMarshal.GetReference(buffer), ref Unsafe.As<ulong, byte>(ref num2), Usize.FromI32Unchecked(buffer.Length));
                 }
 
                 this = state;

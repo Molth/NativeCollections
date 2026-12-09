@@ -17,8 +17,8 @@ namespace NativeCollections
         /// <summary>
         ///     Initializes the state using random bytes, retrying until the state is successfully created.
         /// </summary>
-        /// <typeparam name="TRandom">The type of pseudo-random number generator.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
+        /// <typeparam name="TRandom">The type of pseudo-random number generator.</typeparam>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Initialize<TRandom>(ref TRandom random) where TRandom : unmanaged, IIsCreated, IRandom
         {
@@ -36,8 +36,8 @@ namespace NativeCollections
         ///     Reads a value of type <typeparamref name="TState" />
         ///     from the given byte span without assuming alignment.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <param name="buffer">The byte span containing the raw data to read.</param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <returns>The pseudo-random number generator.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when the length of <paramref name="buffer" /> is
@@ -60,12 +60,12 @@ namespace NativeCollections
         ///     <paramref name="maxValue" />) if <paramref name="maxValue" /> is positive, or
         ///     (<paramref name="maxValue" />, 0] if <paramref name="maxValue" /> is negative.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <param name="maxValue">
         ///     The exclusive upper bound of the random number returned when
         ///     <paramref name="maxValue" /> is positive.
         /// </param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <returns>
         ///     A 64-bit double-precision floating point number in the range [0,
         ///     <paramref name="maxValue" />) if <paramref name="maxValue" /> is positive,
@@ -79,13 +79,13 @@ namespace NativeCollections
         /// <summary>
         ///     Returns a random 64-bit double-precision floating point number that is within a specified range.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <param name="minValue">The inclusive lower bound of the random number returned.</param>
         /// <param name="maxValue">
         ///     The exclusive upper bound of the random number returned. <paramref name="maxValue" />
         ///     must be greater than or equal to <paramref name="minValue" />.
         /// </param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <returns>
         ///     A 64-bit double-precision floating point number greater than or equal to <paramref name="minValue" />,
         ///     and less than <paramref name="maxValue" />; that is, the range of return values
@@ -105,12 +105,12 @@ namespace NativeCollections
         ///     <paramref name="maxValue" />) if <paramref name="maxValue" /> is positive, or
         ///     (<paramref name="maxValue" />, 0] if <paramref name="maxValue" /> is negative.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <param name="maxValue">
         ///     The exclusive upper bound of the random number returned when
         ///     <paramref name="maxValue" /> is positive.
         /// </param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <returns>
         ///     A 32-bit single-precision floating point number in the range [0,
         ///     <paramref name="maxValue" />) if <paramref name="maxValue" /> is positive,
@@ -124,13 +124,13 @@ namespace NativeCollections
         /// <summary>
         ///     Returns a random 32-bit single-precision floating point number that is within a specified range.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <param name="minValue">The inclusive lower bound of the random number returned.</param>
         /// <param name="maxValue">
         ///     The exclusive upper bound of the random number returned. <paramref name="maxValue" />
         ///     must be greater than or equal to <paramref name="minValue" />.
         /// </param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <returns>
         ///     A 32-bit single-precision floating point number greater than or equal to <paramref name="minValue" />,
         ///     and less than <paramref name="maxValue" />; that is, the range of return values
@@ -148,10 +148,10 @@ namespace NativeCollections
         /// <summary>
         ///     Creates a string populated with characters chosen at random from <paramref name="source" />.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <param name="source">The characters to use to populate the string.</param>
         /// <param name="stringLength">The length of string to return.</param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <returns>
         ///     A string populated with items selected at random from <paramref name="source" />.
         ///     If <paramref name="stringLength" /> is zero, an empty string is returned.
@@ -179,13 +179,13 @@ namespace NativeCollections
         /// <summary>
         ///     Creates a string filled with random hexadecimal characters.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <param name="stringLength">The length of string to create.</param>
         /// <param name="lowercase">
         ///     <see langword="true" /> if the hexadecimal characters should be lowercase;
         ///     <see langword="false" /> if they should be uppercase. The default is <see langword="false" />.
         /// </param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <returns>A string populated with random hexadecimal characters.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="stringLength" /> is negative.
@@ -196,13 +196,13 @@ namespace NativeCollections
         /// <summary>
         ///     Fills a buffer with random hexadecimal characters.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <param name="destination">The buffer to receive the characters.</param>
         /// <param name="lowercase">
         ///     <see langword="true" /> if the hexadecimal characters should be lowercase;
         ///     <see langword="false" /> if they should be uppercase. The default is <see langword="false" />.
         /// </param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void GetHexString<TState>(ref this TState random, Span<char> destination, bool lowercase = false) where TState : unmanaged, IRandomState => random.GetItems(GetHexChoices(lowercase), destination);
 
@@ -220,10 +220,10 @@ namespace NativeCollections
         /// <summary>
         ///     Performs an in-place shuffle of a buffer.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
-        /// <typeparam name="T">The type of buffer.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <param name="buffer">The buffer to shuffle.</param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
+        /// <typeparam name="T">The type of buffer.</typeparam>
         /// <remarks>
         ///     This method uses <see cref="NextI32{TState}(ref TState, int, int)" />
         ///     to choose values for shuffling. This method is an O(n) operation.
@@ -243,11 +243,11 @@ namespace NativeCollections
         /// <summary>
         ///     Fills the elements of a specified buffer with items chosen at random from the provided set of choices.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
-        /// <typeparam name="T">The type of buffer.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <param name="source">The items to use to populate the buffer.</param>
         /// <param name="destination">The buffer to be filled with items.</param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
+        /// <typeparam name="T">The type of buffer.</typeparam>
         /// <exception cref="ArgumentException">Thrown when <paramref name="source" /> is empty.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [SkipLocalsInit]
@@ -309,10 +309,10 @@ namespace NativeCollections
         /// <summary>
         ///     Chooses the random element in the buffer.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
-        /// <typeparam name="T">The type of elements in the buffer.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <param name="buffer">The buffer of elements.</param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
+        /// <typeparam name="T">The type of elements in the buffer.</typeparam>
         /// <returns>Randomly selected element from the buffer.</returns>
         /// <exception cref="ArgumentException">Thrown when <paramref name="buffer" /> is empty.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -327,10 +327,10 @@ namespace NativeCollections
         /// <summary>
         ///     Chooses the random element in the buffer.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
-        /// <typeparam name="T">The type of elements in the buffer.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <param name="buffer">The buffer of elements.</param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
+        /// <typeparam name="T">The type of elements in the buffer.</typeparam>
         /// <returns>Randomly selected element from the buffer.</returns>
         /// <exception cref="ArgumentException">Thrown when <paramref name="buffer" /> is empty.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -345,8 +345,8 @@ namespace NativeCollections
         /// <summary>
         ///     Returns a non-negative random integer.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <returns>
         ///     A 32-bit unsigned integer that is greater than or equal to 0 and less than <see cref="uint.MaxValue" />.
         /// </returns>
@@ -368,12 +368,12 @@ namespace NativeCollections
         /// <summary>
         ///     Returns a non-negative random integer that is less than the specified maximum.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <param name="maxValue">
         ///     The exclusive upper bound of the random number returned.
         ///     <paramref name="maxValue" /> must be greater than or equal to 0.
         /// </param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <returns>
         ///     A 32-bit unsigned integer that is greater than or equal to 0, and less than
         ///     <paramref name="maxValue" />; that is, the range of return values includes 0 but not
@@ -396,13 +396,13 @@ namespace NativeCollections
         /// <summary>
         ///     Returns a non-negative random integer that is within a specified range.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <param name="minValue">The inclusive lower bound of the random number returned.</param>
         /// <param name="maxValue">
         ///     The exclusive upper bound of the random number returned. <paramref name="maxValue" />
         ///     must be greater than or equal to <paramref name="minValue" />.
         /// </param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <returns>
         ///     A 32-bit unsigned integer greater than or equal to <paramref name="minValue" />, and
         ///     less than <paramref name="maxValue" />; that is, the range of return values includes
@@ -415,8 +415,8 @@ namespace NativeCollections
         /// <summary>
         ///     Returns a non-negative random integer.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <returns>
         ///     A 64-bit unsigned integer that is greater than or
         ///     equal to 0 and less than <see cref="ulong.MaxValue" />.
@@ -439,12 +439,12 @@ namespace NativeCollections
         /// <summary>
         ///     Returns a non-negative random integer that is less than the specified maximum.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <param name="maxValue">
         ///     The exclusive upper bound of the random number returned.
         ///     <paramref name="maxValue" /> must be greater than or equal to 0.
         /// </param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <returns>
         ///     A 64-bit unsigned integer that is greater than or equal to 0, and less than
         ///     <paramref name="maxValue" />; that is, the range of return values includes 0 but not
@@ -467,13 +467,13 @@ namespace NativeCollections
         /// <summary>
         ///     Returns a non-negative random integer that is within a specified range.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <param name="minValue">The inclusive lower bound of the random number returned.</param>
         /// <param name="maxValue">
         ///     The exclusive upper bound of the random number returned. <paramref name="maxValue" />
         ///     must be greater than or equal to <paramref name="minValue" />.
         /// </param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <returns>
         ///     A 64-bit unsigned integer greater than or equal to <paramref name="minValue" />, and
         ///     less than <paramref name="maxValue" />; that is, the range of return values includes
@@ -486,8 +486,8 @@ namespace NativeCollections
         /// <summary>
         ///     Returns a non-negative random integer.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <returns>
         ///     A 32-bit signed integer that is greater than or equal to 0 and less than <see cref="int.MaxValue" />.
         /// </returns>
@@ -509,12 +509,12 @@ namespace NativeCollections
         /// <summary>
         ///     Returns a non-negative random integer that is less than the specified maximum.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <param name="maxValue">
         ///     The exclusive upper bound of the random number returned.
         ///     <paramref name="maxValue" /> must be greater than or equal to 0.
         /// </param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <returns>
         ///     A 32-bit signed integer that is greater than or equal to 0, and less than
         ///     <paramref name="maxValue" />; that is, the range of return values includes 0 but not
@@ -526,13 +526,13 @@ namespace NativeCollections
         /// <summary>
         ///     Returns a random integer that is within a specified range.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <param name="minValue">The inclusive lower bound of the random number returned.</param>
         /// <param name="maxValue">
         ///     The exclusive upper bound of the random number returned. <paramref name="maxValue" />
         ///     must be greater than or equal to <paramref name="minValue" />.
         /// </param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <returns>
         ///     A 32-bit signed integer greater than or equal to <paramref name="minValue" />, and
         ///     less than <paramref name="maxValue" />; that is, the range of return values includes
@@ -545,8 +545,8 @@ namespace NativeCollections
         /// <summary>
         ///     Returns a non-negative random integer.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <returns>
         ///     A 64-bit signed integer that is greater than or equal to 0 and less than <see cref="long.MaxValue" />.
         /// </returns>
@@ -568,12 +568,12 @@ namespace NativeCollections
         /// <summary>
         ///     Returns a non-negative random integer that is less than the specified maximum.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <param name="maxValue">
         ///     The exclusive upper bound of the random number returned.
         ///     <paramref name="maxValue" /> must be greater than or equal to 0.
         /// </param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <returns>
         ///     A 64-bit signed integer that is greater than or equal to 0, and less than
         ///     <paramref name="maxValue" />; that is, the range of return values includes 0 but not
@@ -585,13 +585,13 @@ namespace NativeCollections
         /// <summary>
         ///     Returns a random integer that is within a specified range.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <param name="minValue">The inclusive lower bound of the random number returned.</param>
         /// <param name="maxValue">
         ///     The exclusive upper bound of the random number returned. <paramref name="maxValue" />
         ///     must be greater than or equal to <paramref name="minValue" />.
         /// </param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <returns>
         ///     A 64-bit signed integer greater than or equal to <paramref name="minValue" />, and
         ///     less than <paramref name="maxValue" />; that is, the range of return values includes
@@ -605,20 +605,20 @@ namespace NativeCollections
         ///     Returns a non-negative random 64-bit double-precision floating point
         ///     number that is greater than or equal to 0.0, and less than 1.0.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <returns>
         ///     A 64-bit double-precision floating point number that is greater than or equal to 0.0, and less than 1.0.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static double NextF64<TState>(ref this TState random) where TState : unmanaged, IRandomState => F64.FromU64Unchecked(random.Next64() >> 11) * 1.1102230246251565E-16;
+        public static double NextF64<TState>(ref this TState random) where TState : unmanaged, IRandomState => F64.FromI64Unchecked(I64.FromU64Unchecked(random.Next64() >> 11)) * 1.1102230246251565E-16;
 
         /// <summary>
         ///     Returns a non-negative random 32-bit single-precision floating point
         ///     number that is greater than or equal to 0.0, and less than 1.0.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <returns>
         ///     A 32-bit single-precision floating point number that is greater than or equal to 0.0, and less than 1.0.
         /// </returns>
@@ -628,20 +628,20 @@ namespace NativeCollections
         /// <summary>
         ///     Fills a specified memory block with random bytes.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <param name="startAddress">A pointer to the memory location where the random bytes will be written.</param>
         /// <param name="byteCount">The number of bytes to fill with random numbers.</param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void NextBytes<TState>(ref this TState random, void* startAddress, nuint byteCount) where TState : unmanaged, IRandomState => random.NextBytes(ref Unsafe.AsRef<byte>(startAddress), byteCount);
 
         /// <summary>
         ///     Fills a specified memory block with random bytes.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <param name="startAddress">A pointer to the memory location where the random bytes will be written.</param>
         /// <param name="byteCount">The number of bytes to fill with random numbers.</param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void NextBytes<TState>(ref this TState random, ref byte startAddress, nuint byteCount) where TState : unmanaged, IRandomState
         {
@@ -655,11 +655,11 @@ namespace NativeCollections
         /// <summary>
         ///     Generates a random <see cref="bool" /> value.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <param name="trueProbability">
         ///     The probability of returning <see langword="true" />, in the range [0.0, 1.0].
         /// </param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <returns><see langword="true" /> or <see langword="false" />.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="trueProbability" /> is outside the range [0.0, 1.0].
@@ -674,13 +674,17 @@ namespace NativeCollections
         /// <summary>
         ///     Generates a random value of blittable type.
         /// </summary>
+        /// <param name="random">The pseudo-random number generator.</param>
         /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <typeparam name="T">The blittable type.</typeparam>
-        /// <param name="random">The pseudo-random number generator.</param>
         /// <returns>The randomly generated value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [SkipLocalsInit]
-        public static T Next<TState, T>(ref this TState random) where TState : unmanaged, IRandomState where T : unmanaged
+        public static T Next<TState, T>(ref this TState random) where TState : unmanaged, IRandomState
+            where T : unmanaged
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
         {
             Unsafe.SkipInit(out T result);
             random.Next(ref result);
@@ -690,11 +694,16 @@ namespace NativeCollections
         /// <summary>
         ///     Fills the specified reference with a random value of the specified blittable type.
         /// </summary>
-        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
-        /// <typeparam name="T">The blittable type.</typeparam>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <param name="destination">The reference to the memory location to fill with random data.</param>
+        /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
+        /// <typeparam name="T">The blittable type.</typeparam>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void Next<TState, T>(ref this TState random, ref T destination) where TState : unmanaged, IRandomState where T : unmanaged => random.NextBytes(MemoryMarshalHelpers.AsBytes(ref destination));
+        public static void Next<TState, T>(ref this TState random, ref T destination) where TState : unmanaged, IRandomState
+            where T : unmanaged
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
+            => random.NextBytes(MemoryMarshalHelpers.AsBytes(ref destination));
     }
 }

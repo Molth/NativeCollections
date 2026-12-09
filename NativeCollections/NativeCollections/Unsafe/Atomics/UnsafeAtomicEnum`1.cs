@@ -485,8 +485,8 @@ namespace NativeCollections
         ///     Reinterprets the specified value of type <typeparamref name="TFrom" />
         ///     as the enumeration type <typeparamref name="T" />.
         /// </summary>
-        /// <typeparam name="TFrom">The source unmanaged type.</typeparam>
         /// <param name="value">The value to reinterpret.</param>
+        /// <typeparam name="TFrom">The source unmanaged type.</typeparam>
         /// <returns>The reinterpreted enumeration value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static T CastFromOther<TFrom>(TFrom value) where TFrom : unmanaged => UnsafeHelpers.BitCast<TFrom, T>(value);
@@ -494,8 +494,8 @@ namespace NativeCollections
         /// <summary>
         ///     Reinterprets the enumeration value as the specified unmanaged type <typeparamref name="TTo" />.
         /// </summary>
-        /// <typeparam name="TTo">The destination unmanaged type.</typeparam>
         /// <param name="value">The enumeration value to reinterpret.</param>
+        /// <typeparam name="TTo">The destination unmanaged type.</typeparam>
         /// <returns>The reinterpreted value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static TTo CastToOther<TTo>(T value) where TTo : unmanaged => UnsafeHelpers.BitCast<T, TTo>(value);

@@ -1,7 +1,5 @@
 ﻿using System;
 using System.Buffers;
-using System.Collections;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -23,7 +21,7 @@ namespace NativeCollections
     [StructLayout(LayoutKind.Sequential)]
     [UnsafeCollection(FromType.Standard)]
     [IsAssignableTo(typeof(IEquatable<>))]
-    public unsafe struct UnsafeStringBuilder<T> : IIsCreated, IDisposable, IEquatable<UnsafeStringBuilder<T>>, IReadOnlyCollection<T>, IBufferWriter<T>
+    public unsafe struct UnsafeStringBuilder<T> : IIsCreated, IDisposable, IEquatable<UnsafeStringBuilder<T>>, ICountableIterable<T>, IBufferWriter<T>
 #if NET9_0_OR_GREATER
         , IEquatable<ReadOnlySpan<T>>
 #endif
@@ -233,7 +231,7 @@ namespace NativeCollections
         public void Append([MustNotSelfAlias] ReadOnlySpan<T> buffer)
         {
             EnsureCapacity(_length.WrappingAdd(buffer.Length));
-            SpanHelpers.Copy(ref Unsafe.As<T, byte>(ref Unsafe.Add(ref _buffer.GetPinnableReference(), Isize.FromI32Unchecked(_length))), ref Unsafe.As<T, byte>(ref MemoryMarshal.GetReference(buffer)), Usize.FromI32Unchecked(buffer.Length).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
+            UnsafeUtilities.Copy(ref Unsafe.As<T, byte>(ref Unsafe.Add(ref _buffer.GetPinnableReference(), Isize.FromI32Unchecked(_length))), ref Unsafe.As<T, byte>(ref MemoryMarshal.GetReference(buffer)), Usize.FromI32Unchecked(buffer.Length).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
             _length = _length.WrappingAdd(buffer.Length);
         }
 
@@ -293,7 +291,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="buffer">The sequence to remove.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void Remove(ReadOnlySpan<T> buffer) => Replace(buffer, (ReadOnlySpan<T>)Array.Empty<T>());
+        public void Remove([MustNotSelfAlias] ReadOnlySpan<T> buffer) => Replace(buffer, (ReadOnlySpan<T>)Array.Empty<T>());
 
         /// <summary>
         ///     Inserts the specified sequence into this instance at the specified position.
@@ -311,9 +309,9 @@ namespace NativeCollections
             ref var reference = ref _buffer.GetPinnableReference();
             var count = _length.WrappingSub(startIndex);
             if (count > 0)
-                SpanHelpers.Move(ref Unsafe.As<T, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(startIndex.WrappingAdd(buffer.Length)))), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(startIndex))), Usize.FromI32Unchecked(count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
+                UnsafeUtilities.Move(ref Unsafe.As<T, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(startIndex.WrappingAdd(buffer.Length)))), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(startIndex))), Usize.FromI32Unchecked(count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
 
-            SpanHelpers.Copy(ref Unsafe.As<T, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(startIndex))), ref Unsafe.As<T, byte>(ref MemoryMarshal.GetReference(buffer)), Usize.FromI32Unchecked(buffer.Length).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
+            UnsafeUtilities.Copy(ref Unsafe.As<T, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(startIndex))), ref Unsafe.As<T, byte>(ref MemoryMarshal.GetReference(buffer)), Usize.FromI32Unchecked(buffer.Length).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
             _length = _length.WrappingAdd(buffer.Length);
             return true;
         }
@@ -330,7 +328,7 @@ namespace NativeCollections
         ///     Thrown when the result of the replacement would exceed <see cref="int.MaxValue" /> characters.
         /// </exception>
         [SkipLocalsInit]
-        public bool Replace(ReadOnlySpan<T> oldValue, ReadOnlySpan<T> newValue)
+        public bool Replace([MustNotSelfAlias] ReadOnlySpan<T> oldValue, [MustNotSelfAlias] ReadOnlySpan<T> newValue)
         {
             if (Unsafe.IsNullRef(ref MemoryMarshal.GetReference(oldValue)) || oldValue.IsEmpty)
                 return false;
@@ -563,7 +561,7 @@ namespace NativeCollections
             ref var reference = ref _buffer.GetPinnableReference();
             var count = _length.WrappingSub(startIndex);
             if (count > 0)
-                SpanHelpers.Move(ref Unsafe.As<T, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(startIndex.WrappingAdd(1)))), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(startIndex))), Usize.FromI32Unchecked(count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
+                UnsafeUtilities.Move(ref Unsafe.As<T, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(startIndex.WrappingAdd(1)))), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(startIndex))), Usize.FromI32Unchecked(count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
 
             _buffer[startIndex] = value;
             _length = _length.WrappingAdd(1);
@@ -629,7 +627,7 @@ namespace NativeCollections
             if (length > 0)
             {
                 ref var reference = ref _buffer.GetPinnableReference();
-                SpanHelpers.Copy(ref Unsafe.As<T, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(startIndex))), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(startIndex.WrappingAdd(length)))), Usize.FromI32Unchecked(_length.WrappingSub(startIndex).WrappingSub(length)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
+                UnsafeUtilities.Move(ref Unsafe.As<T, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(startIndex))), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(startIndex.WrappingAdd(length)))), Usize.FromI32Unchecked(_length.WrappingSub(startIndex).WrappingSub(length)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
                 _length = _length.WrappingSub(length);
             }
 
@@ -666,7 +664,7 @@ namespace NativeCollections
             if (start > 0 && start < _length)
             {
                 var count = _length.WrappingSub(start);
-                SpanHelpers.Copy(ref Unsafe.As<T, byte>(ref reference), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(start))), Usize.FromI32Unchecked(count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
+                UnsafeUtilities.Move(ref Unsafe.As<T, byte>(ref reference), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(start))), Usize.FromI32Unchecked(count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
                 _length = count;
             }
             else if (start >= _length)
@@ -719,7 +717,7 @@ namespace NativeCollections
             }
 
             if (start > 0)
-                SpanHelpers.Copy(ref Unsafe.As<T, byte>(ref reference), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(start))), Usize.FromI32Unchecked(newLength).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
+                UnsafeUtilities.Move(ref Unsafe.As<T, byte>(ref reference), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(start))), Usize.FromI32Unchecked(newLength).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
 
             _length = newLength;
         }
@@ -741,7 +739,7 @@ namespace NativeCollections
             if (start > 0 && start < _length)
             {
                 var count = _length.WrappingSub(start);
-                SpanHelpers.Copy(ref Unsafe.As<T, byte>(ref reference), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(start))), Usize.FromI32Unchecked(count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
+                UnsafeUtilities.Move(ref Unsafe.As<T, byte>(ref reference), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(start))), Usize.FromI32Unchecked(count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
                 _length = count;
             }
             else if (start >= _length)
@@ -794,7 +792,7 @@ namespace NativeCollections
             }
 
             if (start > 0)
-                SpanHelpers.Copy(ref Unsafe.As<T, byte>(ref reference), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(start))), Usize.FromI32Unchecked(newLength).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
+                UnsafeUtilities.Move(ref Unsafe.As<T, byte>(ref reference), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(start))), Usize.FromI32Unchecked(newLength).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
 
             _length = newLength;
         }
@@ -883,8 +881,8 @@ namespace NativeCollections
         /// <summary>
         ///     Casts an instance of one primitive type to another primitive type.
         /// </summary>
-        /// <typeparam name="TTo">The type to reinterpret the elements as.</typeparam>
         /// <param name="start">The starting element index.</param>
+        /// <typeparam name="TTo">The type to reinterpret the elements as.</typeparam>
         /// <returns>
         ///     A span over the elements currently considered part of this, starting at <paramref name="start" />.
         /// </returns>
@@ -894,9 +892,9 @@ namespace NativeCollections
         /// <summary>
         ///     Casts an instance of one primitive type to another primitive type.
         /// </summary>
-        /// <typeparam name="TTo">The type to reinterpret the elements as.</typeparam>
         /// <param name="start">The starting element index.</param>
         /// <param name="length">The number of elements to include in the span.</param>
+        /// <typeparam name="TTo">The type to reinterpret the elements as.</typeparam>
         /// <returns>A span over the specified portion of the elements currently considered part of this.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly Span<TTo> Cast<TTo>(int start, int length) where TTo : unmanaged => MemoryMarshal.Cast<T, TTo>(AsSpan().Slice(start, length));
@@ -981,7 +979,7 @@ namespace NativeCollections
         ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public readonly void CopyTo(Span<T> buffer) => Text.CopyTo(buffer);
+        public readonly void CopyTo([MustNotSelfAlias] Span<T> buffer) => Text.CopyTo(buffer);
 
         /// <summary>
         ///     Copies the contents of this into <paramref name="buffer" />. If the source and destination overlap,
@@ -991,7 +989,7 @@ namespace NativeCollections
         /// <param name="buffer">The destination span to which all elements are copied.</param>
         /// <returns><see langword="true" /> if all elements were copied; otherwise, <see langword="false" />.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public readonly bool TryCopyTo(Span<T> buffer) => Text.TryCopyTo(buffer);
+        public readonly bool TryCopyTo([MustNotSelfAlias] Span<T> buffer) => Text.TryCopyTo(buffer);
 
         /// <summary>
         ///     Advances the length of this by <paramref name="count" /> elements.
@@ -1315,30 +1313,6 @@ namespace NativeCollections
         /// </summary>
         /// <returns>An enumerator that iterates through the collection.</returns>
         public readonly Span<T>.Enumerator GetEnumerator() => Text.GetEnumerator();
-
-        /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        readonly IEnumerator<T> IEnumerable<T>.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
-
-        /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        readonly IEnumerator IEnumerable.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
 
         /// <summary>
         ///     This method is not supported by this type and always throws <see cref="NotSupportedException" />.

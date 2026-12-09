@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
 using Microsoft.CodeAnalysis;
@@ -80,19 +81,17 @@ namespace Roslyn
         /// <param name="context">The syntax context of the invocation.</param>
         /// <remarks>
         ///     Both the BCL <see cref="Unsafe" /> type and the <c>UnsafeHelpers</c>
-        ///     wrapper of the analyzed library are matched by syntax, because the wrapper
-        ///     forwards to the same BCL methods and must follow the same convention.
+        ///     wrapper of the analyzed library are matched through their resolved symbols,
+        ///     so aliases and qualified names follow the same convention without matching
+        ///     unrelated types with the same short name.
         /// </remarks>
         private static void AnalyzeInvocation(SyntaxNodeAnalysisContext context)
         {
             var invocation = (InvocationExpressionSyntax)context.Node;
-            if (invocation.Expression is not MemberAccessExpressionSyntax memberAccess || memberAccess.Expression is not IdentifierNameSyntax hostIdentifier)
+            if (invocation.ArgumentList.Arguments.Count != 2 || context.SemanticModel.GetSymbolInfo(invocation).Symbol is not IMethodSymbol method || method.ContainingType.ToDisplayString() is not (SR.UNSAFE_TYPE_NAME or SR.UNSAFE_HELPERS_TYPE_NAME))
                 return;
 
-            var methodName = memberAccess.Name.Identifier.Text;
-            if ((hostIdentifier.Identifier.Text != "Unsafe" && hostIdentifier.Identifier.Text != "UnsafeHelpers") || invocation.ArgumentList.Arguments.Count != 2)
-                return;
-
+            var methodName = method.Name;
             if (methodName is not ("Add" or "AddByteOffset" or "Subtract" or "SubtractByteOffset"))
                 return;
 
@@ -137,9 +136,10 @@ namespace Roslyn
             return constant.HasValue && constant.Value switch
             {
                 int value => value < 0,
-                long value => value < 0,
-                short value => value < 0,
-                sbyte value => value < 0,
+                long value => value < 0L,
+                short value => I32.FromI16Unchecked(value) < 0,
+                sbyte value => I32.FromI8Unchecked(value) < 0,
+                IntPtr value => value.ToInt64() < 0L,
                 _ => false
             };
         }

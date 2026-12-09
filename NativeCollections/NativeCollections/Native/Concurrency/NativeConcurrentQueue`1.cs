@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -15,36 +16,23 @@ namespace NativeCollections
     /// </remarks>
     [StructLayout(LayoutKind.Sequential)]
     [NativeCollection(FromType.Standard | FromType.NotImplemented)]
-    [BindingType(typeof(UnsafeConcurrentQueue<>))]
-    public readonly unsafe struct NativeConcurrentQueue<T> : IIsCreated, IDisposable, IEquatable<NativeConcurrentQueue<T>> where T : unmanaged
+    [BindingType(typeof(ConcurrentQueue<>))]
+    public readonly struct NativeConcurrentQueue<T> : IIsCreated, IDisposable, IEquatable<NativeConcurrentQueue<T>> where T : unmanaged
     {
         /// <summary>
         ///     Gets the handle to the underlying object.
         /// </summary>
-        private readonly UnsafeConcurrentQueue<T>* _handle;
+        private readonly NativeObject<ConcurrentQueue<T>> _handle;
 
         /// <summary>
-        ///     Initializes a new instance of this class.
+        ///     Gets the handle to the underlying object.
         /// </summary>
-        /// <param name="handle">The handle to the underlying object.</param>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private NativeConcurrentQueue(UnsafeConcurrentQueue<T>* handle) => _handle = handle;
-
-        /// <summary>
-        ///     Initializes a new instance of this class.
-        /// </summary>
-        /// <returns>A new instance.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static NativeConcurrentQueue<T> Create()
-        {
-            var value = UnsafeConcurrentQueue<T>.Create();
-            return new NativeConcurrentQueue<T>(Box.New(ref value));
-        }
+        private ConcurrentQueue<T> Handle => _handle.Value;
 
         /// <summary>
         ///     Gets a value that indicates whether this has been allocated or initialized.
         /// </summary>
-        public bool IsCreated => _handle != null;
+        public bool IsCreated => _handle.IsCreated;
 
         /// <summary>
         ///     Gets a value that indicates whether this is empty.
@@ -59,7 +47,7 @@ namespace NativeCollections
         public bool IsEmpty
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => _handle->IsEmpty;
+            get => Handle.IsEmpty;
         }
 
         /// <summary>
@@ -74,8 +62,22 @@ namespace NativeCollections
         public int Count
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => _handle->Count;
+            get => Handle.Count;
         }
+
+        /// <summary>
+        ///     Initializes a new instance of this class.
+        /// </summary>
+        /// <param name="handle">The handle to the underlying object.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private NativeConcurrentQueue(NativeObject<ConcurrentQueue<T>> handle) => _handle = handle;
+
+        /// <summary>
+        ///     Initializes a new instance of this class.
+        /// </summary>
+        /// <returns>A new instance.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static NativeConcurrentQueue<T> Create() => new(NativeObject<ConcurrentQueue<T>>.Create(new ConcurrentQueue<T>()));
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -85,7 +87,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public bool Equals(NativeConcurrentQueue<T> other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public bool Equals(NativeConcurrentQueue<T> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -134,13 +136,13 @@ namespace NativeCollections
         /// <summary>
         ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
         /// </summary>
-        public void Dispose() => Box.Drop(_handle);
+        public void Dispose() => _handle.Dispose();
 
         /// <summary>
         ///     Removes all objects from this.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void Clear() => _handle->Clear();
+        public void Clear() => Handle.Clear();
 
         /// <summary>
         ///     Adds an object to the end of this.
@@ -149,7 +151,7 @@ namespace NativeCollections
         ///     The object to add to the end of this.
         /// </param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void Enqueue(T item) => _handle->Enqueue(item);
+        public void Enqueue(T item) => Handle.Enqueue(item);
 
         /// <summary>
         ///     Attempts to remove and return the object at the beginning of this.
@@ -163,6 +165,6 @@ namespace NativeCollections
         ///     from the beginning of this; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool TryDequeue(out T result) => _handle->TryDequeue(out result);
+        public bool TryDequeue(out T result) => Handle.TryDequeue(out result);
     }
 }

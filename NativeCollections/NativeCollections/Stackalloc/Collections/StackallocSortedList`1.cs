@@ -1,7 +1,4 @@
 ﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -15,7 +12,7 @@ namespace NativeCollections
     /// <typeparam name="T">The type of elements in the sorted list.</typeparam>
     [StructLayout(LayoutKind.Sequential)]
     [StackallocCollection(FromType.Standard)]
-    public unsafe struct StackallocSortedList<T> : IIsCreated, IEquatable<StackallocSortedList<T>>, IReadOnlyCollection<T> where T : unmanaged, IComparable<T>
+    public unsafe struct StackallocSortedList<T> : IIsCreated, IEquatable<StackallocSortedList<T>>, ICountableIterable<T> where T : unmanaged, IComparable<T>
     {
         /// <summary>
         ///     Gets a collection containing the values in this.
@@ -77,7 +74,7 @@ namespace NativeCollections
         {
             ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
             var nativeCapacity = Usize.FromI32Unchecked(capacity);
-            var byteCount = nativeCapacity * Usize.FromI32Unchecked(Unsafe.SizeOf<T>()) + NativeMemoryAllocator.AlignOf<T>().WrappingSub(Usize.FromI32Unchecked(1));
+            var byteCount = nativeCapacity * Usize.FromI32Unchecked(Unsafe.SizeOf<T>()) + UnsafeUtilities.AlignOf<T>().WrappingSub(Usize.FromI32Unchecked(1));
             return I32.FromUsize(byteCount);
         }
 
@@ -134,7 +131,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public readonly bool Equals(StackallocSortedList<T> other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public readonly bool Equals(StackallocSortedList<T> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -245,7 +242,7 @@ namespace NativeCollections
             {
                 _count = _count.WrappingSub(1);
                 if (index < _count)
-                    SpanHelpers.Copy(ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index))), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
+                    UnsafeUtilities.Move(ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index))), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
 
                 _version = _version.WrappingAdd(1);
                 return true;
@@ -268,7 +265,7 @@ namespace NativeCollections
             ThrowHelpers.ThrowIfGreaterThanOrEqual(index, _count, ExceptionArgument.index);
             _count = _count.WrappingSub(1);
             if (index < _count)
-                SpanHelpers.Copy(ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index))), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
+                UnsafeUtilities.Move(ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index))), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
 
             _version = _version.WrappingAdd(1);
         }
@@ -289,7 +286,7 @@ namespace NativeCollections
             item = Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index));
             _count = _count.WrappingSub(1);
             if (index < _count)
-                SpanHelpers.Copy(ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index))), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
+                UnsafeUtilities.Move(ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index))), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
 
             _version = _version.WrappingAdd(1);
         }
@@ -309,7 +306,7 @@ namespace NativeCollections
 
             _count = _count.WrappingSub(1);
             if (index < _count)
-                SpanHelpers.Copy(ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index))), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
+                UnsafeUtilities.Move(ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index))), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
 
             _version = _version.WrappingAdd(1);
             return true;
@@ -335,7 +332,7 @@ namespace NativeCollections
             item = Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index));
             _count = _count.WrappingSub(1);
             if (index < _count)
-                SpanHelpers.Copy(ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index))), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
+                UnsafeUtilities.Move(ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index))), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
 
             _version = _version.WrappingAdd(1);
             return true;
@@ -365,7 +362,7 @@ namespace NativeCollections
             ThrowHelpers.ThrowIfGreaterThan(count, _count.WrappingSub(index), ExceptionArgument.count);
             _count = _count.WrappingSub(count);
             if (index < _count)
-                SpanHelpers.Copy(ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index))), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index.WrappingAdd(count)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
+                UnsafeUtilities.Move(ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index))), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index.WrappingAdd(count)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
 
             _version = _version.WrappingAdd(1);
         }
@@ -445,7 +442,7 @@ namespace NativeCollections
                 return InsertResult.InsufficientCapacity;
 
             if (index < _count)
-                SpanHelpers.Move(ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index.WrappingAdd(1)))), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
+                UnsafeUtilities.Move(ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index.WrappingAdd(1)))), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
 
             Unsafe.Add(ref Unsafe.AsRef<T>(_items), Isize.FromI32Unchecked(index)) = item;
             _count = _count.WrappingAdd(1);
@@ -459,30 +456,6 @@ namespace NativeCollections
         /// <returns>An enumerator that iterates through the collection.</returns>
         [MustBePinned(SR.parameter_this)]
         public Enumerator GetEnumerator() => Enumerator.From(UnsafeHelpers.AsPointer(ref this));
-
-        /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        readonly IEnumerator<T> IEnumerable<T>.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
-
-        /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        readonly IEnumerator IEnumerable.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
 
         /// <summary>
         ///     Supports a simple iteration over a generic collection.

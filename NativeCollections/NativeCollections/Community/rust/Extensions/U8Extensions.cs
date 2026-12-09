@@ -15,6 +15,6 @@ namespace NativeCollections
         /// <param name="value">The value to negate.</param>
         /// <returns>The wrapped negation.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static byte WrappingNeg(this byte value) => unchecked((byte)-value);
+        public static byte WrappingNeg(this byte value) => U8.FromI32Unchecked(I32.FromU8Unchecked(value).WrappingNeg());
     }
 }

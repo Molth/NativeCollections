@@ -78,6 +78,11 @@ namespace NativeCollections
         index,
 
         /// <summary>
+        ///     The name of the <c>initialCapacity</c> argument.
+        /// </summary>
+        initialCapacity,
+
+        /// <summary>
         ///     The name of the <c>key</c> argument.
         /// </summary>
         key,
@@ -141,6 +146,11 @@ namespace NativeCollections
         ///     The name of the <c>right</c> argument.
         /// </summary>
         right,
+
+        /// <summary>
+        ///     The name of the <c>seed</c> argument.
+        /// </summary>
+        seed,
 
         /// <summary>
         ///     The name of the <c>size</c> argument.

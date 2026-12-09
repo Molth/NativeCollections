@@ -70,7 +70,11 @@ namespace Roslyn
         private static void AnalyzeUnaryMinus(SyntaxNodeAnalysisContext context)
         {
             var unaryMinus = (PrefixUnaryExpressionSyntax)context.Node;
-            if (unaryMinus.Parent is not CastExpressionSyntax cast || context.SemanticModel.GetTypeInfo(cast.Type).Type is not { } targetType || !IsUnsignedInteger(targetType) || SyntaxHelpers.IsInsideUncheckedContext(cast))
+            var parent = unaryMinus.Parent;
+            while (parent is ParenthesizedExpressionSyntax)
+                parent = parent.Parent;
+
+            if (parent is not CastExpressionSyntax cast || context.SemanticModel.GetTypeInfo(cast.Type).Type is not { } targetType || !IsUnsignedInteger(targetType) || SyntaxHelpers.IsInsideUncheckedContext(cast))
                 return;
 
             context.ReportDiagnostic(Diagnostic.Create(Rule, cast.GetLocation()));

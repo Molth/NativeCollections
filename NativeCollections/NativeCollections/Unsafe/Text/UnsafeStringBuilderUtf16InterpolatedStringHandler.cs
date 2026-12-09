@@ -27,7 +27,7 @@ namespace NativeCollections
         ///     Wraps a pointer to the string builder that the enclosing handler appends to.
         /// </summary>
         [StructLayout(LayoutKind.Sequential)]
-        private readonly struct UnsafeStringBuilderHandle : IIsCreated
+        private readonly struct StringBuilderHandle : IIsCreated
         {
             /// <summary>
             ///     Gets the handle to the underlying object.
@@ -39,7 +39,7 @@ namespace NativeCollections
             /// </summary>
             /// <param name="builder">The string builder to wrap.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            private UnsafeStringBuilderHandle(in UnsafeStringBuilder<char> builder) => _handle = UnsafeHelpers.AsPointer(ref builder.AsRef());
+            private StringBuilderHandle(in UnsafeStringBuilder<char> builder) => _handle = UnsafeHelpers.AsPointer(ref builder.AsRef());
 
             /// <summary>
             ///     Creates a new instance of this class that wraps the specified string builder.
@@ -47,7 +47,7 @@ namespace NativeCollections
             /// <param name="builder">The string builder to wrap.</param>
             /// <returns>A new instance of this class.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            public static UnsafeStringBuilderHandle From(in UnsafeStringBuilder<char> builder) => new(builder);
+            public static StringBuilderHandle From(in UnsafeStringBuilder<char> builder) => new(builder);
 
             /// <summary>
             ///     Gets a value that indicates whether this has been allocated or initialized.
@@ -65,7 +65,7 @@ namespace NativeCollections
         /// <summary>
         ///     The associated <see cref="UnsafeStringBuilder{T}" /> to which to append.
         /// </summary>
-        private readonly UnsafeStringBuilderHandle _stringBuilder;
+        private readonly StringBuilderHandle _stringBuilder;
 
         /// <summary>
         ///     Optional provider to pass to IFormattable.ToString or ISpanFormattable.TryFormat calls.
@@ -99,7 +99,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public UnsafeStringBuilderUtf16InterpolatedStringHandler(int literalLength, int formattedCount, in UnsafeStringBuilder<char> stringBuilder)
         {
-            _stringBuilder = UnsafeStringBuilderHandle.From(stringBuilder);
+            _stringBuilder = StringBuilderHandle.From(stringBuilder);
             _provider = null;
             _hasCustomFormatter = false;
         }
@@ -120,7 +120,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public UnsafeStringBuilderUtf16InterpolatedStringHandler(int literalLength, int formattedCount, in UnsafeStringBuilder<char> stringBuilder, IFormatProvider? provider)
         {
-            _stringBuilder = UnsafeStringBuilderHandle.From(stringBuilder);
+            _stringBuilder = StringBuilderHandle.From(stringBuilder);
             _provider = provider;
             _hasCustomFormatter = provider != null && FormatHelpers.HasCustomFormatter(provider);
         }
@@ -180,8 +180,8 @@ namespace NativeCollections
         /// <summary>
         ///     Writes the specified value to the handler.
         /// </summary>
-        /// <typeparam name="T">The type of the value to write.</typeparam>
         /// <param name="value">The value to write.</param>
+        /// <typeparam name="T">The type of the value to write.</typeparam>
         public void AppendFormatted<T>(T? value) where T : struct
         {
             if (!value.HasValue)
@@ -193,8 +193,8 @@ namespace NativeCollections
         /// <summary>
         ///     Writes the specified value to the handler.
         /// </summary>
-        /// <typeparam name="T">The type of the value to write.</typeparam>
         /// <param name="value">The value to write.</param>
+        /// <typeparam name="T">The type of the value to write.</typeparam>
         public void AppendFormatted<T>(T value)
         {
             ref var sbRef = ref _stringBuilder.AsRef();
@@ -213,9 +213,9 @@ namespace NativeCollections
         /// <summary>
         ///     Writes the specified value to the handler.
         /// </summary>
-        /// <typeparam name="T">The type of the value to write.</typeparam>
         /// <param name="value">The value to write.</param>
         /// <param name="format">The format string.</param>
+        /// <typeparam name="T">The type of the value to write.</typeparam>
         public void AppendFormatted<T>(T? value, string? format) where T : struct
         {
             if (!value.HasValue)
@@ -227,9 +227,9 @@ namespace NativeCollections
         /// <summary>
         ///     Writes the specified value to the handler.
         /// </summary>
-        /// <typeparam name="T">The type of the value to write.</typeparam>
         /// <param name="value">The value to write.</param>
         /// <param name="format">The format string.</param>
+        /// <typeparam name="T">The type of the value to write.</typeparam>
         public void AppendFormatted<T>(T value, string? format)
         {
             ref var sbRef = ref _stringBuilder.AsRef();
@@ -248,12 +248,12 @@ namespace NativeCollections
         /// <summary>
         ///     Writes the specified value to the handler.
         /// </summary>
-        /// <typeparam name="T">The type of the value to write.</typeparam>
         /// <param name="value">The value to write.</param>
         /// <param name="alignment">
         ///     Minimum number of characters that should be written for this value. If the value is
         ///     negative, it indicates left-aligned and the required minimum is the absolute value.
         /// </param>
+        /// <typeparam name="T">The type of the value to write.</typeparam>
         public void AppendFormatted<T>(T? value, int alignment) where T : struct
         {
             if (!value.HasValue)
@@ -265,24 +265,24 @@ namespace NativeCollections
         /// <summary>
         ///     Writes the specified value to the handler.
         /// </summary>
-        /// <typeparam name="T">The type of the value to write.</typeparam>
         /// <param name="value">The value to write.</param>
         /// <param name="alignment">
         ///     Minimum number of characters that should be written for this value. If the value is
         ///     negative, it indicates left-aligned and the required minimum is the absolute value.
         /// </param>
+        /// <typeparam name="T">The type of the value to write.</typeparam>
         public void AppendFormatted<T>(T value, int alignment) => AppendFormatted(value, alignment, null);
 
         /// <summary>
         ///     Writes the specified value to the handler.
         /// </summary>
-        /// <typeparam name="T">The type of the value to write.</typeparam>
         /// <param name="value">The value to write.</param>
         /// <param name="alignment">
         ///     Minimum number of characters that should be written for this value. If the value is
         ///     negative, it indicates left-aligned and the required minimum is the absolute value.
         /// </param>
         /// <param name="format">The format string.</param>
+        /// <typeparam name="T">The type of the value to write.</typeparam>
         public void AppendFormatted<T>(T? value, int alignment, string? format) where T : struct
         {
             if (!value.HasValue)
@@ -294,13 +294,13 @@ namespace NativeCollections
         /// <summary>
         ///     Writes the specified value to the handler.
         /// </summary>
-        /// <typeparam name="T">The type of the value to write.</typeparam>
         /// <param name="value">The value to write.</param>
         /// <param name="alignment">
         ///     Minimum number of characters that should be written for this value. If the value is
         ///     negative, it indicates left-aligned and the required minimum is the absolute value.
         /// </param>
         /// <param name="format">The format string.</param>
+        /// <typeparam name="T">The type of the value to write.</typeparam>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void AppendFormatted<T>(T value, int alignment, string? format)
         {
@@ -326,13 +326,13 @@ namespace NativeCollections
         /// <summary>
         ///     Formats into temporary space and then appends the result into the <see cref="UnsafeStringBuilder{T}" />.
         /// </summary>
-        /// <typeparam name="T">The type of the value to format.</typeparam>
         /// <param name="value">The value to format.</param>
         /// <param name="alignment">
         ///     Minimum number of characters that should be written for this value. If the value is
         ///     negative, it indicates left-aligned and the required minimum is the absolute value.
         /// </param>
         /// <param name="format">The format string.</param>
+        /// <typeparam name="T">The type of the value to format.</typeparam>
         [SkipLocalsInit]
         private void AppendFormattedWithTempSpace<T>(T value, int alignment, string? format)
         {
@@ -359,7 +359,7 @@ namespace NativeCollections
         ///     Writes the specified character span to the handler.
         /// </summary>
         /// <param name="value">The span to write.</param>
-        public void AppendFormatted(ReadOnlySpan<char> value)
+        public void AppendFormatted([MustNotSelfAlias] ReadOnlySpan<char> value)
         {
             ref var sbRef = ref _stringBuilder.AsRef();
             sbRef.Append(value);
@@ -374,7 +374,7 @@ namespace NativeCollections
         ///     negative, it indicates left-aligned and the required minimum is the absolute value.
         /// </param>
         /// <param name="format">The format string.</param>
-        public void AppendFormatted(ReadOnlySpan<char> value, int alignment, string? format = null)
+        public void AppendFormatted([MustNotSelfAlias] ReadOnlySpan<char> value, int alignment, string? format = null)
         {
             ref var sbRef = ref _stringBuilder.AsRef();
             if (alignment == 0)

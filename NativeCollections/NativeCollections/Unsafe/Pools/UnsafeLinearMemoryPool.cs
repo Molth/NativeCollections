@@ -65,14 +65,14 @@ namespace NativeCollections
 
         /// <summary>
         ///     Gets the maximum usable length (in bytes) of a user allocation that can fit
-        ///     within a single slab, assuming the default alignment of <see cref="IntPtr" />.
+        ///     within a single slab, assuming the default alignment of <see cref="UIntPtr" />.
         /// </summary>
         /// <remarks>
         ///     This value is determined by the slab data region size minus the <c>alignment - 1</c> bytes
-        ///     of padding and the <see cref="nint" /> header required for each allocation. It represents the largest
+        ///     of padding and the <see cref="nuint" /> header required for each allocation. It represents the largest
         ///     contiguous block of memory that can be allocated in one slab when using the default alignment.
         /// </remarks>
-        public readonly int MaxLength => GetMaxLength(I32.FromUsizeUnchecked(NativeMemoryAllocator.AlignOf<nint>()));
+        public readonly int MaxLength => GetMaxLength(I32.FromUsizeUnchecked(UnsafeUtilities.AlignOf<nuint>()));
 
         /// <summary>
         ///     Initializes a new instance of this class with the specified state.
@@ -101,7 +101,7 @@ namespace NativeCollections
         /// <param name="maxLength">
         ///     The payload budget (in bytes) of each slab. Must be greater than zero.
         ///     This is not the maximum size of a single allocation: every rental also needs
-        ///     <c>alignment - 1</c> bytes of padding plus a <see cref="nint" /> header, so the
+        ///     <c>alignment - 1</c> bytes of padding plus a <see cref="nuint" /> header, so the
         ///     largest single allocation is <c>maxLength - (alignment - 1)</c>. With the default
         ///     alignment of 8 that is <c>maxLength - 7</c> bytes; with an alignment of 16 it is
         ///     <c>maxLength - 15</c> bytes. Requesting more makes <see cref="Rent(int, int)" />
@@ -123,7 +123,7 @@ namespace NativeCollections
         {
             ThrowHelpers.ThrowIfNegativeOrZero(maxLength, ExceptionArgument.maxLength);
             ThrowHelpers.ThrowIfNegative(maxFreeSlabs, ExceptionArgument.maxFreeSlabs);
-            var size = Unsafe.SizeOf<nint>() + maxLength;
+            var size = Unsafe.SizeOf<nuint>() + maxLength;
             var slab = CreateSlab(size);
             slab->Next = slab;
             slab->Previous = slab;
@@ -138,7 +138,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public readonly bool Equals(UnsafeLinearMemoryPool other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public readonly bool Equals(UnsafeLinearMemoryPool other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -224,8 +224,8 @@ namespace NativeCollections
         {
             ThrowHelpers.ThrowIfNegative(alignment, ExceptionArgument.alignment);
             ThrowHelpers.ThrowIfAlignmentNotBePow2(Usize.FromI32Unchecked(alignment), ExceptionArgument.alignment);
-            alignment = Math.Max(alignment, I32.FromUsizeUnchecked(NativeMemoryAllocator.AlignOf<nint>()));
-            var byteOffset = alignment.WrappingSub(1).WrappingAdd(Unsafe.SizeOf<nint>());
+            alignment = Math.Max(alignment, I32.FromUsizeUnchecked(UnsafeUtilities.AlignOf<nuint>()));
+            var byteOffset = alignment.WrappingSub(1).WrappingAdd(Unsafe.SizeOf<nuint>());
             return Math.Max(0, _size.WrappingSub(byteOffset));
         }
 
@@ -307,8 +307,8 @@ namespace NativeCollections
             ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
             ThrowHelpers.ThrowIfNegative(alignment, ExceptionArgument.alignment);
             ThrowHelpers.ThrowIfAlignmentNotBePow2(Usize.FromI32Unchecked(alignment), ExceptionArgument.alignment);
-            alignment = Math.Max(alignment, I32.FromUsizeUnchecked(NativeMemoryAllocator.AlignOf<nint>()));
-            var byteOffset = alignment.WrappingSub(1).WrappingAdd(Unsafe.SizeOf<nint>());
+            alignment = Math.Max(alignment, I32.FromUsizeUnchecked(UnsafeUtilities.AlignOf<nuint>()));
+            var byteOffset = alignment.WrappingSub(1).WrappingAdd(Unsafe.SizeOf<nuint>());
             var bytes = length.WrappingAdd(byteOffset);
             ThrowHelpers.ThrowIfGreaterThan(U32.FromI32Unchecked(bytes), U32.FromI32Unchecked(_size), ExceptionArgument.length);
             var slab = _sentinel;
@@ -333,9 +333,9 @@ namespace NativeCollections
                 _slabs = _slabs.WrappingAdd(1);
             }
 
-            var startAddress = Isize.FromPtrUnchecked(slab).WrappingAdd(Isize.FromI32Unchecked(Unsafe.SizeOf<MemorySlab>())).WrappingAdd(Isize.FromI32Unchecked(slab->Length));
-            var result = (void*)NativeMemoryAllocator.AlignUp(Usize.FromIsizeUnchecked(startAddress.WrappingAdd(Isize.FromI32Unchecked(Unsafe.SizeOf<nint>()))), Usize.FromI32Unchecked(alignment));
-            Unsafe.Subtract(ref Unsafe.AsRef<nint>(result), 1) = Isize.FromPtrUnchecked(slab);
+            var startAddress = Usize.FromPtrUnchecked(slab).WrappingAdd(Usize.FromI32Unchecked(Unsafe.SizeOf<MemorySlab>())).WrappingAdd(Usize.FromI32Unchecked(slab->Length));
+            var result = (void*)UnsafeUtilities.AlignUp(startAddress.WrappingAdd(Usize.FromI32Unchecked(Unsafe.SizeOf<nuint>())), Usize.FromI32Unchecked(alignment));
+            Unsafe.Subtract(ref Unsafe.AsRef<nuint>(result), 1) = Usize.FromPtrUnchecked(slab);
             slab->Count = slab->Count.WrappingAdd(1);
             slab->Length = slab->Length.WrappingAdd(bytes);
             return result;
@@ -345,10 +345,10 @@ namespace NativeCollections
         ///     Allocates a memory block large enough to hold the specified number of elements of type
         ///     <typeparamref name="T" />, using the natural alignment of <typeparamref name="T" />.
         /// </summary>
-        /// <typeparam name="T">The unmanaged type of the elements.</typeparam>
         /// <param name="elementCount">
         ///     The number of elements to allocate. Must be non‑negative.
         /// </param>
+        /// <typeparam name="T">The unmanaged type of the elements.</typeparam>
         /// <returns>A pointer to the allocated memory block, typed as <typeparamref name="T" />.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="elementCount" /> is negative or the
@@ -361,7 +361,7 @@ namespace NativeCollections
         public T* Rent<T>(int elementCount) where T : unmanaged
         {
             ThrowHelpers.ThrowIfNegative(elementCount, ExceptionArgument.elementCount);
-            return (T*)Rent(elementCount * Unsafe.SizeOf<T>(), I32.FromUsizeUnchecked(NativeMemoryAllocator.AlignOf<T>()));
+            return (T*)Rent(elementCount * Unsafe.SizeOf<T>(), I32.FromUsizeUnchecked(UnsafeUtilities.AlignOf<T>()));
         }
 
         /// <summary>
@@ -371,7 +371,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Return(void* ptr)
         {
-            var slab = (MemorySlab*)Unsafe.Subtract(ref Unsafe.AsRef<nint>(ptr), 1);
+            var slab = (MemorySlab*)Unsafe.Subtract(ref Unsafe.AsRef<nuint>(ptr), 1);
             slab->Count = slab->Count.WrappingSub(1);
             if (slab->Count == 0)
             {
@@ -474,7 +474,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static MemorySlab* CreateSlab(int size)
         {
-            var slab = (MemorySlab*)NativeMemoryAllocator.AlignedAlloc(Usize.FromI32Unchecked(Unsafe.SizeOf<MemorySlab>()).WrappingAdd(Usize.FromI32Unchecked(size)), NativeMemoryAllocator.AlignOf<nint>());
+            var slab = (MemorySlab*)NativeMemoryAllocator.AlignedAlloc(Usize.FromI32Unchecked(Unsafe.SizeOf<MemorySlab>()).WrappingAdd(Usize.FromI32Unchecked(size)), UnsafeUtilities.AlignOf<nuint>());
             Initialize(slab);
             return slab;
         }

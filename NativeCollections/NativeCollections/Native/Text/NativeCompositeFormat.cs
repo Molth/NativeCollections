@@ -67,6 +67,21 @@ namespace NativeCollections
         }
 
         /// <summary>
+        ///     Gets the original composite format string used to create
+        ///     this <see cref="NativeCompositeFormat" /> instance.
+        /// </summary>
+        public string Format { get; }
+
+        /// <summary>
+        ///     Gets the minimum number of arguments that must be passed to a
+        ///     formatting operation using this <see cref="NativeCompositeFormat" />.
+        /// </summary>
+        /// <remarks>
+        ///     It's permissible to supply more arguments than this value, but it's an error to pass fewer.
+        /// </remarks>
+        public int MinimumArgumentCount => ArgsRequired;
+
+        /// <summary>
         ///     Parse the composite format string <paramref name="format" />.
         /// </summary>
         /// <param name="format">The string to parse.</param>
@@ -100,21 +115,6 @@ namespace NativeCollections
                 segments.Dispose();
             }
         }
-
-        /// <summary>
-        ///     Gets the original composite format string used to create
-        ///     this <see cref="NativeCompositeFormat" /> instance.
-        /// </summary>
-        public string Format { get; }
-
-        /// <summary>
-        ///     Gets the minimum number of arguments that must be passed to a
-        ///     formatting operation using this <see cref="NativeCompositeFormat" />.
-        /// </summary>
-        /// <remarks>
-        ///     It's permissible to supply more arguments than this value, but it's an error to pass fewer.
-        /// </remarks>
-        public int MinimumArgumentCount => ArgsRequired;
 
         /// <summary>
         ///     Returns the string representation of this instance.
@@ -193,7 +193,7 @@ namespace NativeCollections
 
                     var width = 0;
                     string? itemFormat = null;
-                    var index = ch.WrappingSub('0');
+                    var index = I32.FromCharUnchecked(ch.WrappingSub('0'));
                     if (U32.FromI32Unchecked(index) >= 10U)
                         goto FailureExpectedAsciiDigit;
 
@@ -204,7 +204,7 @@ namespace NativeCollections
                     {
                         while (CharHelpers.IsAsciiDigit(ch) && index < 1_000_000)
                         {
-                            index = index.WrappingMul(10).WrappingAdd(I32.FromCharUnchecked(ch)).WrappingSub(I32.FromCharUnchecked('0'));
+                            index = index.WrappingMul(10).WrappingAdd(I32.FromCharUnchecked(ch.WrappingSub('0')));
                             if (!TryMoveNext(format, ref position, out ch))
                                 goto FailureUnclosedFormatItem;
                         }
@@ -234,7 +234,7 @@ namespace NativeCollections
                                     goto FailureUnclosedFormatItem;
                             }
 
-                            width = ch.WrappingSub('0');
+                            width = I32.FromCharUnchecked(ch.WrappingSub('0'));
                             if (U32.FromI32Unchecked(width) >= 10U)
                                 goto FailureExpectedAsciiDigit;
 
@@ -243,7 +243,7 @@ namespace NativeCollections
 
                             while (CharHelpers.IsAsciiDigit(ch))
                             {
-                                var digit = I32.FromCharUnchecked(ch).WrappingSub(I32.FromCharUnchecked('0'));
+                                var digit = I32.FromCharUnchecked(ch.WrappingSub('0'));
                                 if (width > int.MaxValue.WrappingSub(digit) / 10)
                                     goto FailureUnclosedFormatItem;
 

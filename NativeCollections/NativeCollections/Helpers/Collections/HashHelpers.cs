@@ -140,26 +140,6 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Returns approximate reciprocal of the divisor: ceil(2**64 / divisor).
-        /// </summary>
-        /// <param name="divisor">The divisor for which to compute the reciprocal.</param>
-        /// <returns>The approximate reciprocal of <paramref name="divisor" />.</returns>
-        /// <remarks>This should only be used on 64-bit.</remarks>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static ulong GetFastModMultiplier(uint divisor) => (ulong.MaxValue / U64.FromU32Unchecked(divisor)).WrappingAdd(1UL);
-
-        /// <summary>
-        ///     Performs a mod operation using the multiplier pre-computed with <see cref="GetFastModMultiplier" />.
-        /// </summary>
-        /// <param name="value">The value to reduce.</param>
-        /// <param name="divisor">The divisor used for the mod operation.</param>
-        /// <param name="multiplier">The multiplier pre-computed by <see cref="GetFastModMultiplier" />.</param>
-        /// <returns>The remainder of <paramref name="value" /> divided by <paramref name="divisor" />.</returns>
-        /// <remarks>This should only be used on 64-bit.</remarks>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static uint FastMod(uint value, uint divisor, ulong multiplier) => U32.FromU64Unchecked((multiplier.WrappingMul(U64.FromU32Unchecked(value)) >> 32).WrappingAdd(1UL).WrappingMul(U64.FromU32Unchecked(divisor)) >> 32);
-
-        /// <summary>
         ///     Provides a mod operation.
         /// </summary>
         [StructLayout(LayoutKind.Sequential)]
@@ -193,6 +173,26 @@ namespace NativeCollections
             /// <returns>The remainder of <paramref name="value" /> divided by <paramref name="divisor" />.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public uint GetRemainder(uint value, uint divisor) => Environment.Is64BitProcess ? FastMod(value, divisor, _fastModMultiplier) : value % divisor;
+
+            /// <summary>
+            ///     Returns approximate reciprocal of the divisor: ceil(2**64 / divisor).
+            /// </summary>
+            /// <param name="divisor">The divisor for which to compute the reciprocal.</param>
+            /// <returns>The approximate reciprocal of <paramref name="divisor" />.</returns>
+            /// <remarks>This should only be used on 64-bit.</remarks>
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            private static ulong GetFastModMultiplier(uint divisor) => (ulong.MaxValue / U64.FromU32Unchecked(divisor)).WrappingAdd(1UL);
+
+            /// <summary>
+            ///     Performs a mod operation using the multiplier pre-computed with <see cref="GetFastModMultiplier" />.
+            /// </summary>
+            /// <param name="value">The value to reduce.</param>
+            /// <param name="divisor">The divisor used for the mod operation.</param>
+            /// <param name="multiplier">The multiplier pre-computed by <see cref="GetFastModMultiplier" />.</param>
+            /// <returns>The remainder of <paramref name="value" /> divided by <paramref name="divisor" />.</returns>
+            /// <remarks>This should only be used on 64-bit.</remarks>
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            private static uint FastMod(uint value, uint divisor, ulong multiplier) => U32.FromU64Unchecked((multiplier.WrappingMul(U64.FromU32Unchecked(value)) >> 32).WrappingAdd(1UL).WrappingMul(U64.FromU32Unchecked(divisor)) >> 32);
         }
     }
 }

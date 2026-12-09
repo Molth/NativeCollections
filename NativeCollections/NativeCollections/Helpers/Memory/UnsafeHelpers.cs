@@ -14,9 +14,9 @@ namespace NativeCollections
         ///     Reinterprets the given value of type <typeparamref name="TFrom" />
         ///     as a value of type <typeparamref name="TTo" />.
         /// </summary>
+        /// <param name="source">The value to reinterpret.</param>
         /// <typeparam name="TFrom">The type of the input value.</typeparam>
         /// <typeparam name="TTo">The type to reinterpret to.</typeparam>
-        /// <param name="source">The value to reinterpret.</param>
         /// <returns>
         ///     The value of type <typeparamref name="TTo" /> reinterpreted from <paramref name="source" />.
         /// </returns>
@@ -38,21 +38,21 @@ namespace NativeCollections
         /// <summary>
         ///     Determines the misalignment of the address with respect to the specified <paramref name="alignment" />.
         /// </summary>
-        /// <typeparam name="T">The type of the value whose address is examined.</typeparam>
         /// <param name="address">The value whose address to examine.</param>
         /// <param name="alignment">The alignment boundary in bytes.</param>
+        /// <typeparam name="T">The type of the value whose address is examined.</typeparam>
         /// <returns>The misalignment of the address of <paramref name="address" />, in bytes.</returns>
         /// <remarks>
         ///     <paramref name="alignment" /> is not validated; callers must pass a non-zero power of two value.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static nuint OpportunisticMisalignment<T>(ref T address, nuint alignment) where T : unmanaged => Usize.FromIsizeUnchecked(NativeMemoryAllocator.AddressOf(ref address)) & alignment.WrappingSub(Usize.FromI32Unchecked(1));
+        public static nuint OpportunisticMisalignment<T>(ref T address, nuint alignment) where T : unmanaged => UnsafeUtilities.AddressOf(ref address) & alignment.WrappingSub(Usize.FromI32Unchecked(1));
 
         /// <summary>
         ///     Returns a pointer to the specified by-ref parameter.
         /// </summary>
-        /// <typeparam name="T">The type of the value to get a pointer to.</typeparam>
         /// <param name="value">The value whose address to return.</param>
+        /// <typeparam name="T">The type of the value to get a pointer to.</typeparam>
         /// <returns>A pointer to <paramref name="value" />.</returns>
         /// <remarks>
         ///     The returned pointer is not tracked by the garbage collector, so it is valid only while
@@ -64,8 +64,8 @@ namespace NativeCollections
         /// <summary>
         ///     Reads a value of type <typeparamref name="T" /> from the given location.
         /// </summary>
-        /// <typeparam name="T">The type of the value to read.</typeparam>
         /// <param name="source">The location from which to read the value.</param>
+        /// <typeparam name="T">The type of the value to read.</typeparam>
         /// <returns>The value read from <paramref name="source" />.</returns>
         /// <remarks>
         ///     <paramref name="source" /> is not validated; it must refer to an initialized location
@@ -77,9 +77,9 @@ namespace NativeCollections
         /// <summary>
         ///     Writes a value of type <typeparamref name="T" /> to the given location.
         /// </summary>
-        /// <typeparam name="T">The type of the value to write.</typeparam>
         /// <param name="destination">The location to which to write the value.</param>
         /// <param name="value">The value to write.</param>
+        /// <typeparam name="T">The type of the value to write.</typeparam>
         /// <remarks>
         ///     <paramref name="destination" /> is not validated; it must refer to a writable
         ///     location of at least <see cref="Unsafe.SizeOf{T}()" /> bytes. The location does not have to be aligned.
@@ -90,9 +90,9 @@ namespace NativeCollections
         /// <summary>
         ///     Adds an element offset to the given reference.
         /// </summary>
-        /// <typeparam name="T">The type of the elements that <paramref name="source" /> refers to.</typeparam>
         /// <param name="source">The reference to add the offset to.</param>
         /// <param name="elementOffset">The offset to add, in elements of type <typeparamref name="T" />.</param>
+        /// <typeparam name="T">The type of the elements that <paramref name="source" /> refers to.</typeparam>
         /// <returns>
         ///     A pointer that reflects the addition of <paramref name="elementOffset" /> to <paramref name="source" />.
         /// </returns>
@@ -106,9 +106,9 @@ namespace NativeCollections
         /// <summary>
         ///     Adds an element offset to the given pointer.
         /// </summary>
-        /// <typeparam name="T">The type of the elements that <paramref name="source" /> points to.</typeparam>
         /// <param name="source">The pointer to add the offset to.</param>
         /// <param name="elementOffset">The offset to add, in elements of type <typeparamref name="T" />.</param>
+        /// <typeparam name="T">The type of the elements that <paramref name="source" /> points to.</typeparam>
         /// <returns>
         ///     A pointer that reflects the addition of <paramref name="elementOffset" /> to <paramref name="source" />.
         /// </returns>
@@ -122,9 +122,9 @@ namespace NativeCollections
         /// <summary>
         ///     Adds a byte offset to the given pointer.
         /// </summary>
-        /// <typeparam name="T">The type of the elements that the returned pointer points to.</typeparam>
         /// <param name="source">The pointer to add the byte offset to.</param>
         /// <param name="byteOffset">The offset to add, in bytes.</param>
+        /// <typeparam name="T">The type of the elements that the returned pointer points to.</typeparam>
         /// <returns>
         ///     A pointer of type <typeparamref name="T" /> that reflects the addition
         ///     of <paramref name="byteOffset" /> to <paramref name="source" />.
@@ -134,7 +134,7 @@ namespace NativeCollections
         ///     address is not validated against the bounds of any allocation.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static T* AddByteOffset<T>(void* source, nint byteOffset) where T : unmanaged => (T*)Unsafe.AsPointer(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(source), byteOffset));
+        public static T* AddByteOffset<T>(void* source, nint byteOffset) where T : unmanaged => AsPointer(ref Unsafe.As<byte, T>(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(source), byteOffset)));
 
         /// <summary>
         ///     Adds a byte offset to the given pointer.
@@ -154,9 +154,9 @@ namespace NativeCollections
         /// <summary>
         ///     Subtracts a byte offset from the given pointer.
         /// </summary>
-        /// <typeparam name="T">The type of the elements that the returned pointer points to.</typeparam>
         /// <param name="source">The pointer to subtract the byte offset from.</param>
         /// <param name="byteOffset">The offset to subtract, in bytes.</param>
+        /// <typeparam name="T">The type of the elements that the returned pointer points to.</typeparam>
         /// <returns>
         ///     A pointer of type <typeparamref name="T" /> that reflects the subtraction
         ///     of <paramref name="byteOffset" /> from <paramref name="source" />.
@@ -166,7 +166,7 @@ namespace NativeCollections
         ///     address is not validated against the bounds of any allocation.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static T* SubtractByteOffset<T>(void* source, nint byteOffset) where T : unmanaged => (T*)Unsafe.AsPointer(ref Unsafe.SubtractByteOffset(ref Unsafe.AsRef<byte>(source), byteOffset));
+        public static T* SubtractByteOffset<T>(void* source, nint byteOffset) where T : unmanaged => AsPointer(ref Unsafe.As<byte, T>(ref Unsafe.SubtractByteOffset(ref Unsafe.AsRef<byte>(source), byteOffset)));
 
         /// <summary>
         ///     Subtracts a byte offset from the given pointer.

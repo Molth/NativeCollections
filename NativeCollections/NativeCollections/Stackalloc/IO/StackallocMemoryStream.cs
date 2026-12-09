@@ -123,7 +123,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public readonly bool Equals(StackallocMemoryStream other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public readonly bool Equals(StackallocMemoryStream other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -258,7 +258,7 @@ namespace NativeCollections
                 return false;
 
             if (length > _length)
-                SpanHelpers.Set(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), new IntPtr(_length)), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(length.WrappingSub(_length)));
+                UnsafeUtilities.Set(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), new IntPtr(_length)), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(length.WrappingSub(_length)));
 
             _length = length;
             _position = Math.Min(_position, length);
@@ -276,7 +276,7 @@ namespace NativeCollections
         ///     Thrown when <paramref name="length" /> is negative.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public int Read(byte* buffer, int length)
+        public int Read([MustNotSelfAlias] byte* buffer, int length)
         {
             ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
             return Read(MemoryMarshal.CreateSpan(ref Unsafe.AsRef<byte>(buffer), length));
@@ -289,14 +289,14 @@ namespace NativeCollections
         /// <param name="buffer">The buffer that receives the bytes read from the stream.</param>
         /// <returns>The number of bytes read.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public int Read(Span<byte> buffer)
+        public int Read([MustNotSelfAlias] Span<byte> buffer)
         {
             var size = _length.WrappingSub(_position);
             var n = size < buffer.Length ? size : buffer.Length;
             if (n <= 0)
                 return 0;
 
-            SpanHelpers.Copy(ref MemoryMarshal.GetReference(buffer), ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), new IntPtr(_position)), Usize.FromI32Unchecked(n));
+            UnsafeUtilities.Copy(ref MemoryMarshal.GetReference(buffer), ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), new IntPtr(_position)), Usize.FromI32Unchecked(n));
             _position = _position.WrappingAdd(n);
             return n;
         }
@@ -322,7 +322,7 @@ namespace NativeCollections
         ///     Thrown when <paramref name="length" /> is negative.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool Write(byte* buffer, int length)
+        public bool Write([MustNotSelfAlias] byte* buffer, int length)
         {
             ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
             return Write(MemoryMarshal.CreateReadOnlySpan(ref Unsafe.AsRef<byte>(buffer), length));
@@ -342,7 +342,7 @@ namespace NativeCollections
         ///     that is when the write would advance the position beyond <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool Write(ReadOnlySpan<byte> buffer)
+        public bool Write([MustNotSelfAlias] ReadOnlySpan<byte> buffer)
         {
             var i = _position.WrappingAdd(buffer.Length);
             ThrowHelpers.ThrowIfStreamTooLong(i);
@@ -353,12 +353,12 @@ namespace NativeCollections
 
                 var mustZero = _position > _length;
                 if (mustZero)
-                    SpanHelpers.Set(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), new IntPtr(_length)), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(i.WrappingSub(_length)));
+                    UnsafeUtilities.Set(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), new IntPtr(_length)), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(i.WrappingSub(_length)));
 
                 _length = i;
             }
 
-            SpanHelpers.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), new IntPtr(_position)), ref MemoryMarshal.GetReference(buffer), Usize.FromI32Unchecked(buffer.Length));
+            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), new IntPtr(_position)), ref MemoryMarshal.GetReference(buffer), Usize.FromI32Unchecked(buffer.Length));
             _position = i;
             return true;
         }
@@ -382,7 +382,7 @@ namespace NativeCollections
 
                 var mustZero = _position > _length;
                 if (mustZero)
-                    SpanHelpers.Set(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), new IntPtr(_length)), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(_position.WrappingSub(_length)));
+                    UnsafeUtilities.Set(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), new IntPtr(_length)), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(_position.WrappingSub(_length)));
 
                 _length = newLength;
             }

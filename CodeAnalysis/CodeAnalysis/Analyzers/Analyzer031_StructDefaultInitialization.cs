@@ -162,7 +162,7 @@ namespace Roslyn
         /// </returns>
         /// <remarks>
         ///     The equality of the type and the converted type excludes a body that converts the struct to
-        ///     another type, such as <c>object</c>, where <c>default</c> would describe a different value.
+        ///     another type, such as <see cref="object" />, where <c>default</c> would describe a different value.
         /// </remarks>
         private static bool IsDefaultLiteralTarget(SemanticModel semanticModel, ExpressionSyntax expression)
         {

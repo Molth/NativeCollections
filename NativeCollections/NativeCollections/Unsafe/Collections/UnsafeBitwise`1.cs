@@ -39,7 +39,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public readonly bool Equals(UnsafeBitwise<T> other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public readonly bool Equals(UnsafeBitwise<T> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Compares the current instance with another object of the same type and
@@ -70,7 +70,7 @@ namespace NativeCollections
         ///         </item>
         ///     </list>
         /// </returns>
-        public readonly int CompareTo(UnsafeBitwise<T> other) => SpanHelpers.Compare(ref Unsafe.AsRef(in this), ref other);
+        public readonly int CompareTo(UnsafeBitwise<T> other) => NativeBitwise.Compare(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -81,7 +81,7 @@ namespace NativeCollections
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public readonly bool Equals(T other) => SpanHelpers.Equals(ref Unsafe.AsRef(in Value), ref other);
+        public readonly bool Equals(T other) => NativeBitwise.Equals(ref Unsafe.AsRef(in Value), ref other);
 
         /// <summary>
         ///     Compares the current instance with another object of the same type and
@@ -112,7 +112,7 @@ namespace NativeCollections
         ///         </item>
         ///     </list>
         /// </returns>
-        public readonly int CompareTo(T other) => SpanHelpers.Compare(ref Unsafe.AsRef(in Value), ref other);
+        public readonly int CompareTo(T other) => NativeBitwise.Compare(ref Unsafe.AsRef(in Value), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.

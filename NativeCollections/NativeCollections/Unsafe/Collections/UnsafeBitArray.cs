@@ -222,7 +222,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public readonly bool Equals(UnsafeBitArray other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public readonly bool Equals(UnsafeBitArray other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -304,9 +304,9 @@ namespace NativeCollections
                 var oldLength = _buffer.Length;
                 var buffer = NativeArray<int>.Create(newLength);
                 var copyLength = Math.Min(oldLength, newLength);
-                SpanHelpers.Copy(ref Unsafe.AsRef<byte>(buffer.Buffer), ref Unsafe.AsRef<byte>(_buffer.Buffer), Usize.FromI32Unchecked(copyLength).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<int>())));
+                UnsafeUtilities.Copy(ref Unsafe.AsRef<byte>(buffer.Buffer), ref Unsafe.AsRef<byte>(_buffer.Buffer), Usize.FromI32Unchecked(copyLength).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<int>())));
                 if (newLength > oldLength)
-                    SpanHelpers.Set(ref Unsafe.As<int, byte>(ref Unsafe.Add(ref Unsafe.AsRef<int>(buffer.Buffer), Isize.FromI32Unchecked(oldLength))), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(newLength.WrappingSub(oldLength)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<int>())));
+                    UnsafeUtilities.Set(ref Unsafe.As<int, byte>(ref Unsafe.Add(ref Unsafe.AsRef<int>(buffer.Buffer), Isize.FromI32Unchecked(oldLength))), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(newLength.WrappingSub(oldLength)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<int>())));
 
                 _buffer.Dispose();
                 _buffer = buffer;
@@ -527,7 +527,7 @@ namespace NativeCollections
                     var mask = uint.MaxValue >> 32.WrappingSub(extraBits);
                     _buffer[length.WrappingSub(1)] &= I32.FromU32Unchecked(mask);
 
-                    SpanHelpers.Copy(ref Unsafe.AsRef<byte>(_buffer.Buffer), ref Unsafe.As<int, byte>(ref Unsafe.Add(ref Unsafe.AsRef<int>(_buffer.Buffer), Isize.FromI32Unchecked(fromIndex))), Usize.FromI32Unchecked(length.WrappingSub(fromIndex)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<int>())));
+                    UnsafeUtilities.Move(ref Unsafe.AsRef<byte>(_buffer.Buffer), ref Unsafe.As<int, byte>(ref Unsafe.Add(ref Unsafe.AsRef<int>(_buffer.Buffer), Isize.FromI32Unchecked(fromIndex))), Usize.FromI32Unchecked(length.WrappingSub(fromIndex)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<int>())));
                     toIndex = length.WrappingSub(fromIndex);
                 }
                 else
@@ -573,7 +573,7 @@ namespace NativeCollections
                 lengthToClear = Div32Rem(count, out var shiftCount);
                 if (shiftCount == 0)
                 {
-                    SpanHelpers.Copy(ref Unsafe.As<int, byte>(ref Unsafe.Add(ref Unsafe.AsRef<int>(_buffer.Buffer), Isize.FromI32Unchecked(lengthToClear))), ref Unsafe.AsRef<byte>(_buffer.Buffer), Usize.FromI32Unchecked(lastIndex.WrappingAdd(1).WrappingSub(lengthToClear)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<int>())));
+                    UnsafeUtilities.Move(ref Unsafe.As<int, byte>(ref Unsafe.Add(ref Unsafe.AsRef<int>(_buffer.Buffer), Isize.FromI32Unchecked(lengthToClear))), ref Unsafe.AsRef<byte>(_buffer.Buffer), Usize.FromI32Unchecked(lastIndex.WrappingAdd(1).WrappingSub(lengthToClear)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<int>())));
                 }
                 else
                 {

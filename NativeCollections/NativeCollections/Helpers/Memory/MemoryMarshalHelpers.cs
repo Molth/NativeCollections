@@ -15,26 +15,34 @@ namespace NativeCollections
         /// <summary>
         ///     Casts to a Span of byte.
         /// </summary>
-        /// <typeparam name="T">The type of the value to reinterpret as bytes.</typeparam>
         /// <param name="value">The value to reinterpret as bytes.</param>
+        /// <typeparam name="T">The type of the value to reinterpret as bytes.</typeparam>
         /// <returns>A span over the bytes that represent <paramref name="value" />.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Span<byte> AsBytes<T>(ref T value) => MemoryMarshal.CreateSpan(ref Unsafe.As<T, byte>(ref value), Unsafe.SizeOf<T>());
+        public static Span<byte> AsBytes<T>(ref T value) where T : unmanaged
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
+            => MemoryMarshal.CreateSpan(ref Unsafe.As<T, byte>(ref value), Unsafe.SizeOf<T>());
 
         /// <summary>
         ///     Casts to a ReadOnlySpan of byte.
         /// </summary>
-        /// <typeparam name="T">The type of the value to reinterpret as bytes.</typeparam>
         /// <param name="value">The value to reinterpret as bytes.</param>
+        /// <typeparam name="T">The type of the value to reinterpret as bytes.</typeparam>
         /// <returns>A read-only span over the bytes that represent <paramref name="value" />.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static ReadOnlySpan<byte> AsReadOnlyBytes<T>(ref T value) where T : unmanaged => MemoryMarshal.CreateReadOnlySpan(ref Unsafe.As<T, byte>(ref value), Unsafe.SizeOf<T>());
+        public static ReadOnlySpan<byte> AsReadOnlyBytes<T>(ref T value) where T : unmanaged
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
+            => MemoryMarshal.CreateReadOnlySpan(ref Unsafe.As<T, byte>(ref value), Unsafe.SizeOf<T>());
 
         /// <summary>
         ///     Converts a <see cref="ReadOnlySpan{T}" /> to a mutable <see cref="Span{T}" />.
         /// </summary>
-        /// <typeparam name="T">The type of elements in the span.</typeparam>
         /// <param name="value">The read-only span to convert.</param>
+        /// <typeparam name="T">The type of elements in the span.</typeparam>
         /// <returns>A mutable span that references the same memory location as <paramref name="value" />.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Span<T> AsSpan<T>(ReadOnlySpan<T> value) => MemoryMarshal.CreateSpan(ref MemoryMarshal.GetReference(value), value.Length);
@@ -44,8 +52,8 @@ namespace NativeCollections
         ///     array is empty, returns a reference to where the 0th element would have been
         ///     stored. Such a reference may be used for pinning but must never be dereferenced.
         /// </summary>
-        /// <typeparam name="T">The type of the elements in the array.</typeparam>
         /// <param name="array">The array whose first element is referenced.</param>
+        /// <typeparam name="T">The type of the elements in the array.</typeparam>
         /// <returns>A reference to the 0th element of <paramref name="array" />.</returns>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="array" /> is <see langword="null" /> on .NET versions

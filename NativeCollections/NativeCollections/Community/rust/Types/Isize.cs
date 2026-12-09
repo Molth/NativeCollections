@@ -51,14 +51,6 @@ namespace NativeCollections
         public static nint FromUsizeUnchecked(nuint value) => unchecked((nint)value);
 
         /// <summary>
-        ///     Converts a pointer to a native-sized signed integer using an unchecked conversion.
-        /// </summary>
-        /// <param name="value">The pointer to convert.</param>
-        /// <returns>The converted address.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static unsafe nint FromPtrUnchecked(void* value) => unchecked((nint)value);
-
-        /// <summary>
         ///     Converts a native-sized unsigned integer to a native-sized signed integer.
         /// </summary>
         /// <param name="value">The value to convert.</param>

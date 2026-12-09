@@ -10,10 +10,6 @@ namespace NativeCollections
     /// <summary>
     ///     Provides support for spin-based waiting.
     /// </summary>
-    /// <remarks>
-    ///     This type is not thread-safe: the spin count is stored in an instance field,
-    ///     so each thread must use its own instance.
-    /// </remarks>
     [StructLayout(LayoutKind.Sequential)]
     [UnsafeCollection(FromType.Standard)]
     [BindingType(typeof(SpinWait))]
@@ -94,7 +90,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public readonly bool Equals(UnsafeSpinWait other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public readonly bool Equals(UnsafeSpinWait other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.

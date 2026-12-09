@@ -160,10 +160,10 @@ namespace NativeCollections
             ThrowHelpers.ThrowIfNegative(maxFreeSlabs, ExceptionArgument.maxFreeSlabs);
             ThrowHelpers.ThrowIfNegative(alignment, ExceptionArgument.alignment);
             ThrowHelpers.ThrowIfAlignmentNotBePow2(Usize.FromI32Unchecked(alignment), ExceptionArgument.alignment);
-            alignment = Math.Max(alignment, I32.FromUsizeUnchecked(NativeMemoryAllocator.AlignOf<MemorySlab>()));
-            var alignedSlabSize = I32.FromUsizeUnchecked(NativeMemoryAllocator.AlignUp(Usize.FromI32Unchecked(Unsafe.SizeOf<MemorySlab>()), Usize.FromI32Unchecked(alignment)));
-            var alignedNodeSize = I32.FromUsizeUnchecked(NativeMemoryAllocator.AlignUp(Usize.FromI32Unchecked(Unsafe.SizeOf<nint>()), Usize.FromI32Unchecked(alignment)));
-            var alignedLength = I32.FromUsizeUnchecked(NativeMemoryAllocator.AlignUp(Usize.FromI32Unchecked(length), Usize.FromI32Unchecked(alignment)));
+            alignment = Math.Max(alignment, I32.FromUsizeUnchecked(UnsafeUtilities.AlignOf<MemorySlab>()));
+            var alignedSlabSize = I32.FromUsizeUnchecked(UnsafeUtilities.AlignUp(Usize.FromI32Unchecked(Unsafe.SizeOf<MemorySlab>()), Usize.FromI32Unchecked(alignment)));
+            var alignedNodeSize = I32.FromUsizeUnchecked(UnsafeUtilities.AlignUp(Usize.FromI32Unchecked(Unsafe.SizeOf<nint>()), Usize.FromI32Unchecked(alignment)));
+            var alignedLength = I32.FromUsizeUnchecked(UnsafeUtilities.AlignUp(Usize.FromI32Unchecked(length), Usize.FromI32Unchecked(alignment)));
             var fullNodeSize = alignedNodeSize + alignedLength;
             var slab = CreateSlab(alignedSlabSize, fullNodeSize, alignment);
             slab->Next = slab;
@@ -179,7 +179,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public readonly bool Equals(UnsafeU32MemoryPool other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public readonly bool Equals(UnsafeU32MemoryPool other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.

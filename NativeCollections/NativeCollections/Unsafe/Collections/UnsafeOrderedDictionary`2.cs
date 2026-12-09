@@ -1,7 +1,5 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -16,7 +14,7 @@ namespace NativeCollections
     /// <typeparam name="TValue">The type of the values in the dictionary.</typeparam>
     [StructLayout(LayoutKind.Sequential)]
     [UnsafeCollection(FromType.Standard)]
-    public unsafe struct UnsafeOrderedDictionary<TKey, TValue> : IIsCreated, IDisposable, IEquatable<UnsafeOrderedDictionary<TKey, TValue>>, IReadOnlyCollection<KeyValuePair<TKey, TValue>> where TKey : unmanaged, IEquatable<TKey> where TValue : unmanaged
+    public unsafe struct UnsafeOrderedDictionary<TKey, TValue> : IIsCreated, IDisposable, IEquatable<UnsafeOrderedDictionary<TKey, TValue>>, ICountableIterable<KeyValuePair<TKey, TValue>> where TKey : unmanaged, IEquatable<TKey> where TValue : unmanaged
     {
         /// <summary>
         ///     Array of bucket.
@@ -121,7 +119,7 @@ namespace NativeCollections
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
         /// <remarks>
-        ///     The requested capacity is clamped to a minimum of 2; read <c>Capacity</c> for the effective value.
+        ///     The requested capacity is clamped to a minimum of 2; read <see cref="Capacity" /> for the effective value.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeOrderedDictionary<TKey, TValue> Create(int capacity)
@@ -141,7 +139,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public readonly bool Equals(UnsafeOrderedDictionary<TKey, TValue> other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public readonly bool Equals(UnsafeOrderedDictionary<TKey, TValue> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -201,8 +199,8 @@ namespace NativeCollections
             var count = _count;
             if (count > 0)
             {
-                SpanHelpers.Set(ref Unsafe.AsRef<byte>(_buckets), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(_bucketsLength).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<int>())));
-                SpanHelpers.Set(ref Unsafe.AsRef<byte>(_entries), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<Entry>())));
+                UnsafeUtilities.Set(ref Unsafe.AsRef<byte>(_buckets), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(_bucketsLength).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<int>())));
+                UnsafeUtilities.Set(ref Unsafe.AsRef<byte>(_entries), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<Entry>())));
                 _count = 0;
                 _version = _version.WrappingAdd(1);
             }
@@ -1112,8 +1110,8 @@ namespace NativeCollections
         private void Initialize(int capacity)
         {
             var size = HashHelpers.GetPrime(capacity);
-            var alignment = MathHelpers.Max(NativeMemoryAllocator.AlignOf<int>(), NativeMemoryAllocator.AlignOf<Entry>());
-            var bucketsByteCount = NativeMemoryAllocator.AlignUp(Usize.FromI32Unchecked(size) * Usize.FromI32Unchecked(Unsafe.SizeOf<int>()), alignment);
+            var alignment = MathHelpers.Max(UnsafeUtilities.AlignOf<int>(), UnsafeUtilities.AlignOf<Entry>());
+            var bucketsByteCount = UnsafeUtilities.AlignUp(Usize.FromI32Unchecked(size) * Usize.FromI32Unchecked(Unsafe.SizeOf<int>()), alignment);
             _buckets = (int*)NativeMemoryAllocator.AlignedAllocZeroed(bucketsByteCount + Usize.FromI32Unchecked(size) * Usize.FromI32Unchecked(Unsafe.SizeOf<Entry>()), alignment);
             _entries = UnsafeHelpers.AddByteOffset<Entry>(_buckets, Isize.FromUsizeUnchecked(bucketsByteCount));
             _bucketsLength = size;
@@ -1128,12 +1126,12 @@ namespace NativeCollections
         private void Resize(int newSize)
         {
             var oldBuckets = _buckets;
-            var alignment = MathHelpers.Max(NativeMemoryAllocator.AlignOf<int>(), NativeMemoryAllocator.AlignOf<Entry>());
-            var bucketsByteCount = NativeMemoryAllocator.AlignUp(Usize.FromI32Unchecked(newSize) * Usize.FromI32Unchecked(Unsafe.SizeOf<int>()), alignment);
+            var alignment = MathHelpers.Max(UnsafeUtilities.AlignOf<int>(), UnsafeUtilities.AlignOf<Entry>());
+            var bucketsByteCount = UnsafeUtilities.AlignUp(Usize.FromI32Unchecked(newSize) * Usize.FromI32Unchecked(Unsafe.SizeOf<int>()), alignment);
             var buckets = (int*)NativeMemoryAllocator.AlignedAllocZeroed(bucketsByteCount + Usize.FromI32Unchecked(newSize) * Usize.FromI32Unchecked(Unsafe.SizeOf<Entry>()), alignment);
             var entries = UnsafeHelpers.AddByteOffset<Entry>(buckets, Isize.FromUsizeUnchecked(bucketsByteCount));
             var count = _count;
-            SpanHelpers.Copy(ref Unsafe.AsRef<byte>(entries), ref Unsafe.AsRef<byte>(_entries), Usize.FromI32Unchecked(count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<Entry>())));
+            UnsafeUtilities.Copy(ref Unsafe.AsRef<byte>(entries), ref Unsafe.AsRef<byte>(_entries), Usize.FromI32Unchecked(count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<Entry>())));
             _buckets = buckets;
             _bucketsLength = newSize;
             _fastModImpl = HashHelpers.FastModImpl.Create(U32.FromI32Unchecked(newSize));
@@ -1322,7 +1320,7 @@ namespace NativeCollections
         /// <param name="count">The maximum number of elements to copy. Must be non-negative.</param>
         /// <returns>The actual number of elements copied from this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="count" /> is negative.</exception>
-        public readonly int CopyTo(Span<KeyValuePair<TKey, TValue>> buffer, int count)
+        public readonly int CopyTo([MustNotSelfAlias] Span<KeyValuePair<TKey, TValue>> buffer, int count)
         {
             ThrowHelpers.ThrowIfNegative(count, ExceptionArgument.count);
             ref var reference = ref MemoryMarshal.GetReference(buffer);
@@ -1343,7 +1341,7 @@ namespace NativeCollections
         /// <returns>The actual number of elements copied from this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="count" /> is negative.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public readonly int CopyTo(Span<byte> buffer, int count) => CopyTo(MemoryMarshal.Cast<byte, KeyValuePair<TKey, TValue>>(buffer), count);
+        public readonly int CopyTo([MustNotSelfAlias] Span<byte> buffer, int count) => CopyTo(MemoryMarshal.Cast<byte, KeyValuePair<TKey, TValue>>(buffer), count);
 
         /// <summary>
         ///     Copies all elements from this into a destination span. The span must
@@ -1353,7 +1351,7 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
         /// </exception>
-        public readonly void CopyTo(Span<KeyValuePair<TKey, TValue>> buffer)
+        public readonly void CopyTo([MustNotSelfAlias] Span<KeyValuePair<TKey, TValue>> buffer)
         {
             ThrowHelpers.ThrowIfLessThan(buffer.Length, Count, ExceptionArgument.buffer);
             ref var reference = ref MemoryMarshal.GetReference(buffer);
@@ -1371,7 +1369,7 @@ namespace NativeCollections
         ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public readonly void CopyTo(Span<byte> buffer) => CopyTo(MemoryMarshal.Cast<byte, KeyValuePair<TKey, TValue>>(buffer));
+        public readonly void CopyTo([MustNotSelfAlias] Span<byte> buffer) => CopyTo(MemoryMarshal.Cast<byte, KeyValuePair<TKey, TValue>>(buffer));
 
         /// <summary>
         ///     Returns an enumerator that iterates through the collection.
@@ -1379,30 +1377,6 @@ namespace NativeCollections
         /// <returns>An enumerator that iterates through the collection.</returns>
         [MustBePinned(SR.parameter_this)]
         public Enumerator GetEnumerator() => Enumerator.From(UnsafeHelpers.AsPointer(ref this));
-
-        /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        readonly IEnumerator<KeyValuePair<TKey, TValue>> IEnumerable<KeyValuePair<TKey, TValue>>.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
-
-        /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        readonly IEnumerator IEnumerable.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
 
         /// <summary>
         ///     Supports a simple iteration over a generic collection.
@@ -1503,7 +1477,7 @@ namespace NativeCollections
         ///     Represents the collection of keys.
         /// </summary>
         [StructLayout(LayoutKind.Sequential)]
-        public readonly struct KeyCollection : IIsCreated, IReadOnlyCollection<TKey>
+        public readonly struct KeyCollection : IIsCreated, ICountableIterable<TKey>
         {
             /// <summary>
             ///     Gets the handle to the underlying object.
@@ -1545,7 +1519,7 @@ namespace NativeCollections
             /// <exception cref="ArgumentOutOfRangeException">
             ///     Thrown when <paramref name="count" /> is negative.
             /// </exception>
-            public int CopyTo(Span<TKey> buffer, int count)
+            public int CopyTo([MustNotSelfAlias] Span<TKey> buffer, int count)
             {
                 ThrowHelpers.ThrowIfNegative(count, ExceptionArgument.count);
                 ref var reference = ref MemoryMarshal.GetReference(buffer);
@@ -1568,7 +1542,7 @@ namespace NativeCollections
             ///     Thrown when <paramref name="count" /> is negative.
             /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            public int CopyTo(Span<byte> buffer, int count) => CopyTo(MemoryMarshal.Cast<byte, TKey>(buffer), count);
+            public int CopyTo([MustNotSelfAlias] Span<byte> buffer, int count) => CopyTo(MemoryMarshal.Cast<byte, TKey>(buffer), count);
 
             /// <summary>
             ///     Copies all elements from this into a destination span. The span must
@@ -1579,7 +1553,7 @@ namespace NativeCollections
             ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
             /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            public void CopyTo(Span<TKey> buffer)
+            public void CopyTo([MustNotSelfAlias] Span<TKey> buffer)
             {
                 ThrowHelpers.ThrowIfLessThan(buffer.Length, Count, ExceptionArgument.buffer);
                 ref var reference = ref MemoryMarshal.GetReference(buffer);
@@ -1597,37 +1571,13 @@ namespace NativeCollections
             ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
             /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            public void CopyTo(Span<byte> buffer) => CopyTo(MemoryMarshal.Cast<byte, TKey>(buffer));
+            public void CopyTo([MustNotSelfAlias] Span<byte> buffer) => CopyTo(MemoryMarshal.Cast<byte, TKey>(buffer));
 
             /// <summary>
             ///     Returns an enumerator that iterates through the collection.
             /// </summary>
             /// <returns>An enumerator that iterates through the collection.</returns>
             public Enumerator GetEnumerator() => Enumerator.From(_handle);
-
-            /// <summary>
-            ///     Returns an enumerator that iterates through the collection.
-            /// </summary>
-            /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-            [Obsolete(SR.parameter_obsolete)]
-            [EditorBrowsable(EditorBrowsableState.Never)]
-            IEnumerator<TKey> IEnumerable<TKey>.GetEnumerator()
-            {
-                ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-                return default;
-            }
-
-            /// <summary>
-            ///     Returns an enumerator that iterates through the collection.
-            /// </summary>
-            /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-            [Obsolete(SR.parameter_obsolete)]
-            [EditorBrowsable(EditorBrowsableState.Never)]
-            IEnumerator IEnumerable.GetEnumerator()
-            {
-                ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-                return default;
-            }
 
             /// <summary>
             ///     Supports a simple iteration over a generic collection.
@@ -1730,7 +1680,7 @@ namespace NativeCollections
         ///     Represents the collection of values.
         /// </summary>
         [StructLayout(LayoutKind.Sequential)]
-        public readonly struct ValueCollection : IIsCreated, IReadOnlyCollection<TValue>
+        public readonly struct ValueCollection : IIsCreated, ICountableIterable<TValue>
         {
             /// <summary>
             ///     Gets the handle to the underlying object.
@@ -1772,7 +1722,7 @@ namespace NativeCollections
             /// <exception cref="ArgumentOutOfRangeException">
             ///     Thrown when <paramref name="count" /> is negative.
             /// </exception>
-            public int CopyTo(Span<TValue> buffer, int count)
+            public int CopyTo([MustNotSelfAlias] Span<TValue> buffer, int count)
             {
                 ThrowHelpers.ThrowIfNegative(count, ExceptionArgument.count);
                 ref var reference = ref MemoryMarshal.GetReference(buffer);
@@ -1795,7 +1745,7 @@ namespace NativeCollections
             ///     Thrown when <paramref name="count" /> is negative.
             /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            public int CopyTo(Span<byte> buffer, int count) => CopyTo(MemoryMarshal.Cast<byte, TValue>(buffer), count);
+            public int CopyTo([MustNotSelfAlias] Span<byte> buffer, int count) => CopyTo(MemoryMarshal.Cast<byte, TValue>(buffer), count);
 
             /// <summary>
             ///     Copies all elements from this into a destination span. The span must
@@ -1806,7 +1756,7 @@ namespace NativeCollections
             ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
             /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            public void CopyTo(Span<TValue> buffer)
+            public void CopyTo([MustNotSelfAlias] Span<TValue> buffer)
             {
                 ThrowHelpers.ThrowIfLessThan(buffer.Length, Count, ExceptionArgument.buffer);
                 ref var reference = ref MemoryMarshal.GetReference(buffer);
@@ -1824,37 +1774,13 @@ namespace NativeCollections
             ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
             /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            public void CopyTo(Span<byte> buffer) => CopyTo(MemoryMarshal.Cast<byte, TValue>(buffer));
+            public void CopyTo([MustNotSelfAlias] Span<byte> buffer) => CopyTo(MemoryMarshal.Cast<byte, TValue>(buffer));
 
             /// <summary>
             ///     Returns an enumerator that iterates through the collection.
             /// </summary>
             /// <returns>An enumerator that iterates through the collection.</returns>
             public Enumerator GetEnumerator() => Enumerator.From(_handle);
-
-            /// <summary>
-            ///     Returns an enumerator that iterates through the collection.
-            /// </summary>
-            /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-            [Obsolete(SR.parameter_obsolete)]
-            [EditorBrowsable(EditorBrowsableState.Never)]
-            IEnumerator<TValue> IEnumerable<TValue>.GetEnumerator()
-            {
-                ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-                return default;
-            }
-
-            /// <summary>
-            ///     Returns an enumerator that iterates through the collection.
-            /// </summary>
-            /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-            [Obsolete(SR.parameter_obsolete)]
-            [EditorBrowsable(EditorBrowsableState.Never)]
-            IEnumerator IEnumerable.GetEnumerator()
-            {
-                ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-                return default;
-            }
 
             /// <summary>
             ///     Supports a simple iteration over a generic collection.

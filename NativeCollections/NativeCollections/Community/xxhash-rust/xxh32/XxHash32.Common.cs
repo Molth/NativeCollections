@@ -49,7 +49,7 @@ namespace NativeCollections
         /// <param name="input">The input value for the round.</param>
         /// <returns>The updated accumulator.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static uint Round(uint acc, uint input) => acc.WrappingAdd(input.WrappingMul(PRIME_2)).RotateLeft(13).WrappingMul(PRIME_1);
+        private static uint Round(uint acc, uint input) => BitOperationsHelpers.RotateLeft(acc.WrappingAdd(input.WrappingMul(PRIME_2)), 13).WrappingMul(PRIME_1);
 
         /// <summary>
         ///     Applies the final avalanche mixing steps to an xxHash32 accumulator.

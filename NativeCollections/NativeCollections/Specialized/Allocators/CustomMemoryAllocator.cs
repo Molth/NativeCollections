@@ -88,7 +88,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public bool Equals(CustomMemoryAllocator other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public bool Equals(CustomMemoryAllocator other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -137,8 +137,8 @@ namespace NativeCollections
         /// <summary>
         ///     Allocates an aligned block of memory of the specified size and alignment, in bytes.
         /// </summary>
-        /// <typeparam name="T">The unmanaged element type of the block to allocate.</typeparam>
         /// <param name="elementCount">The count, in elements, of the block to allocate.</param>
+        /// <typeparam name="T">The unmanaged element type of the block to allocate.</typeparam>
         /// <returns>A pointer to the allocated aligned block of memory.</returns>
         /// <exception cref="OverflowException">
         ///     Thrown when the byte count required for <paramref name="elementCount" /> elements
@@ -148,14 +148,14 @@ namespace NativeCollections
         public T* AlignedAlloc<T>(nuint elementCount) where T : unmanaged
         {
             var byteCount = elementCount * Usize.FromI32Unchecked(Unsafe.SizeOf<T>());
-            return (T*)AlignedAlloc(byteCount, NativeMemoryAllocator.AlignOf<T>());
+            return (T*)AlignedAlloc(byteCount, UnsafeUtilities.AlignOf<T>());
         }
 
         /// <summary>
         ///     Allocates and zeroes an aligned block of memory of the specified size and alignment, in bytes.
         /// </summary>
-        /// <typeparam name="T">The unmanaged element type of the block to allocate.</typeparam>
         /// <param name="elementCount">The count, in elements, of the block to allocate.</param>
+        /// <typeparam name="T">The unmanaged element type of the block to allocate.</typeparam>
         /// <returns>A pointer to the allocated and zeroed aligned block of memory.</returns>
         /// <exception cref="OverflowException">
         ///     Thrown when the byte count required for <paramref name="elementCount" /> elements
@@ -165,7 +165,7 @@ namespace NativeCollections
         public T* AlignedAllocZeroed<T>(nuint elementCount) where T : unmanaged
         {
             var byteCount = elementCount * Usize.FromI32Unchecked(Unsafe.SizeOf<T>());
-            return (T*)AlignedAllocZeroed(byteCount, NativeMemoryAllocator.AlignOf<T>());
+            return (T*)AlignedAllocZeroed(byteCount, UnsafeUtilities.AlignOf<T>());
         }
 
         /// <summary>

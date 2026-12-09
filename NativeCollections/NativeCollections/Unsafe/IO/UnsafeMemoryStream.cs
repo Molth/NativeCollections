@@ -141,7 +141,7 @@ namespace NativeCollections
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
         /// <remarks>
-        ///     The requested capacity is clamped to a minimum of 2; read <c>Capacity</c> for the effective value.
+        ///     The requested capacity is clamped to a minimum of 2; read <see cref="Capacity" /> for the effective value.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeMemoryStream Create(int capacity)
@@ -160,7 +160,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public readonly bool Equals(UnsafeMemoryStream other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public readonly bool Equals(UnsafeMemoryStream other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -309,7 +309,7 @@ namespace NativeCollections
             ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
             EnsureCapacity(length);
             if (length > _length)
-                SpanHelpers.Set(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), new IntPtr(_length)), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(length.WrappingSub(_length)));
+                UnsafeUtilities.Set(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), new IntPtr(_length)), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(length.WrappingSub(_length)));
 
             _length = length;
             _position = Math.Min(_position, length);
@@ -326,7 +326,7 @@ namespace NativeCollections
         ///     Thrown when <paramref name="length" /> is negative.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public int Read(byte* buffer, int length)
+        public int Read([MustNotSelfAlias] byte* buffer, int length)
         {
             ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
             return Read(MemoryMarshal.CreateSpan(ref Unsafe.AsRef<byte>(buffer), length));
@@ -339,14 +339,14 @@ namespace NativeCollections
         /// <param name="buffer">The buffer that receives the bytes read from the stream.</param>
         /// <returns>The number of bytes read.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public int Read(Span<byte> buffer)
+        public int Read([MustNotSelfAlias] Span<byte> buffer)
         {
             var size = _length.WrappingSub(_position);
             var n = size < buffer.Length ? size : buffer.Length;
             if (n <= 0)
                 return 0;
 
-            SpanHelpers.Copy(ref MemoryMarshal.GetReference(buffer), ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), new IntPtr(_position)), Usize.FromI32Unchecked(n));
+            UnsafeUtilities.Copy(ref MemoryMarshal.GetReference(buffer), ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), new IntPtr(_position)), Usize.FromI32Unchecked(n));
             _position = _position.WrappingAdd(n);
             return n;
         }
@@ -395,12 +395,12 @@ namespace NativeCollections
                     EnsureCapacity(i);
 
                 if (mustZero)
-                    SpanHelpers.Set(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), new IntPtr(_length)), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(i.WrappingSub(_length)));
+                    UnsafeUtilities.Set(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), new IntPtr(_length)), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(i.WrappingSub(_length)));
 
                 _length = i;
             }
 
-            SpanHelpers.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), new IntPtr(_position)), ref MemoryMarshal.GetReference(buffer), Usize.FromI32Unchecked(buffer.Length));
+            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), new IntPtr(_position)), ref MemoryMarshal.GetReference(buffer), Usize.FromI32Unchecked(buffer.Length));
             _position = i;
         }
 
@@ -425,7 +425,7 @@ namespace NativeCollections
                     EnsureCapacity(newLength);
 
                 if (mustZero)
-                    SpanHelpers.Set(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), new IntPtr(_length)), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(_position.WrappingSub(_length)));
+                    UnsafeUtilities.Set(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), new IntPtr(_length)), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(_position.WrappingSub(_length)));
 
                 _length = newLength;
             }
@@ -448,7 +448,7 @@ namespace NativeCollections
             {
                 var newBuffer = NativeMemoryAllocator.AlignedAlloc<byte>(Usize.FromI32Unchecked(capacity));
                 if (_length > 0)
-                    SpanHelpers.Copy(ref Unsafe.AsRef<byte>(newBuffer), ref Unsafe.AsRef<byte>(_buffer), Usize.FromI32Unchecked(_length));
+                    UnsafeUtilities.Copy(ref Unsafe.AsRef<byte>(newBuffer), ref Unsafe.AsRef<byte>(_buffer), Usize.FromI32Unchecked(_length));
 
                 NativeMemoryAllocator.AlignedFree(_buffer);
                 _buffer = newBuffer;

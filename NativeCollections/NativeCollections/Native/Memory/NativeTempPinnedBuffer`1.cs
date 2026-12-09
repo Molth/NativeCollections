@@ -104,7 +104,7 @@ namespace NativeCollections
             ThrowHelpers.ThrowIfNegative(alignment, ExceptionArgument.alignment);
             var nativeLength = Usize.FromI32Unchecked(length);
             var nativeAlignment = Usize.FromI32Unchecked(alignment);
-            ThrowHelpers.ThrowIfLessThan(nativeAlignment, NativeMemoryAllocator.AlignOf<T>(), ExceptionArgument.alignment);
+            ThrowHelpers.ThrowIfLessThan(nativeAlignment, UnsafeUtilities.AlignOf<T>(), ExceptionArgument.alignment);
             var byteCount = nativeLength * Usize.FromI32Unchecked(Unsafe.SizeOf<T>());
             var buffer = (T*)ManagedMemoryAllocator.AlignedAlloc(byteCount, nativeAlignment);
             return new NativeTempPinnedBuffer<T>(buffer, length);
@@ -134,7 +134,7 @@ namespace NativeCollections
             ThrowHelpers.ThrowIfNegative(alignment, ExceptionArgument.alignment);
             var nativeLength = Usize.FromI32Unchecked(length);
             var nativeAlignment = Usize.FromI32Unchecked(alignment);
-            ThrowHelpers.ThrowIfLessThan(nativeAlignment, NativeMemoryAllocator.AlignOf<T>(), ExceptionArgument.alignment);
+            ThrowHelpers.ThrowIfLessThan(nativeAlignment, UnsafeUtilities.AlignOf<T>(), ExceptionArgument.alignment);
             var byteCount = nativeLength * Usize.FromI32Unchecked(Unsafe.SizeOf<T>());
             var buffer = zeroed ? (T*)ManagedMemoryAllocator.AlignedAllocZeroed(byteCount, nativeAlignment) : (T*)ManagedMemoryAllocator.AlignedAlloc(byteCount, nativeAlignment);
             return new NativeTempPinnedBuffer<T>(buffer, length);
@@ -152,7 +152,7 @@ namespace NativeCollections
         public static NativeTempPinnedBuffer<T> Create(ReadOnlySpan<T> buffer)
         {
             var temp = Create(buffer.Length);
-            SpanHelpers.Copy(ref Unsafe.As<T, byte>(ref MemoryMarshal.GetReference(temp.AsSpan())), ref Unsafe.As<T, byte>(ref MemoryMarshal.GetReference(buffer)), Usize.FromI32Unchecked(buffer.Length).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
+            UnsafeUtilities.Copy(ref Unsafe.As<T, byte>(ref MemoryMarshal.GetReference(temp.AsSpan())), ref Unsafe.As<T, byte>(ref MemoryMarshal.GetReference(buffer)), Usize.FromI32Unchecked(buffer.Length).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
             return temp;
         }
 

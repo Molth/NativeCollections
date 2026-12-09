@@ -1,7 +1,4 @@
 ﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -16,7 +13,7 @@ namespace NativeCollections
     [StructLayout(LayoutKind.Sequential)]
     [NativeCollection(FromType.None)]
     [BindingType(typeof(UnsafeChunkedStream))]
-    public readonly unsafe struct NativeChunkedStream : IIsCreated, IDisposable, IEquatable<NativeChunkedStream>, IEnumerable<NativeArray<byte>>
+    public readonly unsafe struct NativeChunkedStream : IIsCreated, IDisposable, IEquatable<NativeChunkedStream>, IIterable<NativeArray<byte>>
     {
         /// <summary>
         ///     Gets the handle to the underlying object.
@@ -95,7 +92,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public bool Equals(NativeChunkedStream other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public bool Equals(NativeChunkedStream other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -157,7 +154,7 @@ namespace NativeCollections
         ///     Thrown when <paramref name="length" /> is negative.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public int Read(byte* buffer, int length) => _handle->Read(buffer, length);
+        public int Read([MustNotSelfAlias] byte* buffer, int length) => _handle->Read(buffer, length);
 
         /// <summary>
         ///     Writes the sequence of bytes into the current memory stream, and advances the
@@ -178,7 +175,7 @@ namespace NativeCollections
         /// <param name="buffer">The buffer that receives the bytes read from the stream.</param>
         /// <returns>The number of bytes read.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public int Read(Span<byte> buffer) => _handle->Read(buffer);
+        public int Read([MustNotSelfAlias] Span<byte> buffer) => _handle->Read(buffer);
 
         /// <summary>
         ///     Writes the sequence of bytes into the current memory stream, and advances the
@@ -265,7 +262,7 @@ namespace NativeCollections
         /// <returns>The actual number of bytes copied from this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="count" /> is negative.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public int CopyTo(Span<byte> buffer, int count) => _handle->CopyTo(buffer, count);
+        public int CopyTo([MustNotSelfAlias] Span<byte> buffer, int count) => _handle->CopyTo(buffer, count);
 
         /// <summary>
         ///     Copies all bytes from this into a destination span. The span
@@ -276,36 +273,12 @@ namespace NativeCollections
         ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the bytes of this.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void CopyTo(Span<byte> buffer) => _handle->CopyTo(buffer);
+        public void CopyTo([MustNotSelfAlias] Span<byte> buffer) => _handle->CopyTo(buffer);
 
         /// <summary>
         ///     Returns an enumerator that iterates through the collection.
         /// </summary>
         /// <returns>An enumerator that iterates through the collection.</returns>
         public UnsafeChunkedStream.Enumerator GetEnumerator() => UnsafeChunkedStream.Enumerator.From(_handle);
-
-        /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        IEnumerator<NativeArray<byte>> IEnumerable<NativeArray<byte>>.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
-
-        /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        IEnumerator IEnumerable.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
     }
 }

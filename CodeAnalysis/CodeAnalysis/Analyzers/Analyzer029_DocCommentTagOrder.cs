@@ -9,15 +9,17 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Roslyn
 {
     /// <summary>
-    ///     Requires the top-level tags of a documentation comment to end with
-    ///     <c>&lt;seealso /&gt;</c> directly above <c>&lt;remarks&gt;</c> and <c>&lt;remarks&gt;</c> last.
+    ///     Requires the top-level tags of a documentation comment to start with <c>&lt;summary&gt;</c>
+    ///     and to end with <c>&lt;seealso /&gt;</c> directly above <c>&lt;remarks&gt;</c>, with
+    ///     <c>&lt;remarks&gt;</c> last.
     /// </summary>
     /// <remarks>
     ///     The library reads a documentation comment from the required description down to the
-    ///     optional detail: <c>&lt;remarks&gt;</c> closes the comment, and <c>&lt;seealso /&gt;</c>
-    ///     links sit directly above it. A comment without <c>&lt;remarks&gt;</c> ends with
-    ///     <c>&lt;seealso /&gt;</c>. A tag placed below either of the two breaks that reading
-    ///     order, so the analyzer reports the misplaced element.
+    ///     optional detail: <c>&lt;summary&gt;</c> opens the comment, <c>&lt;remarks&gt;</c> closes it,
+    ///     and <c>&lt;seealso /&gt;</c> links sit directly above it. A comment without
+    ///     <c>&lt;remarks&gt;</c> ends with <c>&lt;seealso /&gt;</c>. A tag placed before the summary
+    ///     or below either of the two closing tags breaks that reading order, so the analyzer reports
+    ///     the misplaced element.
     /// </remarks>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     internal sealed class Analyzer029_DocCommentTagOrder : DiagnosticAnalyzer
@@ -59,9 +61,24 @@ namespace Roslyn
         private static readonly DiagnosticDescriptor Rule002 = new(DIAGNOSTIC_ID + "_2", Title002, MessageFormat002, SR.CATEGORY_SAFETY, DiagnosticSeverity.Error, true);
 
         /// <summary>
-        ///     Gets the two rules reported by this analyzer.
+        ///     The title of <c>DESIGN029_3</c>.
         /// </summary>
-        public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule001, Rule002];
+        private static readonly LocalizableString Title003 = "Summary is not the first tag";
+
+        /// <summary>
+        ///     The message of <c>DESIGN029_3</c>.
+        /// </summary>
+        private static readonly LocalizableString MessageFormat003 = "Move <summary> to the top of the documentation comment";
+
+        /// <summary>
+        ///     Flags a documentation comment whose <c>&lt;summary&gt;</c> element is not the first top-level element.
+        /// </summary>
+        private static readonly DiagnosticDescriptor Rule003 = new(DIAGNOSTIC_ID + "_3", Title003, MessageFormat003, SR.CATEGORY_SAFETY, DiagnosticSeverity.Error, true);
+
+        /// <summary>
+        ///     Gets the three rules reported by this analyzer.
+        /// </summary>
+        public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule001, Rule002, Rule003];
 
         /// <summary>
         ///     Registers the syntax tree callback.
@@ -109,20 +126,24 @@ namespace Roslyn
                 if (names.Count == 0)
                     continue;
 
+                var summaryIndex = names.IndexOf("summary");
+                if (summaryIndex > 0)
+                    context.ReportDiagnostic(Diagnostic.Create(Rule003, elements[summaryIndex].GetLocation()));
+
                 var remarksIndex = names.IndexOf("remarks");
-                if (remarksIndex >= 0 && remarksIndex != names.Count - 1)
+                if (remarksIndex >= 0 && remarksIndex != names.Count.WrappingSub(1))
                     context.ReportDiagnostic(Diagnostic.Create(Rule001, elements[remarksIndex].GetLocation()));
 
                 var seealsoIndex = names.IndexOf("seealso");
                 if (seealsoIndex < 0)
                     continue;
 
-                for (var index = seealsoIndex + 1; index < names.Count; index++)
+                for (var index = seealsoIndex.WrappingAdd(1); index < names.Count; index = index.WrappingAdd(1))
                 {
                     if (names[index] == "seealso")
                         continue;
 
-                    if (index == names.Count - 1 && names[index] == "remarks")
+                    if (index == names.Count.WrappingSub(1) && names[index] == "remarks")
                         break;
 
                     context.ReportDiagnostic(Diagnostic.Create(Rule002, elements[seealsoIndex].GetLocation()));

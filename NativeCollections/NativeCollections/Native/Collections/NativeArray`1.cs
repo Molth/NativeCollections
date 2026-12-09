@@ -1,7 +1,4 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -15,7 +12,7 @@ namespace NativeCollections
     /// <typeparam name="T">The unmanaged element type.</typeparam>
     [StructLayout(LayoutKind.Sequential)]
     [NativeCollection(FromType.None)]
-    public readonly unsafe struct NativeArray<T> : IIsCreated, IDisposable, IEquatable<NativeArray<T>>, IReadOnlyCollection<T> where T : unmanaged
+    public readonly unsafe struct NativeArray<T> : IIsCreated, IDisposable, IEquatable<NativeArray<T>>, ICountableIterable<T> where T : unmanaged
     {
         /// <summary>
         ///     Represents a contiguous region of arbitrary memory.
@@ -103,7 +100,7 @@ namespace NativeCollections
             ThrowHelpers.ThrowIfNegative(alignment, ExceptionArgument.alignment);
             var nativeLength = Usize.FromI32Unchecked(length);
             var nativeAlignment = Usize.FromI32Unchecked(alignment);
-            ThrowHelpers.ThrowIfLessThan(nativeAlignment, NativeMemoryAllocator.AlignOf<T>(), ExceptionArgument.alignment);
+            ThrowHelpers.ThrowIfLessThan(nativeAlignment, UnsafeUtilities.AlignOf<T>(), ExceptionArgument.alignment);
             var buffer = (T*)NativeMemoryAllocator.AlignedAlloc(nativeLength * Usize.FromI32Unchecked(Unsafe.SizeOf<T>()), nativeAlignment);
             return new NativeArray<T>(buffer, length);
         }
@@ -136,7 +133,7 @@ namespace NativeCollections
             ThrowHelpers.ThrowIfNegative(alignment, ExceptionArgument.alignment);
             var nativeLength = Usize.FromI32Unchecked(length);
             var nativeAlignment = Usize.FromI32Unchecked(alignment);
-            ThrowHelpers.ThrowIfLessThan(nativeAlignment, NativeMemoryAllocator.AlignOf<T>(), ExceptionArgument.alignment);
+            ThrowHelpers.ThrowIfLessThan(nativeAlignment, UnsafeUtilities.AlignOf<T>(), ExceptionArgument.alignment);
             var byteCount = nativeLength * Usize.FromI32Unchecked(Unsafe.SizeOf<T>());
             var buffer = zeroed ? (T*)NativeMemoryAllocator.AlignedAllocZeroed(byteCount, nativeAlignment) : (T*)NativeMemoryAllocator.AlignedAlloc(byteCount, nativeAlignment);
             return new NativeArray<T>(buffer, length);
@@ -173,11 +170,14 @@ namespace NativeCollections
         /// </summary>
         /// <param name="buffer">The pinned byte span to wrap.</param>
         /// <returns>The aligned array view.</returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required alignment offset cannot be represented by a <see cref="int" /> span index.
+        /// </exception>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="buffer" /> is too short to apply the required alignment padding.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static NativeArray<T> FromBytes([MustBePinned] Span<byte> buffer) => FromBytes(buffer, NativeMemoryAllocator.AlignOf<T>());
+        public static NativeArray<T> FromBytes([MustBePinned] Span<byte> buffer) => FromBytes(buffer, UnsafeUtilities.AlignOf<T>());
 
         /// <summary>
         ///     Creates an array view over the aligned portion of a pinned byte span.
@@ -187,6 +187,9 @@ namespace NativeCollections
         /// <returns>The aligned array view.</returns>
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="alignment" /> is not a power of two.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required alignment offset cannot be represented by a <see cref="int" /> span index.
         /// </exception>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="buffer" /> is too short to apply the required alignment padding.
@@ -204,17 +207,20 @@ namespace NativeCollections
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="alignment" /> is not a power of two.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required alignment offset cannot be represented by a <see cref="int" /> span index.
+        /// </exception>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="buffer" /> is too short to apply the required alignment padding.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static NativeArray<T> FromBytes([MustBePinned] Span<byte> buffer, nuint alignment, out nint byteOffset)
+        public static NativeArray<T> FromBytes([MustBePinned] Span<byte> buffer, nuint alignment, out nuint byteOffset)
         {
             ThrowHelpers.ThrowIfAlignmentNotBePow2(alignment, ExceptionArgument.alignment);
-            var ptr = Unsafe.AsPointer(ref MemoryMarshal.GetReference(buffer));
-            var alignedPtr = Isize.FromUsizeUnchecked(NativeMemoryAllocator.AlignUp(Usize.FromIsizeUnchecked(Isize.FromPtrUnchecked(ptr)), alignment));
-            byteOffset = alignedPtr.WrappingSub(Isize.FromPtrUnchecked(ptr));
-            return From(MemoryMarshal.Cast<byte, T>(buffer.Slice(I32.FromIsizeUnchecked(byteOffset))));
+            var address = UnsafeUtilities.AddressOf(ref MemoryMarshal.GetReference(buffer));
+            var alignedAddress = UnsafeUtilities.AlignUp(address, alignment);
+            byteOffset = alignedAddress.WrappingSub(address);
+            return From(MemoryMarshal.Cast<byte, T>(buffer.Slice(I32.FromUsize(byteOffset))));
         }
 
         /// <summary>
@@ -237,7 +243,7 @@ namespace NativeCollections
         {
             ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
             var nativeCapacity = Usize.FromI32Unchecked(capacity);
-            var byteCount = nativeCapacity * Usize.FromI32Unchecked(Unsafe.SizeOf<T>()) + NativeMemoryAllocator.AlignOf<T>().WrappingSub(Usize.FromI32Unchecked(1));
+            var byteCount = nativeCapacity * Usize.FromI32Unchecked(Unsafe.SizeOf<T>()) + UnsafeUtilities.AlignOf<T>().WrappingSub(Usize.FromI32Unchecked(1));
             return I32.FromUsize(byteCount);
         }
 
@@ -291,7 +297,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public bool Equals(NativeArray<T> other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public bool Equals(NativeArray<T> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -411,30 +417,6 @@ namespace NativeCollections
         /// </summary>
         /// <returns>An enumerator that iterates through the collection.</returns>
         public Enumerator GetEnumerator() => Enumerator.From(this);
-
-        /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        IEnumerator<T> IEnumerable<T>.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
-
-        /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        IEnumerator IEnumerable.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
 
         /// <summary>
         ///     Supports a simple iteration over a generic collection.

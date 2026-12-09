@@ -1,11 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-#if NET9_0_OR_GREATER
-using System.Collections;
-#endif
 
 #pragma warning disable CS0809 // Obsolete member overrides non-obsolete member.
 
@@ -28,10 +24,10 @@ namespace NativeCollections
     [StructLayout(LayoutKind.Sequential)]
     [NativeCollection(FromType.None)]
     [IsReferenceOrContainsReferences]
-    [IsAssignableTo(typeof(IIsCreated), typeof(IEnumerable<Range>))]
+    [IsAssignableTo(typeof(IIsCreated), typeof(IIterable<Range>))]
     public readonly ref struct NativeSplitAnyRange<T>
 #if NET9_0_OR_GREATER
-        : IIsCreated, IEnumerable<Range>
+        : IIsCreated, IIterable<Range>
 #endif
         where T : IEquatable<T>
     {
@@ -116,32 +112,6 @@ namespace NativeCollections
         /// </summary>
         /// <returns>An enumerator that iterates through the collection.</returns>
         public Enumerator GetEnumerator() => Enumerator.From(ref MemoryMarshal.GetReference(_buffer), _buffer.Length, ref MemoryMarshal.GetReference(_separator), _separator.Length);
-
-#if NET9_0_OR_GREATER
-        /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        IEnumerator<Range> IEnumerable<Range>.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
-
-        /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        IEnumerator IEnumerable.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
-#endif
 
         /// <summary>
         ///     Supports a simple iteration over a generic collection.

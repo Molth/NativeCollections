@@ -1,7 +1,4 @@
 ﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -15,7 +12,7 @@ namespace NativeCollections
     /// <typeparam name="T">The unmanaged element type.</typeparam>
     [StructLayout(LayoutKind.Sequential)]
     [NativeCollection(FromType.None)]
-    public readonly unsafe struct NativeMemoryArray<T> : IIsCreated, IDisposable, IEquatable<NativeMemoryArray<T>>, IReadOnlyCollection<T> where T : unmanaged
+    public readonly unsafe struct NativeMemoryArray<T> : IIsCreated, IDisposable, IEquatable<NativeMemoryArray<T>>, ICountableIterable<T> where T : unmanaged
     {
         /// <summary>
         ///     Represents a contiguous region of arbitrary memory.
@@ -203,7 +200,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public bool Equals(NativeMemoryArray<T> other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public bool Equals(NativeMemoryArray<T> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -297,30 +294,6 @@ namespace NativeCollections
         /// </summary>
         /// <returns>An enumerator that iterates through the collection.</returns>
         public Enumerator GetEnumerator() => Enumerator.From(this);
-
-        /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        IEnumerator<T> IEnumerable<T>.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
-
-        /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        IEnumerator IEnumerable.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
 
         /// <summary>
         ///     Supports a simple iteration over a generic collection.

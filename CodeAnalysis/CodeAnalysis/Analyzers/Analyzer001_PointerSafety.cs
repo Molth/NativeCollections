@@ -148,7 +148,7 @@ namespace Roslyn
             if (binaryExpression.Parent is ParenthesizedExpressionSyntax { Parent: PrefixUnaryExpressionSyntax dereference } && dereference.IsKind(SyntaxKind.PointerIndirectionExpression))
                 return;
 
-            if (binaryExpression.Parent is AssignmentExpressionSyntax assignment && assignment.IsKind(SyntaxKind.SimpleAssignmentExpression))
+            if (binaryExpression.Parent is AssignmentExpressionSyntax assignment && IsPointerArithmeticAssignment(context, assignment))
                 return;
 
             var leftType = context.SemanticModel.GetTypeInfo(binaryExpression.Left).Type;
@@ -188,8 +188,9 @@ namespace Roslyn
         /// </summary>
         /// <param name="context">The syntax context of the assignment expression.</param>
         /// <remarks>
-        ///     Only identifiers are matched, because the rule targets the <c>pointer += offset</c>
-        ///     idiom; member accesses and dereferences fall under the binary expression rule.
+        ///     Compound assignments and simple self-assignments are matched semantically, so the
+        ///     rule covers both local pointers and pointer fields or properties without confusing
+        ///     an unrelated expression that merely has the same text.
         /// </remarks>
         private static void AnalyzeAssignment(SyntaxNodeAnalysisContext context)
         {
@@ -203,8 +204,32 @@ namespace Roslyn
                 return;
             }
 
-            if (assignment is { Left: IdentifierNameSyntax leftIdentifier, Right: BinaryExpressionSyntax binary } && (binary.IsKind(SyntaxKind.AddExpression) || binary.IsKind(SyntaxKind.SubtractExpression)) && binary.Left is IdentifierNameSyntax binaryLeft && binaryLeft.Identifier.ValueText == leftIdentifier.Identifier.ValueText)
+            if (IsPointerArithmeticAssignment(context, assignment))
                 ReportPointerArithmetic(context, assignment);
+        }
+
+        /// <summary>
+        ///     Determines whether a simple assignment writes a pointer back after adding or subtracting from itself.
+        /// </summary>
+        /// <param name="context">The syntax context of the assignment.</param>
+        /// <param name="assignment">The assignment to inspect.</param>
+        /// <returns><see langword="true" /> when the assignment is pointer arithmetic; otherwise, <see langword="false" />.</returns>
+        /// <remarks>
+        ///     The left side may be a field or another member access, not only an identifier. Symbol comparison keeps
+        ///     the rule precise for forms such as <c>this.Pointer = this.Pointer + offset</c>.
+        /// </remarks>
+        private static bool IsPointerArithmeticAssignment(SyntaxNodeAnalysisContext context, AssignmentExpressionSyntax assignment)
+        {
+            if (!assignment.IsKind(SyntaxKind.SimpleAssignmentExpression) || assignment.Right is not BinaryExpressionSyntax binary || (!binary.IsKind(SyntaxKind.AddExpression) && !binary.IsKind(SyntaxKind.SubtractExpression)))
+                return false;
+
+            var leftSymbol = context.SemanticModel.GetSymbolInfo(assignment.Left).Symbol;
+            if (leftSymbol == null)
+                return false;
+
+            var binaryLeftSymbol = context.SemanticModel.GetSymbolInfo(binary.Left).Symbol;
+            var binaryRightSymbol = context.SemanticModel.GetSymbolInfo(binary.Right).Symbol;
+            return SymbolEqualityComparer.Default.Equals(leftSymbol, binaryLeftSymbol) || SymbolEqualityComparer.Default.Equals(leftSymbol, binaryRightSymbol);
         }
 
         /// <summary>

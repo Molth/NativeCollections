@@ -1,7 +1,4 @@
 ﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -16,7 +13,7 @@ namespace NativeCollections
     [StructLayout(LayoutKind.Sequential)]
     [NativeCollection(FromType.Standard)]
     [BindingType(typeof(UnsafeSortedList<>))]
-    public readonly unsafe struct NativeSortedList<T> : IIsCreated, IDisposable, IEquatable<NativeSortedList<T>>, IReadOnlyCollection<T> where T : unmanaged, IComparable<T>
+    public readonly unsafe struct NativeSortedList<T> : IIsCreated, IDisposable, IEquatable<NativeSortedList<T>>, ICountableIterable<T> where T : unmanaged, IComparable<T>
     {
         /// <summary>
         ///     Gets the handle to the underlying object.
@@ -39,7 +36,7 @@ namespace NativeCollections
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
         /// <remarks>
-        ///     The requested capacity is clamped to a minimum of 2; read <c>Capacity</c> for the effective value.
+        ///     The requested capacity is clamped to a minimum of 2; read <see cref="Capacity" /> for the effective value.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeSortedList<T> Create(int capacity)
@@ -76,7 +73,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public bool Equals(NativeSortedList<T> other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public bool Equals(NativeSortedList<T> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -317,29 +314,5 @@ namespace NativeCollections
         /// </summary>
         /// <returns>An enumerator that iterates through the collection.</returns>
         public UnsafeSortedList<T>.Enumerator GetEnumerator() => _handle->GetEnumerator();
-
-        /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        IEnumerator<T> IEnumerable<T>.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
-
-        /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        IEnumerator IEnumerable.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
     }
 }

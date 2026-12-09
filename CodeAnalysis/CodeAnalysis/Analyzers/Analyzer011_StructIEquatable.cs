@@ -70,10 +70,10 @@ namespace Roslyn
         private static void AnalyzeStruct(SyntaxNodeAnalysisContext context)
         {
             var structDeclaration = (StructDeclarationSyntax)context.Node;
-            if (structDeclaration.Modifiers.Any(SyntaxKind.RefKeyword) || !structDeclaration.Modifiers.Any(SyntaxKind.PublicKeyword) || structDeclaration.Parent is TypeDeclarationSyntax)
+            if (structDeclaration.Modifiers.Any(SyntaxKind.RefKeyword) || structDeclaration.Parent is TypeDeclarationSyntax)
                 return;
 
-            if (context.SemanticModel.GetDeclaredSymbol(structDeclaration) is not { } structSymbol || context.Compilation.GetTypeByMetadataName("System.IEquatable`1") is not { } equatableType)
+            if (context.SemanticModel.GetDeclaredSymbol(structDeclaration) is not { DeclaredAccessibility: Accessibility.Public } structSymbol || context.Compilation.GetTypeByMetadataName("System.IEquatable`1") is not { } equatableType)
                 return;
 
             var implementsEquatable = structSymbol.AllInterfaces.Any(item => SymbolEqualityComparer.Default.Equals(item.OriginalDefinition, equatableType) && item.TypeArguments.Length == 1 && SymbolEqualityComparer.Default.Equals(item.TypeArguments[0], structSymbol));

@@ -24,14 +24,14 @@ namespace NativeCollections
         /// <summary>
         ///     Gets the underlying value.
         /// </summary>
-        private UnsafeAtomicIsize _value;
+        private UnsafeAtomicUsize _value;
 
         /// <summary>
         ///     Initializes a new instance of this class.
         /// </summary>
         /// <param name="handle">The initial value.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private UnsafeAtomicPtr(T* handle) => _value = UnsafeAtomicIsize.Create(Isize.FromPtrUnchecked(handle));
+        private UnsafeAtomicPtr(T* handle) => _value = UnsafeAtomicUsize.Create(Usize.FromPtrUnchecked(handle));
 
         /// <summary>
         ///     Wraps an external pointer in an atomic pointer.
@@ -47,7 +47,7 @@ namespace NativeCollections
         /// <param name="handle">The native integer representation of the pointer to wrap.</param>
         /// <returns>An atomic pointer initialized with <paramref name="handle" />.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static UnsafeAtomicPtr<T> From(nint handle) => new((T*)handle);
+        public static UnsafeAtomicPtr<T> From(nuint handle) => new((T*)handle);
 
         /// <summary>
         ///     Wraps an external reference in an atomic pointer.
@@ -71,7 +71,7 @@ namespace NativeCollections
         /// <returns>A reference to the atomic value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [MustBePinned(SR.parameter_this)]
-        public ref T* AsRef() => ref Unsafe.As<UnsafeAtomicIsize, UnsafePtr<T>>(ref _value).Handle;
+        public ref T* AsRef() => ref Unsafe.As<UnsafeAtomicUsize, RawPtr<T>>(ref _value).Handle;
 
         /// <summary>
         ///     Returns a value, loaded as an atomic operation.
@@ -89,7 +89,7 @@ namespace NativeCollections
         /// <param name="order">The memory ordering constraint applied to the store operation.</param>
         /// <exception cref="NotSupportedException">Thrown when <paramref name="order" /> is not supported.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void Store(T* value, Ordering order) => _value.Store(Isize.FromPtrUnchecked(value), order);
+        public void Store(T* value, Ordering order) => _value.Store(Usize.FromPtrUnchecked(value), order);
 
         /// <summary>
         ///     Sets a variable to a specified value and returns the original value, as an atomic operation.
@@ -97,7 +97,7 @@ namespace NativeCollections
         /// <param name="value">The value to store.</param>
         /// <returns>The original value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public T* Exchange(T* value) => (T*)_value.Exchange(Isize.FromPtrUnchecked(value));
+        public T* Exchange(T* value) => (T*)_value.Exchange(Usize.FromPtrUnchecked(value));
 
         /// <summary>
         ///     Compares two values for equality and, if they are equal, replaces the first value, as an atomic operation.
@@ -108,7 +108,7 @@ namespace NativeCollections
         /// <param name="comparand">The value that is compared to the value at the destination.</param>
         /// <returns>The original value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public T* CompareExchange(T* value, T* comparand) => (T*)_value.CompareExchange(Isize.FromPtrUnchecked(value), Isize.FromPtrUnchecked(comparand));
+        public T* CompareExchange(T* value, T* comparand) => (T*)_value.CompareExchange(Usize.FromPtrUnchecked(value), Usize.FromPtrUnchecked(comparand));
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.

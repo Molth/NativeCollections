@@ -42,10 +42,10 @@ namespace Roslyn
         /// <summary>
         ///     Wraps the body of the node in a block when the body is not already a block.
         /// </summary>
-        /// <typeparam name="T">The type of the statement that owns the body.</typeparam>
         /// <param name="node">The rewritten statement.</param>
         /// <param name="get">Gets the current body of the statement.</param>
         /// <param name="set">Creates a copy of the statement with the given body.</param>
+        /// <typeparam name="T">The type of the statement that owns the body.</typeparam>
         /// <returns>The statement with a block body.</returns>
         private static T AddBody<T>(T node, Func<T, StatementSyntax> get, Func<T, StatementSyntax, T> set) where T : StatementSyntax
         {

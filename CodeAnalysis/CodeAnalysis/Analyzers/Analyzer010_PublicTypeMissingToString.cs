@@ -82,7 +82,7 @@ namespace Roslyn
                 return;
 
             var attributeType = context.Compilation.GetTypeByMetadataName("System.Attribute");
-            if (attributeType != null && SymbolEqualityComparer.Default.Equals(typeSymbol.BaseType, attributeType))
+            if (attributeType != null && InheritsFrom(typeSymbol, attributeType))
                 return;
 
             if (IgnoredNames.Contains(typeSymbol.Name))
@@ -146,6 +146,26 @@ namespace Roslyn
                 return true;
 
             return invocation.ArgumentList.Arguments.FirstOrDefault()?.Expression is not LiteralExpressionSyntax formatLiteral || !formatLiteral.IsKind(SyntaxKind.StringLiteralExpression) || formatLiteral.Token.ValueText.StartsWith(typeSymbol.Name, StringComparison.Ordinal);
+        }
+
+        /// <summary>
+        ///     Determines whether a type derives from the specified base type.
+        /// </summary>
+        /// <param name="type">The type to inspect.</param>
+        /// <param name="baseType">The base type to find.</param>
+        /// <returns>
+        ///     <see langword="true" /> when the base type occurs in the inheritance chain; otherwise,
+        ///     <see langword="false" />.
+        /// </returns>
+        private static bool InheritsFrom(INamedTypeSymbol type, INamedTypeSymbol baseType)
+        {
+            for (var current = type; current != null; current = current.BaseType)
+            {
+                if (SymbolEqualityComparer.Default.Equals(current, baseType))
+                    return true;
+            }
+
+            return false;
         }
 
         /// <summary>

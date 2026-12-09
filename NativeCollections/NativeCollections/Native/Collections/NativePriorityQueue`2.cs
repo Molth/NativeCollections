@@ -38,7 +38,7 @@ namespace NativeCollections
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
         /// <remarks>
-        ///     The requested capacity is clamped to a minimum of 2; read <c>Capacity</c> for the effective value.
+        ///     The requested capacity is clamped to a minimum of 2; read <see cref="Capacity" /> for the effective value.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativePriorityQueue<TElement, TPriority> Create(int capacity)
@@ -96,7 +96,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public bool Equals(NativePriorityQueue<TElement, TPriority> other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public bool Equals(NativePriorityQueue<TElement, TPriority> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.

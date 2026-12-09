@@ -193,9 +193,9 @@ namespace Roslyn
         /// <summary>
         ///     Flattens the whitespace between the first signature token and the closing token of a header.
         /// </summary>
-        /// <typeparam name="T">The type of the declaration.</typeparam>
         /// <param name="node">The declaration whose header is flattened.</param>
         /// <param name="endToken">The closing parenthesis or bracket of the header.</param>
+        /// <typeparam name="T">The type of the declaration.</typeparam>
         /// <returns>The declaration with the flattened header.</returns>
         /// <remarks>
         ///     The first token is taken after the last attribute list, so the line breaks between attributes and
@@ -215,8 +215,8 @@ namespace Roslyn
         /// <summary>
         ///     Flattens a node that spans several lines.
         /// </summary>
-        /// <typeparam name="T">The type of the node.</typeparam>
         /// <param name="node">The node to flatten.</param>
+        /// <typeparam name="T">The type of the node.</typeparam>
         /// <returns>The flattened node, or the original node when it already occupies one line.</returns>
         /// <remarks>
         ///     The leading and trailing trivia are restored after normalization so that the

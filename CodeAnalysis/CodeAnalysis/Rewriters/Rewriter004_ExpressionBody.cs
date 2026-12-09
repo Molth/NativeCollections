@@ -107,7 +107,13 @@ namespace Roslyn
         /// </summary>
         /// <param name="parameterList">The parameter list to adjust.</param>
         /// <returns>The parameter list with a trailing space.</returns>
-        private static ParameterListSyntax WithInlineCloseParen(ParameterListSyntax parameterList) => parameterList.WithCloseParenToken(parameterList.CloseParenToken.WithTrailingTrivia(SyntaxFactory.Whitespace(" ")));
+        private static ParameterListSyntax WithInlineCloseParen(ParameterListSyntax parameterList)
+        {
+            if (parameterList.CloseParenToken.TrailingTrivia.Any(static trivia => trivia.IsDirective || TriviaHelpers.IsComment(trivia)))
+                return parameterList;
+
+            return parameterList.WithCloseParenToken(parameterList.CloseParenToken.WithTrailingTrivia(SyntaxFactory.Space));
+        }
 
         /// <summary>
         ///     Creates the arrow clause that replaces the block body.

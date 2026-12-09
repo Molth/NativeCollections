@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using Microsoft.CodeAnalysis;
@@ -268,8 +269,8 @@ namespace Roslyn
         /// <param name="node">The cast expression to rewrite.</param>
         /// <returns>The rewritten expression.</returns>
         /// <remarks>
-        ///     A pointer is converted through <c>Isize.FromPtrUnchecked</c> and, when the target is not
-        ///     the native-sized signed type, through the conversion helper of the target type. A cast
+        ///     A pointer is converted through <c>Usize.FromPtrUnchecked</c> and, when the target is not
+        ///     the native-sized unsigned type, through the conversion helper of the target type. A cast
         ///     whose value has to stay a compile-time constant is written as a constant expression, and
         ///     every other cast is converted between the two wrapper types. A cast inside an explicit
         ///     <see langword="checked" /> context is kept as written so that it keeps throwing on overflow.
@@ -282,7 +283,7 @@ namespace Roslyn
             if (TryGetPointerConversion(node, out var pointerTargetTypeName))
             {
                 var pointerValue = CreateFromPtrUncheckedCall((ExpressionSyntax)Visit(node.Expression)!);
-                return pointerTargetTypeName == SR.ISIZE_TYPE_NAME ? pointerValue.WithTriviaFrom(node) : CreateFromUncheckedCall(pointerValue, pointerTargetTypeName, SR.ISIZE_TYPE_NAME).WithTriviaFrom(node);
+                return pointerTargetTypeName == SR.USIZE_TYPE_NAME ? pointerValue.WithTriviaFrom(node) : CreateFromUncheckedCall(pointerValue, pointerTargetTypeName, SR.USIZE_TYPE_NAME).WithTriviaFrom(node);
             }
 
             if (_semanticModel.GetConstantValue(node) is { HasValue: true, Value: { } constantValue } && ArithmeticFacts.IsRequiredConstantContext(node))
@@ -311,16 +312,16 @@ namespace Roslyn
                 return base.VisitInvocationExpression(node);
 
             var name = memberAccess.Name.Identifier.ValueText;
-            if (name.StartsWith("From", StringComparison.Ordinal) && name.EndsWith("Unchecked", StringComparison.Ordinal) && node.ArgumentList.Arguments.Count == 1 && node.ArgumentList.Arguments[0].Expression is InvocationExpressionSyntax nestedInvocation && nestedInvocation.Expression is MemberAccessExpressionSyntax nestedMemberAccess && nestedMemberAccess.Name.Identifier.ValueText == name && nestedMemberAccess.Expression.ToString() == memberAccess.Expression.ToString())
+            if (name.StartsWith("From", StringComparison.Ordinal) && name.EndsWith("Unchecked", StringComparison.Ordinal) && node.ArgumentList.Arguments.Count == 1 && node.ArgumentList.Arguments[0].Expression is InvocationExpressionSyntax nestedInvocation && nestedInvocation.Expression is MemberAccessExpressionSyntax nestedMemberAccess && nestedMemberAccess.Name.Identifier.ValueText == name && nestedMemberAccess.Expression.ToString() == memberAccess.Expression.ToString() && _semanticModel.GetSymbolInfo(node).Symbol is IMethodSymbol outerConversion && _semanticModel.GetSymbolInfo(nestedInvocation).Symbol is IMethodSymbol innerConversion && HelperFacts.IsWrappingHelper(outerConversion) && SymbolEqualityComparer.Default.Equals(outerConversion, innerConversion))
                 return Visit(nestedInvocation)?.WithTriviaFrom(node);
 
-            if (name.StartsWith("From", StringComparison.Ordinal) && name.EndsWith("Unchecked", StringComparison.Ordinal) && node.ArgumentList.Arguments.Count == 1 && _semanticModel.GetSymbolInfo(node).Symbol is IMethodSymbol conversionMethod && _semanticModel.GetTypeInfo(node.ArgumentList.Arguments[0].Expression).Type is { } conversionArgumentType && SymbolEqualityComparer.Default.Equals(conversionMethod.ReturnType, conversionArgumentType))
+            if (name.StartsWith("From", StringComparison.Ordinal) && name.EndsWith("Unchecked", StringComparison.Ordinal) && node.ArgumentList.Arguments.Count == 1 && _semanticModel.GetSymbolInfo(node).Symbol is IMethodSymbol conversionMethod && HelperFacts.IsWrappingHelper(conversionMethod) && _semanticModel.GetTypeInfo(node.ArgumentList.Arguments[0].Expression).Type is { } conversionArgumentType && SymbolEqualityComparer.Default.Equals(conversionMethod.ReturnType, conversionArgumentType))
                 return Visit(node.ArgumentList.Arguments[0].Expression)?.WithTriviaFrom(node);
 
             if (_checkedContext || IsWrappingHelper(node))
                 return base.VisitInvocationExpression(node);
 
-            if (name is not ("WrappingAdd" or "WrappingSub" or "WrappingMul") || node.ArgumentList.Arguments.Count != 1 || !TryGetWrappingBinaryResultType(memberAccess.Expression, node.ArgumentList.Arguments[0].Expression, name, out var binaryResultType))
+            if (name is not ("WrappingAdd" or "WrappingSub" or "WrappingMul") || node.ArgumentList.Arguments.Count != 1 || _semanticModel.GetSymbolInfo(node).Symbol is not IMethodSymbol wrappingMethod || !HelperFacts.IsWrappingHelper(wrappingMethod) || !TryGetWrappingBinaryResultType(memberAccess.Expression, node.ArgumentList.Arguments[0].Expression, name, out var binaryResultType))
                 return base.VisitInvocationExpression(node);
 
             var resultTypeName = GetWrappingTypeName(binaryResultType);
@@ -501,11 +502,11 @@ namespace Roslyn
         /// </remarks>
         private bool CanDuplicateLValue(ExpressionSyntax expression)
         {
+            while (expression is ParenthesizedExpressionSyntax parenthesized)
+                expression = parenthesized.Expression;
+
             switch (expression)
             {
-                case ParenthesizedExpressionSyntax parenthesized:
-                    return CanDuplicateLValue(parenthesized.Expression);
-
                 case IdentifierNameSyntax identifier:
                     return IsStableVariable(_semanticModel.GetSymbolInfo(identifier).Symbol);
 
@@ -540,42 +541,64 @@ namespace Roslyn
         ///     Literals, stable variables, fields, the instance reference and expressions built only
         ///     from those are side effect free. Calls, object creations, increments and assignments are
         ///     not, and neither are property accesses or indexer calls, because they may run user code.
+        ///     The operands are collected on a work list, so a nested expression is inspected without
+        ///     a recursive call.
         /// </remarks>
         private bool IsSideEffectFree(ExpressionSyntax expression)
         {
-            switch (expression)
+            var pending = new Stack<ExpressionSyntax>();
+            pending.Push(expression);
+            while (pending.Count > 0)
             {
-                case IdentifierNameSyntax identifier:
-                    return IsStableVariable(_semanticModel.GetSymbolInfo(identifier).Symbol);
+                switch (pending.Pop())
+                {
+                    case IdentifierNameSyntax identifier:
+                        if (!IsStableVariable(_semanticModel.GetSymbolInfo(identifier).Symbol))
+                            return false;
+                        break;
 
-                case LiteralExpressionSyntax:
-                    return true;
+                    case LiteralExpressionSyntax or ThisExpressionSyntax or BaseExpressionSyntax:
+                        break;
 
-                case ThisExpressionSyntax:
-                case BaseExpressionSyntax:
-                    return true;
+                    case ParenthesizedExpressionSyntax parenthesized:
+                        pending.Push(parenthesized.Expression);
+                        break;
 
-                case ParenthesizedExpressionSyntax parenthesized:
-                    return IsSideEffectFree(parenthesized.Expression);
+                    case CastExpressionSyntax cast:
+                        pending.Push(cast.Expression);
+                        break;
 
-                case CastExpressionSyntax cast:
-                    return IsSideEffectFree(cast.Expression);
+                    case PrefixUnaryExpressionSyntax prefix:
+                        if (prefix.IsKind(SyntaxKind.PreIncrementExpression) || prefix.IsKind(SyntaxKind.PreDecrementExpression))
+                            return false;
+                        pending.Push(prefix.Operand);
+                        break;
 
-                case PrefixUnaryExpressionSyntax prefix:
-                    return !prefix.IsKind(SyntaxKind.PreIncrementExpression) && !prefix.IsKind(SyntaxKind.PreDecrementExpression) && IsSideEffectFree(prefix.Operand);
+                    case BinaryExpressionSyntax binary:
+                        pending.Push(binary.Left);
+                        pending.Push(binary.Right);
+                        break;
 
-                case BinaryExpressionSyntax binary:
-                    return IsSideEffectFree(binary.Left) && IsSideEffectFree(binary.Right);
+                    case MemberAccessExpressionSyntax member:
+                        if (_semanticModel.GetSymbolInfo(member).Symbol is not IFieldSymbol)
+                            return false;
+                        pending.Push(member.Expression);
+                        break;
 
-                case MemberAccessExpressionSyntax member:
-                    return _semanticModel.GetSymbolInfo(member).Symbol is IFieldSymbol && IsSideEffectFree(member.Expression);
+                    case ElementAccessExpressionSyntax elementAccess:
+                        if (_semanticModel.GetTypeInfo(elementAccess.Expression).Type is not IArrayTypeSymbol)
+                            return false;
+                        pending.Push(elementAccess.Expression);
+                        foreach (var argument in elementAccess.ArgumentList.Arguments)
+                            pending.Push(argument.Expression);
+                        break;
 
-                case ElementAccessExpressionSyntax elementAccess:
-                    return _semanticModel.GetTypeInfo(elementAccess.Expression).Type is IArrayTypeSymbol && IsSideEffectFree(elementAccess.Expression) && elementAccess.ArgumentList.Arguments.All(argument => IsSideEffectFree(argument.Expression));
-
-                default:
-                    return false;
+                    default:
+                        return false;
+                }
             }
+
+            return true;
         }
 
         /// <summary>
@@ -620,28 +643,40 @@ namespace Roslyn
         ///     operand already has the type it is converted to. When that fails, the initializer of the local
         ///     variable that the expression refers to and the return type of the called helper are used, and
         ///     finally the type that the equivalent binary operation would have is computed speculatively.
+        ///     A parenthesized expression and a local variable are unwrapped in a loop, so the lookup walks
+        ///     the chain of references without a recursive call.
         /// </remarks>
         private string? GetWrappingTypeName(ExpressionSyntax expression)
         {
-            var typeInfo = _semanticModel.GetTypeInfo(expression);
-            var typeName = GetWrappingTypeName(typeInfo.ConvertedType) ?? GetWrappingTypeName(typeInfo.Type);
-            if (typeName != null)
-                return typeName;
+            while (true)
+            {
+                var typeInfo = _semanticModel.GetTypeInfo(expression);
+                var typeName = GetWrappingTypeName(typeInfo.ConvertedType) ?? GetWrappingTypeName(typeInfo.Type);
+                if (typeName != null)
+                    return typeName;
 
-            if (expression is ParenthesizedExpressionSyntax parenthesized)
-                return GetWrappingTypeName(parenthesized.Expression);
+                if (expression is ParenthesizedExpressionSyntax parenthesized)
+                {
+                    expression = parenthesized.Expression;
+                    continue;
+                }
 
-            if (expression is IdentifierNameSyntax identifier && _semanticModel.GetSymbolInfo(identifier).Symbol is ILocalSymbol local && local.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax() is VariableDeclaratorSyntax { Initializer: { } initializer })
-                return GetWrappingTypeName(initializer.Value);
+                if (expression is IdentifierNameSyntax identifier && _semanticModel.GetSymbolInfo(identifier).Symbol is ILocalSymbol local && local.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax() is VariableDeclaratorSyntax { Initializer: { } initializer })
+                {
+                    expression = initializer.Value;
+                    continue;
+                }
 
-            if (expression is not InvocationExpressionSyntax invocation || invocation.Expression is not MemberAccessExpressionSyntax memberAccess)
-                return null;
+                if (expression is not InvocationExpressionSyntax invocation || invocation.Expression is not MemberAccessExpressionSyntax memberAccess)
+                    return null;
 
-            if (_semanticModel.GetSymbolInfo(invocation).Symbol is IMethodSymbol method && GetWrappingTypeName(method.ReturnType) is { } returnTypeName)
-                return returnTypeName;
+                if (_semanticModel.GetSymbolInfo(invocation).Symbol is IMethodSymbol method && GetWrappingTypeName(method.ReturnType) is { } returnTypeName)
+                    return returnTypeName;
 
-            var methodName = memberAccess.Name.Identifier.ValueText;
-            return methodName is "WrappingAdd" or "WrappingSub" or "WrappingMul" && invocation.ArgumentList.Arguments.Count == 1 && TryGetWrappingBinaryResultType(memberAccess.Expression, invocation.ArgumentList.Arguments[0].Expression, methodName, out var binaryResultType) ? GetWrappingTypeName(binaryResultType) : null;
+                var methodName = memberAccess.Name.Identifier.ValueText;
+
+                return methodName is "WrappingAdd" or "WrappingSub" or "WrappingMul" && invocation.ArgumentList.Arguments.Count == 1 && TryGetWrappingBinaryResultType(memberAccess.Expression, invocation.ArgumentList.Arguments[0].Expression, methodName, out var binaryResultType) ? GetWrappingTypeName(binaryResultType) : null;
+            }
         }
 
         /// <summary>
@@ -753,8 +788,8 @@ namespace Roslyn
         ///     into a numeric type; otherwise, <see langword="false" />.
         /// </returns>
         /// <remarks>
-        ///     The conversion is expressed with <c>Isize.FromPtrUnchecked</c> and, for a target other than
-        ///     <c>Isize</c>, with the conversion helper of that target, so both helpers have to exist.
+        ///     The conversion is expressed with <c>Usize.FromPtrUnchecked</c> and, for a target other than
+        ///     <c>Usize</c>, with the conversion helper of that target, so both helpers have to exist.
         /// </remarks>
         private bool TryGetPointerConversion(CastExpressionSyntax node, out string targetTypeName)
         {
@@ -763,7 +798,7 @@ namespace Roslyn
                 return false;
 
             var targetName = NumericFacts.GetHelperTypeName(targetType);
-            if (targetName == null || !NumericFacts.HasUncheckedConversionHelper(_semanticModel.Compilation, SR.ISIZE_TYPE_NAME, SR.PTR_TYPE_NAME) || (targetName != SR.ISIZE_TYPE_NAME && !NumericFacts.HasUncheckedConversionHelper(_semanticModel.Compilation, targetName, SR.ISIZE_TYPE_NAME)))
+            if (targetName == null || !NumericFacts.HasUncheckedConversionHelper(_semanticModel.Compilation, SR.USIZE_TYPE_NAME, SR.PTR_TYPE_NAME) || (targetName != SR.USIZE_TYPE_NAME && !NumericFacts.HasUncheckedConversionHelper(_semanticModel.Compilation, targetName, SR.USIZE_TYPE_NAME)))
                 return false;
 
             targetTypeName = targetName;
@@ -981,11 +1016,11 @@ namespace Roslyn
         }
 
         /// <summary>
-        ///     Builds a call of <c>Isize.FromPtrUnchecked</c>.
+        ///     Builds a call of <c>Usize.FromPtrUnchecked</c>.
         /// </summary>
         /// <param name="value">The pointer value to convert.</param>
         /// <returns>The conversion call.</returns>
-        private static InvocationExpressionSyntax CreateFromPtrUncheckedCall(ExpressionSyntax value) => SyntaxFactory.InvocationExpression(SyntaxFactory.MemberAccessExpression(SyntaxKind.SimpleMemberAccessExpression, SyntaxFactory.IdentifierName(SR.ISIZE_TYPE_NAME), SyntaxFactory.IdentifierName("FromPtrUnchecked")), SyntaxFactory.ArgumentList(SyntaxFactory.SingletonSeparatedList(SyntaxFactory.Argument(value.WithoutTrivia())))).WithLeadingTrivia(value.GetLeadingTrivia());
+        private static InvocationExpressionSyntax CreateFromPtrUncheckedCall(ExpressionSyntax value) => SyntaxFactory.InvocationExpression(SyntaxFactory.MemberAccessExpression(SyntaxKind.SimpleMemberAccessExpression, SyntaxFactory.IdentifierName(SR.USIZE_TYPE_NAME), SyntaxFactory.IdentifierName("FromPtrUnchecked")), SyntaxFactory.ArgumentList(SyntaxFactory.SingletonSeparatedList(SyntaxFactory.Argument(value.WithoutTrivia())))).WithLeadingTrivia(value.GetLeadingTrivia());
 
         /// <summary>
         ///     Gets the keyword type syntax of an integral type.

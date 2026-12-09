@@ -105,7 +105,7 @@ namespace Roslyn
         {
             var variables = declaration.Variables;
             var changed = false;
-            for (var i = 0; i < variables.Count; i++)
+            for (var i = 0; i < variables.Count; i = i.WrappingAdd(1))
             {
                 var variable = variables[i];
                 if (variable.Initializer == null || !LiteralFacts.TryAppendLiteralSuffix(variable.Initializer.Value, suffix, out var value))

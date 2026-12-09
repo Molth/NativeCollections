@@ -59,12 +59,6 @@ namespace NativeCollections
         ///                 Always <see langword="true" />.
         ///             </description>
         ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 The default value of this type is a valid empty queue: the first block is
-        ///                 allocated by the first enqueue, so there is no separate initialization step.
-        ///             </description>
-        ///         </item>
         ///     </list>
         /// </remarks>
         public readonly bool IsCreated => true;
@@ -100,7 +94,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public readonly bool Equals(UnsafeSegQueue<T> other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public readonly bool Equals(UnsafeSegQueue<T> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.

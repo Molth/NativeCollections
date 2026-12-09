@@ -8,24 +8,6 @@ namespace NativeCollections
     internal static partial class XxHash64
     {
         /// <summary>
-        ///     Reads a little-endian 32-bit unsigned integer from the specified position.
-        /// </summary>
-        /// <param name="input">The input bytes to read.</param>
-        /// <param name="cursor">The zero-based position at which to read.</param>
-        /// <returns>The value read from the input.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static uint ReadU32(ReadOnlySpan<byte> input, int cursor) => BinaryPrimitivesHelpers.ReadUInt32LittleEndian(input.Slice(cursor));
-
-        /// <summary>
-        ///     Reads a little-endian 64-bit unsigned integer from the specified position.
-        /// </summary>
-        /// <param name="input">The input bytes to read.</param>
-        /// <param name="cursor">The zero-based position at which to read.</param>
-        /// <returns>The value read from the input.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static ulong ReadU64(ReadOnlySpan<byte> input, int cursor) => BinaryPrimitivesHelpers.ReadUInt64LittleEndian(input.Slice(cursor));
-
-        /// <summary>
         ///     Processes the remaining bytes and applies the final xxHash64 avalanche mix.
         /// </summary>
         /// <param name="input">The current hash accumulator.</param>
@@ -38,18 +20,18 @@ namespace NativeCollections
 
             while (len >= 8)
             {
-                input ^= Round(0UL, ReadU64(data, cursor));
+                input ^= Round(0UL, BinaryPrimitivesHelpers.ReadU64LittleEndian(data, cursor));
                 cursor = cursor.WrappingAdd(Unsafe.SizeOf<ulong>());
                 len = len.WrappingSub(Unsafe.SizeOf<ulong>());
-                input = input.RotateLeft(27).WrappingMul(PRIME_1).WrappingAdd(PRIME_4);
+                input = BitOperationsHelpers.RotateLeft(input, 27).WrappingMul(PRIME_1).WrappingAdd(PRIME_4);
             }
 
             if (len >= 4)
             {
-                input ^= U64.FromU32Unchecked(ReadU32(data, cursor)).WrappingMul(PRIME_1);
+                input ^= U64.FromU32Unchecked(BinaryPrimitivesHelpers.ReadU32LittleEndian(data, cursor)).WrappingMul(PRIME_1);
                 cursor = cursor.WrappingAdd(Unsafe.SizeOf<uint>());
                 len = len.WrappingSub(Unsafe.SizeOf<uint>());
-                input = input.RotateLeft(23).WrappingMul(PRIME_2).WrappingAdd(PRIME_3);
+                input = BitOperationsHelpers.RotateLeft(input, 23).WrappingMul(PRIME_2).WrappingAdd(PRIME_3);
             }
 
             while (len > 0)
@@ -57,7 +39,7 @@ namespace NativeCollections
                 input ^= U64.FromU8Unchecked(data[cursor]).WrappingMul(PRIME_5);
                 cursor = cursor.WrappingAdd(Unsafe.SizeOf<byte>());
                 len = len.WrappingSub(Unsafe.SizeOf<byte>());
-                input = input.RotateLeft(11).WrappingMul(PRIME_1);
+                input = BitOperationsHelpers.RotateLeft(input, 11).WrappingMul(PRIME_1);
             }
 
             return Avalanche(input);
@@ -84,20 +66,20 @@ namespace NativeCollections
 
                 while (true)
                 {
-                    v1 = Round(v1, ReadU64(input, cursor));
+                    v1 = Round(v1, BinaryPrimitivesHelpers.ReadU64LittleEndian(input, cursor));
                     cursor = cursor.WrappingAdd(Unsafe.SizeOf<ulong>());
-                    v2 = Round(v2, ReadU64(input, cursor));
+                    v2 = Round(v2, BinaryPrimitivesHelpers.ReadU64LittleEndian(input, cursor));
                     cursor = cursor.WrappingAdd(Unsafe.SizeOf<ulong>());
-                    v3 = Round(v3, ReadU64(input, cursor));
+                    v3 = Round(v3, BinaryPrimitivesHelpers.ReadU64LittleEndian(input, cursor));
                     cursor = cursor.WrappingAdd(Unsafe.SizeOf<ulong>());
-                    v4 = Round(v4, ReadU64(input, cursor));
+                    v4 = Round(v4, BinaryPrimitivesHelpers.ReadU64LittleEndian(input, cursor));
                     cursor = cursor.WrappingAdd(Unsafe.SizeOf<ulong>());
 
                     if (input.Length.WrappingSub(cursor) < CHUNK_SIZE)
                         break;
                 }
 
-                result = v1.RotateLeft(1).WrappingAdd(v2.RotateLeft(7)).WrappingAdd(v3.RotateLeft(12)).WrappingAdd(v4.RotateLeft(18));
+                result = BitOperationsHelpers.RotateLeft(v1, 1).WrappingAdd(BitOperationsHelpers.RotateLeft(v2, 7)).WrappingAdd(BitOperationsHelpers.RotateLeft(v3, 12)).WrappingAdd(BitOperationsHelpers.RotateLeft(v4, 18));
 
                 result = MergeRound(result, v1);
                 result = MergeRound(result, v2);

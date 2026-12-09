@@ -38,7 +38,7 @@ namespace NativeCollections
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
         /// <remarks>
-        ///     The requested capacity is clamped to a minimum of 2; read <c>Capacity</c> for the effective value.
+        ///     The requested capacity is clamped to a minimum of 2; read <see cref="Capacity" /> for the effective value.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeMemoryStream Create(int capacity)
@@ -142,7 +142,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public bool Equals(NativeMemoryStream other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public bool Equals(NativeMemoryStream other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -264,7 +264,7 @@ namespace NativeCollections
         ///     Thrown when <paramref name="length" /> is negative.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public int Read(byte* buffer, int length) => _handle->Read(buffer, length);
+        public int Read([MustNotSelfAlias] byte* buffer, int length) => _handle->Read(buffer, length);
 
         /// <summary>
         ///     Reads a sequence of bytes from the current memory stream, and advances
@@ -273,7 +273,7 @@ namespace NativeCollections
         /// <param name="buffer">The buffer that receives the bytes read from the stream.</param>
         /// <returns>The number of bytes read.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public int Read(Span<byte> buffer) => _handle->Read(buffer);
+        public int Read([MustNotSelfAlias] Span<byte> buffer) => _handle->Read(buffer);
 
         /// <summary>
         ///     Reads a byte from the current stream.

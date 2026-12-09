@@ -10,14 +10,23 @@ namespace NativeCollections
     /// <summary>
     ///     This class contains methods that are mainly used to manage pinned-managed memory.
     /// </summary>
+    /// <remarks>
+    ///     Every block is rented from a shared <see cref="ArrayPool{T}" /> of managed arrays and pinned with a
+    ///     <see cref="GCHandle" /> that is stored in front of the returned pointer. A pointer is therefore only
+    ///     valid until it is passed back to <see cref="AlignedFree" />, and it must never be passed to
+    ///     <see cref="NativeMemoryAllocator.AlignedFree" />. The reverse also holds: a block that
+    ///     <see cref="NativeMemoryAllocator" /> allocated must never be freed here, because this class would
+    ///     read a <see cref="GCHandle" /> that the block does not contain. The two allocators cannot be mixed by
+    ///     default; a type must use the same allocator for every block that it owns.
+    /// </remarks>
     [BindingType(typeof(ArrayPool<DummyByteHelper>))]
     public static unsafe class ManagedMemoryAllocator
     {
         /// <summary>
         ///     Allocates an aligned block of memory of the specified size and alignment, in bytes.
         /// </summary>
-        /// <typeparam name="T">The unmanaged element type of the block to allocate.</typeparam>
         /// <param name="elementCount">The count, in elements, of the block to allocate.</param>
+        /// <typeparam name="T">The unmanaged element type of the block to allocate.</typeparam>
         /// <returns>A pointer to the allocated aligned block of memory.</returns>
         /// <exception cref="OverflowException">
         ///     Thrown when the required allocation size exceeds <see cref="int.MaxValue" />.
@@ -27,14 +36,14 @@ namespace NativeCollections
         public static T* AlignedAlloc<T>(nuint elementCount) where T : unmanaged
         {
             var byteCount = elementCount * Usize.FromI32Unchecked(Unsafe.SizeOf<T>());
-            return (T*)AlignedAlloc(byteCount, NativeMemoryAllocator.AlignOf<T>());
+            return (T*)AlignedAlloc(byteCount, UnsafeUtilities.AlignOf<T>());
         }
 
         /// <summary>
         ///     Allocates and zeroes an aligned block of memory of the specified size and alignment, in bytes.
         /// </summary>
-        /// <typeparam name="T">The unmanaged element type of the block to allocate.</typeparam>
         /// <param name="elementCount">The count, in elements, of the block to allocate.</param>
+        /// <typeparam name="T">The unmanaged element type of the block to allocate.</typeparam>
         /// <returns>A pointer to the allocated and zeroed aligned block of memory.</returns>
         /// <exception cref="OverflowException">
         ///     Thrown when the required allocation size exceeds <see cref="int.MaxValue" />.
@@ -44,7 +53,7 @@ namespace NativeCollections
         public static T* AlignedAllocZeroed<T>(nuint elementCount) where T : unmanaged
         {
             var byteCount = elementCount * Usize.FromI32Unchecked(Unsafe.SizeOf<T>());
-            return (T*)AlignedAllocZeroed(byteCount, NativeMemoryAllocator.AlignOf<T>());
+            return (T*)AlignedAllocZeroed(byteCount, UnsafeUtilities.AlignOf<T>());
         }
 
         /// <summary>
@@ -71,8 +80,8 @@ namespace NativeCollections
             var array = ArrayPool<DummyByteHelper>.Shared.Rent(allocationSize);
             var gcHandle = GCHandle.Alloc(array, GCHandleType.Pinned);
             ref var reference = ref MemoryMarshalHelpers.GetArrayDataReference(array);
-            var ptr = Unsafe.AsPointer(ref reference);
-            var result = (void*)Isize.FromUsizeUnchecked((Usize.FromIsizeUnchecked(Isize.FromPtrUnchecked(ptr)) + byteOffset) & ~alignment.WrappingSub(Usize.FromI32Unchecked(1)));
+            var address = UnsafeUtilities.AddressOf(ref reference);
+            var result = (void*)((address + byteOffset) & ~alignment.WrappingSub(Usize.FromI32Unchecked(1)));
             Unsafe.WriteUnaligned(UnsafeHelpers.SubtractByteOffset(result, Isize.FromI32Unchecked(Unsafe.SizeOf<GCHandle>())), gcHandle);
             return result;
         }
@@ -96,7 +105,7 @@ namespace NativeCollections
         public static void* AlignedAllocZeroed(nuint byteCount, nuint alignment)
         {
             var result = AlignedAlloc(byteCount, alignment);
-            SpanHelpers.Set(ref Unsafe.AsRef<byte>(result), U8.FromI32Unchecked(0), byteCount);
+            UnsafeUtilities.Set(ref Unsafe.AsRef<byte>(result), U8.FromI32Unchecked(0), byteCount);
             return result;
         }
 

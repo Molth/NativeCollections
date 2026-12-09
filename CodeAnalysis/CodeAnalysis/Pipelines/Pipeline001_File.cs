@@ -32,12 +32,12 @@ namespace Roslyn
                 var bytes = File.ReadAllBytes(path);
                 var byteOrderMarkLength = HasByteOrderMark(bytes) ? 3 : 0;
                 var text = new UTF8Encoding(false).GetString(bytes, byteOrderMarkLength, bytes.Length - byteOrderMarkLength);
-                var normalized = text.Replace("\r\n", "\n").Replace("\n", "\r\n");
+                var normalized = text.Replace("\r\n", "\n").Replace("\r", "\n").Replace("\n", "\r\n");
                 if (normalized == text)
                     continue;
 
                 File.WriteAllText(path, normalized, new UTF8Encoding(HasByteOrderMark(bytes)));
-                ++changed;
+                changed = changed.WrappingAdd(1);
             }
 
             return changed;
@@ -70,6 +70,6 @@ namespace Roslyn
         /// <returns>
         ///     <see langword="true" /> when the bytes begin with the byte order mark; otherwise, <see langword="false" />.
         /// </returns>
-        private static bool HasByteOrderMark(byte[] bytes) => bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;
+        private static bool HasByteOrderMark(byte[] bytes) => bytes.Length >= 3 && I32.FromU8Unchecked(bytes[0]) == 0xEF && I32.FromU8Unchecked(bytes[1]) == 0xBB && I32.FromU8Unchecked(bytes[2]) == 0xBF;
     }
 }

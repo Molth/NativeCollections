@@ -43,14 +43,5 @@ namespace NativeCollections
         /// <returns>The wrapped negation.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ulong WrappingNeg(this ulong value) => unchecked(0UL - value);
-
-        /// <summary>
-        ///     Rotates the bits in a 64-bit unsigned integer to the left by the specified offset.
-        /// </summary>
-        /// <param name="value">The value whose bits are rotated.</param>
-        /// <param name="offset">The number of bits to rotate.</param>
-        /// <returns>The rotated value.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static ulong RotateLeft(this ulong value, int offset) => BitOperationsHelpers.RotateLeft(value, offset);
     }
 }

@@ -27,14 +27,6 @@ namespace NativeCollections
         private NativeMemoryManager(NativeArray<T> buffer) => _buffer = buffer;
 
         /// <summary>
-        ///     Creates a memory manager over an existing native array.
-        /// </summary>
-        /// <param name="buffer">The native array to wrap.</param>
-        /// <returns>A memory manager over <paramref name="buffer" />.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static NativeMemoryManager<T> From(NativeArray<T> buffer) => new(buffer);
-
-        /// <summary>
         ///     Gets the native array wrapped by this memory manager.
         /// </summary>
         public NativeArray<T> Buffer
@@ -42,6 +34,14 @@ namespace NativeCollections
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => _buffer;
         }
+
+        /// <summary>
+        ///     Creates a memory manager over an existing native array.
+        /// </summary>
+        /// <param name="buffer">The native array to wrap.</param>
+        /// <returns>A memory manager over <paramref name="buffer" />.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static NativeMemoryManager<T> From(NativeArray<T> buffer) => new(buffer);
 
         /// <summary>
         ///     Returns the string representation of this instance.

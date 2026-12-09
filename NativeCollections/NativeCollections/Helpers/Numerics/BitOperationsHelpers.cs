@@ -1,9 +1,11 @@
 ﻿using System.Runtime.CompilerServices;
+
 #if NET5_0_OR_GREATER
 using System.Numerics;
 #else
 using System.Runtime.InteropServices;
 #endif
+
 #if !NET7_0_OR_GREATER
 using System;
 #endif
@@ -39,6 +41,49 @@ namespace NativeCollections
             value |= value >> 8;
             value |= value >> 16;
             return value.WrappingAdd(1U);
+#endif
+        }
+
+        /// <summary>
+        ///     Round the given 64-bit unsigned integer up to a power of 2.
+        /// </summary>
+        /// <param name="value">The value.</param>
+        /// <returns>
+        ///     The smallest power of 2 which is greater than or equal to <paramref name="value" />.
+        ///     If <paramref name="value" /> is 0 or the result overflows, returns 0.
+        /// </returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static ulong RoundUpToPowerOf2(ulong value)
+        {
+#if NET6_0_OR_GREATER
+            return BitOperations.RoundUpToPowerOf2(value);
+#else
+            value = value.WrappingSub(1UL);
+            value |= value >> 1;
+            value |= value >> 2;
+            value |= value >> 4;
+            value |= value >> 8;
+            value |= value >> 16;
+            value |= value >> 32;
+            return value.WrappingAdd(1UL);
+#endif
+        }
+
+        /// <summary>
+        ///     Round the given native-sized unsigned integer up to a power of 2.
+        /// </summary>
+        /// <param name="value">The value.</param>
+        /// <returns>
+        ///     The smallest power of 2 which is greater than or equal to <paramref name="value" />.
+        ///     If <paramref name="value" /> is 0 or the result overflows, returns 0.
+        /// </returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static nuint RoundUpToPowerOf2(nuint value)
+        {
+#if NET7_0_OR_GREATER
+            return BitOperations.RoundUpToPowerOf2(value);
+#else
+            return Environment.Is64BitProcess ? Usize.FromU64Unchecked(RoundUpToPowerOf2(U64.FromUsizeUnchecked(value))) : Usize.FromU32Unchecked(RoundUpToPowerOf2(U32.FromUsizeUnchecked(value)));
 #endif
         }
 
@@ -83,18 +128,16 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to rotate.</param>
         /// <param name="offset">
-        ///     The number of bits to rotate by. Any value outside the range [0..31] is
-        ///     treated as congruent mod 32 on a 32-bit process, and any value outside
-        ///     the range [0..63] is treated as congruent mod 64 on a 64-bit process.
+        ///     The number of bits to rotate by. Any value outside the range [0..31] is treated as congruent mod 32.
         /// </param>
         /// <returns>The rotated value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static nuint RotateLeft(nuint value, int offset)
+        public static uint RotateLeft(uint value, int offset)
         {
-#if NET7_0_OR_GREATER
+#if NET5_0_OR_GREATER
             return BitOperations.RotateLeft(value, offset);
 #else
-            return Environment.Is64BitProcess ? Usize.FromU64Unchecked(RotateLeft(U64.FromUsizeUnchecked(value), offset)) : Usize.FromU32Unchecked(RotateLeft(U32.FromUsizeUnchecked(value), offset));
+            return (value << offset) | (value >> 32.WrappingSub(offset));
 #endif
         }
 
@@ -121,32 +164,36 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to rotate.</param>
         /// <param name="offset">
-        ///     The number of bits to rotate by. Any value outside the range [0..31] is treated as congruent mod 32.
+        ///     The number of bits to rotate by. Any value outside the range [0..31] is
+        ///     treated as congruent mod 32 on a 32-bit process, and any value outside
+        ///     the range [0..63] is treated as congruent mod 64 on a 64-bit process.
         /// </param>
         /// <returns>The rotated value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static uint RotateLeft(uint value, int offset)
+        public static nuint RotateLeft(nuint value, int offset)
         {
-#if NET5_0_OR_GREATER
+#if NET7_0_OR_GREATER
             return BitOperations.RotateLeft(value, offset);
 #else
-            return (value << offset) | (value >> 32.WrappingSub(offset));
+            return Environment.Is64BitProcess ? Usize.FromU64Unchecked(RotateLeft(U64.FromUsizeUnchecked(value), offset)) : Usize.FromU32Unchecked(RotateLeft(U32.FromUsizeUnchecked(value), offset));
 #endif
         }
 
         /// <summary>
-        ///     Count the number of leading zero bits in a mask.
+        ///     Rotates the specified value right by the specified number of bits.
         /// </summary>
-        /// <param name="value">The value.</param>
-        /// <returns>The number of leading zero bits in <paramref name="value" />.</returns>
+        /// <param name="value">The value to rotate.</param>
+        /// <param name="offset">
+        ///     The number of bits to rotate by. Any value outside the range [0..63] is treated as congruent mod 64.
+        /// </param>
+        /// <returns>The rotated value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int LeadingZeroCount(ulong value)
+        public static ulong RotateRight(ulong value, int offset)
         {
 #if NET5_0_OR_GREATER
-            return BitOperations.LeadingZeroCount(value);
+            return BitOperations.RotateRight(value, offset);
 #else
-            var high = U32.FromU64Unchecked(value >> 32);
-            return high == 0U ? 32.WrappingAdd(LeadingZeroCount(U32.FromU64Unchecked(value))) : 31 ^ Log2(high);
+            return (value >> offset) | (value << 64.WrappingSub(offset));
 #endif
         }
 
@@ -166,48 +213,18 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Counts trailing zero bits in a native-width mask.
-        /// </summary>
-        /// <param name="value">The mask to scan.</param>
-        /// <returns>The index of the least significant set bit, or the native word width for zero.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int TrailingZeroCount(nuint value)
-        {
-#if NET7_0_OR_GREATER
-            return BitOperations.TrailingZeroCount(value);
-#else
-            return Environment.Is64BitProcess ? TrailingZeroCount(U64.FromUsizeUnchecked(value)) : TrailingZeroCount(U32.FromUsizeUnchecked(value));
-#endif
-        }
-
-        /// <summary>
-        ///     Count the number of trailing zero bits in a mask.
+        ///     Count the number of leading zero bits in a mask.
         /// </summary>
         /// <param name="value">The value.</param>
-        /// <returns>The number of trailing zero bits in <paramref name="value" />.</returns>
+        /// <returns>The number of leading zero bits in <paramref name="value" />.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int TrailingZeroCount(ulong value)
+        public static int LeadingZeroCount(ulong value)
         {
 #if NET5_0_OR_GREATER
-            return BitOperations.TrailingZeroCount(value);
+            return BitOperations.LeadingZeroCount(value);
 #else
-            var low = U32.FromU64Unchecked(value);
-            return low == 0U ? 32.WrappingAdd(TrailingZeroCount(U32.FromU64Unchecked(value >> 32))) : TrailingZeroCount(low);
-#endif
-        }
-
-        /// <summary>
-        ///     Count the number of trailing zero bits in an integer value.
-        /// </summary>
-        /// <param name="value">The value.</param>
-        /// <returns>The number of trailing zero bits in <paramref name="value" />.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int TrailingZeroCount(uint value)
-        {
-#if NET5_0_OR_GREATER
-            return BitOperations.TrailingZeroCount(value);
-#else
-            return value == 0U ? 32 : I32.FromU8Unchecked(Unsafe.AddByteOffset(ref MemoryMarshal.GetReference(TrailingZeroCountDeBruijn), Isize.FromI32Unchecked(I32.FromU32Unchecked((value & U32.FromI32Unchecked(I32.FromU32Unchecked(value).WrappingNeg())).WrappingMul(125613361U) >> 27))));
+            var high = U32.FromU64Unchecked(value >> 32);
+            return high == 0U ? 32.WrappingAdd(LeadingZeroCount(U32.FromU64Unchecked(value))) : 31 ^ Log2(high);
 #endif
         }
 
@@ -233,6 +250,90 @@ namespace NativeCollections
             value |= value >> 8;
             value |= value >> 16;
             return I32.FromU8Unchecked(Unsafe.AddByteOffset(ref MemoryMarshal.GetReference(Log2DeBruijn), Isize.FromI32Unchecked(I32.FromU32Unchecked(value.WrappingMul(130329821U) >> 27))));
+#endif
+        }
+
+        /// <summary>
+        ///     Returns the integer (floor) log of the specified 64-bit unsigned value, base 2. Note
+        ///     that by convention, input value 0 returns 0 since log(0) is undefined.
+        /// </summary>
+        /// <param name="value">The value.</param>
+        /// <returns>
+        ///     The floor of the base-2 logarithm of <paramref name="value" />,
+        ///     or 0 when <paramref name="value" /> is 0.
+        /// </returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static int Log2(ulong value)
+        {
+#if NET5_0_OR_GREATER
+            return BitOperations.Log2(value);
+#else
+            return value == 0UL ? 0 : 63 ^ LeadingZeroCount(value);
+#endif
+        }
+
+        /// <summary>
+        ///     Returns the integer (floor) log of the specified native-sized unsigned value, base 2. Note
+        ///     that by convention, input value 0 returns 0 since log(0) is undefined.
+        /// </summary>
+        /// <param name="value">The value.</param>
+        /// <returns>
+        ///     The floor of the base-2 logarithm of <paramref name="value" />,
+        ///     or 0 when <paramref name="value" /> is 0.
+        /// </returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static int Log2(nuint value)
+        {
+#if NET7_0_OR_GREATER
+            return BitOperations.Log2(value);
+#else
+            return Environment.Is64BitProcess ? Log2(U64.FromUsizeUnchecked(value)) : Log2(U32.FromUsizeUnchecked(value));
+#endif
+        }
+
+        /// <summary>
+        ///     Count the number of trailing zero bits in an integer value.
+        /// </summary>
+        /// <param name="value">The value.</param>
+        /// <returns>The number of trailing zero bits in <paramref name="value" />.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static int TrailingZeroCount(uint value)
+        {
+#if NET5_0_OR_GREATER
+            return BitOperations.TrailingZeroCount(value);
+#else
+            return value == 0U ? 32 : I32.FromU8Unchecked(Unsafe.AddByteOffset(ref MemoryMarshal.GetReference(TrailingZeroCountDeBruijn), Isize.FromI32Unchecked(I32.FromU32Unchecked((value & U32.FromI32Unchecked(I32.FromU32Unchecked(value).WrappingNeg())).WrappingMul(125613361U) >> 27))));
+#endif
+        }
+
+        /// <summary>
+        ///     Count the number of trailing zero bits in a mask.
+        /// </summary>
+        /// <param name="value">The value.</param>
+        /// <returns>The number of trailing zero bits in <paramref name="value" />.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static int TrailingZeroCount(ulong value)
+        {
+#if NET5_0_OR_GREATER
+            return BitOperations.TrailingZeroCount(value);
+#else
+            var low = U32.FromU64Unchecked(value);
+            return low == 0U ? 32.WrappingAdd(TrailingZeroCount(U32.FromU64Unchecked(value >> 32))) : TrailingZeroCount(low);
+#endif
+        }
+
+        /// <summary>
+        ///     Counts trailing zero bits in a native-width mask.
+        /// </summary>
+        /// <param name="value">The mask to scan.</param>
+        /// <returns>The index of the least significant set bit, or the native word width for zero.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static int TrailingZeroCount(nuint value)
+        {
+#if NET7_0_OR_GREATER
+            return BitOperations.TrailingZeroCount(value);
+#else
+            return Environment.Is64BitProcess ? TrailingZeroCount(U64.FromUsizeUnchecked(value)) : TrailingZeroCount(U32.FromUsizeUnchecked(value));
 #endif
         }
 

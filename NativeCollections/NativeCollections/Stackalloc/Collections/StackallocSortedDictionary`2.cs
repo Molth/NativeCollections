@@ -1,10 +1,8 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using static NativeCollections.NativeSortedSet;
+using static NativeCollections.SortedSetHelpers;
 
 // ReSharper disable ALL
 
@@ -17,7 +15,7 @@ namespace NativeCollections
     /// <typeparam name="TValue">The type of the values in the dictionary.</typeparam>
     [StructLayout(LayoutKind.Sequential)]
     [StackallocCollection(FromType.Standard)]
-    public unsafe struct StackallocSortedDictionary<TKey, TValue> : IIsCreated, IEquatable<StackallocSortedDictionary<TKey, TValue>>, IReadOnlyCollection<KeyValuePair<TKey, TValue>> where TKey : unmanaged, IComparable<TKey> where TValue : unmanaged
+    public unsafe struct StackallocSortedDictionary<TKey, TValue> : IIsCreated, IEquatable<StackallocSortedDictionary<TKey, TValue>>, ICountableIterable<KeyValuePair<TKey, TValue>> where TKey : unmanaged, IComparable<TKey> where TValue : unmanaged
     {
         /// <summary>
         ///     The root node.
@@ -37,7 +35,7 @@ namespace NativeCollections
         /// <summary>
         ///     Represents a memory pool that provides reusable fixed-size memory blocks.
         /// </summary>
-        private StackallocFixedSizeStackMemoryPool<Node<TKey, TValue>> _nodePool;
+        private StackallocFixedSizeMemoryPool<Node<TKey, TValue>> _nodePool;
 
         /// <summary>
         ///     Gets a collection containing the keys in the dictionary.
@@ -113,14 +111,12 @@ namespace NativeCollections
         ///     The minimum byte count needed to allocate a buffer capable of
         ///     holding <paramref name="capacity" /> elements with proper alignment.
         /// </returns>
-        /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="capacity" /> is negative.
-        /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when <paramref name="capacity" /> is negative or the required byte count
+        ///     exceeds <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int GetByteCount(int capacity) => StackallocFixedSizeStackMemoryPool<Node<TKey, TValue>>.GetByteCount(capacity);
+        public static int GetByteCount(int capacity) => StackallocFixedSizeMemoryPool<Node<TKey, TValue>>.GetByteCount(capacity);
 
         /// <summary>
         ///     Initializes a new instance of this class that uses a caller-provided byte buffer as storage.
@@ -137,11 +133,12 @@ namespace NativeCollections
         ///     storage and holds up to <paramref name="capacity" /> elements.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="capacity" /> is negative or <paramref name="buffer" />
-        ///     is too small to hold the required number of elements (including alignment padding).
+        ///     Thrown when <paramref name="buffer" /> is too small to hold the required number of
+        ///     elements (including alignment padding).
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when <paramref name="capacity" /> is negative or the required byte count
+        ///     exceeds <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static StackallocSortedDictionary<TKey, TValue> FromBytes([MustBePinned] Span<byte> buffer, int capacity) => new(buffer, capacity);
@@ -155,12 +152,17 @@ namespace NativeCollections
         /// <param name="capacity">
         ///     The maximum number of elements the dictionary can hold.
         /// </param>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="buffer" /> is too small to hold the required number of
+        ///     elements (including alignment padding).
+        /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when <paramref name="capacity" /> is negative or the required byte count
+        ///     exceeds <see cref="int.MaxValue" />.
         /// </exception>
         private StackallocSortedDictionary([MustBePinned] Span<byte> buffer, int capacity)
         {
-            var nodePool = StackallocFixedSizeStackMemoryPool<Node<TKey, TValue>>.FromBytes(buffer, capacity);
+            var nodePool = StackallocFixedSizeMemoryPool<Node<TKey, TValue>>.FromBytes(buffer, capacity);
             _root = null;
             _count = 0;
             _version = 0;
@@ -175,7 +177,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public readonly bool Equals(StackallocSortedDictionary<TKey, TValue> other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public readonly bool Equals(StackallocSortedDictionary<TKey, TValue> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -420,7 +422,7 @@ namespace NativeCollections
             {
                 ReplaceNode(match, parentOfMatch, parent, grandParent);
                 _count = _count.WrappingSub(1);
-                _nodePool.Return(match);
+                _nodePool.TryReturn(match);
             }
 
             if (_root != null)
@@ -518,7 +520,7 @@ namespace NativeCollections
                 value = match->Value;
                 ReplaceNode(match, parentOfMatch, parent, grandParent);
                 _count = _count.WrappingSub(1);
-                _nodePool.Return(match);
+                _nodePool.TryReturn(match);
             }
             else
             {
@@ -942,13 +944,15 @@ namespace NativeCollections
         /// <param name="buffer">The destination span to which elements are copied.</param>
         /// <param name="count">The maximum number of elements to copy. Must be non-negative.</param>
         /// <returns>The actual number of elements copied from this.</returns>
-        /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="count" /> is negative.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="count" /> is negative.
+        /// </exception>
         /// <remarks>
         ///     This method temporarily allocates native memory to hold the traversal stack and frees it
         ///     before returning. The allocation is observable for the duration of the call, which is a
         ///     deviation from the no-allocation contract of the Stackalloc flavor.
         /// </remarks>
-        public readonly int CopyTo(Span<KeyValuePair<TKey, TValue>> buffer, int count)
+        public readonly int CopyTo([MustNotSelfAlias] Span<KeyValuePair<TKey, TValue>> buffer, int count)
         {
             ThrowHelpers.ThrowIfNegative(count, ExceptionArgument.count);
             ref var reference = ref MemoryMarshal.GetReference(buffer);
@@ -984,9 +988,11 @@ namespace NativeCollections
         /// <param name="buffer">The destination span to which elements are copied.</param>
         /// <param name="count">The maximum number of elements to copy. Must be non-negative.</param>
         /// <returns>The actual number of elements copied from this.</returns>
-        /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="count" /> is negative.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="count" /> is negative.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public readonly int CopyTo(Span<byte> buffer, int count) => CopyTo(MemoryMarshal.Cast<byte, KeyValuePair<TKey, TValue>>(buffer), count);
+        public readonly int CopyTo([MustNotSelfAlias] Span<byte> buffer, int count) => CopyTo(MemoryMarshal.Cast<byte, KeyValuePair<TKey, TValue>>(buffer), count);
 
         /// <summary>
         ///     Copies all elements from this into a destination span. The span must
@@ -1001,7 +1007,7 @@ namespace NativeCollections
         ///     before returning. The allocation is observable for the duration of the call, which is a
         ///     deviation from the no-allocation contract of the Stackalloc flavor.
         /// </remarks>
-        public readonly void CopyTo(Span<KeyValuePair<TKey, TValue>> buffer)
+        public readonly void CopyTo([MustNotSelfAlias] Span<KeyValuePair<TKey, TValue>> buffer)
         {
             ThrowHelpers.ThrowIfLessThan(buffer.Length, Count, ExceptionArgument.buffer);
             ref var reference = ref MemoryMarshal.GetReference(buffer);
@@ -1033,7 +1039,7 @@ namespace NativeCollections
         ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public readonly void CopyTo(Span<byte> buffer) => CopyTo(MemoryMarshal.Cast<byte, KeyValuePair<TKey, TValue>>(buffer));
+        public readonly void CopyTo([MustNotSelfAlias] Span<byte> buffer) => CopyTo(MemoryMarshal.Cast<byte, KeyValuePair<TKey, TValue>>(buffer));
 
         /// <summary>
         ///     Returns an enumerator that iterates through the collection.
@@ -1045,30 +1051,6 @@ namespace NativeCollections
         /// </remarks>
         [MustBePinned(SR.parameter_this)]
         public Enumerator GetEnumerator() => Enumerator.From(UnsafeHelpers.AsPointer(ref this));
-
-        /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        readonly IEnumerator<KeyValuePair<TKey, TValue>> IEnumerable<KeyValuePair<TKey, TValue>>.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
-
-        /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        readonly IEnumerator IEnumerable.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
 
         /// <summary>
         ///     Supports a simple iteration over a generic collection.
@@ -1209,7 +1191,7 @@ namespace NativeCollections
         ///     Represents the collection of keys.
         /// </summary>
         [StructLayout(LayoutKind.Sequential)]
-        public readonly struct KeyCollection : IIsCreated, IReadOnlyCollection<TKey>
+        public readonly struct KeyCollection : IIsCreated, ICountableIterable<TKey>
         {
             /// <summary>
             ///     Gets the handle to the underlying object.
@@ -1256,7 +1238,7 @@ namespace NativeCollections
             ///     before returning. The allocation is observable for the duration of the call, which is a
             ///     deviation from the no-allocation contract of the Stackalloc flavor.
             /// </remarks>
-            public int CopyTo(Span<TKey> buffer, int count)
+            public int CopyTo([MustNotSelfAlias] Span<TKey> buffer, int count)
             {
                 ThrowHelpers.ThrowIfNegative(count, ExceptionArgument.count);
                 ref var reference = ref MemoryMarshal.GetReference(buffer);
@@ -1296,7 +1278,7 @@ namespace NativeCollections
             ///     Thrown when <paramref name="count" /> is negative.
             /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            public int CopyTo(Span<byte> buffer, int count) => CopyTo(MemoryMarshal.Cast<byte, TKey>(buffer), count);
+            public int CopyTo([MustNotSelfAlias] Span<byte> buffer, int count) => CopyTo(MemoryMarshal.Cast<byte, TKey>(buffer), count);
 
             /// <summary>
             ///     Copies all elements from this into a destination span. The span must
@@ -1311,7 +1293,7 @@ namespace NativeCollections
             ///     before returning. The allocation is observable for the duration of the call, which is a
             ///     deviation from the no-allocation contract of the Stackalloc flavor.
             /// </remarks>
-            public void CopyTo(Span<TKey> buffer)
+            public void CopyTo([MustNotSelfAlias] Span<TKey> buffer)
             {
                 ThrowHelpers.ThrowIfLessThan(buffer.Length, Count, ExceptionArgument.buffer);
                 ref var reference = ref MemoryMarshal.GetReference(buffer);
@@ -1343,37 +1325,13 @@ namespace NativeCollections
             ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
             /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            public void CopyTo(Span<byte> buffer) => CopyTo(MemoryMarshal.Cast<byte, TKey>(buffer));
+            public void CopyTo([MustNotSelfAlias] Span<byte> buffer) => CopyTo(MemoryMarshal.Cast<byte, TKey>(buffer));
 
             /// <summary>
             ///     Returns an enumerator that iterates through the collection.
             /// </summary>
             /// <returns>An enumerator that iterates through the collection.</returns>
             public Enumerator GetEnumerator() => Enumerator.From(_handle);
-
-            /// <summary>
-            ///     Returns an enumerator that iterates through the collection.
-            /// </summary>
-            /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-            [Obsolete(SR.parameter_obsolete)]
-            [EditorBrowsable(EditorBrowsableState.Never)]
-            IEnumerator<TKey> IEnumerable<TKey>.GetEnumerator()
-            {
-                ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-                return default;
-            }
-
-            /// <summary>
-            ///     Returns an enumerator that iterates through the collection.
-            /// </summary>
-            /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-            [Obsolete(SR.parameter_obsolete)]
-            [EditorBrowsable(EditorBrowsableState.Never)]
-            IEnumerator IEnumerable.GetEnumerator()
-            {
-                ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-                return default;
-            }
 
             /// <summary>
             ///     Supports a simple iteration over a generic collection.
@@ -1510,7 +1468,7 @@ namespace NativeCollections
         ///     Represents the collection of values.
         /// </summary>
         [StructLayout(LayoutKind.Sequential)]
-        public readonly struct ValueCollection : IIsCreated, IReadOnlyCollection<TValue>
+        public readonly struct ValueCollection : IIsCreated, ICountableIterable<TValue>
         {
             /// <summary>
             ///     Gets the handle to the underlying object.
@@ -1557,7 +1515,7 @@ namespace NativeCollections
             ///     before returning. The allocation is observable for the duration of the call, which is a
             ///     deviation from the no-allocation contract of the Stackalloc flavor.
             /// </remarks>
-            public int CopyTo(Span<TValue> buffer, int count)
+            public int CopyTo([MustNotSelfAlias] Span<TValue> buffer, int count)
             {
                 ThrowHelpers.ThrowIfNegative(count, ExceptionArgument.count);
                 ref var reference = ref MemoryMarshal.GetReference(buffer);
@@ -1597,7 +1555,7 @@ namespace NativeCollections
             ///     Thrown when <paramref name="count" /> is negative.
             /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            public int CopyTo(Span<byte> buffer, int count) => CopyTo(MemoryMarshal.Cast<byte, TValue>(buffer), count);
+            public int CopyTo([MustNotSelfAlias] Span<byte> buffer, int count) => CopyTo(MemoryMarshal.Cast<byte, TValue>(buffer), count);
 
             /// <summary>
             ///     Copies all elements from this into a destination span. The span must
@@ -1612,7 +1570,7 @@ namespace NativeCollections
             ///     before returning. The allocation is observable for the duration of the call, which is a
             ///     deviation from the no-allocation contract of the Stackalloc flavor.
             /// </remarks>
-            public void CopyTo(Span<TValue> buffer)
+            public void CopyTo([MustNotSelfAlias] Span<TValue> buffer)
             {
                 ThrowHelpers.ThrowIfLessThan(buffer.Length, Count, ExceptionArgument.buffer);
                 ref var reference = ref MemoryMarshal.GetReference(buffer);
@@ -1644,37 +1602,13 @@ namespace NativeCollections
             ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
             /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            public void CopyTo(Span<byte> buffer) => CopyTo(MemoryMarshal.Cast<byte, TValue>(buffer));
+            public void CopyTo([MustNotSelfAlias] Span<byte> buffer) => CopyTo(MemoryMarshal.Cast<byte, TValue>(buffer));
 
             /// <summary>
             ///     Returns an enumerator that iterates through the collection.
             /// </summary>
             /// <returns>An enumerator that iterates through the collection.</returns>
             public Enumerator GetEnumerator() => Enumerator.From(_handle);
-
-            /// <summary>
-            ///     Returns an enumerator that iterates through the collection.
-            /// </summary>
-            /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-            [Obsolete(SR.parameter_obsolete)]
-            [EditorBrowsable(EditorBrowsableState.Never)]
-            IEnumerator<TValue> IEnumerable<TValue>.GetEnumerator()
-            {
-                ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-                return default;
-            }
-
-            /// <summary>
-            ///     Returns an enumerator that iterates through the collection.
-            /// </summary>
-            /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-            [Obsolete(SR.parameter_obsolete)]
-            [EditorBrowsable(EditorBrowsableState.Never)]
-            IEnumerator IEnumerable.GetEnumerator()
-            {
-                ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-                return default;
-            }
 
             /// <summary>
             ///     Supports a simple iteration over a generic collection.

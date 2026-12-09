@@ -17,7 +17,6 @@ namespace NativeCollections
         ///     destination is too small to contain the formatted text, no text is written to
         ///     it. The value is formatted using the specified format string and format provider.
         /// </summary>
-        /// <typeparam name="T">The type of the value to format.</typeparam>
         /// <param name="value">The value to format.</param>
         /// <param name="destination">The buffer to receive the formatted bytes.</param>
         /// <param name="bytesWritten">
@@ -25,6 +24,7 @@ namespace NativeCollections
         /// </param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <typeparam name="T">The type of the value to format.</typeparam>
         /// <returns>
         ///     <see langword="true" /> if the value was formatted into the destination;
         ///     otherwise, <see langword="false" /> if the destination was too small.
@@ -412,7 +412,6 @@ namespace NativeCollections
         ///     is attempted with the UTF-8 span-formattable and span-formattable interfaces, then with
         ///     <see cref="IFormattable" />, and finally with the string representation of the value.
         /// </summary>
-        /// <typeparam name="T">The type of the value to format.</typeparam>
         /// <param name="value">The value to format.</param>
         /// <param name="destination">The buffer to receive the formatted bytes.</param>
         /// <param name="bytesWritten">
@@ -420,6 +419,7 @@ namespace NativeCollections
         /// </param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <typeparam name="T">The type of the value to format.</typeparam>
         /// <returns>
         ///     <see langword="true" /> if the value was formatted into the destination;
         ///     otherwise, <see langword="false" /> if the destination was too small.
@@ -457,7 +457,6 @@ namespace NativeCollections
         ///     destination is too small to contain the formatted text, no text is written.
         ///     The value is formatted using the specified format string and format provider.
         /// </summary>
-        /// <typeparam name="T">The type of the value to format.</typeparam>
         /// <param name="value">The value to format.</param>
         /// <param name="destination">The buffer to receive the formatted bytes.</param>
         /// <param name="bytesWritten">
@@ -465,6 +464,7 @@ namespace NativeCollections
         /// </param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <typeparam name="T">The type of the value to format.</typeparam>
         /// <returns>
         ///     <see langword="true" /> if the value was formatted into the destination;
         ///     otherwise, <see langword="false" /> if the destination was too small.
@@ -487,6 +487,7 @@ namespace NativeCollections
 #else
                 temp.AppendFormat(value, format, provider);
 #endif
+
                 return TryGetBytes(temp.Text, destination, out bytesWritten);
             }
 #endif

@@ -64,16 +64,17 @@ namespace Roslyn
         /// <param name="context">The syntax context of the struct declaration.</param>
         /// <remarks>
         ///     Nested structs are skipped because a nested type is only reachable
-        ///     through its containing type. The override is matched by syntax, which is
-        ///     sufficient here because a valid override must repeat the exact signature.
+        ///     through its containing type. The override is matched semantically and
+        ///     requires an annotated nullable <c>object?</c> parameter; an unannotated
+        ///     <c>object</c> parameter is deliberately not accepted.
         /// </remarks>
         private static void AnalyzeStruct(SyntaxNodeAnalysisContext context)
         {
             var structDeclaration = (StructDeclarationSyntax)context.Node;
-            if (!structDeclaration.Modifiers.Any(SyntaxKind.PublicKeyword) || structDeclaration.Parent is TypeDeclarationSyntax)
+            if (structDeclaration.Parent is TypeDeclarationSyntax || context.SemanticModel.GetDeclaredSymbol(structDeclaration) is not INamedTypeSymbol structSymbol || structSymbol.DeclaredAccessibility != Accessibility.Public)
                 return;
 
-            var hasEqualsOverride = structDeclaration.Members.OfType<MethodDeclarationSyntax>().Any(method => method.Modifiers.Any(SyntaxKind.PublicKeyword) && method.Modifiers.Any(SyntaxKind.OverrideKeyword) && method.Identifier.ValueText == "Equals" && method.ParameterList.Parameters.Count == 1 && method.ParameterList.Parameters[0].Type is NullableTypeSyntax { ElementType: PredefinedTypeSyntax predefinedParameter } && predefinedParameter.Keyword.IsKind(SyntaxKind.ObjectKeyword) && method.ReturnType is PredefinedTypeSyntax predefinedReturn && predefinedReturn.Keyword.IsKind(SyntaxKind.BoolKeyword));
+            var hasEqualsOverride = structSymbol.GetMembers("Equals").OfType<IMethodSymbol>().Any(static method => method.MethodKind == MethodKind.Ordinary && method.IsOverride && method.DeclaredAccessibility == Accessibility.Public && method.ReturnType.SpecialType == SpecialType.System_Boolean && method.Parameters.Length == 1 && method.Parameters[0].Type.SpecialType == SpecialType.System_Object && method.Parameters[0].NullableAnnotation == NullableAnnotation.Annotated);
 
             if (!hasEqualsOverride)
                 context.ReportDiagnostic(Diagnostic.Create(Rule, structDeclaration.Identifier.GetLocation(), structDeclaration.Identifier.ValueText));

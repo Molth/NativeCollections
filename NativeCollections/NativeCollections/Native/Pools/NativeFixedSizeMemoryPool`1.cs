@@ -7,65 +7,313 @@ using System.Runtime.InteropServices;
 namespace NativeCollections
 {
     /// <summary>
-    ///     Represents a memory pool that provides reusable fixed-size memory blocks.
+    ///     Represents a fixed-capacity pool of reusable unmanaged blocks.
     /// </summary>
-    /// <typeparam name="T">The unmanaged element type allocated by the pool.</typeparam>
+    /// <typeparam name="T">The unmanaged element type of each block.</typeparam>
+    /// <remarks>
+    ///     All blocks are initially available. Rental order is unspecified. Reset invalidates outstanding rentals.
+    /// </remarks>
     [StructLayout(LayoutKind.Sequential)]
     [NativeCollection(FromType.None)]
-    [BindingType(typeof(UnsafeFixedSizeMemoryPool<>))]
     public readonly unsafe struct NativeFixedSizeMemoryPool<T> : IIsCreated, IDisposable, IEquatable<NativeFixedSizeMemoryPool<T>> where T : unmanaged
     {
         /// <summary>
-        ///     Gets the handle to the underlying object.
+        ///     The base-two logarithm of the number of bits in a bitmap word.
         /// </summary>
-        private readonly UnsafeFixedSizeMemoryPool<T>* _handle;
+        private const int WORD_SHIFT = 5;
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified handle.
+        ///     The number of bits in a bitmap word.
         /// </summary>
-        /// <param name="handle">The handle to the underlying object.</param>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private NativeFixedSizeMemoryPool(UnsafeFixedSizeMemoryPool<T>* handle) => _handle = handle;
+        private const int WORD_BITS = 1 << WORD_SHIFT;
 
         /// <summary>
-        ///     Creates a fixed-size memory pool with the specified initial capacity.
+        ///     The mask for a bit position within a bitmap word.
         /// </summary>
-        /// <param name="capacity">
-        ///     The initial number of elements that the instance can hold. Must be non-negative.
-        /// </param>
-        /// <returns>A newly allocated memory pool.</returns>
+        private const int WORD_MASK = WORD_BITS - 1;
+
+        /// <summary>
+        ///     The start of the element storage and backing allocation.
+        /// </summary>
+        private readonly T* _buffer;
+
+        /// <summary>
+        ///     The leaf words followed by the optional hint and directory.
+        /// </summary>
+        private readonly uint* _words;
+
+        /// <summary>
+        ///     The number of blocks.
+        /// </summary>
+        private readonly int _capacity;
+
+        /// <summary>
+        ///     The number of internal nodes in the implicit directory tree.
+        /// </summary>
+        private readonly int _directoryCount;
+
+        /// <summary>
+        ///     Initializes a pool over its element storage and bitmap.
+        /// </summary>
+        /// <param name="buffer">The start of the element storage and backing allocation.</param>
+        /// <param name="words">The leaf words followed by the hint and directory.</param>
+        /// <param name="capacity">The number of blocks.</param>
+        /// <param name="directoryCount">The number of internal nodes in the implicit directory tree.</param>
+        private NativeFixedSizeMemoryPool(T* buffer, uint* words, int capacity, int directoryCount)
+        {
+            _buffer = buffer;
+            _words = words;
+            _capacity = capacity;
+            _directoryCount = directoryCount;
+        }
+
+        /// <summary>
+        ///     Creates a fixed-size memory pool with all blocks initially available.
+        /// </summary>
+        /// <param name="capacity">The requested number of blocks. The minimum effective capacity is two.</param>
+        /// <returns>The initialized pool.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
-        /// <remarks>
-        ///     The requested capacity is clamped to a minimum of 2; read <c>Capacity</c> for the effective value.
-        /// </remarks>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        /// <exception cref="OverflowException">
+        ///     Thrown when the backing allocation size cannot be represented.
+        /// </exception>
         public static NativeFixedSizeMemoryPool<T> Create(int capacity)
         {
-            var value = UnsafeFixedSizeMemoryPool<T>.Create(capacity);
-            return new NativeFixedSizeMemoryPool<T>(Box.New(ref value));
+            ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
+            capacity = Math.Max(capacity, 2);
+            var wordCount = I32.FromU32Unchecked(U32.FromI32Unchecked(capacity).WrappingAdd(U32.FromI32Unchecked(WORD_MASK)) >> WORD_SHIFT);
+            var tailWords = wordCount.WrappingSub(1);
+            var directoryCount = 0;
+            for (var width = 1; width < tailWords; width <<= WORD_SHIFT)
+                directoryCount = directoryCount.WrappingAdd(width);
+
+            var alignment = MathHelpers.Max(UnsafeUtilities.AlignOf<T>(), UnsafeUtilities.AlignOf<uint>());
+            var payloadBytes = Usize.FromI32Unchecked(capacity) * Usize.FromI32Unchecked(Unsafe.SizeOf<T>());
+            var bitmapOffset = UnsafeUtilities.AlignUp(payloadBytes, UnsafeUtilities.AlignOf<uint>());
+            var storageBytes = Usize.FromI32Unchecked(GetStorageWords(wordCount, directoryCount)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<uint>()));
+            var buffer = (T*)NativeMemoryAllocator.AlignedAlloc(bitmapOffset + storageBytes, alignment);
+            var words = UnsafeHelpers.AddByteOffset<uint>(buffer, Isize.FromUsizeUnchecked(bitmapOffset));
+            var pool = new NativeFixedSizeMemoryPool<T>(buffer, words, capacity, directoryCount);
+            pool.Reset();
+            return pool;
         }
 
         /// <summary>
         ///     Gets a value that indicates whether this has been allocated or initialized.
         /// </summary>
-        public bool IsCreated => _handle != null;
+        public bool IsCreated => _buffer != null;
 
         /// <summary>
-        ///     Gets a value that indicates whether this is empty.
+        ///     Gets the total number of blocks.
         /// </summary>
-        public bool IsEmpty => _handle->IsEmpty;
+        public int Capacity => _capacity;
 
         /// <summary>
-        ///     Gets the number of elements contained in this.
+        ///     Makes all blocks available and invalidates outstanding rentals.
         /// </summary>
-        public int Count => _handle->Count;
+        public void Reset()
+        {
+            if (_capacity == 0)
+                return;
+
+            var wordCount = I32.FromU32Unchecked(U32.FromI32Unchecked(_capacity).WrappingAdd(U32.FromI32Unchecked(WORD_MASK)) >> WORD_SHIFT);
+            var tailWords = wordCount.WrappingSub(1);
+            var remainder = _capacity & WORD_MASK;
+            var last = remainder == 0 ? uint.MaxValue : (1U << remainder).WrappingSub(1U);
+            if (wordCount == 1)
+            {
+                Unsafe.AsRef<uint>(_words) = last;
+                return;
+            }
+
+            var storageWords = GetStorageWords(wordCount, _directoryCount);
+            UnsafeUtilities.Set(ref Unsafe.AsRef<byte>(_words), byte.MaxValue, Usize.FromI32Unchecked(storageWords).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<uint>())));
+            Unsafe.Add(ref Unsafe.AsRef<uint>(_words), Isize.FromI32Unchecked(tailWords)) = last;
+            if (_directoryCount == 0)
+                return;
+
+            Unsafe.Add(ref Unsafe.AsRef<uint>(_words), Isize.FromI32Unchecked(wordCount)) = 0U;
+            var directory = UnsafeHelpers.Add<uint>(_words, Isize.FromI32Unchecked(wordCount.WrappingAdd(1)));
+            var nodes = tailWords;
+            var start = _directoryCount;
+            while (start != 0)
+            {
+                var endBits = nodes & WORD_MASK;
+                nodes = nodes.WrappingAdd(WORD_MASK) >> WORD_SHIFT;
+                var width = start.WrappingSub(1) >> WORD_SHIFT;
+                if (endBits != 0)
+                {
+                    var lastNode = width.WrappingAdd(nodes.WrappingSub(1));
+                    Unsafe.Add(ref Unsafe.AsRef<uint>(directory), Isize.FromI32Unchecked(lastNode)) = (1U << endBits).WrappingSub(1U);
+                }
+
+                start = width;
+            }
+        }
 
         /// <summary>
-        ///     Gets the total number of elements the internal data structure can hold.
+        ///     Calculates the bitmap allocation including the optional directory and hint.
         /// </summary>
-        public int Capacity => _handle->Capacity;
+        /// <param name="wordCount">The number of leaf words.</param>
+        /// <param name="directoryCount">The number of logical directory nodes.</param>
+        /// <returns>The number of stored words.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static int GetStorageWords(int wordCount, int directoryCount)
+        {
+            if (directoryCount == 0)
+                return wordCount;
+
+            var lastLevel = directoryCount.WrappingSub(1) >> WORD_SHIFT;
+            var lastLevelCount = wordCount.WrappingSub(1).WrappingAdd(WORD_MASK) >> WORD_SHIFT;
+            return wordCount.WrappingAdd(lastLevel).WrappingAdd(lastLevelCount).WrappingAdd(1);
+        }
+
+        /// <summary>
+        ///     Attempts to retrieve a single block from the pool.
+        /// </summary>
+        /// <param name="ptr">The rented block on success, or null on failure.</param>
+        /// <returns>Whether a block was rented.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public bool TryRent(out T* ptr)
+        {
+            if (_capacity != 0)
+            {
+                ref var first = ref Unsafe.AsRef<uint>(_words);
+                var free = first;
+                if (free != 0U)
+                {
+                    first = free & free.WrappingSub(1U);
+                    ptr = UnsafeHelpers.Add<T>(_buffer, Isize.FromI32Unchecked(BitOperationsHelpers.TrailingZeroCount(free)));
+                    return true;
+                }
+
+                if (_capacity > WORD_BITS && TryRentTail(out var index))
+                {
+                    ptr = UnsafeHelpers.Add<T>(_buffer, Isize.FromI32Unchecked(index));
+                    return true;
+                }
+            }
+
+            ptr = null;
+            return false;
+        }
+
+        /// <summary>
+        ///     Attempts to return a block rented from this pool.
+        /// </summary>
+        /// <param name="ptr">The pointer to the start of the rented block.</param>
+        /// <returns>Whether the block became available.</returns>
+        /// <remarks>Foreign, interior, and already available block pointers are rejected.</remarks>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public bool TryReturn(T* ptr)
+        {
+            var byteOffset = Usize.FromIsizeUnchecked(UnsafeHelpers.ByteOffset(_buffer, ptr));
+            var elementSize = Usize.FromI32Unchecked(Unsafe.SizeOf<T>());
+            var slot = byteOffset / elementSize;
+            var elementMask = elementSize.WrappingSub(Usize.FromI32Unchecked(1));
+            var misaligned = Environment.Is64BitProcess && (elementSize & elementMask) == Usize.FromI32Unchecked(0) ? (byteOffset & elementMask) != Usize.FromI32Unchecked(0) : slot.WrappingMul(elementSize) != byteOffset;
+            if (slot >= Usize.FromI32Unchecked(_capacity) || misaligned)
+                return false;
+
+            var index = I32.FromUsizeUnchecked(slot);
+            var wordIndex = index >> WORD_SHIFT;
+            ref var leaf = ref Unsafe.Add(ref Unsafe.AsRef<uint>(_words), Isize.FromI32Unchecked(wordIndex));
+            var free = leaf;
+            var mask = 1U << (index & WORD_MASK);
+            if ((free & mask) != 0U)
+                return false;
+
+            leaf = free | mask;
+            if (free == 0U && wordIndex != 0 && _directoryCount != 0)
+                PublishLeaf(wordIndex);
+
+            return true;
+        }
+
+        /// <summary>
+        ///     Rents a block index beyond the first leaf, using the cached node index or the directory.
+        /// </summary>
+        /// <param name="index">The rented index on success, or zero on failure.</param>
+        /// <returns>Whether an index was rented.</returns>
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private bool TryRentTail(out int index)
+        {
+            var wordCount = I32.FromU32Unchecked(U32.FromI32Unchecked(_capacity).WrappingAdd(U32.FromI32Unchecked(WORD_MASK)) >> WORD_SHIFT);
+            var hintAddress = UnsafeHelpers.Add<uint>(_words, Isize.FromI32Unchecked(wordCount));
+            var directory = UnsafeHelpers.Add<uint>(hintAddress, Isize.FromI32Unchecked(1));
+            var nodeIndex = _directoryCount == 0 ? 0 : Unsafe.AsRef<int>(hintAddress);
+            while (nodeIndex < _directoryCount)
+            {
+                var candidates = Unsafe.Add(ref Unsafe.AsRef<uint>(directory), Isize.FromI32Unchecked(nodeIndex));
+                if (candidates == 0U)
+                {
+                    index = default;
+                    return false;
+                }
+
+                nodeIndex = (nodeIndex << WORD_SHIFT).WrappingAdd(BitOperationsHelpers.TrailingZeroCount(candidates)).WrappingAdd(1);
+            }
+
+            var wordIndex = nodeIndex.WrappingSub(_directoryCount).WrappingAdd(1);
+            ref var leaf = ref Unsafe.Add(ref Unsafe.AsRef<uint>(_words), Isize.FromI32Unchecked(wordIndex));
+            var free = leaf;
+            if (free == 0U)
+            {
+                index = default;
+                return false;
+            }
+
+            var next = free & free.WrappingSub(1U);
+            leaf = next;
+            index = (wordIndex << WORD_SHIFT) | BitOperationsHelpers.TrailingZeroCount(free);
+            if (_directoryCount != 0)
+            {
+                Unsafe.AsRef<int>(hintAddress) = next == 0U ? 0 : nodeIndex;
+                if (next == 0U)
+                {
+                    while (true)
+                    {
+                        nodeIndex = nodeIndex.WrappingSub(1);
+                        var mask = 1U << (nodeIndex & WORD_MASK);
+                        nodeIndex >>= WORD_SHIFT;
+                        ref var entry = ref Unsafe.Add(ref Unsafe.AsRef<uint>(directory), Isize.FromI32Unchecked(nodeIndex));
+                        entry &= ~mask;
+
+                        if (entry != 0U || nodeIndex == 0)
+                            break;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        ///     Records a newly available leaf and propagates availability through empty ancestors.
+        /// </summary>
+        /// <param name="wordIndex">The index of the leaf that gained an available slot.</param>
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private void PublishLeaf(int wordIndex)
+        {
+            var wordCount = I32.FromU32Unchecked(U32.FromI32Unchecked(_capacity).WrappingAdd(U32.FromI32Unchecked(WORD_MASK)) >> WORD_SHIFT);
+            var hintAddress = UnsafeHelpers.Add<uint>(_words, Isize.FromI32Unchecked(wordCount));
+            var directory = UnsafeHelpers.Add<uint>(hintAddress, Isize.FromI32Unchecked(1));
+            var nodeIndex = _directoryCount.WrappingAdd(wordIndex.WrappingSub(1));
+            Unsafe.AsRef<int>(hintAddress) = nodeIndex;
+            while (true)
+            {
+                nodeIndex = nodeIndex.WrappingSub(1);
+                var mask = 1U << (nodeIndex & WORD_MASK);
+                nodeIndex >>= WORD_SHIFT;
+                ref var entry = ref Unsafe.Add(ref Unsafe.AsRef<uint>(directory), Isize.FromI32Unchecked(nodeIndex));
+                var before = entry;
+                entry = before | mask;
+
+                if (before != 0U || nodeIndex == 0)
+                    break;
+            }
+        }
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -75,7 +323,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public bool Equals(NativeFixedSizeMemoryPool<T> other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public bool Equals(NativeFixedSizeMemoryPool<T> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -124,48 +372,6 @@ namespace NativeCollections
         /// <summary>
         ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
         /// </summary>
-        public void Dispose() => Box.Drop(_handle);
-
-        /// <summary>
-        ///     Sets this to its initial position.
-        /// </summary>
-        public void Reset() => _handle->Reset();
-
-        /// <summary>
-        ///     Attempts to retrieve a single block from the pool.
-        /// </summary>
-        /// <param name="ptr">
-        ///     When this method returns, contains a pointer to the rented block if
-        ///     the operation succeeds; otherwise, <see langword="null" />.
-        /// </param>
-        /// <returns>
-        ///     <see langword="true" /> if a buffer was successfully retrieved; otherwise, <see langword="false" />.
-        /// </returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool TryRent(out T* ptr) => _handle->TryRent(out ptr);
-
-        /// <summary>
-        ///     Returns to the pool an object that was previously
-        ///     obtained via <see cref="TryRent" /> on the same instance.
-        /// </summary>
-        /// <param name="ptr">The pointer to the buffer to return to the pool.</param>
-        /// <exception cref="InvalidOperationException">
-        ///     Thrown when <paramref name="ptr" /> does not point to an element of
-        ///     this pool, or when the element has already been returned to this pool.
-        /// </exception>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void Return(T* ptr) => _handle->Return(ptr);
-
-        /// <summary>
-        ///     Attempts to return to the pool an object that was previously
-        ///     obtained via <see cref="TryRent" /> on the same instance.
-        /// </summary>
-        /// <param name="ptr">The pointer to the buffer to return to the pool.</param>
-        /// <returns>
-        ///     <see langword="true" /> if the buffer was successfully
-        ///     returned to the pool; otherwise, <see langword="false" />.
-        /// </returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool TryReturn(T* ptr) => _handle->TryReturn(ptr);
+        public void Dispose() => NativeMemoryAllocator.AlignedFree(_buffer);
     }
 }

@@ -85,7 +85,7 @@ namespace NativeCollections
             {
                 var totalSize = Tlsf64.TlsfSize().WrappingAdd(Tlsf64.TlsfPoolOverhead()) + U64.FromUsizeUnchecked(blocks) * Tlsf64.TlsfAllocOverhead() + U64.FromUsizeUnchecked(size);
                 bytes = Usize.FromU64Unchecked(Tlsf64.AlignUp(totalSize, Tlsf64.TlsfAlignSize()));
-                buffer = NativeMemoryAllocator.AlignedAlloc(bytes, NativeMemoryAllocator.AlignOf<Tlsf64.Control>());
+                buffer = NativeMemoryAllocator.AlignedAlloc(bytes, UnsafeUtilities.AlignOf<Tlsf64.Control>());
                 handle = Tlsf64.TlsfCreateWithPool(buffer, U64.FromUsizeUnchecked(bytes));
                 if (handle == null)
                 {
@@ -97,7 +97,7 @@ namespace NativeCollections
             {
                 var totalSize = Tlsf32.TlsfSize().WrappingAdd(Tlsf32.TlsfPoolOverhead()) + U32.FromUsizeUnchecked(blocks) * Tlsf32.TlsfAllocOverhead() + U32.FromUsizeUnchecked(size);
                 bytes = Usize.FromU32Unchecked(Tlsf32.AlignUp(totalSize, Tlsf32.TlsfAlignSize()));
-                buffer = NativeMemoryAllocator.AlignedAlloc(bytes, NativeMemoryAllocator.AlignOf<Tlsf32.Control>());
+                buffer = NativeMemoryAllocator.AlignedAlloc(bytes, UnsafeUtilities.AlignOf<Tlsf32.Control>());
                 handle = Tlsf32.TlsfCreateWithPool(buffer, U32.FromUsizeUnchecked(bytes));
                 if (handle == null)
                 {
@@ -134,7 +134,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public bool Equals(NativeDynamicMemoryPool other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public bool Equals(NativeDynamicMemoryPool other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.

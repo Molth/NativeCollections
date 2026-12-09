@@ -110,17 +110,17 @@ namespace NativeCollections
             ThrowHelpers.ThrowIfNegative(maxLength, ExceptionArgument.maxLength);
             maxLength = Math.Clamp(maxLength, 16, 1073741824);
             var length = SelectBucketIndex(maxLength).WrappingAdd(1);
-            var alignment = MathHelpers.Max(NativeMemoryAllocator.AlignOf<NativeArrayPoolBucket>(), NativeMemoryAllocator.AlignOf<nint>());
-            var bucketsLength = NativeMemoryAllocator.AlignUp(Usize.FromI32Unchecked(length).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<NativeArrayPoolBucket>())), alignment);
-            var extremeLength = Usize.FromI32Unchecked(capacity) * Usize.FromI32Unchecked(Unsafe.SizeOf<nint>());
+            var alignment = MathHelpers.Max(UnsafeUtilities.AlignOf<NativeArrayPoolBucket>(), UnsafeUtilities.AlignOf<nuint>());
+            var bucketsLength = UnsafeUtilities.AlignUp(Usize.FromI32Unchecked(length).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<NativeArrayPoolBucket>())), alignment);
+            var extremeLength = Usize.FromI32Unchecked(capacity) * Usize.FromI32Unchecked(Unsafe.SizeOf<nuint>());
             var buffer = NativeMemoryAllocator.AlignedAlloc(bucketsLength + Usize.FromI32Unchecked(length) * extremeLength, alignment);
             var buckets = (NativeArrayPoolBucket*)buffer;
             buffer = UnsafeHelpers.AddByteOffset(buffer, Isize.FromUsizeUnchecked(bucketsLength));
-            SpanHelpers.Set(ref Unsafe.AsRef<byte>(buffer), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(length).WrappingMul(extremeLength));
+            UnsafeUtilities.Set(ref Unsafe.AsRef<byte>(buffer), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(length).WrappingMul(extremeLength));
             for (var i = 0; i < length; i = i.WrappingAdd(1))
             {
                 ref var bucket = ref Unsafe.Add(ref Unsafe.AsRef<NativeArrayPoolBucket>(buckets), Isize.FromI32Unchecked(i));
-                bucket = NativeArrayPoolBucket.From(UnsafeHelpers.AddByteOffset<nint>(buffer, Isize.FromUsizeUnchecked(Usize.FromI32Unchecked(i).WrappingMul(extremeLength))), 16 << i);
+                bucket = NativeArrayPoolBucket.From(UnsafeHelpers.AddByteOffset<nuint>(buffer, Isize.FromUsizeUnchecked(Usize.FromI32Unchecked(i).WrappingMul(extremeLength))), 16 << i);
             }
 
             return new NativeArrayPool<T>(buckets, length, capacity, allocator);
@@ -153,7 +153,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public bool Equals(NativeArrayPool<T> other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public bool Equals(NativeArrayPool<T> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -352,7 +352,7 @@ namespace NativeCollections
             /// <summary>
             ///     Represents a contiguous region of arbitrary memory.
             /// </summary>
-            [BindingType(typeof(void*))] private readonly nint* _buffer;
+            [BindingType(typeof(void*))] private readonly nuint* _buffer;
 
             /// <summary>
             ///     Gets the total number of elements the internal data structure can hold.
@@ -375,7 +375,7 @@ namespace NativeCollections
             /// <param name="buffer">The native buffer that backs the bucket.</param>
             /// <param name="length">The number of elements in the buffer.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            private NativeArrayPoolBucket(nint* buffer, int length)
+            private NativeArrayPoolBucket(nuint* buffer, int length)
             {
                 _buffer = buffer;
                 _length = length;
@@ -390,7 +390,7 @@ namespace NativeCollections
             /// <param name="length">The number of elements in the buffer.</param>
             /// <returns>A new instance of this class.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            public static NativeArrayPoolBucket From(nint* buffer, int length) => new(buffer, length);
+            public static NativeArrayPoolBucket From(nuint* buffer, int length) => new(buffer, length);
 
             /// <summary>
             ///     Performs application-defined tasks associated with
@@ -402,7 +402,7 @@ namespace NativeCollections
             {
                 for (var i = _index; i < capacity; i = i.WrappingAdd(1))
                 {
-                    var buffer = (void*)Unsafe.Add(ref Unsafe.AsRef<nint>(_buffer), Isize.FromI32Unchecked(i));
+                    var buffer = (void*)Unsafe.Add(ref Unsafe.AsRef<nuint>(_buffer), Isize.FromI32Unchecked(i));
                     if (buffer == null)
                         break;
 
@@ -427,8 +427,8 @@ namespace NativeCollections
                     _spinLock.Enter(ref lockTaken);
                     if (_index < capacity)
                     {
-                        ptr = (void*)Unsafe.Add(ref Unsafe.AsRef<nint>(_buffer), Isize.FromI32Unchecked(_index));
-                        Unsafe.Add(ref Unsafe.AsRef<nint>(_buffer), Isize.FromI32Unchecked((_index = _index.WrappingAdd(1)).WrappingSub(1))) = Isize.FromI32Unchecked(0);
+                        ptr = (void*)Unsafe.Add(ref Unsafe.AsRef<nuint>(_buffer), Isize.FromI32Unchecked(_index));
+                        Unsafe.Add(ref Unsafe.AsRef<nuint>(_buffer), Isize.FromI32Unchecked((_index = _index.WrappingAdd(1)).WrappingSub(1))) = Usize.FromI32Unchecked(0);
                     }
 
                     if (ptr == null)
@@ -458,7 +458,7 @@ namespace NativeCollections
                 {
                     _spinLock.Enter(ref lockTaken);
                     if (_index != 0)
-                        Unsafe.Add(ref Unsafe.AsRef<nint>(_buffer), Isize.FromI32Unchecked(_index = _index.WrappingSub(1))) = Isize.FromPtrUnchecked(ptr);
+                        Unsafe.Add(ref Unsafe.AsRef<nuint>(_buffer), Isize.FromI32Unchecked(_index = _index.WrappingSub(1))) = Usize.FromPtrUnchecked(ptr);
                     else
                         allocator.AlignedFree(ptr);
                 }

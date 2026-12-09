@@ -49,7 +49,7 @@ namespace NativeCollections
         /// <param name="input">The input value for the round.</param>
         /// <returns>The updated accumulator.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static ulong Round(ulong acc, ulong input) => acc.WrappingAdd(input.WrappingMul(PRIME_2)).RotateLeft(31).WrappingMul(PRIME_1);
+        private static ulong Round(ulong acc, ulong input) => BitOperationsHelpers.RotateLeft(acc.WrappingAdd(input.WrappingMul(PRIME_2)), 31).WrappingMul(PRIME_1);
 
         /// <summary>
         ///     Merges one completed round into an xxHash64 accumulator.

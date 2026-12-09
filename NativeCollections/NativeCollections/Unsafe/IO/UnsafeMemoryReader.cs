@@ -130,7 +130,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public readonly bool Equals(UnsafeMemoryReader other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public readonly bool Equals(UnsafeMemoryReader other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -271,35 +271,35 @@ namespace NativeCollections
         ///     Reads a value of type <typeparamref name="T" /> into the specified destination and
         ///     advances the position by the size of the value.
         /// </summary>
-        /// <typeparam name="T">The unmanaged type of the value to read.</typeparam>
         /// <param name="obj">The destination to which to copy the value.</param>
+        /// <typeparam name="T">The unmanaged type of the value to read.</typeparam>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when the remaining bytes are insufficient to read a value of type <typeparamref name="T" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void Read<T>(T* obj) where T : unmanaged
+        public void Read<T>([MustNotSelfAlias] T* obj) where T : unmanaged
         {
             ThrowHelpers.ThrowIfGreaterThan(I64.FromI32Unchecked(_position).WrappingAdd(I64.FromI32Unchecked(Unsafe.SizeOf<T>())), I64.FromI32Unchecked(Length), ExceptionArgument.obj);
-            SpanHelpers.Copy(ref Unsafe.AsRef<byte>(obj), ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), Usize.FromI32Unchecked(Unsafe.SizeOf<T>()));
+            UnsafeUtilities.Copy(ref Unsafe.AsRef<byte>(obj), ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), Usize.FromI32Unchecked(Unsafe.SizeOf<T>()));
             _position = _position.WrappingAdd(Unsafe.SizeOf<T>());
         }
 
         /// <summary>
         ///     Attempts to read a value of type <typeparamref name="T" /> into the specified destination.
         /// </summary>
-        /// <typeparam name="T">The unmanaged type of the value to read.</typeparam>
         /// <param name="obj">The destination to which to copy the value.</param>
+        /// <typeparam name="T">The unmanaged type of the value to read.</typeparam>
         /// <returns>
         ///     <see langword="true" /> if the value was read; otherwise,
         ///     <see langword="false" /> if the remaining bytes are insufficient.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool TryRead<T>(T* obj) where T : unmanaged
+        public bool TryRead<T>([MustNotSelfAlias] T* obj) where T : unmanaged
         {
             if (I64.FromI32Unchecked(_position).WrappingAdd(I64.FromI32Unchecked(Unsafe.SizeOf<T>())) > I64.FromI32Unchecked(Length))
                 return false;
 
-            SpanHelpers.Copy(ref Unsafe.AsRef<byte>(obj), ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), Usize.FromI32Unchecked(Unsafe.SizeOf<T>()));
+            UnsafeUtilities.Copy(ref Unsafe.AsRef<byte>(obj), ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), Usize.FromI32Unchecked(Unsafe.SizeOf<T>()));
             _position = _position.WrappingAdd(Unsafe.SizeOf<T>());
             return true;
         }
@@ -308,15 +308,15 @@ namespace NativeCollections
         ///     Reads <paramref name="count" /> values of type <typeparamref name="T" /> into the
         ///     specified destination and advances the position by their total size.
         /// </summary>
-        /// <typeparam name="T">The unmanaged element type of the values to read.</typeparam>
         /// <param name="obj">The destination to which to copy the values.</param>
         /// <param name="count">The number of values to read.</param>
+        /// <typeparam name="T">The unmanaged element type of the values to read.</typeparam>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="count" /> is negative or the remaining bytes are
         ///     insufficient to read <paramref name="count" /> values of type <typeparamref name="T" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void Read<T>(T* obj, int count) where T : unmanaged
+        public void Read<T>([MustNotSelfAlias] T* obj, int count) where T : unmanaged
         {
             ThrowHelpers.ThrowIfNegative(count, ExceptionArgument.count);
             ReadSpan(MemoryMarshal.CreateSpan(ref Unsafe.AsRef<T>(obj), count));
@@ -326,16 +326,16 @@ namespace NativeCollections
         ///     Attempts to read <paramref name="count" /> values of type <typeparamref name="T" />
         ///     into the specified destination.
         /// </summary>
-        /// <typeparam name="T">The unmanaged element type of the values to read.</typeparam>
         /// <param name="obj">The destination to which to copy the values.</param>
         /// <param name="count">The number of values to read.</param>
+        /// <typeparam name="T">The unmanaged element type of the values to read.</typeparam>
         /// <returns>
         ///     <see langword="true" /> if all values were read; otherwise,
         ///     <see langword="false" /> if the remaining bytes are insufficient.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="count" /> is negative.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool TryRead<T>(T* obj, int count) where T : unmanaged
+        public bool TryRead<T>([MustNotSelfAlias] T* obj, int count) where T : unmanaged
         {
             ThrowHelpers.ThrowIfNegative(count, ExceptionArgument.count);
             return TryReadSpan(MemoryMarshal.CreateSpan(ref Unsafe.AsRef<T>(obj), count));
@@ -345,37 +345,37 @@ namespace NativeCollections
         ///     Reads values of type <typeparamref name="T" /> into the specified span and advances
         ///     the position by their total size.
         /// </summary>
-        /// <typeparam name="T">The unmanaged element type of the destination buffer.</typeparam>
         /// <param name="buffer">The destination buffer to fill with values.</param>
+        /// <typeparam name="T">The unmanaged element type of the destination buffer.</typeparam>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when the remaining bytes are insufficient to fill <paramref name="buffer" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void ReadSpan<T>(Span<T> buffer) where T : unmanaged
+        public void ReadSpan<T>([MustNotSelfAlias] Span<T> buffer) where T : unmanaged
         {
             var count = I64.FromI32Unchecked(buffer.Length).WrappingMul(I64.FromI32Unchecked(Unsafe.SizeOf<T>()));
             ThrowHelpers.ThrowIfGreaterThan(I64.FromI32Unchecked(_position).WrappingAdd(count), I64.FromI32Unchecked(Length), ExceptionArgument.buffer);
-            SpanHelpers.Copy(ref Unsafe.As<T, byte>(ref MemoryMarshal.GetReference(buffer)), ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), Usize.FromI64Unchecked(count));
+            UnsafeUtilities.Copy(ref Unsafe.As<T, byte>(ref MemoryMarshal.GetReference(buffer)), ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), Usize.FromI64Unchecked(count));
             _position = _position.WrappingAdd(I32.FromI64Unchecked(count));
         }
 
         /// <summary>
         ///     Attempts to read values of type <typeparamref name="T" /> into the specified span.
         /// </summary>
-        /// <typeparam name="T">The unmanaged element type of the destination buffer.</typeparam>
         /// <param name="buffer">The destination buffer to fill with values.</param>
+        /// <typeparam name="T">The unmanaged element type of the destination buffer.</typeparam>
         /// <returns>
         ///     <see langword="true" /> if <paramref name="buffer" /> was filled; otherwise,
         ///     <see langword="false" /> if the remaining bytes are insufficient to fill it.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool TryReadSpan<T>(Span<T> buffer) where T : unmanaged
+        public bool TryReadSpan<T>([MustNotSelfAlias] Span<T> buffer) where T : unmanaged
         {
             var count = I64.FromI32Unchecked(buffer.Length).WrappingMul(I64.FromI32Unchecked(Unsafe.SizeOf<T>()));
             if (I64.FromI32Unchecked(_position).WrappingAdd(count) > I64.FromI32Unchecked(Length))
                 return false;
 
-            SpanHelpers.Copy(ref Unsafe.As<T, byte>(ref MemoryMarshal.GetReference(buffer)), ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), Usize.FromI64Unchecked(count));
+            UnsafeUtilities.Copy(ref Unsafe.As<T, byte>(ref MemoryMarshal.GetReference(buffer)), ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), Usize.FromI64Unchecked(count));
             _position = _position.WrappingAdd(I32.FromI64Unchecked(count));
             return true;
         }
@@ -384,13 +384,13 @@ namespace NativeCollections
         ///     Reads a value of type <typeparamref name="T" /> into the specified reference and
         ///     advances the position by the size of the value.
         /// </summary>
-        /// <typeparam name="T">The unmanaged type of the value to read.</typeparam>
         /// <param name="obj">The destination reference to which to copy the value.</param>
+        /// <typeparam name="T">The unmanaged type of the value to read.</typeparam>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when the remaining bytes are insufficient to read a value of type <typeparamref name="T" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void Read<T>(ref T obj) where T : unmanaged
+        public void Read<T>([MustNotSelfAlias] ref T obj) where T : unmanaged
         {
             ThrowHelpers.ThrowIfGreaterThan(I64.FromI32Unchecked(_position).WrappingAdd(I64.FromI32Unchecked(Unsafe.SizeOf<T>())), I64.FromI32Unchecked(Length), ExceptionArgument.obj);
             obj = Unsafe.ReadUnaligned<T>(UnsafeHelpers.AddByteOffset(Buffer, Isize.FromI32Unchecked(_position)));
@@ -400,14 +400,14 @@ namespace NativeCollections
         /// <summary>
         ///     Attempts to read a value of type <typeparamref name="T" /> into the specified reference.
         /// </summary>
-        /// <typeparam name="T">The unmanaged type of the value to read.</typeparam>
         /// <param name="obj">The destination reference to which to copy the value.</param>
+        /// <typeparam name="T">The unmanaged type of the value to read.</typeparam>
         /// <returns>
         ///     <see langword="true" /> if the value was read; otherwise,
         ///     <see langword="false" /> if the remaining bytes are insufficient.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool TryRead<T>(ref T obj) where T : unmanaged
+        public bool TryRead<T>([MustNotSelfAlias] ref T obj) where T : unmanaged
         {
             if (I64.FromI32Unchecked(_position).WrappingAdd(I64.FromI32Unchecked(Unsafe.SizeOf<T>())) > I64.FromI32Unchecked(Length))
                 return false;
@@ -428,11 +428,11 @@ namespace NativeCollections
         ///     bytes are insufficient to read <paramref name="length" /> bytes.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void ReadBytes(byte* buffer, int length)
+        public void ReadBytes([MustNotSelfAlias] byte* buffer, int length)
         {
             ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
             ThrowHelpers.ThrowIfGreaterThan(I64.FromI32Unchecked(_position).WrappingAdd(I64.FromI32Unchecked(length)), I64.FromI32Unchecked(Length), ExceptionArgument.length);
-            SpanHelpers.Copy(ref Unsafe.AsRef<byte>(buffer), ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), Usize.FromI32Unchecked(length));
+            UnsafeUtilities.Copy(ref Unsafe.AsRef<byte>(buffer), ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), Usize.FromI32Unchecked(length));
             _position = _position.WrappingAdd(length);
         }
 
@@ -449,13 +449,13 @@ namespace NativeCollections
         ///     Thrown when <paramref name="length" /> is negative.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool TryReadBytes(byte* buffer, int length)
+        public bool TryReadBytes([MustNotSelfAlias] byte* buffer, int length)
         {
             ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
             if (I64.FromI32Unchecked(_position).WrappingAdd(I64.FromI32Unchecked(length)) > I64.FromI32Unchecked(Length))
                 return false;
 
-            SpanHelpers.Copy(ref Unsafe.AsRef<byte>(buffer), ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), Usize.FromI32Unchecked(length));
+            UnsafeUtilities.Copy(ref Unsafe.AsRef<byte>(buffer), ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), Usize.FromI32Unchecked(length));
             _position = _position.WrappingAdd(length);
             return true;
         }
@@ -468,10 +468,10 @@ namespace NativeCollections
         ///     Thrown when the remaining bytes are insufficient to fill <paramref name="buffer" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void ReadBytes(Span<byte> buffer)
+        public void ReadBytes([MustNotSelfAlias] Span<byte> buffer)
         {
             ThrowHelpers.ThrowIfGreaterThan(I64.FromI32Unchecked(_position).WrappingAdd(I64.FromI32Unchecked(buffer.Length)), I64.FromI32Unchecked(Length), ExceptionArgument.buffer);
-            SpanHelpers.Copy(ref MemoryMarshal.GetReference(buffer), ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), Usize.FromI32Unchecked(buffer.Length));
+            UnsafeUtilities.Copy(ref MemoryMarshal.GetReference(buffer), ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), Usize.FromI32Unchecked(buffer.Length));
             _position = _position.WrappingAdd(buffer.Length);
         }
 
@@ -484,12 +484,12 @@ namespace NativeCollections
         ///     read successfully; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool TryReadBytes(Span<byte> buffer)
+        public bool TryReadBytes([MustNotSelfAlias] Span<byte> buffer)
         {
             if (I64.FromI32Unchecked(_position).WrappingAdd(I64.FromI32Unchecked(buffer.Length)) > I64.FromI32Unchecked(Length))
                 return false;
 
-            SpanHelpers.Copy(ref MemoryMarshal.GetReference(buffer), ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), Usize.FromI32Unchecked(buffer.Length));
+            UnsafeUtilities.Copy(ref MemoryMarshal.GetReference(buffer), ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), Usize.FromI32Unchecked(buffer.Length));
             _position = _position.WrappingAdd(buffer.Length);
             return true;
         }

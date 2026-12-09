@@ -91,8 +91,8 @@ namespace Roslyn
         /// <summary>
         ///     Flattens the node when it spans several lines and contains no unsupported construct.
         /// </summary>
-        /// <typeparam name="T">The type of the expression.</typeparam>
         /// <param name="node">The expression to flatten.</param>
+        /// <typeparam name="T">The type of the expression.</typeparam>
         /// <returns>The flattened expression, or the original expression when it cannot be flattened.</returns>
         /// <remarks>
         ///     The leading and trailing trivia of the node are saved before normalization, because they contain

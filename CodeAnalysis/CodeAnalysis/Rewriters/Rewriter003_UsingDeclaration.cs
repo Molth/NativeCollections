@@ -56,18 +56,19 @@ namespace Roslyn
         /// </remarks>
         private static SyntaxList<StatementSyntax> RewriteStatements(SyntaxList<StatementSyntax> statements, SyntaxNode sourceNode)
         {
-            for (var index = 0; index < statements.Count; ++index)
+            for (var index = 0; index < statements.Count; index = index.WrappingAdd(1))
             {
-                var declaration = statements[index] as LocalDeclarationStatementSyntax;
+                var labeled = statements[index] as LabeledStatementSyntax;
+                var declaration = statements[index] as LocalDeclarationStatementSyntax ?? labeled?.Statement as LocalDeclarationStatementSyntax;
                 if (declaration is null || !declaration.UsingKeyword.IsKind(SyntaxKind.UsingKeyword))
                     continue;
 
-                var body = statements.Skip(index + 1).ToArray();
+                var body = statements.Skip(index.WrappingAdd(1)).ToArray();
                 if (body.Length == 0)
                     return statements;
 
                 var usingStatement = CreateUsingStatement(declaration, body, sourceNode);
-                var replacement = statements[index] is LabeledStatementSyntax labeled ? (StatementSyntax)labeled.WithStatement(usingStatement) : usingStatement;
+                var replacement = labeled is not null ? (StatementSyntax)labeled.WithStatement(usingStatement) : usingStatement;
                 return SyntaxFactory.List(statements.Take(index).Append(replacement));
             }
 
@@ -122,7 +123,7 @@ namespace Roslyn
         private static string IndentLines(string text, string indent, string lineEnding)
         {
             var lines = text.Replace("\r", string.Empty).Split('\n');
-            for (var index = 0; index < lines.Length; ++index)
+            for (var index = 0; index < lines.Length; index = index.WrappingAdd(1))
             {
                 var line = lines[index].TrimStart();
                 lines[index] = line.Length == 0 || line.StartsWith("#", StringComparison.Ordinal) ? line : indent + line;

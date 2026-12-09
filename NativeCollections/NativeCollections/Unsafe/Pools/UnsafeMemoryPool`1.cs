@@ -87,7 +87,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeMemoryPool<T> Create(int size, int maxFreeSlabs)
         {
-            var handle = UnsafeMemoryPool.Create(size, Unsafe.SizeOf<T>(), maxFreeSlabs, I32.FromUsizeUnchecked(NativeMemoryAllocator.AlignOf<T>()));
+            var handle = UnsafeMemoryPool.Create(size, Unsafe.SizeOf<T>(), maxFreeSlabs, I32.FromUsizeUnchecked(UnsafeUtilities.AlignOf<T>()));
             return new UnsafeMemoryPool<T>(handle);
         }
 
@@ -106,13 +106,13 @@ namespace NativeCollections
         /// </param>
         /// <param name="alignment">
         ///     The required alignment, in bytes. Must be a power of two and
-        ///     at least <see cref="NativeMemoryAllocator.AlignOf{T}" />.
+        ///     at least <see cref="UnsafeUtilities.AlignOf{T}" />.
         /// </param>
         /// <returns>A newly allocated memory pool.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="size" /> is less than or equal to zero, <paramref name="maxFreeSlabs" />
         ///     is negative, <paramref name="length" /> is less than <see cref="Unsafe.SizeOf{T}" />, or
-        ///     <paramref name="alignment" /> is less than <see cref="NativeMemoryAllocator.AlignOf{T}" />.
+        ///     <paramref name="alignment" /> is less than <see cref="UnsafeUtilities.AlignOf{T}" />.
         /// </exception>
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="alignment" /> is not a power of two.
@@ -124,7 +124,7 @@ namespace NativeCollections
         public static UnsafeMemoryPool<T> Create(int size, int length, int maxFreeSlabs, int alignment)
         {
             ThrowHelpers.ThrowIfLessThan(length, Unsafe.SizeOf<T>(), ExceptionArgument.length);
-            ThrowHelpers.ThrowIfLessThan(alignment, I32.FromUsizeUnchecked(NativeMemoryAllocator.AlignOf<T>()), ExceptionArgument.alignment);
+            ThrowHelpers.ThrowIfLessThan(alignment, I32.FromUsizeUnchecked(UnsafeUtilities.AlignOf<T>()), ExceptionArgument.alignment);
             return new UnsafeMemoryPool<T>(UnsafeMemoryPool.Create(size, length, maxFreeSlabs, alignment));
         }
 
@@ -136,7 +136,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public readonly bool Equals(UnsafeMemoryPool<T> other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public readonly bool Equals(UnsafeMemoryPool<T> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.

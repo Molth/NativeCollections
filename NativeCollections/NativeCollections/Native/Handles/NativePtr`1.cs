@@ -63,27 +63,25 @@ namespace NativeCollections
         /// <param name="handle">The native integer pointer value.</param>
         /// <returns>A pointer wrapper that references the address specified by <paramref name="handle" />.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static NativePtr<T> From(nint handle) => From((T*)handle);
+        public static NativePtr<T> From(nuint handle) => From((T*)handle);
 
         /// <summary>
         ///     Creates a new instance.
         /// </summary>
-        /// <typeparam name="TFrom">The type of the referenced value.</typeparam>
         /// <param name="reference">The reference whose address is used as the pointer.</param>
         /// <returns>A pointer wrapper that references the address of <paramref name="reference" />.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static NativePtr<T> From<TFrom>([MustBePinned] ref TFrom reference) => new((T*)Unsafe.AsPointer(ref reference));
+        public static NativePtr<T> From([MustBePinned] ref T reference) => new(UnsafeHelpers.AsPointer(ref reference));
 
         /// <summary>
         ///     Creates a new instance.
         /// </summary>
-        /// <typeparam name="TFrom">The type of the elements in the span.</typeparam>
         /// <param name="buffer">The span whose first element address is used as the pointer.</param>
         /// <returns>
         ///     A pointer wrapper that references the address of the first element of <paramref name="buffer" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static NativePtr<T> From<TFrom>([MustBePinned] Span<TFrom> buffer) => new((T*)Unsafe.AsPointer(ref MemoryMarshal.GetReference(buffer)));
+        public static NativePtr<T> From([MustBePinned] Span<T> buffer) => new(UnsafeHelpers.AsPointer(ref MemoryMarshal.GetReference(buffer)));
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -93,7 +91,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public bool Equals(NativePtr<T> other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public bool Equals(NativePtr<T> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.

@@ -31,7 +31,7 @@ namespace NativeCollections
         /// <summary>
         ///     Represents a contiguous region of arbitrary memory.
         /// </summary>
-        [BindingType(typeof(void*))] private readonly nint* _buffer;
+        [BindingType(typeof(void*))] private readonly nuint* _buffer;
 
         /// <summary>
         ///     The current index.
@@ -78,7 +78,7 @@ namespace NativeCollections
         /// <param name="index">The index of the next free slot within the buffer.</param>
         /// <param name="allocator">The custom memory allocator used for allocating and deallocating buffers.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private UnsafeMemoryBucket(int capacity, int length, int alignment, nint* buffer, int index, CustomMemoryAllocator allocator)
+        private UnsafeMemoryBucket(int capacity, int length, int alignment, nuint* buffer, int index, CustomMemoryAllocator allocator)
         {
             _capacity = capacity;
             _length = length;
@@ -137,7 +137,7 @@ namespace NativeCollections
             ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
             ThrowHelpers.ThrowIfNegative(alignment, ExceptionArgument.alignment);
             ThrowHelpers.ThrowIfAlignmentNotBePow2(Usize.FromI32Unchecked(alignment), ExceptionArgument.alignment);
-            var buffer = NativeMemoryAllocator.AlignedAllocZeroed<nint>(Usize.FromI32Unchecked(capacity));
+            var buffer = NativeMemoryAllocator.AlignedAllocZeroed<nuint>(Usize.FromI32Unchecked(capacity));
             return new UnsafeMemoryBucket(capacity, length, alignment, buffer, 0, allocator);
         }
 
@@ -149,7 +149,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public readonly bool Equals(UnsafeMemoryBucket other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public readonly bool Equals(UnsafeMemoryBucket other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -202,7 +202,7 @@ namespace NativeCollections
         {
             for (var i = 0; i < _capacity; i = i.WrappingAdd(1))
             {
-                var buffer = (void*)Unsafe.Add(ref Unsafe.AsRef<nint>(_buffer), Isize.FromI32Unchecked(i));
+                var buffer = (void*)Unsafe.Add(ref Unsafe.AsRef<nuint>(_buffer), Isize.FromI32Unchecked(i));
                 if (buffer == null)
                     continue;
 
@@ -222,8 +222,8 @@ namespace NativeCollections
             void* ptr = null;
             if (_index < _capacity)
             {
-                ptr = (void*)Unsafe.Add(ref Unsafe.AsRef<nint>(_buffer), Isize.FromI32Unchecked(_index));
-                Unsafe.Add(ref Unsafe.AsRef<nint>(_buffer), Isize.FromI32Unchecked((_index = _index.WrappingAdd(1)).WrappingSub(1))) = Isize.FromI32Unchecked(0);
+                ptr = (void*)Unsafe.Add(ref Unsafe.AsRef<nuint>(_buffer), Isize.FromI32Unchecked(_index));
+                Unsafe.Add(ref Unsafe.AsRef<nuint>(_buffer), Isize.FromI32Unchecked((_index = _index.WrappingAdd(1)).WrappingSub(1))) = Usize.FromI32Unchecked(0);
             }
 
             if (ptr == null)
@@ -240,7 +240,7 @@ namespace NativeCollections
         public void Return(void* ptr)
         {
             if (_index != 0)
-                Unsafe.Add(ref Unsafe.AsRef<nint>(_buffer), Isize.FromI32Unchecked(_index = _index.WrappingSub(1))) = Isize.FromPtrUnchecked(ptr);
+                Unsafe.Add(ref Unsafe.AsRef<nuint>(_buffer), Isize.FromI32Unchecked(_index = _index.WrappingSub(1))) = Usize.FromPtrUnchecked(ptr);
             else
                 _allocator.AlignedFree(ptr);
         }

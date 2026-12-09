@@ -91,7 +91,7 @@ namespace NativeCollections
         /// <param name="src">The source address.</param>
         /// <param name="size">The number of bytes to copy.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void Memcpy(void* dst, void* src, uint size) => SpanHelpers.Copy(ref Unsafe.AsRef<byte>(dst), ref Unsafe.AsRef<byte>(src), Usize.FromU32Unchecked(size));
+        public static void Memcpy(void* dst, [MustNotSelfAlias] void* src, uint size) => UnsafeUtilities.Copy(ref Unsafe.AsRef<byte>(dst), ref Unsafe.AsRef<byte>(src), Usize.FromU32Unchecked(size));
 
         /// <summary>
         ///     Returns the index of the most significant set bit in a 32-bit word.
@@ -241,7 +241,7 @@ namespace NativeCollections
         /// <param name="size">The byte offset from <paramref name="ptr" />.</param>
         /// <returns>The block header at the specified offset.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static BlockHeader* OffsetToBlock(void* ptr, uint size) => (BlockHeader*)Isize.FromPtrUnchecked(ptr).WrappingAdd(Isize.FromU32Unchecked(size));
+        public static BlockHeader* OffsetToBlock(void* ptr, uint size) => (BlockHeader*)Usize.FromPtrUnchecked(ptr).WrappingAdd(Usize.FromU32Unchecked(size));
 
         /// <summary>
         ///     Returns the previous physical block.
@@ -327,7 +327,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void* AlignPtr(void* ptr, uint align)
         {
-            var aligned = Isize.FromPtrUnchecked(ptr).WrappingAdd(Isize.FromU32Unchecked(align.WrappingSub(1U))) & ~Isize.FromU32Unchecked(align.WrappingSub(1U));
+            var aligned = Usize.FromPtrUnchecked(ptr).WrappingAdd(Usize.FromU32Unchecked(align.WrappingSub(1U))) & ~Usize.FromU32Unchecked(align.WrappingSub(1U));
             return (void*)aligned;
         }
 
@@ -782,7 +782,7 @@ namespace NativeCollections
             BlockHeader* next;
             var poolOverhead = TlsfPoolOverhead();
             var poolBytes = AlignDown(bytes.WrappingSub(poolOverhead), U32.FromI32Unchecked(ALIGN_SIZE));
-            if (I64.FromIsizeUnchecked(Isize.FromPtrUnchecked(mem)) % I64.FromI32Unchecked(ALIGN_SIZE) != 0L)
+            if (Usize.FromPtrUnchecked(mem) % Usize.FromI32Unchecked(ALIGN_SIZE) != Usize.FromI32Unchecked(0))
                 return null;
 
             if (poolBytes < BLOCK_SIZE_MIN || poolBytes > BLOCK_SIZE_MAX)
@@ -826,7 +826,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void* TlsfCreate(void* mem)
         {
-            if (Isize.FromPtrUnchecked(mem) % Isize.FromI32Unchecked(ALIGN_SIZE) != Isize.FromI32Unchecked(0))
+            if (Usize.FromPtrUnchecked(mem) % Usize.FromI32Unchecked(ALIGN_SIZE) != Usize.FromI32Unchecked(0))
                 return null;
 
             ControlConstruct((Control*)mem);
@@ -897,14 +897,14 @@ namespace NativeCollections
             {
                 var ptr = BlockToPtr(block);
                 var aligned = AlignPtr(ptr, align);
-                var gap = U32.FromIsizeUnchecked(Isize.FromPtrUnchecked(aligned).WrappingSub(Isize.FromPtrUnchecked(ptr)));
+                var gap = U32.FromUsizeUnchecked(Usize.FromPtrUnchecked(aligned).WrappingSub(Usize.FromPtrUnchecked(ptr)));
                 if (gap != 0U && gap < U32.FromI32Unchecked(Unsafe.SizeOf<BlockHeader>()))
                 {
                     var gapRemain = U32.FromI32Unchecked(Unsafe.SizeOf<BlockHeader>()).WrappingSub(gap);
                     var offset = TlsfMax(gapRemain, align);
-                    var nextAligned = (void*)Isize.FromPtrUnchecked(aligned).WrappingAdd(Isize.FromU32Unchecked(offset));
+                    var nextAligned = (void*)Usize.FromPtrUnchecked(aligned).WrappingAdd(Usize.FromU32Unchecked(offset));
                     aligned = AlignPtr(nextAligned, align);
-                    gap = U32.FromIsizeUnchecked(Isize.FromPtrUnchecked(aligned).WrappingSub(Isize.FromPtrUnchecked(ptr)));
+                    gap = U32.FromUsizeUnchecked(Usize.FromPtrUnchecked(aligned).WrappingSub(Usize.FromPtrUnchecked(ptr)));
                 }
 
                 if (gap != 0U)

@@ -11,7 +11,7 @@ namespace NativeCollections
     /// <summary>
     ///     An epoch-based memory reclamation (EBR) collector. Implements a lock-free
     ///     garbage collection mechanism for concurrent data structures. This
-    ///     implementation uses three epochs (0, 1, 2) and per-slot bags of retired objects.
+    ///     implementation maps epochs to four slots with per-slot bags of retired objects.
     /// </summary>
     /// <remarks>
     ///     https://github.com/dotnet/dotNext/blob/master/src/DotNext/Threading/Epoch.cs
@@ -26,13 +26,13 @@ namespace NativeCollections
         private CachePaddedAtomicU32 _globalEpoch;
 
         /// <summary>
-        ///     The three slot structures, one for each epoch (0, 1, 2).
+        ///     The four slot structures, indexed by epoch number modulo four.
         /// </summary>
         private Slots _slots;
 
         /// <summary>
-        ///     Number of unpinnings after which a participant will
-        ///     execute some deferred functions from the previous epoch slot.
+        ///     Number of unpinnings after which a participant attempts to advance
+        ///     the epoch and run deferred actions.
         /// </summary>
         private const uint UNPINNINGS_BETWEEN_COLLECT = 64U;
 
@@ -56,12 +56,6 @@ namespace NativeCollections
         ///                 Always <see langword="true" />.
         ///             </description>
         ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 The default value of this type is a valid empty collector: the epoch slots start
-        ///                 zeroed, so there is no separate initialization step.
-        ///             </description>
-        ///         </item>
         ///     </list>
         /// </remarks>
         public readonly bool IsCreated => true;
@@ -74,7 +68,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public readonly bool Equals(RawEpochCollector other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public readonly bool Equals(RawEpochCollector other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -125,7 +119,7 @@ namespace NativeCollections
         /// </summary>
         public void Dispose()
         {
-            for (var i = 0U; i < 3U; i = i.WrappingAdd(1U))
+            for (var i = 0U; i < 4U; i = i.WrappingAdd(1U))
                 _slots.GetUnchecked(i).Dispose();
         }
 
@@ -164,12 +158,10 @@ namespace NativeCollections
             while (true)
             {
                 var globalEpoch = _globalEpoch.Load(Ordering.Acquire);
-                var current = globalEpoch % 3U;
-
+                var current = globalEpoch & 3U;
                 ref var pinCount = ref _slots.GetUnchecked(current).PinCount;
                 pinCount.Add(1U);
-
-                if (globalEpoch == _globalEpoch.Load(Ordering.Acquire))
+                if (globalEpoch == _globalEpoch.Load(Ordering.SeqCst))
                     return globalEpoch;
 
                 pinCount.Sub(1U);
@@ -190,7 +182,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Unpin(uint epoch)
         {
-            var current = epoch % 3U;
+            var current = epoch & 3U;
 
             ref var slot = ref _slots.GetUnchecked(current);
             slot.PinCount.Sub(1U);
@@ -200,33 +192,35 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Collects several bags from the previous epoch slot and executes deferred functions in them.
+        ///     Collects and executes deferred actions.
         /// </summary>
         /// <remarks>
         ///     This method attempts to advance the global epoch when the previous epoch has no
-        ///     active pins. It then processes all expired bags and executes their deferred actions.
+        ///     active pins. It then processes expired bags while the slot remains eligible for collection.
         /// </remarks>
         [MethodImpl(MethodImplOptions.NoInlining)]
         [SkipLocalsInit]
         private void Collect()
         {
-            var globalEpoch = _globalEpoch.Load(Ordering.Acquire);
-            var current = globalEpoch % 3U;
-
-            var previous = current == 0U ? 2U : current.WrappingSub(1U);
-            ref var slot = ref _slots.GetUnchecked(previous);
-            if (slot.PinCount.Load(Ordering.Acquire) == 0U && _globalEpoch.CompareExchange(globalEpoch.WrappingAdd(1U), globalEpoch) == globalEpoch)
+            var globalEpoch = Pin();
+            var previous = globalEpoch.WrappingSub(1U) & 3U;
+            ref var previousPinCount = ref _slots.GetUnchecked(previous).PinCount;
+            var nextEpoch = globalEpoch.WrappingAdd(1U);
+            var advanced = previousPinCount.Load(Ordering.SeqCst) == 0U && _globalEpoch.CompareExchange(nextEpoch, globalEpoch) == globalEpoch;
+            _slots.GetUnchecked(globalEpoch & 3U).PinCount.Sub(1U);
+            if (advanced)
             {
+                ref var slot = ref _slots.GetUnchecked(globalEpoch.WrappingSub(2U) & 3U);
                 Span<Deferred> garbage = stackalloc Deferred[I32.FromU32Unchecked(COLLECT_BATCH_SIZE)];
                 var count = 0;
-                while (slot.Bag.TryDequeue(out var sealedBag))
+                while (slot.Bag.TryDequeue(out var deferred))
                 {
-                    if (sealedBag.IsExpired(globalEpoch))
+                    if (_globalEpoch.Load(Ordering.Acquire) == nextEpoch)
                     {
-                        garbage[(count = count.WrappingAdd(1)).WrappingSub(1)] = sealedBag.Deferred;
-                        if (I64.FromI32Unchecked(count) == I64.FromU32Unchecked(COLLECT_BATCH_SIZE))
+                        garbage[(count = count.WrappingAdd(1)).WrappingSub(1)] = deferred;
+                        if (count == I32.FromU32Unchecked(COLLECT_BATCH_SIZE))
                         {
-                            for (var i = 0; I64.FromI32Unchecked(i) < I64.FromU32Unchecked(COLLECT_BATCH_SIZE); i = i.WrappingAdd(1))
+                            for (var i = 0; i < I32.FromU32Unchecked(COLLECT_BATCH_SIZE); i = i.WrappingAdd(1))
                                 garbage[i].Call();
 
                             count = 0;
@@ -234,7 +228,7 @@ namespace NativeCollections
                     }
                     else
                     {
-                        slot.Bag.Enqueue(sealedBag);
+                        slot.Bag.Enqueue(deferred);
                         break;
                     }
                 }
@@ -275,11 +269,10 @@ namespace NativeCollections
         public void Retire(uint epoch, void* data, delegate* managed<void*, void> call)
         {
             ThrowHelpers.ThrowIfNull(call, ExceptionArgument.call);
-            var current = epoch % 3U;
+            var current = epoch & 3U;
 
             ref var slot = ref _slots.GetUnchecked(current);
-            var sealedBag = SealedBag.From(epoch, data, call);
-            slot.Bag.Enqueue(sealedBag);
+            slot.Bag.Enqueue(Deferred.From(data, call));
         }
 
         /// <summary>
@@ -327,81 +320,20 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     A sealed bag containing a deferred action and the epoch at which it was enqueued.
-        /// </summary>
-        [StructLayout(LayoutKind.Sequential)]
-        private readonly struct SealedBag
-        {
-            /// <summary>
-            ///     The epoch at which this bag was created.
-            /// </summary>
-            private readonly uint _epoch;
-
-            /// <summary>
-            ///     The deferred action to be executed.
-            /// </summary>
-            public readonly Deferred Deferred;
-
-            /// <summary>
-            ///     Initializes a new instance of this class with the specified epoch, resource pointer, and deallocation function.
-            /// </summary>
-            /// <param name="epoch">The current epoch.</param>
-            /// <param name="data">The resource pointer.</param>
-            /// <param name="call">The deallocation function.</param>
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            private SealedBag(uint epoch, void* data, delegate* managed<void*, void> call)
-            {
-                _epoch = epoch;
-                Deferred = Deferred.From(data, call);
-            }
-
-            /// <summary>
-            ///     Creates a new sealed bag.
-            /// </summary>
-            /// <param name="epoch">The current epoch.</param>
-            /// <param name="data">The resource pointer.</param>
-            /// <param name="call">The deallocation function.</param>
-            /// <returns>A new sealed bag.</returns>
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            public static SealedBag From(uint epoch, void* data, delegate* managed<void*, void> call) => new(epoch, data, call);
-
-            /// <summary>
-            ///     Checks if it is safe to drop the bag w.r.t. the given global epoch.
-            /// </summary>
-            /// <param name="epoch">The old global epoch.</param>
-            /// <returns>
-            ///     <see langword="true" /> if the bag has expired and
-            ///     can be collected; otherwise, <see langword="false" />.
-            /// </returns>
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            public bool IsExpired(uint epoch) => epoch.WrappingSub(_epoch) >= 2U;
-        }
-
-        /// <summary>
-        ///     Container for the three slots (one per epoch).
+        ///     Container for the four slots (one per epoch index).
         /// </summary>
         [StructLayout(LayoutKind.Sequential)]
         private struct Slots
         {
             /// <summary>
-            ///     Epoch 0.
+            ///     The slots indexed by epoch number modulo four.
             /// </summary>
-            private Slot _slot0;
-
-            /// <summary>
-            ///     Epoch 1.
-            /// </summary>
-            private Slot _slot1;
-
-            /// <summary>
-            ///     Epoch 2.
-            /// </summary>
-            private Slot _slot2;
+            private Slot _slot0, _slot1, _slot2, _slot3;
 
             /// <summary>
             ///     Retrieves a reference to the slot of the specified epoch index without validating the index.
             /// </summary>
-            /// <param name="index">The epoch index (must be 0, 1, or 2).</param>
+            /// <param name="index">The epoch index (must be 0, 1, 2, or 3).</param>
             /// <returns>A reference to the corresponding slot.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public ref Slot GetUnchecked(uint index) => ref Unsafe.Add(ref _slot0, Isize.FromU32Unchecked(index));
@@ -425,9 +357,9 @@ namespace NativeCollections
             public CachePaddedAtomicU32 UnpinCount;
 
             /// <summary>
-            ///     The bag (lock-free queue) of sealed bags pending collection for this epoch.
+            ///     The bag (lock-free queue) of actions pending collection for this slot.
             /// </summary>
-            public SegQueue.RawSegQueue<SealedBag> Bag;
+            public SegQueue.RawSegQueue<Deferred> Bag;
 
             /// <summary>
             ///     Performs application-defined tasks associated with
@@ -435,8 +367,8 @@ namespace NativeCollections
             /// </summary>
             public void Dispose()
             {
-                while (Bag.TryDequeueMut(out var sealedBag))
-                    sealedBag.Deferred.Call();
+                while (Bag.TryDequeueMut(out var deferred))
+                    deferred.Call();
 
                 Bag.Dispose();
             }

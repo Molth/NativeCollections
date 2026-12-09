@@ -15,7 +15,7 @@ namespace NativeCollections
         /// <summary>
         ///     Default seed value used for hash code calculation.
         /// </summary>
-        private static readonly ulong DefaultSeed = NativeRandom.Next<ulong>();
+        private static readonly nuint DefaultSeed = NativeRandom.Next<nuint>();
 
         /// <summary>
         ///     Custom get hash code handler.
@@ -26,23 +26,32 @@ namespace NativeCollections
         ///     Configures custom get hash code handler.
         /// </summary>
         /// <param name="getHashCode">The function used to compute hash codes from byte spans.</param>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public static void Custom(delegate* managed<ReadOnlySpan<byte>, int> getHashCode) => _getHashCode = getHashCode;
 
         /// <summary>
         ///     Diffuses the hash code returned by the specified bytes.
         /// </summary>
-        /// <typeparam name="T">The unmanaged type to hash.</typeparam>
         /// <param name="obj">The value to hash.</param>
+        /// <typeparam name="T">The unmanaged type to hash.</typeparam>
         /// <returns>The hash code for <paramref name="obj" />.</returns>
+        /// <remarks>
+        ///     This method does not check whether <paramref name="obj" /> is a null reference. Passing a reference
+        ///     such as the one returned by <see cref="Unsafe.NullRef{T}()" /> reads address zero, which is
+        ///     undefined behavior; callers must verify the reference first.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int GetHashCode<T>(in T obj) where T : unmanaged => GetHashCode(MemoryMarshalHelpers.AsReadOnlyBytes(ref Unsafe.AsRef(in obj)));
+        public static int GetHashCode<T>(in T obj) where T : unmanaged
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
+            => GetHashCode(MemoryMarshalHelpers.AsReadOnlyBytes(ref Unsafe.AsRef(in obj)));
 
         /// <summary>
         ///     Diffuses the hash code returned by the specified bytes.
         /// </summary>
-        /// <typeparam name="T">The unmanaged type of the elements to hash.</typeparam>
         /// <param name="buffer">The elements to hash.</param>
+        /// <typeparam name="T">The unmanaged type of the elements to hash.</typeparam>
         /// <returns>The hash code for <paramref name="buffer" />.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int GetHashCode<T>(ReadOnlySpan<T> buffer) where T : unmanaged => GetHashCode(MemoryMarshal.AsBytes(buffer));
@@ -76,7 +85,15 @@ namespace NativeCollections
             if (getHashCode != null)
                 return getHashCode(buffer);
 
-            return Environment.Is64BitProcess ? XxHash64.HashToU64(buffer, DefaultSeed).GetHashCode() : I32.FromU32Unchecked(XxHash32.HashToU32(buffer, U32.FromU64Unchecked(DefaultSeed)));
+            if (!Environment.Is64BitProcess)
+                return XxHash32.HashToU32(buffer, U32.FromUsizeUnchecked(DefaultSeed)).GetHashCode();
+
+#if NET5_0_OR_GREATER
+            if (FoldHash64.IsHardwareAccelerated)
+                return FoldHash64.HashToU64(buffer, U64.FromUsizeUnchecked(DefaultSeed)).GetHashCode();
+#endif
+
+            return XxHash64.HashToU64(buffer, U64.FromUsizeUnchecked(DefaultSeed)).GetHashCode();
         }
     }
 }

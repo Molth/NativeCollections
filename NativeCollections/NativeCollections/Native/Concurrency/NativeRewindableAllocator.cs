@@ -16,11 +16,6 @@ namespace NativeCollections
     ///         <see cref="Rewind" /> or <see cref="Dispose" />. Use those operations to reclaim storage.
     ///     </para>
     ///     <para>
-    ///         Copies share the same allocator. Dispose once across all copies. Use an instance returned
-    ///         by <see cref="Create" /> for allocation and rewind, and stop using it and its copies after
-    ///         disposal. <see cref="IsCreated" /> reports whether the value holds a pointer.
-    ///     </para>
-    ///     <para>
     ///         Standard storage allocation and adaptive thread chunks by OpenAI Codex.
     ///     </para>
     /// </remarks>
@@ -36,7 +31,7 @@ namespace NativeCollections
         /// <summary>
         ///     The standard page size and alignment in bytes.
         /// </summary>
-        private const nuint PAGE_SIZE = 1U << PAGE_SHIFT;
+        private const nuint PAGE_SIZE = 1 << PAGE_SHIFT;
 
         /// <summary>
         ///     The largest request served by a thread slot.
@@ -56,7 +51,7 @@ namespace NativeCollections
         /// <summary>
         ///     The initial size of a thread's chunk in bytes.
         /// </summary>
-        private const nuint MIN_CHUNK_SIZE = 1U << CHUNK_SHIFT;
+        private const nuint MIN_CHUNK_SIZE = 1 << CHUNK_SHIFT;
 
         /// <summary>
         ///     The number of split levels below a standard page.
@@ -199,10 +194,6 @@ namespace NativeCollections
         /// <summary>
         ///     Gets a value that indicates whether this has been allocated or initialized.
         /// </summary>
-        /// <remarks>
-        ///     The default value returns <see langword="false" />. A created value continues to return
-        ///     <see langword="true" /> after disposal, so callers must track ownership and lifetime separately.
-        /// </remarks>
         public bool IsCreated => _state != null;
 
         /// <summary>
@@ -213,9 +204,8 @@ namespace NativeCollections
         ///     minimum of 256 KiB. Zero selects the minimum.
         /// </param>
         /// <returns>The allocator to dispose when its storage is no longer needed.</returns>
-        /// <exception cref="OutOfMemoryException">
-        ///     <paramref name="initialCapacity" /> exceeds 512 MiB,
-        ///     or a native allocation fails.
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="initialCapacity" /> exceeds 512 MiB.
         /// </exception>
         /// <remarks>
         ///     The control block and descriptor tables follow the initial standard segment in one native allocation.
@@ -223,10 +213,8 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static NativeRewindableAllocator Create(nuint initialCapacity = 0)
         {
-            if (initialCapacity > PAGE_LIMIT.WrappingMul(PAGE_SIZE))
-                ThrowHelpers.ThrowOutOfMemoryException();
-
-            var capacity = MathHelpers.Max(NativeMemoryAllocator.AlignUp(initialCapacity, PAGE_SIZE), MIN_STANDARD_BYTES);
+            ThrowHelpers.ThrowIfGreaterThan(initialCapacity, PAGE_LIMIT.WrappingMul(PAGE_SIZE), ExceptionArgument.initialCapacity);
+            var capacity = MathHelpers.Max(UnsafeUtilities.AlignUp(initialCapacity, PAGE_SIZE), MIN_STANDARD_BYTES);
             var shardOffset = ShardsOffset;
             var shardBytes = Usize.FromU32Unchecked(TOTAL_SHARDS).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<Shard>()));
             var standardOffset = shardOffset.WrappingAdd(shardBytes);
@@ -243,8 +231,8 @@ namespace NativeCollections
             var entries = UnsafeHelpers.AddByteOffset<DedicatedEntry>(state, Isize.FromUsizeUnchecked(entriesOffset));
             var lowerBounds = UnsafeHelpers.AddByteOffset<nuint>(state, Isize.FromUsizeUnchecked(lowerBoundsOffset));
             var chunks = UnsafeHelpers.AddByteOffset<nuint>(state, Isize.FromUsizeUnchecked(chunksOffset));
-            SpanHelpers.Set(ref Unsafe.AsRef<byte>(shards), U8.FromI32Unchecked(0), shardBytes);
-            SpanHelpers.Set(ref Unsafe.AsRef<byte>(lowerBounds), U8.FromI32Unchecked(0), lowerBoundsBytes);
+            UnsafeUtilities.Set(ref Unsafe.AsRef<byte>(shards), U8.FromI32Unchecked(0), shardBytes);
+            UnsafeUtilities.Set(ref Unsafe.AsRef<byte>(lowerBounds), U8.FromI32Unchecked(0), lowerBoundsBytes);
             Unsafe.AsRef<Segment>(standard) = Segment.From(start, capacity);
             Unsafe.AsRef<State>(state) = State.From(shards, standard, entries, lowerBounds, chunks);
             return new NativeRewindableAllocator(state);
@@ -253,14 +241,16 @@ namespace NativeCollections
         /// <summary>
         ///     Allocates aligned storage for unmanaged elements.
         /// </summary>
-        /// <typeparam name="T">The unmanaged element type.</typeparam>
         /// <param name="elementCount">The number of elements. A zero count still reserves storage.</param>
-        /// <returns>A non-null pointer aligned to <see cref="NativeMemoryAllocator.AlignOf{T}()" />.</returns>
+        /// <typeparam name="T">The unmanaged element type.</typeparam>
+        /// <returns>A non-null pointer aligned to <see cref="UnsafeUtilities.AlignOf{T}" />.</returns>
         /// <exception cref="OverflowException">
-        ///     Computing the element byte count, rounding the segment size, or computing the
-        ///     native allocation size overflowed.
+        ///     Thrown when computing the element byte count, rounding the segment size, or computing
+        ///     the native allocation size overflows.
         /// </exception>
-        /// <exception cref="OutOfMemoryException">The page or dedicated segment limit was reached, or native allocation failed.</exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when the request requires a new page or dedicated segment but the corresponding limit is reached.
+        /// </exception>
         /// <remarks>
         ///     Concurrent calls are supported on a live allocator.
         ///     The byte count and natural alignment of the elements determine the allocation path.
@@ -271,20 +261,22 @@ namespace NativeCollections
         public T* AlignedAlloc<T>(nuint elementCount) where T : unmanaged
         {
             var byteCount = elementCount * Usize.FromI32Unchecked(Unsafe.SizeOf<T>());
-            return (T*)AlignedAlloc(byteCount, NativeMemoryAllocator.AlignOf<T>());
+            return (T*)AlignedAlloc(byteCount, UnsafeUtilities.AlignOf<T>());
         }
 
         /// <summary>
         ///     Allocates and clears aligned storage for unmanaged elements.
         /// </summary>
-        /// <typeparam name="T">The unmanaged element type.</typeparam>
         /// <param name="elementCount">The number of elements. A zero count still reserves storage.</param>
-        /// <returns>A non-null pointer aligned to <see cref="NativeMemoryAllocator.AlignOf{T}()" />.</returns>
+        /// <typeparam name="T">The unmanaged element type.</typeparam>
+        /// <returns>A non-null pointer aligned to <see cref="UnsafeUtilities.AlignOf{T}" />.</returns>
         /// <exception cref="OverflowException">
-        ///     Computing the element byte count, rounding the segment size, or computing the
-        ///     native allocation size overflowed.
+        ///     Thrown when computing the element byte count, rounding the segment size, or computing
+        ///     the native allocation size overflows.
         /// </exception>
-        /// <exception cref="OutOfMemoryException">The page or dedicated segment limit was reached, or native allocation failed.</exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when the request requires a new page or dedicated segment but the corresponding limit is reached.
+        /// </exception>
         /// <remarks>
         ///     Concurrent calls are supported on a live allocator.
         ///     Only the requested element bytes are cleared. A zero-element request reserves space and performs no writes.
@@ -294,7 +286,7 @@ namespace NativeCollections
         public T* AlignedAllocZeroed<T>(nuint elementCount) where T : unmanaged
         {
             var byteCount = elementCount * Usize.FromI32Unchecked(Unsafe.SizeOf<T>());
-            return (T*)AlignedAllocZeroed(byteCount, NativeMemoryAllocator.AlignOf<T>());
+            return (T*)AlignedAllocZeroed(byteCount, UnsafeUtilities.AlignOf<T>());
         }
 
         /// <summary>
@@ -303,12 +295,16 @@ namespace NativeCollections
         /// <param name="byteCount">The requested byte count. A zero count still reserves storage.</param>
         /// <param name="alignment">The required nonzero power-of-two alignment, in bytes.</param>
         /// <returns>A non-null pointer aligned to <paramref name="alignment" />.</returns>
-        /// <exception cref="ArgumentException"><paramref name="alignment" /> is zero or is not a power of two.</exception>
-        /// <exception cref="OverflowException">
-        ///     Rounding the dedicated segment size or computing the underlying native allocation
-        ///     size overflowed.
+        /// <exception cref="ArgumentException">
+        ///     Thrown when <paramref name="alignment" /> is zero or is not a power of two.
         /// </exception>
-        /// <exception cref="OutOfMemoryException">The page or dedicated segment limit was reached, or native allocation failed.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when rounding the dedicated segment size or computing the underlying native
+        ///     allocation size overflows.
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when the request requires a new page or dedicated segment but the corresponding limit is reached.
+        /// </exception>
         /// <remarks>
         ///     Concurrent calls are supported on a live allocator.
         ///     The larger of <paramref name="byteCount" /> and <paramref name="alignment" /> selects the allocation path.
@@ -374,12 +370,16 @@ namespace NativeCollections
         /// <param name="byteCount">The requested byte count. A zero count still reserves storage.</param>
         /// <param name="alignment">The required nonzero power-of-two alignment, in bytes.</param>
         /// <returns>A non-null pointer aligned to <paramref name="alignment" />.</returns>
-        /// <exception cref="ArgumentException"><paramref name="alignment" /> is zero or is not a power of two.</exception>
-        /// <exception cref="OverflowException">
-        ///     Rounding the dedicated segment size or computing the underlying native allocation
-        ///     size overflowed.
+        /// <exception cref="ArgumentException">
+        ///     Thrown when <paramref name="alignment" /> is zero or is not a power of two.
         /// </exception>
-        /// <exception cref="OutOfMemoryException">The page or dedicated segment limit was reached, or native allocation failed.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when rounding the dedicated segment size or computing the underlying native
+        ///     allocation size overflows.
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when the request requires a new page or dedicated segment but the corresponding limit is reached.
+        /// </exception>
         /// <remarks>
         ///     Concurrent calls are supported on a live allocator.
         ///     Only the requested bytes are cleared. A zero-byte request reserves space and performs no writes.
@@ -389,7 +389,7 @@ namespace NativeCollections
         public void* AlignedAllocZeroed(nuint byteCount, nuint alignment)
         {
             var result = AlignedAlloc(byteCount, alignment);
-            SpanHelpers.Set(ref Unsafe.AsRef<byte>(result), U8.FromI32Unchecked(0), byteCount);
+            UnsafeUtilities.Set(ref Unsafe.AsRef<byte>(result), U8.FromI32Unchecked(0), byteCount);
             return result;
         }
 
@@ -434,11 +434,6 @@ namespace NativeCollections
         /// <summary>
         ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
         /// </summary>
-        /// <remarks>
-        ///     Finish all allocation calls and all access through allocated pointers or views before disposal.
-        ///     Disposing through one copy invalidates all copies. Dispose once for each successful creation.
-        ///     Call this method on a value returned by <see cref="Create" />.
-        /// </remarks>
         public void Dispose()
         {
             var state = _state;
@@ -463,7 +458,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public bool Equals(NativeRewindableAllocator other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public bool Equals(NativeRewindableAllocator other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -537,6 +532,9 @@ namespace NativeCollections
         /// <param name="byteCount">The positive byte count.</param>
         /// <param name="mask">The requested alignment minus one.</param>
         /// <returns>The aligned allocation.</returns>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when the page budget is exhausted and no remaining space can hold the request.
+        /// </exception>
         /// <remarks>
         ///     The idea of assigning pages to a thread-local allocation path comes from
         ///     <see href="https://github.com/microsoft/mimalloc/blob/v3.6.1/src/alloc/alloc.c">mimalloc v3.6.1</see>.
@@ -612,7 +610,7 @@ namespace NativeCollections
                         if (owner == threadId)
                         {
                             var page = AdvanceStandardPage(state, claimed, limit);
-                            shard->SpareHalf = Usize.FromIsizeUnchecked(Isize.FromPtrUnchecked(page)).WrappingAdd(HALF_PAGE_SIZE);
+                            shard->SpareHalf = Usize.FromPtrUnchecked(page).WrappingAdd(HALF_PAGE_SIZE);
                             return page;
                         }
                     }
@@ -642,7 +640,7 @@ namespace NativeCollections
                     int order;
                     if (owner == threadId && shard->NextOrder == CHUNK_ORDERS && state->ClaimedPages < state->StandardPageLimit)
                     {
-                        start = Usize.FromIsizeUnchecked(Isize.FromPtrUnchecked(TakeStandardPage(state)));
+                        start = Usize.FromPtrUnchecked(TakeStandardPage(state));
                         order = CHUNK_ORDERS;
                     }
                     else
@@ -720,7 +718,9 @@ namespace NativeCollections
         /// <param name="byteCount">The positive byte count.</param>
         /// <param name="mask">The requested alignment minus one.</param>
         /// <returns>The aligned allocation.</returns>
-        /// <exception cref="OutOfMemoryException">Neither chunk can fit the request.</exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when neither chunk can fit the request and the page limit is reached.
+        /// </exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static byte* TakeHalfAtPageLimit(State* state, Shard* shard, bool ownsShard, nuint byteCount, nuint mask)
         {
@@ -736,7 +736,7 @@ namespace NativeCollections
 
             var sharedNext = state->SharedCursor.WrappingSub(byteCount) & ~mask;
             if (sharedNext < state->SharedFloor)
-                ThrowHelpers.ThrowOutOfMemoryException();
+                ThrowHelpers.ThrowInvalidOperationException();
 
             state->SharedCursor = sharedNext;
             return (byte*)sharedNext;
@@ -750,6 +750,9 @@ namespace NativeCollections
         /// <param name="minimumOrder">The smallest size order that fits the request.</param>
         /// <param name="order">The order of the chunk returned.</param>
         /// <returns>The lower address of the chunk.</returns>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when a standard page is needed but the page budget is exhausted.
+        /// </exception>
         /// <remarks>
         ///     At each size there is at most one unassigned chunk. Always split the smallest
         ///     available chunk that fits, so the lower levels filled by the split are empty.
@@ -774,7 +777,7 @@ namespace NativeCollections
             int found;
             if (available == 0U)
             {
-                start = Usize.FromIsizeUnchecked(Isize.FromPtrUnchecked(TakeStandardPage(state)));
+                start = Usize.FromPtrUnchecked(TakeStandardPage(state));
                 found = CHUNK_ORDERS;
             }
             else
@@ -799,6 +802,9 @@ namespace NativeCollections
         ///     Takes a whole standard page under the refill lock.
         /// </summary>
         /// <returns>The page-aligned address.</returns>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when the page budget is exhausted.
+        /// </exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         private byte* AllocatePage()
         {
@@ -820,6 +826,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="state">The allocator state with its refill lock held.</param>
         /// <returns>The page-aligned address.</returns>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when the page budget is exhausted.
+        /// </exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static byte* AllocatePageSlow(State* state)
         {
@@ -838,13 +847,16 @@ namespace NativeCollections
         /// </summary>
         /// <param name="state">The allocator state.</param>
         /// <returns>The page-aligned address.</returns>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when the page budget is exhausted.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static byte* TakeStandardPage(State* state)
         {
             var claimed = state->ClaimedPages;
             var limit = state->StandardPageLimit;
             if (claimed >= limit)
-                ThrowHelpers.ThrowOutOfMemoryException();
+                ThrowHelpers.ThrowInvalidOperationException();
 
             return AdvanceStandardPage(state, claimed, limit);
         }
@@ -909,13 +921,13 @@ namespace NativeCollections
         ///     Thrown when the page-aligned capacity of <paramref name="byteCount" /> overflows a
         ///     native-sized integer.
         /// </exception>
-        /// <exception cref="OutOfMemoryException">
-        ///     Thrown when the page or dedicated segment limit is reached, or when the native allocation fails.
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when the request requires a new page or dedicated segment but the corresponding limit is reached.
         /// </exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         private byte* AllocateDedicated(nuint byteCount, nuint alignment)
         {
-            var capacity = byteCount <= PAGE_SIZE ? PAGE_SIZE : NativeMemoryAllocator.AlignUp(byteCount, PAGE_SIZE);
+            var capacity = byteCount <= PAGE_SIZE ? PAGE_SIZE : UnsafeUtilities.AlignUp(byteCount, PAGE_SIZE);
             var nativeAlignment = MathHelpers.Max(alignment, PAGE_SIZE);
             var row = Usize.FromI32Unchecked(BitOperationsHelpers.TrailingZeroCount(nativeAlignment).WrappingSub(PAGE_SHIFT));
             var state = _state;
@@ -929,7 +941,7 @@ namespace NativeCollections
                     return reused;
 
                 if (pool->RetainedCount == DEDICATED_LIMIT || state->ClaimedPages >= state->StandardPageLimit)
-                    ThrowHelpers.ThrowOutOfMemoryException();
+                    ThrowHelpers.ThrowInvalidOperationException();
 
                 var start = (byte*)NativeMemoryAllocator.AlignedAlloc(capacity, nativeAlignment);
                 DedicatedPool.Register(pool, first, row, start, capacity);
@@ -1173,8 +1185,9 @@ namespace NativeCollections
             /// <param name="entries">The native storage for the sorted index.</param>
             /// <param name="lowerBounds">The zeroed table of cached capacity lower bounds.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            private DedicatedPool(DedicatedEntry* entries, nuint* lowerBounds) : this()
+            private DedicatedPool(DedicatedEntry* entries, nuint* lowerBounds)
             {
+                this = default;
                 Entries = entries;
                 LowerBounds = lowerBounds;
             }
@@ -1391,7 +1404,7 @@ namespace NativeCollections
                     {
                         var source = UnsafeHelpers.Add<DedicatedEntry>(table, Isize.FromUsizeUnchecked(lower));
                         var destination = UnsafeHelpers.Add<DedicatedEntry>(source, Isize.FromI32Unchecked(1));
-                        SpanHelpers.Move(ref Unsafe.AsRef<byte>(destination), ref Unsafe.AsRef<byte>(source), suffix.WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<DedicatedEntry>())));
+                        UnsafeUtilities.Move(ref Unsafe.AsRef<byte>(destination), ref Unsafe.AsRef<byte>(source), suffix.WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<DedicatedEntry>())));
                     }
 
                     Unsafe.Add(ref entries, Isize.FromUsizeUnchecked(lower)) = entry;
@@ -1476,7 +1489,7 @@ namespace NativeCollections
                     {
                         var middle = Math.Min(start.WrappingAdd(width), total);
                         var end = Math.Min(start.WrappingAdd(stride), total);
-                        MergeRuns(source, destination, start, middle, end);
+                        MergeRuns(destination, source, start, middle, end);
                     }
 
                     var previous = source;
@@ -1487,7 +1500,7 @@ namespace NativeCollections
                 if (first == 0)
                 {
                     if (source != entries)
-                        SpanHelpers.Move(ref Unsafe.AsRef<byte>(entries), ref Unsafe.AsRef<byte>(source), Usize.FromI32Unchecked(total).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<DedicatedEntry>())));
+                        UnsafeUtilities.Copy(ref Unsafe.AsRef<byte>(entries), ref Unsafe.AsRef<byte>(source), Usize.FromI32Unchecked(total).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<DedicatedEntry>())));
 
                     return;
                 }
@@ -1495,25 +1508,25 @@ namespace NativeCollections
                 if (source == scratch)
                 {
                     var bytes = Usize.FromI32Unchecked(first).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<DedicatedEntry>()));
-                    SpanHelpers.Move(ref Unsafe.AsRef<byte>(scratch), ref Unsafe.AsRef<byte>(entries), bytes);
-                    MergeRuns(scratch, entries, 0, first, total);
+                    UnsafeUtilities.Copy(ref Unsafe.AsRef<byte>(scratch), ref Unsafe.AsRef<byte>(entries), bytes);
+                    MergeRuns(entries, scratch, 0, first, total);
                 }
                 else
                 {
-                    MergeRuns(entries, scratch, 0, first, total);
-                    SpanHelpers.Move(ref Unsafe.AsRef<byte>(entries), ref Unsafe.AsRef<byte>(scratch), Usize.FromI32Unchecked(total).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<DedicatedEntry>())));
+                    MergeRuns(scratch, entries, 0, first, total);
+                    UnsafeUtilities.Copy(ref Unsafe.AsRef<byte>(entries), ref Unsafe.AsRef<byte>(scratch), Usize.FromI32Unchecked(total).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<DedicatedEntry>())));
                 }
             }
 
             /// <summary>
             ///     Merges two adjacent sorted runs into a separate table, choosing the newer right run for equal keys.
             /// </summary>
-            /// <param name="source">The table containing both runs.</param>
             /// <param name="destination">The separate destination table.</param>
+            /// <param name="source">The table containing both runs.</param>
             /// <param name="start">The first index of the left run.</param>
             /// <param name="middle">The first index of the right run.</param>
             /// <param name="end">The exclusive end of the right run.</param>
-            private static void MergeRuns(DedicatedEntry* source, DedicatedEntry* destination, int start, int middle, int end)
+            private static void MergeRuns(DedicatedEntry* destination, [MustNotSelfAlias] DedicatedEntry* source, int start, int middle, int end)
             {
                 var left = UnsafeHelpers.Add<DedicatedEntry>(source, Isize.FromI32Unchecked(start));
                 var right = UnsafeHelpers.Add<DedicatedEntry>(source, Isize.FromI32Unchecked(middle));
@@ -1566,7 +1579,7 @@ namespace NativeCollections
                 ref var entries = ref Unsafe.AsRef<DedicatedEntry>(pool->Entries);
                 var rowWidth = BitmapWordCount;
                 var maskWords = pool->HighestRow.WrappingAdd(Usize.FromI32Unchecked(1)).WrappingMul(rowWidth);
-                SpanHelpers.Set(ref Unsafe.AsRef<byte>(pool->AlignmentMasks), U8.FromI32Unchecked(0), maskWords.WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<nuint>())));
+                UnsafeUtilities.Set(ref Unsafe.AsRef<byte>(pool->AlignmentMasks), U8.FromI32Unchecked(0), maskWords.WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<nuint>())));
                 ref var masks = ref Unsafe.AsRef<nuint>(pool->AlignmentMasks);
                 ref var bounds = ref Unsafe.AsRef<nuint>(pool->LowerBounds);
                 var nextPage = Usize.FromI32Unchecked(0);
@@ -1693,8 +1706,9 @@ namespace NativeCollections
             /// <param name="entries">The storage for dedicated entries.</param>
             /// <param name="lowerBounds">The zeroed dedicated capacity index.</param>
             /// <param name="chunks">The storage for unassigned chunk addresses.</param>
-            private State(Shard* shards, Segment* standard, DedicatedEntry* entries, nuint* lowerBounds, nuint* chunks) : this()
+            private State(Shard* shards, Segment* standard, DedicatedEntry* entries, nuint* lowerBounds, nuint* chunks)
             {
+                this = default;
                 Shards = shards;
                 Standard = standard;
                 StandardCount = Usize.FromI32Unchecked(1);

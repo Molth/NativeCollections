@@ -43,14 +43,5 @@ namespace NativeCollections
         /// <returns>The wrapped negation.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static uint WrappingNeg(this uint value) => unchecked(0U - value);
-
-        /// <summary>
-        ///     Rotates the bits in a 32-bit unsigned integer to the left by the specified offset.
-        /// </summary>
-        /// <param name="value">The value whose bits are rotated.</param>
-        /// <param name="offset">The number of bits to rotate.</param>
-        /// <returns>The rotated value.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static uint RotateLeft(this uint value, int offset) => BitOperationsHelpers.RotateLeft(value, offset);
     }
 }

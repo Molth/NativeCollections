@@ -63,9 +63,6 @@ namespace Roslyn
         private static void AnalyzeInvocation(SyntaxNodeAnalysisContext context)
         {
             var invocation = (InvocationExpressionSyntax)context.Node;
-            if (invocation.Expression is not MemberAccessExpressionSyntax { Name.Identifier.ValueText: "FromI32Unchecked" })
-                return;
-
             if (LiteralFacts.TryGetReplacement(invocation, context.SemanticModel, out _))
                 context.ReportDiagnostic(Diagnostic.Create(Rule, invocation.GetLocation()));
         }

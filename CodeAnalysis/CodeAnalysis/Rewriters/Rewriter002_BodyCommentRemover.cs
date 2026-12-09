@@ -90,12 +90,12 @@ namespace Roslyn
         /// <summary>
         ///     Removes the comments from the body of the rewritten node.
         /// </summary>
-        /// <typeparam name="T">The type of the callable node.</typeparam>
         /// <param name="node">The rewritten callable node.</param>
         /// <param name="getBody">
         ///     Gets the block body of the node, or <see langword="null" /> when the body is an expression.
         /// </param>
         /// <param name="withBody">Creates a copy of the node with the given block body.</param>
+        /// <typeparam name="T">The type of the callable node.</typeparam>
         /// <returns>The node with the body comments removed, or the original node when it has no block body.</returns>
         /// <remarks>
         ///     A node without a block body has no comments to remove. The getter and setter are passed

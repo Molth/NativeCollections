@@ -67,10 +67,10 @@ namespace Roslyn
         private static void AnalyzeStruct(SyntaxNodeAnalysisContext context)
         {
             var structDeclaration = (StructDeclarationSyntax)context.Node;
-            if (structDeclaration.Modifiers.Any(SyntaxKind.RefKeyword) || !structDeclaration.Modifiers.Any(SyntaxKind.PublicKeyword))
+            if (structDeclaration.Modifiers.Any(SyntaxKind.RefKeyword))
                 return;
 
-            if (context.SemanticModel.GetDeclaredSymbol(structDeclaration) is not { } structSymbol || context.Compilation.GetTypeByMetadataName(SR.NATIVE_COLLECTIONS_NAMESPACE + ".IIsCreated") is not { } isCreatedType)
+            if (context.SemanticModel.GetDeclaredSymbol(structDeclaration) is not { DeclaredAccessibility: Accessibility.Public } structSymbol || context.Compilation.GetTypeByMetadataName(SR.NATIVE_COLLECTIONS_NAMESPACE + ".IIsCreated") is not { } isCreatedType)
                 return;
 
             if (structSymbol.AllInterfaces.Any(item => SymbolEqualityComparer.Default.Equals(item, isCreatedType)))

@@ -62,13 +62,13 @@ namespace NativeCollections
         /// </param>
         /// <param name="alignment">
         ///     The required alignment, in bytes, for allocations. Must be a power
-        ///     of two and at least <see cref="NativeMemoryAllocator.AlignOf{T}" />.
+        ///     of two and at least <see cref="UnsafeUtilities.AlignOf{T}" />.
         /// </param>
         /// <returns>A newly allocated memory pool.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="length" /> is less than <see cref="Unsafe.SizeOf{T}" />,
         ///     <paramref name="maxFreeSlabs" /> is negative, or <paramref name="alignment" />
-        ///     is less than <see cref="NativeMemoryAllocator.AlignOf{T}" />.
+        ///     is less than <see cref="UnsafeUtilities.AlignOf{T}" />.
         /// </exception>
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="alignment" /> is not a power of two.
@@ -126,7 +126,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public bool Equals(NativeU32MemoryPool<T> other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public bool Equals(NativeU32MemoryPool<T> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.

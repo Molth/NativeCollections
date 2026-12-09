@@ -130,7 +130,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public readonly bool Equals(UnsafeMemoryWriter other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public readonly bool Equals(UnsafeMemoryWriter other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -251,35 +251,35 @@ namespace NativeCollections
         ///     Writes a value of type <typeparamref name="T" /> referenced by the source pointer
         ///     and advances the position by the size of the value.
         /// </summary>
-        /// <typeparam name="T">The unmanaged type of the value to write.</typeparam>
         /// <param name="obj">The source value to write.</param>
+        /// <typeparam name="T">The unmanaged type of the value to write.</typeparam>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when the remaining space is insufficient to write a value of type <typeparamref name="T" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void Write<T>(T* obj) where T : unmanaged
+        public void Write<T>([MustNotSelfAlias] T* obj) where T : unmanaged
         {
             ThrowHelpers.ThrowIfGreaterThan(I64.FromI32Unchecked(_position).WrappingAdd(I64.FromI32Unchecked(Unsafe.SizeOf<T>())), I64.FromI32Unchecked(Length), ExceptionArgument.obj);
-            SpanHelpers.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), ref Unsafe.AsRef<byte>(obj), Usize.FromI32Unchecked(Unsafe.SizeOf<T>()));
+            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), ref Unsafe.AsRef<byte>(obj), Usize.FromI32Unchecked(Unsafe.SizeOf<T>()));
             _position = _position.WrappingAdd(Unsafe.SizeOf<T>());
         }
 
         /// <summary>
         ///     Attempts to write a value of type <typeparamref name="T" /> referenced by the source pointer.
         /// </summary>
-        /// <typeparam name="T">The unmanaged type of the value to write.</typeparam>
         /// <param name="obj">The source value to write.</param>
+        /// <typeparam name="T">The unmanaged type of the value to write.</typeparam>
         /// <returns>
         ///     <see langword="true" /> if the value was written; otherwise,
         ///     <see langword="false" /> if the remaining space is insufficient.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool TryWrite<T>(T* obj) where T : unmanaged
+        public bool TryWrite<T>([MustNotSelfAlias] T* obj) where T : unmanaged
         {
             if (I64.FromI32Unchecked(_position).WrappingAdd(I64.FromI32Unchecked(Unsafe.SizeOf<T>())) > I64.FromI32Unchecked(Length))
                 return false;
 
-            SpanHelpers.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), ref Unsafe.AsRef<byte>(obj), Usize.FromI32Unchecked(Unsafe.SizeOf<T>()));
+            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), ref Unsafe.AsRef<byte>(obj), Usize.FromI32Unchecked(Unsafe.SizeOf<T>()));
             _position = _position.WrappingAdd(Unsafe.SizeOf<T>());
             return true;
         }
@@ -288,15 +288,15 @@ namespace NativeCollections
         ///     Writes <paramref name="count" /> values of type <typeparamref name="T" /> from the
         ///     source pointer and advances the position by their total size.
         /// </summary>
-        /// <typeparam name="T">The unmanaged element type of the values to write.</typeparam>
         /// <param name="obj">The source values to write.</param>
         /// <param name="count">The number of values to write.</param>
+        /// <typeparam name="T">The unmanaged element type of the values to write.</typeparam>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="count" /> is negative or the remaining space is insufficient
         ///     to write <paramref name="count" /> values of type <typeparamref name="T" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void Write<T>(T* obj, int count) where T : unmanaged
+        public void Write<T>([MustNotSelfAlias] T* obj, int count) where T : unmanaged
         {
             ThrowHelpers.ThrowIfNegative(count, ExceptionArgument.count);
             WriteSpan(MemoryMarshal.CreateReadOnlySpan(ref Unsafe.AsRef<T>(obj), count));
@@ -306,16 +306,16 @@ namespace NativeCollections
         ///     Attempts to write <paramref name="count" /> values of type <typeparamref name="T" />
         ///     from the source pointer.
         /// </summary>
-        /// <typeparam name="T">The unmanaged element type of the values to write.</typeparam>
         /// <param name="obj">The source values to write.</param>
         /// <param name="count">The number of values to write.</param>
+        /// <typeparam name="T">The unmanaged element type of the values to write.</typeparam>
         /// <returns>
         ///     <see langword="true" /> if all values were written; otherwise,
         ///     <see langword="false" /> if the remaining space is insufficient.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="count" /> is negative.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool TryWrite<T>(T* obj, int count) where T : unmanaged
+        public bool TryWrite<T>([MustNotSelfAlias] T* obj, int count) where T : unmanaged
         {
             ThrowHelpers.ThrowIfNegative(count, ExceptionArgument.count);
             return TryWriteSpan(MemoryMarshal.CreateReadOnlySpan(ref Unsafe.AsRef<T>(obj), count));
@@ -325,37 +325,37 @@ namespace NativeCollections
         ///     Writes values of type <typeparamref name="T" /> from the specified span and advances
         ///     the position by their total size.
         /// </summary>
-        /// <typeparam name="T">The unmanaged element type of the source buffer.</typeparam>
         /// <param name="buffer">The source buffer containing the values to write.</param>
+        /// <typeparam name="T">The unmanaged element type of the source buffer.</typeparam>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when the remaining space is insufficient to write <paramref name="buffer" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteSpan<T>(ReadOnlySpan<T> buffer) where T : unmanaged
+        public void WriteSpan<T>([MustNotSelfAlias] ReadOnlySpan<T> buffer) where T : unmanaged
         {
             var count = I64.FromI32Unchecked(buffer.Length).WrappingMul(I64.FromI32Unchecked(Unsafe.SizeOf<T>()));
             ThrowHelpers.ThrowIfGreaterThan(I64.FromI32Unchecked(_position).WrappingAdd(count), I64.FromI32Unchecked(Length), ExceptionArgument.buffer);
-            SpanHelpers.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), ref Unsafe.As<T, byte>(ref MemoryMarshal.GetReference(buffer)), Usize.FromI64Unchecked(count));
+            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), ref Unsafe.As<T, byte>(ref MemoryMarshal.GetReference(buffer)), Usize.FromI64Unchecked(count));
             _position = _position.WrappingAdd(I32.FromI64Unchecked(count));
         }
 
         /// <summary>
         ///     Attempts to write values of type <typeparamref name="T" /> from the specified span.
         /// </summary>
-        /// <typeparam name="T">The unmanaged element type of the source buffer.</typeparam>
         /// <param name="buffer">The source buffer containing the values to write.</param>
+        /// <typeparam name="T">The unmanaged element type of the source buffer.</typeparam>
         /// <returns>
         ///     <see langword="true" /> if <paramref name="buffer" /> was written;
         ///     otherwise, <see langword="false" /> if the remaining space is insufficient.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool TryWriteSpan<T>(ReadOnlySpan<T> buffer) where T : unmanaged
+        public bool TryWriteSpan<T>([MustNotSelfAlias] ReadOnlySpan<T> buffer) where T : unmanaged
         {
             var count = I64.FromI32Unchecked(buffer.Length).WrappingMul(I64.FromI32Unchecked(Unsafe.SizeOf<T>()));
             if (I64.FromI32Unchecked(_position).WrappingAdd(count) > I64.FromI32Unchecked(Length))
                 return false;
 
-            SpanHelpers.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), ref Unsafe.As<T, byte>(ref MemoryMarshal.GetReference(buffer)), Usize.FromI64Unchecked(count));
+            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), ref Unsafe.As<T, byte>(ref MemoryMarshal.GetReference(buffer)), Usize.FromI64Unchecked(count));
             _position = _position.WrappingAdd(I32.FromI64Unchecked(count));
             return true;
         }
@@ -363,8 +363,8 @@ namespace NativeCollections
         /// <summary>
         ///     Writes the specified value and advances the position by its size.
         /// </summary>
-        /// <typeparam name="T">The unmanaged type of the value to write.</typeparam>
         /// <param name="obj">The source value to write.</param>
+        /// <typeparam name="T">The unmanaged type of the value to write.</typeparam>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when the remaining space is insufficient to write a value of type <typeparamref name="T" />.
         /// </exception>
@@ -379,8 +379,8 @@ namespace NativeCollections
         /// <summary>
         ///     Attempts to write the specified value.
         /// </summary>
-        /// <typeparam name="T">The unmanaged type of the value to write.</typeparam>
         /// <param name="obj">The source value to write.</param>
+        /// <typeparam name="T">The unmanaged type of the value to write.</typeparam>
         /// <returns>
         ///     <see langword="true" /> if the value was written; otherwise,
         ///     <see langword="false" /> if the remaining space is insufficient.
@@ -407,11 +407,11 @@ namespace NativeCollections
         ///     space is insufficient to write <paramref name="length" /> bytes.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteBytes(byte* buffer, int length)
+        public void WriteBytes([MustNotSelfAlias] byte* buffer, int length)
         {
             ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
             ThrowHelpers.ThrowIfGreaterThan(I64.FromI32Unchecked(_position).WrappingAdd(I64.FromI32Unchecked(length)), I64.FromI32Unchecked(Length), ExceptionArgument.length);
-            SpanHelpers.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), ref Unsafe.AsRef<byte>(buffer), Usize.FromI32Unchecked(length));
+            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), ref Unsafe.AsRef<byte>(buffer), Usize.FromI32Unchecked(length));
             _position = _position.WrappingAdd(length);
         }
 
@@ -428,13 +428,13 @@ namespace NativeCollections
         ///     Thrown when <paramref name="length" /> is negative.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool TryWriteBytes(byte* buffer, int length)
+        public bool TryWriteBytes([MustNotSelfAlias] byte* buffer, int length)
         {
             ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
             if (I64.FromI32Unchecked(_position).WrappingAdd(I64.FromI32Unchecked(length)) > I64.FromI32Unchecked(Length))
                 return false;
 
-            SpanHelpers.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), ref Unsafe.AsRef<byte>(buffer), Usize.FromI32Unchecked(length));
+            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), ref Unsafe.AsRef<byte>(buffer), Usize.FromI32Unchecked(length));
             _position = _position.WrappingAdd(length);
             return true;
         }
@@ -447,10 +447,10 @@ namespace NativeCollections
         ///     Thrown when the remaining space is insufficient to write <paramref name="buffer" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void WriteBytes(ReadOnlySpan<byte> buffer)
+        public void WriteBytes([MustNotSelfAlias] ReadOnlySpan<byte> buffer)
         {
             ThrowHelpers.ThrowIfGreaterThan(I64.FromI32Unchecked(_position).WrappingAdd(I64.FromI32Unchecked(buffer.Length)), I64.FromI32Unchecked(Length), ExceptionArgument.buffer);
-            SpanHelpers.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), ref MemoryMarshal.GetReference(buffer), Usize.FromI32Unchecked(buffer.Length));
+            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), ref MemoryMarshal.GetReference(buffer), Usize.FromI32Unchecked(buffer.Length));
             _position = _position.WrappingAdd(buffer.Length);
         }
 
@@ -463,12 +463,12 @@ namespace NativeCollections
         ///     written successfully; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool TryWriteBytes(ReadOnlySpan<byte> buffer)
+        public bool TryWriteBytes([MustNotSelfAlias] ReadOnlySpan<byte> buffer)
         {
             if (I64.FromI32Unchecked(_position).WrappingAdd(I64.FromI32Unchecked(buffer.Length)) > I64.FromI32Unchecked(Length))
                 return false;
 
-            SpanHelpers.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), ref MemoryMarshal.GetReference(buffer), Usize.FromI32Unchecked(buffer.Length));
+            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), ref MemoryMarshal.GetReference(buffer), Usize.FromI32Unchecked(buffer.Length));
             _position = _position.WrappingAdd(buffer.Length);
             return true;
         }

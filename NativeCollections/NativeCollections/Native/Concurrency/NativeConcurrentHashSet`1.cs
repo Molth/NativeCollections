@@ -1,7 +1,6 @@
 ﻿using System;
-using System.Collections;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -14,21 +13,57 @@ namespace NativeCollections
     /// </summary>
     /// <typeparam name="T">The type of elements in the set.</typeparam>
     [StructLayout(LayoutKind.Sequential)]
-    [NativeCollection(FromType.None | FromType.NotImplemented)]
-    [BindingType(typeof(UnsafeConcurrentHashSet<>))]
-    public readonly unsafe struct NativeConcurrentHashSet<T> : IIsCreated, IDisposable, IEquatable<NativeConcurrentHashSet<T>>, IReadOnlyCollection<T> where T : unmanaged, IEquatable<T>
+    [NativeCollection(FromType.Standard | FromType.NotImplemented)]
+    [BindingType(typeof(ConcurrentDictionary<,>))]
+    public readonly struct NativeConcurrentHashSet<T> : IIsCreated, IDisposable, IEquatable<NativeConcurrentHashSet<T>>, ICountableIterable<T> where T : unmanaged, IEquatable<T>
     {
         /// <summary>
         ///     Gets the handle to the underlying object.
         /// </summary>
-        private readonly UnsafeConcurrentHashSet<T>* _handle;
+        private readonly NativeObject<ConcurrentDictionary<T, bool>> _handle;
+
+        /// <summary>
+        ///     Gets the handle to the underlying object.
+        /// </summary>
+        private ConcurrentDictionary<T, bool> Handle => _handle.Value;
+
+        /// <summary>
+        ///     Gets a value that indicates whether this has been allocated or initialized.
+        /// </summary>
+        public bool IsCreated => _handle.IsCreated;
+
+        /// <summary>
+        ///     Gets a value that indicates whether this is empty.
+        /// </summary>
+        public bool IsEmpty
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Handle.IsEmpty;
+        }
+
+        /// <summary>
+        ///     Gets the number of elements contained in this.
+        /// </summary>
+        /// <value>
+        ///     The number of elements contained in this.
+        /// </value>
+        /// <exception cref="OverflowException">Thrown when the hash set contains too many elements.</exception>
+        /// <remarks>
+        ///     Count has snapshot semantics and represents the number
+        ///     of items in this at the moment when Count was accessed.
+        /// </remarks>
+        public int Count
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Handle.Count;
+        }
 
         /// <summary>
         ///     Initializes a new instance of this class.
         /// </summary>
         /// <param name="handle">The handle to the underlying object.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private NativeConcurrentHashSet(UnsafeConcurrentHashSet<T>* handle) => _handle = handle;
+        private NativeConcurrentHashSet(NativeObject<ConcurrentDictionary<T, bool>> handle) => _handle = handle;
 
         /// <summary>
         ///     Creates a new instance that is empty, has the default concurrency level, has the
@@ -38,8 +73,8 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeConcurrentHashSet<T> Create()
         {
-            var value = UnsafeConcurrentHashSet<T>.Create();
-            return new NativeConcurrentHashSet<T>(Box.New(ref value));
+            var handle = NativeObject<ConcurrentDictionary<T, bool>>.Create(new ConcurrentDictionary<T, bool>());
+            return new NativeConcurrentHashSet<T>(handle);
         }
 
         /// <summary>
@@ -61,39 +96,8 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeConcurrentHashSet<T> Create(int concurrencyLevel, int capacity)
         {
-            var value = UnsafeConcurrentHashSet<T>.Create(concurrencyLevel, capacity);
-            return new NativeConcurrentHashSet<T>(Box.New(ref value));
-        }
-
-        /// <summary>
-        ///     Gets a value that indicates whether this has been allocated or initialized.
-        /// </summary>
-        public bool IsCreated => _handle != null;
-
-        /// <summary>
-        ///     Gets a value that indicates whether this is empty.
-        /// </summary>
-        public bool IsEmpty
-        {
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => _handle->IsEmpty;
-        }
-
-        /// <summary>
-        ///     Gets the number of elements contained in this.
-        /// </summary>
-        /// <value>
-        ///     The number of elements contained in this.
-        /// </value>
-        /// <exception cref="OverflowException">Thrown when the hash set contains too many elements.</exception>
-        /// <remarks>
-        ///     Count has snapshot semantics and represents the number
-        ///     of items in this at the moment when Count was accessed.
-        /// </remarks>
-        public int Count
-        {
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => _handle->Count;
+            var handle = NativeObject<ConcurrentDictionary<T, bool>>.Create(new ConcurrentDictionary<T, bool>(concurrencyLevel, capacity));
+            return new NativeConcurrentHashSet<T>(handle);
         }
 
         /// <summary>
@@ -104,7 +108,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public bool Equals(NativeConcurrentHashSet<T> other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public bool Equals(NativeConcurrentHashSet<T> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -153,13 +157,13 @@ namespace NativeCollections
         /// <summary>
         ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
         /// </summary>
-        public void Dispose() => Box.Drop(_handle);
+        public void Dispose() => _handle.Dispose();
 
         /// <summary>
         ///     Removes all elements from this.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void Clear() => _handle->Clear();
+        public void Clear() => Handle.Clear();
 
         /// <summary>
         ///     Attempts to add the specified element to this.
@@ -170,7 +174,7 @@ namespace NativeCollections
         ///     added to this; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool Add(T item) => _handle->Add(item);
+        public bool Add(T item) => Handle.TryAdd(item, default);
 
         /// <summary>
         ///     Removes the specified element from this.
@@ -180,7 +184,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if an object was removed successfully; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool Remove(T item) => _handle->Remove(item);
+        public bool Remove(T item) => Handle.TryRemove(item, out _);
 
         /// <summary>
         ///     Determines whether this contains the specified element.
@@ -190,36 +194,90 @@ namespace NativeCollections
         ///     <see langword="true" /> if this contains the specified element; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool Contains(T item) => _handle->Contains(item);
+        public bool Contains(T item) => Handle.ContainsKey(item);
 
         /// <summary>
         ///     Returns an enumerator that iterates through the collection.
         /// </summary>
         /// <returns>An enumerator that iterates through the collection.</returns>
-        public UnsafeConcurrentHashSet<T>.Enumerator GetEnumerator() => _handle->GetEnumerator();
+        public Enumerator GetEnumerator() => Enumerator.From(AllocEnumerator(Handle));
 
         /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
+        ///     Allocates a native object that holds an enumerator for the hash set.
         /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        IEnumerator<T> IEnumerable<T>.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
+        /// <param name="handle">The hash set to enumerate.</param>
+        /// <returns>A native object that holds an enumerator for the hash set.</returns>
+        private static NativeObject<IEnumerator<KeyValuePair<T, bool>>> AllocEnumerator(ConcurrentDictionary<T, bool> handle) => NativeObject<IEnumerator<KeyValuePair<T, bool>>>.Create(BoxEnumerator(handle));
 
         /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
+        ///     Returns an enumerator for the hash set, boxing the value‑type enumerator.
         /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        IEnumerator IEnumerable.GetEnumerator()
+        /// <param name="handle">The hash set to enumerate.</param>
+        /// <returns>An enumerator for the hash set.</returns>
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static IEnumerator<KeyValuePair<T, bool>> BoxEnumerator(ConcurrentDictionary<T, bool> handle) => handle.GetEnumerator();
+
+        /// <summary>
+        ///     Supports a simple iteration over a generic collection.
+        /// </summary>
+        [StructLayout(LayoutKind.Sequential)]
+        public readonly struct Enumerator : IIterator<T>, IDisposable
         {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
+            /// <summary>
+            ///     Gets the handle to the underlying object.
+            /// </summary>
+            private readonly NativeObject<IEnumerator<KeyValuePair<T, bool>>> _handle;
+
+            /// <summary>
+            ///     Gets the handle to the underlying object.
+            /// </summary>
+            private IEnumerator<KeyValuePair<T, bool>> Handle => _handle.Value;
+
+            /// <summary>
+            ///     Initializes a new instance of this class.
+            /// </summary>
+            /// <param name="handle">The handle to the underlying object.</param>
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            private Enumerator(NativeObject<IEnumerator<KeyValuePair<T, bool>>> handle) => _handle = handle;
+
+            /// <summary>
+            ///     Creates a new instance of this class.
+            /// </summary>
+            /// <param name="handle">The handle to the underlying object.</param>
+            /// <returns>A new instance of this class.</returns>
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            internal static Enumerator From(NativeObject<IEnumerator<KeyValuePair<T, bool>>> handle) => new(handle);
+
+            /// <summary>
+            ///     Advances the enumerator to the next element of the collection.
+            /// </summary>
+            /// <returns>
+            ///     <see langword="true" /> if the enumerator was successfully advanced to the next element;
+            ///     <see langword="false" /> if the enumerator has passed the end of the collection.
+            /// </returns>
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            public bool MoveNext() => Handle.MoveNext();
+
+            /// <summary>
+            ///     Sets the enumerator to its initial position, which is before the first element in the collection.
+            /// </summary>
+            public void Reset() => Handle.Reset();
+
+            /// <summary>
+            ///     Gets the element in the collection at the current position of the enumerator.
+            /// </summary>
+            /// <value>The element in the collection at the current position of the enumerator.</value>
+            public T Current => Handle.Current.Key;
+
+            /// <summary>
+            ///     Performs application-defined tasks associated with
+            ///     freeing, releasing, or resetting unmanaged resources.
+            /// </summary>
+            public void Dispose()
+            {
+                Handle.Dispose();
+                _handle.Dispose();
+            }
         }
     }
 }

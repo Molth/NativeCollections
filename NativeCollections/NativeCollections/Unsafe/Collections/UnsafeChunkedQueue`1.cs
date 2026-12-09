@@ -1,7 +1,4 @@
 ﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -15,7 +12,7 @@ namespace NativeCollections
     /// <typeparam name="T">The type of elements in the chunked queue.</typeparam>
     [StructLayout(LayoutKind.Sequential)]
     [UnsafeCollection(FromType.None)]
-    public unsafe struct UnsafeChunkedQueue<T> : IIsCreated, IDisposable, IEquatable<UnsafeChunkedQueue<T>>, IReadOnlyCollection<T> where T : unmanaged
+    public unsafe struct UnsafeChunkedQueue<T> : IIsCreated, IDisposable, IEquatable<UnsafeChunkedQueue<T>>, ICountableIterable<T> where T : unmanaged
     {
         /// <summary>
         ///     Pointer to the first chunk.
@@ -164,7 +161,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public readonly bool Equals(UnsafeChunkedQueue<T> other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public readonly bool Equals(UnsafeChunkedQueue<T> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -441,7 +438,7 @@ namespace NativeCollections
         /// <param name="count">The maximum number of elements to copy. Must be non-negative.</param>
         /// <returns>The actual number of elements copied from this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="count" /> is negative.</exception>
-        public readonly int CopyTo(Span<T> buffer, int count)
+        public readonly int CopyTo([MustNotSelfAlias] Span<T> buffer, int count)
         {
             ThrowHelpers.ThrowIfNegative(count, ExceptionArgument.count);
             ref var reference = ref MemoryMarshal.GetReference(buffer);
@@ -453,7 +450,7 @@ namespace NativeCollections
             var elementCount = Math.Min(_size.WrappingSub(_readOffset), count);
             if (elementCount > 0)
             {
-                SpanHelpers.Copy(ref Unsafe.As<T, byte>(ref reference), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(node->Buffer), Isize.FromI32Unchecked(_readOffset))), Usize.FromI32Unchecked(elementCount).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
+                UnsafeUtilities.Copy(ref Unsafe.As<T, byte>(ref reference), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(node->Buffer), Isize.FromI32Unchecked(_readOffset))), Usize.FromI32Unchecked(elementCount).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
                 count = count.WrappingSub(elementCount);
             }
 
@@ -466,7 +463,7 @@ namespace NativeCollections
             for (var i = 0; i < chunks; i = i.WrappingAdd(1))
             {
                 node = node->Next;
-                SpanHelpers.Copy(ref Unsafe.As<T, byte>(ref reference), ref Unsafe.AsRef<byte>(node->Buffer), Usize.FromI32Unchecked(elementCount).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
+                UnsafeUtilities.Copy(ref Unsafe.As<T, byte>(ref reference), ref Unsafe.AsRef<byte>(node->Buffer), Usize.FromI32Unchecked(elementCount).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
                 reference = ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(elementCount));
             }
 
@@ -474,7 +471,7 @@ namespace NativeCollections
             {
                 elementCount = remaining;
                 node = node->Next;
-                SpanHelpers.Copy(ref Unsafe.As<T, byte>(ref reference), ref Unsafe.AsRef<byte>(node->Buffer), Usize.FromI32Unchecked(elementCount).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
+                UnsafeUtilities.Copy(ref Unsafe.As<T, byte>(ref reference), ref Unsafe.AsRef<byte>(node->Buffer), Usize.FromI32Unchecked(elementCount).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
             }
 
             return result;
@@ -489,7 +486,7 @@ namespace NativeCollections
         /// <returns>The actual number of elements copied from this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="count" /> is negative.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public readonly int CopyTo(Span<byte> buffer, int count) => CopyTo(MemoryMarshal.Cast<byte, T>(buffer), count);
+        public readonly int CopyTo([MustNotSelfAlias] Span<byte> buffer, int count) => CopyTo(MemoryMarshal.Cast<byte, T>(buffer), count);
 
         /// <summary>
         ///     Copies all elements from this into a destination span. The span must
@@ -499,7 +496,7 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
         /// </exception>
-        public readonly void CopyTo(Span<T> buffer)
+        public readonly void CopyTo([MustNotSelfAlias] Span<T> buffer)
         {
             ThrowHelpers.ThrowIfLessThan(buffer.Length, Count, ExceptionArgument.buffer);
             ref var reference = ref MemoryMarshal.GetReference(buffer);
@@ -511,7 +508,7 @@ namespace NativeCollections
             var elementCount = Math.Min(_size.WrappingSub(_readOffset), count);
             if (elementCount > 0)
             {
-                SpanHelpers.Copy(ref Unsafe.As<T, byte>(ref reference), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(node->Buffer), Isize.FromI32Unchecked(_readOffset))), Usize.FromI32Unchecked(elementCount).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
+                UnsafeUtilities.Copy(ref Unsafe.As<T, byte>(ref reference), ref Unsafe.As<T, byte>(ref Unsafe.Add(ref Unsafe.AsRef<T>(node->Buffer), Isize.FromI32Unchecked(_readOffset))), Usize.FromI32Unchecked(elementCount).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
                 count = count.WrappingSub(elementCount);
             }
 
@@ -524,7 +521,7 @@ namespace NativeCollections
             for (var i = 0; i < chunks; i = i.WrappingAdd(1))
             {
                 node = node->Next;
-                SpanHelpers.Copy(ref Unsafe.As<T, byte>(ref reference), ref Unsafe.AsRef<byte>(node->Buffer), Usize.FromI32Unchecked(elementCount).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
+                UnsafeUtilities.Copy(ref Unsafe.As<T, byte>(ref reference), ref Unsafe.AsRef<byte>(node->Buffer), Usize.FromI32Unchecked(elementCount).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
                 reference = ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(elementCount));
             }
 
@@ -532,7 +529,7 @@ namespace NativeCollections
             {
                 elementCount = remaining;
                 node = node->Next;
-                SpanHelpers.Copy(ref Unsafe.As<T, byte>(ref reference), ref Unsafe.AsRef<byte>(node->Buffer), Usize.FromI32Unchecked(elementCount).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
+                UnsafeUtilities.Copy(ref Unsafe.As<T, byte>(ref reference), ref Unsafe.AsRef<byte>(node->Buffer), Usize.FromI32Unchecked(elementCount).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<T>())));
             }
         }
 
@@ -545,7 +542,7 @@ namespace NativeCollections
         ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public readonly void CopyTo(Span<byte> buffer) => CopyTo(MemoryMarshal.Cast<byte, T>(buffer));
+        public readonly void CopyTo([MustNotSelfAlias] Span<byte> buffer) => CopyTo(MemoryMarshal.Cast<byte, T>(buffer));
 
         /// <summary>
         ///     Creates a new instance.
@@ -557,8 +554,8 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static MemoryChunk* CreateChunk(int size)
         {
-            var alignment = MathHelpers.Max(NativeMemoryAllocator.AlignOf<MemoryChunk>(), NativeMemoryAllocator.AlignOf<T>());
-            var chunkByteCount = NativeMemoryAllocator.AlignUp(Usize.FromI32Unchecked(Unsafe.SizeOf<MemoryChunk>()), alignment);
+            var alignment = MathHelpers.Max(UnsafeUtilities.AlignOf<MemoryChunk>(), UnsafeUtilities.AlignOf<T>());
+            var chunkByteCount = UnsafeUtilities.AlignUp(Usize.FromI32Unchecked(Unsafe.SizeOf<MemoryChunk>()), alignment);
             var chunk = (MemoryChunk*)NativeMemoryAllocator.AlignedAlloc(chunkByteCount + Usize.FromI32Unchecked(size) * Usize.FromI32Unchecked(Unsafe.SizeOf<T>()), alignment);
             chunk->Buffer = UnsafeHelpers.AddByteOffset<T>(chunk, Isize.FromUsizeUnchecked(chunkByteCount));
             return chunk;
@@ -587,30 +584,6 @@ namespace NativeCollections
         /// <returns>An enumerator that iterates through the collection.</returns>
         [MustBePinned(SR.parameter_this)]
         public Enumerator GetEnumerator() => Enumerator.From(UnsafeHelpers.AsPointer(ref this));
-
-        /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        readonly IEnumerator<T> IEnumerable<T>.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
-
-        /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        readonly IEnumerator IEnumerable.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
 
         /// <summary>
         ///     Supports a simple iteration over a generic collection.

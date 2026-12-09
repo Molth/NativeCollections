@@ -1,7 +1,6 @@
 ﻿using System;
-using System.Collections;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -16,30 +15,87 @@ namespace NativeCollections
     /// <typeparam name="TValue">The type of the values in the dictionary.</typeparam>
     [StructLayout(LayoutKind.Sequential)]
     [NativeCollection(FromType.Standard | FromType.NotImplemented)]
-    [BindingType(typeof(UnsafeConcurrentDictionary<,>))]
-    public readonly unsafe struct NativeConcurrentDictionary<TKey, TValue> : IIsCreated, IDisposable, IEquatable<NativeConcurrentDictionary<TKey, TValue>>, IReadOnlyCollection<KeyValuePair<TKey, TValue>> where TKey : unmanaged, IEquatable<TKey> where TValue : unmanaged
+    [BindingType(typeof(ConcurrentDictionary<,>))]
+    public readonly struct NativeConcurrentDictionary<TKey, TValue> : IIsCreated, IDisposable, IEquatable<NativeConcurrentDictionary<TKey, TValue>>, ICountableIterable<KeyValuePair<TKey, TValue>> where TKey : unmanaged, IEquatable<TKey> where TValue : unmanaged
     {
         /// <summary>
         ///     Gets the handle to the underlying object.
         /// </summary>
-        private readonly UnsafeConcurrentDictionary<TKey, TValue>* _handle;
+        private readonly NativeObject<ConcurrentDictionary<TKey, TValue>> _handle;
+
+        /// <summary>
+        ///     Gets the handle to the underlying object.
+        /// </summary>
+        private ConcurrentDictionary<TKey, TValue> Handle => _handle.Value;
+
+        /// <summary>
+        ///     Gets or sets the value associated with the specified key.
+        /// </summary>
+        /// <param name="key">The key of the value to get or set.</param>
+        /// <value>
+        ///     The value associated with the specified key. If the specified key is not found, a get operation throws
+        ///     a <see cref="KeyNotFoundException" />, and a set operation creates a new element with the specified key.
+        /// </value>
+        /// <exception cref="KeyNotFoundException">
+        ///     Thrown when the property is retrieved and <paramref name="key" /> does not exist in the collection.
+        /// </exception>
+        public TValue this[TKey key]
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Handle[key];
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => Handle[key] = value;
+        }
+
+        /// <summary>
+        ///     Gets a value that indicates whether this has been allocated or initialized.
+        /// </summary>
+        public bool IsCreated => _handle.IsCreated;
+
+        /// <summary>
+        ///     Gets a value that indicates whether this is empty.
+        /// </summary>
+        public bool IsEmpty
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Handle.IsEmpty;
+        }
+
+        /// <summary>
+        ///     Gets the number of elements contained in this.
+        /// </summary>
+        /// <value>
+        ///     The number of key/value pairs contained in this.
+        /// </value>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the dictionary contains too many elements.
+        /// </exception>
+        /// <remarks>
+        ///     Count has snapshot semantics and represents the number
+        ///     of items in this at the moment when Count was accessed.
+        /// </remarks>
+        public int Count
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Handle.Count;
+        }
 
         /// <summary>
         ///     Gets a collection containing the keys in the dictionary.
         /// </summary>
-        public UnsafeConcurrentDictionary<TKey, TValue>.KeyCollection Keys => _handle->Keys;
+        public KeyCollection Keys => KeyCollection.From(_handle);
 
         /// <summary>
         ///     Gets a collection containing the values in the dictionary.
         /// </summary>
-        public UnsafeConcurrentDictionary<TKey, TValue>.ValueCollection Values => _handle->Values;
+        public ValueCollection Values => ValueCollection.From(_handle);
 
         /// <summary>
         ///     Initializes a new instance of this class.
         /// </summary>
         /// <param name="handle">The handle to the underlying object.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private NativeConcurrentDictionary(UnsafeConcurrentDictionary<TKey, TValue>* handle) => _handle = handle;
+        private NativeConcurrentDictionary(NativeObject<ConcurrentDictionary<TKey, TValue>> handle) => _handle = handle;
 
         /// <summary>
         ///     Creates a new instance that is empty, has the default concurrency level, has
@@ -49,8 +105,8 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeConcurrentDictionary<TKey, TValue> Create()
         {
-            var value = UnsafeConcurrentDictionary<TKey, TValue>.Create();
-            return new NativeConcurrentDictionary<TKey, TValue>(Box.New(ref value));
+            var handle = NativeObject<ConcurrentDictionary<TKey, TValue>>.Create(new ConcurrentDictionary<TKey, TValue>());
+            return new NativeConcurrentDictionary<TKey, TValue>(handle);
         }
 
         /// <summary>
@@ -72,60 +128,8 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeConcurrentDictionary<TKey, TValue> Create(int concurrencyLevel, int capacity)
         {
-            var value = UnsafeConcurrentDictionary<TKey, TValue>.Create(concurrencyLevel, capacity);
-            return new NativeConcurrentDictionary<TKey, TValue>(Box.New(ref value));
-        }
-
-        /// <summary>
-        ///     Gets a value that indicates whether this has been allocated or initialized.
-        /// </summary>
-        public bool IsCreated => _handle != null;
-
-        /// <summary>
-        ///     Gets or sets the value associated with the specified key.
-        /// </summary>
-        /// <param name="key">The key of the value to get or set.</param>
-        /// <value>
-        ///     The value associated with the specified key. If the specified key is not found, a get operation throws
-        ///     a <see cref="KeyNotFoundException" />, and a set operation creates a new element with the specified key.
-        /// </value>
-        /// <exception cref="KeyNotFoundException">
-        ///     Thrown when the property is retrieved and <paramref name="key" /> does not exist in the collection.
-        /// </exception>
-        public TValue this[TKey key]
-        {
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => Unsafe.AsRef<UnsafeConcurrentDictionary<TKey, TValue>>(_handle)[key];
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            set => Unsafe.AsRef<UnsafeConcurrentDictionary<TKey, TValue>>(_handle)[key] = value;
-        }
-
-        /// <summary>
-        ///     Gets a value that indicates whether this is empty.
-        /// </summary>
-        public bool IsEmpty
-        {
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => _handle->IsEmpty;
-        }
-
-        /// <summary>
-        ///     Gets the number of elements contained in this.
-        /// </summary>
-        /// <value>
-        ///     The number of key/value pairs contained in this.
-        /// </value>
-        /// <exception cref="OverflowException">
-        ///     Thrown when the dictionary contains too many elements.
-        /// </exception>
-        /// <remarks>
-        ///     Count has snapshot semantics and represents the number
-        ///     of items in this at the moment when Count was accessed.
-        /// </remarks>
-        public int Count
-        {
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => _handle->Count;
+            var handle = NativeObject<ConcurrentDictionary<TKey, TValue>>.Create(new ConcurrentDictionary<TKey, TValue>(concurrencyLevel, capacity));
+            return new NativeConcurrentDictionary<TKey, TValue>(handle);
         }
 
         /// <summary>
@@ -136,7 +140,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public bool Equals(NativeConcurrentDictionary<TKey, TValue> other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public bool Equals(NativeConcurrentDictionary<TKey, TValue> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -185,13 +189,13 @@ namespace NativeCollections
         /// <summary>
         ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
         /// </summary>
-        public void Dispose() => Box.Drop(_handle);
+        public void Dispose() => _handle.Dispose();
 
         /// <summary>
         ///     Removes all keys and values from this.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void Clear() => _handle->Clear();
+        public void Clear() => Handle.Clear();
 
         /// <summary>
         ///     Attempts to add the specified key and value to this.
@@ -205,12 +209,12 @@ namespace NativeCollections
         ///     added to this; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool TryAdd(TKey key, TValue value) => _handle->TryAdd(key, value);
+        public bool TryAdd(TKey key, TValue value) => Handle.TryAdd(key, value);
 
         /// <summary>
         ///     Attempts to remove and return the value with the specified key from this.
         /// </summary>
-        /// <param name="key">The key of the element to remove and return.</param>
+        /// <param name="key">The key of the element to remove.</param>
         /// <param name="value">
         ///     When this method returns, <paramref name="value" /> contains the object removed from
         ///     this or the default value of <typeparamref name="TValue" /> if the operation failed.
@@ -219,7 +223,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if an object was removed successfully; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool TryRemove(TKey key, out TValue value) => _handle->TryRemove(key, out value);
+        public bool TryRemove(TKey key, out TValue value) => Handle.TryRemove(key, out value);
 
 #if NET5_0_OR_GREATER
         /// <summary>
@@ -238,7 +242,7 @@ namespace NativeCollections
         ///     The value is compared using the default comparer for <typeparamref name="TValue" />.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool TryRemove(KeyValuePair<TKey, TValue> keyValuePair) => _handle->TryRemove(keyValuePair);
+        public bool TryRemove(KeyValuePair<TKey, TValue> keyValuePair) => Handle.TryRemove(keyValuePair);
 #endif
 
         /// <summary>
@@ -250,7 +254,7 @@ namespace NativeCollections
         ///     the specified key; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool ContainsKey(TKey key) => _handle->ContainsKey(key);
+        public bool ContainsKey(TKey key) => Handle.ContainsKey(key);
 
         /// <summary>
         ///     Attempts to get the value associated with the specified key from this.
@@ -264,7 +268,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if the key was found in this; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool TryGetValue(TKey key, out TValue value) => _handle->TryGetValue(key, out value);
+        public bool TryGetValue(TKey key, out TValue value) => Handle.TryGetValue(key, out value);
 
         /// <summary>
         ///     Updates the value associated with <paramref name="key" /> to <paramref name="newValue" />
@@ -286,7 +290,7 @@ namespace NativeCollections
         ///     <paramref name="newValue" />; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool TryUpdate(TKey key, TValue newValue, TValue comparisonValue) => _handle->TryUpdate(key, newValue, comparisonValue);
+        public bool TryUpdate(TKey key, TValue newValue, TValue comparisonValue) => Handle.TryUpdate(key, newValue, comparisonValue);
 
         /// <summary>
         ///     Adds a key/value pair to this if the key does not already exist.
@@ -301,15 +305,15 @@ namespace NativeCollections
         ///     Thrown when <paramref name="valueFactory" /> is <see langword="null" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public TValue GetOrAdd(TKey key, Func<TKey, TValue> valueFactory) => _handle->GetOrAdd(key, valueFactory);
+        public TValue GetOrAdd(TKey key, Func<TKey, TValue> valueFactory) => Handle.GetOrAdd(key, valueFactory);
 
         /// <summary>
         ///     Adds a key/value pair to this if the key does not already exist.
         /// </summary>
-        /// <typeparam name="TArg">The type of the argument passed to the factory methods.</typeparam>
         /// <param name="key">The key of the element to add.</param>
         /// <param name="valueFactory">The function used to generate a value for the key.</param>
         /// <param name="factoryArgument">An argument value to pass into <paramref name="valueFactory" />.</param>
+        /// <typeparam name="TArg">The type of the argument passed to the factory methods.</typeparam>
         /// <returns>
         ///     The value for the key. This will be either the existing value for the key if the key is already
         ///     in this, or the new value for the key as returned by valueFactory if the key was not in this.
@@ -318,7 +322,7 @@ namespace NativeCollections
         ///     Thrown when <paramref name="valueFactory" /> is <see langword="null" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public TValue GetOrAdd<TArg>(TKey key, Func<TKey, TArg, TValue> valueFactory, TArg factoryArgument) => _handle->GetOrAdd(key, valueFactory, factoryArgument);
+        public TValue GetOrAdd<TArg>(TKey key, Func<TKey, TArg, TValue> valueFactory, TArg factoryArgument) => Handle.GetOrAdd(key, valueFactory, factoryArgument);
 
         /// <summary>
         ///     Adds a key/value pair to this if the key does not already exist.
@@ -330,13 +334,12 @@ namespace NativeCollections
         ///     if the key is already in this, or the new value if the key was not in this.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public TValue GetOrAdd(TKey key, TValue value) => _handle->GetOrAdd(key, value);
+        public TValue GetOrAdd(TKey key, TValue value) => Handle.GetOrAdd(key, value);
 
         /// <summary>
         ///     Adds a key/value pair to this if the key does not already exist,
         ///     or updates a key/value pair in this if the key already exists.
         /// </summary>
-        /// <typeparam name="TArg">The type of the argument passed to the factory methods.</typeparam>
         /// <param name="key">The key to be added or whose value should be updated.</param>
         /// <param name="addValueFactory">The function used to generate a value for an absent key.</param>
         /// <param name="updateValueFactory">
@@ -345,17 +348,17 @@ namespace NativeCollections
         /// <param name="factoryArgument">
         ///     An argument to pass into <paramref name="addValueFactory" /> and <paramref name="updateValueFactory" />.
         /// </param>
+        /// <typeparam name="TArg">The type of the argument passed to the factory methods.</typeparam>
         /// <returns>
-        ///     The new value for the key. This will be either the result of
-        ///     <paramref name="addValueFactory" /> (if the key was absent) or the result of
-        ///     <paramref name="updateValueFactory" /> (if the key was present).
+        ///     The new value for the key. This will be either be the result of addValueFactory (if
+        ///     the key was absent) or the result of updateValueFactory (if the key was present).
         /// </returns>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="addValueFactory" /> or
         ///     <paramref name="updateValueFactory" /> is <see langword="null" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public TValue AddOrUpdate<TArg>(TKey key, Func<TKey, TArg, TValue> addValueFactory, Func<TKey, TValue, TArg, TValue> updateValueFactory, TArg factoryArgument) => _handle->AddOrUpdate(key, addValueFactory, updateValueFactory, factoryArgument);
+        public TValue AddOrUpdate<TArg>(TKey key, Func<TKey, TArg, TValue> addValueFactory, Func<TKey, TValue, TArg, TValue> updateValueFactory, TArg factoryArgument) => Handle.AddOrUpdate(key, addValueFactory, updateValueFactory, factoryArgument);
 
         /// <summary>
         ///     Adds a key/value pair to this if the key does not already exist,
@@ -375,7 +378,7 @@ namespace NativeCollections
         ///     <paramref name="updateValueFactory" /> is <see langword="null" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public TValue AddOrUpdate(TKey key, Func<TKey, TValue> addValueFactory, Func<TKey, TValue, TValue> updateValueFactory) => _handle->AddOrUpdate(key, addValueFactory, updateValueFactory);
+        public TValue AddOrUpdate(TKey key, Func<TKey, TValue> addValueFactory, Func<TKey, TValue, TValue> updateValueFactory) => Handle.AddOrUpdate(key, addValueFactory, updateValueFactory);
 
         /// <summary>
         ///     Adds a key/value pair to this if the key does not already exist,
@@ -394,36 +397,314 @@ namespace NativeCollections
         ///     Thrown when <paramref name="updateValueFactory" /> is <see langword="null" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public TValue AddOrUpdate(TKey key, TValue addValue, Func<TKey, TValue, TValue> updateValueFactory) => _handle->AddOrUpdate(key, addValue, updateValueFactory);
+        public TValue AddOrUpdate(TKey key, TValue addValue, Func<TKey, TValue, TValue> updateValueFactory) => Handle.AddOrUpdate(key, addValue, updateValueFactory);
 
         /// <summary>
         ///     Returns an enumerator that iterates through the collection.
         /// </summary>
         /// <returns>An enumerator that iterates through the collection.</returns>
-        public UnsafeConcurrentDictionary<TKey, TValue>.Enumerator GetEnumerator() => _handle->GetEnumerator();
+        public Enumerator GetEnumerator() => Enumerator.From(AllocEnumerator(Handle));
 
         /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
+        ///     Allocates a native object that holds an enumerator for the dictionary.
         /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        IEnumerator<KeyValuePair<TKey, TValue>> IEnumerable<KeyValuePair<TKey, TValue>>.GetEnumerator()
+        /// <param name="handle">The dictionary to enumerate.</param>
+        /// <returns>A native object that holds an enumerator for the dictionary.</returns>
+        private static NativeObject<IEnumerator<KeyValuePair<TKey, TValue>>> AllocEnumerator(ConcurrentDictionary<TKey, TValue> handle) => NativeObject<IEnumerator<KeyValuePair<TKey, TValue>>>.Create(BoxEnumerator(handle));
+
+        /// <summary>
+        ///     Returns an enumerator for the dictionary, boxing the value‑type enumerator.
+        /// </summary>
+        /// <param name="handle">The dictionary to enumerate.</param>
+        /// <returns>An enumerator for the dictionary.</returns>
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static IEnumerator<KeyValuePair<TKey, TValue>> BoxEnumerator(ConcurrentDictionary<TKey, TValue> handle) => handle.GetEnumerator();
+
+        /// <summary>
+        ///     Supports a simple iteration over a generic collection.
+        /// </summary>
+        [StructLayout(LayoutKind.Sequential)]
+        public readonly struct Enumerator : IIterator<KeyValuePair<TKey, TValue>>, IDisposable
         {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
+            /// <summary>
+            ///     Gets the handle to the underlying object.
+            /// </summary>
+            private readonly NativeObject<IEnumerator<KeyValuePair<TKey, TValue>>> _handle;
+
+            /// <summary>
+            ///     Gets the handle to the underlying object.
+            /// </summary>
+            private IEnumerator<KeyValuePair<TKey, TValue>> Handle => _handle.Value;
+
+            /// <summary>
+            ///     Initializes a new instance of this class.
+            /// </summary>
+            /// <param name="handle">The handle to the underlying object.</param>
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            private Enumerator(NativeObject<IEnumerator<KeyValuePair<TKey, TValue>>> handle) => _handle = handle;
+
+            /// <summary>
+            ///     Creates a new instance of this class.
+            /// </summary>
+            /// <param name="handle">The handle to the underlying object.</param>
+            /// <returns>A new instance of this class.</returns>
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            internal static Enumerator From(NativeObject<IEnumerator<KeyValuePair<TKey, TValue>>> handle) => new(handle);
+
+            /// <summary>
+            ///     Advances the enumerator to the next element of the collection.
+            /// </summary>
+            /// <returns>
+            ///     <see langword="true" /> if the enumerator was successfully advanced to the next element;
+            ///     <see langword="false" /> if the enumerator has passed the end of the collection.
+            /// </returns>
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            public bool MoveNext() => Handle.MoveNext();
+
+            /// <summary>
+            ///     Sets the enumerator to its initial position, which is before the first element in the collection.
+            /// </summary>
+            public void Reset() => Handle.Reset();
+
+            /// <summary>
+            ///     Gets the element in the collection at the current position of the enumerator.
+            /// </summary>
+            /// <value>The element in the collection at the current position of the enumerator.</value>
+            public KeyValuePair<TKey, TValue> Current => Handle.Current;
+
+            /// <summary>
+            ///     Performs application-defined tasks associated with
+            ///     freeing, releasing, or resetting unmanaged resources.
+            /// </summary>
+            public void Dispose()
+            {
+                Handle.Dispose();
+                _handle.Dispose();
+            }
         }
 
         /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
+        ///     Represents the collection of keys.
         /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        IEnumerator IEnumerable.GetEnumerator()
+        [StructLayout(LayoutKind.Sequential)]
+        public readonly struct KeyCollection : IIsCreated, ICountableIterable<TKey>
         {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
+            /// <summary>
+            ///     Gets the handle to the underlying object.
+            /// </summary>
+            private readonly NativeObject<ConcurrentDictionary<TKey, TValue>> _handle;
+
+            /// <summary>
+            ///     Gets the handle to the underlying object.
+            /// </summary>
+            private ConcurrentDictionary<TKey, TValue> Handle => _handle.Value;
+
+            /// <summary>
+            ///     Gets a value that indicates whether this has been allocated or initialized.
+            /// </summary>
+            public bool IsCreated => _handle.IsCreated;
+
+            /// <summary>
+            ///     Gets the number of elements contained in this.
+            /// </summary>
+            public int Count => Handle.Count;
+
+            /// <summary>
+            ///     Initializes a new instance of this class.
+            /// </summary>
+            /// <param name="handle">The handle to the underlying object.</param>
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            private KeyCollection(NativeObject<ConcurrentDictionary<TKey, TValue>> handle) => _handle = handle;
+
+            /// <summary>
+            ///     Creates a new instance of this class.
+            /// </summary>
+            /// <param name="handle">The handle to the underlying object.</param>
+            /// <returns>A new instance of this class.</returns>
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            internal static KeyCollection From(NativeObject<ConcurrentDictionary<TKey, TValue>> handle) => new(handle);
+
+            /// <summary>
+            ///     Returns an enumerator that iterates through the collection.
+            /// </summary>
+            /// <returns>An enumerator that iterates through the collection.</returns>
+            public Enumerator GetEnumerator() => Enumerator.From(AllocEnumerator(Handle));
+
+            /// <summary>
+            ///     Supports a simple iteration over a generic collection.
+            /// </summary>
+            [StructLayout(LayoutKind.Sequential)]
+            public readonly struct Enumerator : IIterator<TKey>, IDisposable
+            {
+                /// <summary>
+                ///     Gets the handle to the underlying object.
+                /// </summary>
+                private readonly NativeObject<IEnumerator<KeyValuePair<TKey, TValue>>> _handle;
+
+                /// <summary>
+                ///     Gets the handle to the underlying object.
+                /// </summary>
+                private IEnumerator<KeyValuePair<TKey, TValue>> Handle => _handle.Value;
+
+                /// <summary>
+                ///     Initializes a new instance of this class.
+                /// </summary>
+                /// <param name="handle">The handle to the underlying object.</param>
+                [MethodImpl(MethodImplOptions.AggressiveInlining)]
+                private Enumerator(NativeObject<IEnumerator<KeyValuePair<TKey, TValue>>> handle) => _handle = handle;
+
+                /// <summary>
+                ///     Creates a new instance of this class.
+                /// </summary>
+                /// <param name="handle">The handle to the underlying object.</param>
+                /// <returns>A new instance of this class.</returns>
+                [MethodImpl(MethodImplOptions.AggressiveInlining)]
+                internal static Enumerator From(NativeObject<IEnumerator<KeyValuePair<TKey, TValue>>> handle) => new(handle);
+
+                /// <summary>
+                ///     Advances the enumerator to the next element of the collection.
+                /// </summary>
+                /// <returns>
+                ///     <see langword="true" /> if the enumerator was successfully advanced to the next element;
+                ///     <see langword="false" /> if the enumerator has passed the end of the collection.
+                /// </returns>
+                [MethodImpl(MethodImplOptions.AggressiveInlining)]
+                public bool MoveNext() => Handle.MoveNext();
+
+                /// <summary>
+                ///     Sets the enumerator to its initial position, which
+                ///     is before the first element in the collection.
+                /// </summary>
+                public void Reset() => Handle.Reset();
+
+                /// <summary>
+                ///     Gets the element in the collection at the current position of the enumerator.
+                /// </summary>
+                /// <value>The element in the collection at the current position of the enumerator.</value>
+                public TKey Current => Handle.Current.Key;
+
+                /// <summary>
+                ///     Performs application-defined tasks associated with
+                ///     freeing, releasing, or resetting unmanaged resources.
+                /// </summary>
+                public void Dispose()
+                {
+                    Handle.Dispose();
+                    _handle.Dispose();
+                }
+            }
+        }
+
+        /// <summary>
+        ///     Represents the collection of values.
+        /// </summary>
+        [StructLayout(LayoutKind.Sequential)]
+        public readonly struct ValueCollection : IIsCreated, ICountableIterable<TValue>
+        {
+            /// <summary>
+            ///     Gets the handle to the underlying object.
+            /// </summary>
+            private readonly NativeObject<ConcurrentDictionary<TKey, TValue>> _handle;
+
+            /// <summary>
+            ///     Gets the handle to the underlying object.
+            /// </summary>
+            private ConcurrentDictionary<TKey, TValue> Handle => _handle.Value;
+
+            /// <summary>
+            ///     Gets a value that indicates whether this has been allocated or initialized.
+            /// </summary>
+            public bool IsCreated => _handle.IsCreated;
+
+            /// <summary>
+            ///     Gets the number of elements contained in this.
+            /// </summary>
+            public int Count => Handle.Count;
+
+            /// <summary>
+            ///     Initializes a new instance of this class.
+            /// </summary>
+            /// <param name="handle">The handle to the underlying object.</param>
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            private ValueCollection(NativeObject<ConcurrentDictionary<TKey, TValue>> handle) => _handle = handle;
+
+            /// <summary>
+            ///     Creates a new instance of this class.
+            /// </summary>
+            /// <param name="handle">The handle to the underlying object.</param>
+            /// <returns>A new instance of this class.</returns>
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            internal static ValueCollection From(NativeObject<ConcurrentDictionary<TKey, TValue>> handle) => new(handle);
+
+            /// <summary>
+            ///     Returns an enumerator that iterates through the collection.
+            /// </summary>
+            /// <returns>An enumerator that iterates through the collection.</returns>
+            public Enumerator GetEnumerator() => Enumerator.From(AllocEnumerator(Handle));
+
+            /// <summary>
+            ///     Supports a simple iteration over a generic collection.
+            /// </summary>
+            [StructLayout(LayoutKind.Sequential)]
+            public readonly struct Enumerator : IIterator<TValue>, IDisposable
+            {
+                /// <summary>
+                ///     Gets the handle to the underlying object.
+                /// </summary>
+                private readonly NativeObject<IEnumerator<KeyValuePair<TKey, TValue>>> _handle;
+
+                /// <summary>
+                ///     Gets the handle to the underlying object.
+                /// </summary>
+                private IEnumerator<KeyValuePair<TKey, TValue>> Handle => _handle.Value;
+
+                /// <summary>
+                ///     Initializes a new instance of this class.
+                /// </summary>
+                /// <param name="handle">The handle to the underlying object.</param>
+                [MethodImpl(MethodImplOptions.AggressiveInlining)]
+                private Enumerator(NativeObject<IEnumerator<KeyValuePair<TKey, TValue>>> handle) => _handle = handle;
+
+                /// <summary>
+                ///     Creates a new instance of this class.
+                /// </summary>
+                /// <param name="handle">The handle to the underlying object.</param>
+                /// <returns>A new instance of this class.</returns>
+                [MethodImpl(MethodImplOptions.AggressiveInlining)]
+                internal static Enumerator From(NativeObject<IEnumerator<KeyValuePair<TKey, TValue>>> handle) => new(handle);
+
+                /// <summary>
+                ///     Advances the enumerator to the next element of the collection.
+                /// </summary>
+                /// <returns>
+                ///     <see langword="true" /> if the enumerator was successfully advanced to the next element;
+                ///     <see langword="false" /> if the enumerator has passed the end of the collection.
+                /// </returns>
+                [MethodImpl(MethodImplOptions.AggressiveInlining)]
+                public bool MoveNext() => Handle.MoveNext();
+
+                /// <summary>
+                ///     Sets the enumerator to its initial position, which
+                ///     is before the first element in the collection.
+                /// </summary>
+                public void Reset() => Handle.Reset();
+
+                /// <summary>
+                ///     Gets the element in the collection at the current position of the enumerator.
+                /// </summary>
+                /// <value>The element in the collection at the current position of the enumerator.</value>
+                public TValue Current => Handle.Current.Value;
+
+                /// <summary>
+                ///     Performs application-defined tasks associated with
+                ///     freeing, releasing, or resetting unmanaged resources.
+                /// </summary>
+                public void Dispose()
+                {
+                    Handle.Dispose();
+                    _handle.Dispose();
+                }
+            }
         }
     }
 }

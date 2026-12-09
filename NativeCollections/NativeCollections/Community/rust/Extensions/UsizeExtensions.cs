@@ -1,4 +1,3 @@
-using System;
 using System.Runtime.CompilerServices;
 
 // ReSharper disable ALL
@@ -43,6 +42,6 @@ namespace NativeCollections
         /// <param name="value">The value to negate.</param>
         /// <returns>The wrapped negation.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static nuint WrappingNeg(this nuint value) => unchecked(new UIntPtr(0) - value);
+        public static nuint WrappingNeg(this nuint value) => unchecked(Usize.FromI32Unchecked(0) - value);
     }
 }

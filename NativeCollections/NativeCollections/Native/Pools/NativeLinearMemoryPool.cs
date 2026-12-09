@@ -33,7 +33,7 @@ namespace NativeCollections
         /// <param name="maxLength">
         ///     The payload budget (in bytes) of each slab. Must be greater than zero.
         ///     This is not the maximum size of a single allocation: every rental also needs
-        ///     <c>alignment - 1</c> bytes of padding plus a <see cref="nint" /> header, so the
+        ///     <c>alignment - 1</c> bytes of padding plus a <see cref="nuint" /> header, so the
         ///     largest single allocation is <c>maxLength - (alignment - 1)</c>. With the default
         ///     alignment of 8 that is <c>maxLength - 7</c> bytes; with an alignment of 16 it is
         ///     <c>maxLength - 15</c> bytes. Requesting more makes <see cref="Rent(int, int)" />
@@ -79,11 +79,11 @@ namespace NativeCollections
 
         /// <summary>
         ///     Gets the maximum usable length (in bytes) of a user allocation that can fit
-        ///     within a single slab, assuming the default alignment of <see cref="IntPtr" />.
+        ///     within a single slab, assuming the default alignment of <see cref="UIntPtr" />.
         /// </summary>
         /// <remarks>
         ///     This value is determined by the slab data region size minus the <c>alignment - 1</c> bytes
-        ///     of padding and the <see cref="nint" /> header required for each allocation. It represents the largest
+        ///     of padding and the <see cref="nuint" /> header required for each allocation. It represents the largest
         ///     contiguous block of memory that can be allocated in one slab when using the default alignment.
         /// </remarks>
         public int MaxLength => _handle->MaxLength;
@@ -96,7 +96,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public bool Equals(NativeLinearMemoryPool other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public bool Equals(NativeLinearMemoryPool other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -202,10 +202,10 @@ namespace NativeCollections
         ///     Allocates a memory block large enough to hold the specified number of elements of type
         ///     <typeparamref name="T" />, using the natural alignment of <typeparamref name="T" />.
         /// </summary>
-        /// <typeparam name="T">The unmanaged type of the elements.</typeparam>
         /// <param name="elementCount">
         ///     The number of elements to allocate. Must be non‑negative.
         /// </param>
+        /// <typeparam name="T">The unmanaged type of the elements.</typeparam>
         /// <returns>A pointer to the allocated memory block, typed as <typeparamref name="T" />.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="elementCount" /> is negative or the

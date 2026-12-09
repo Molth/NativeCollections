@@ -69,7 +69,7 @@ namespace Roslyn
             if (context.SemanticModel.GetSymbolInfo(invocation).Symbol is not IMethodSymbol { Name: "AsRef", TypeArguments.Length: 1 } method || method.ContainingType.ToDisplayString() != SR.UNSAFE_TYPE_NAME)
                 return;
 
-            if (invocation.ArgumentList.Arguments.Count != 1 || invocation.ArgumentList.Arguments[0].Expression is not InvocationExpressionSyntax innerInvocation)
+            if (invocation.ArgumentList.Arguments.Count != 1 || SyntaxHelpers.UnwrapParentheses(invocation.ArgumentList.Arguments[0].Expression) is not InvocationExpressionSyntax innerInvocation)
                 return;
 
             if (context.SemanticModel.GetSymbolInfo(innerInvocation).Symbol is not IMethodSymbol { Name: "AsPointer" } innerMethod || innerMethod.ContainingType.ToDisplayString() != SR.UNSAFE_TYPE_NAME)

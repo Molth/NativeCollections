@@ -1,7 +1,5 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -17,7 +15,7 @@ namespace NativeCollections
     /// <typeparam name="TValue">The type of the values in the sorted list.</typeparam>
     [StructLayout(LayoutKind.Sequential)]
     [StackallocCollection(FromType.Standard)]
-    public unsafe struct StackallocSortedList<TKey, TValue> : IIsCreated, IEquatable<StackallocSortedList<TKey, TValue>>, IReadOnlyCollection<KeyValuePair<TKey, TValue>> where TKey : unmanaged, IComparable<TKey> where TValue : unmanaged
+    public unsafe struct StackallocSortedList<TKey, TValue> : IIsCreated, IEquatable<StackallocSortedList<TKey, TValue>>, ICountableIterable<KeyValuePair<TKey, TValue>> where TKey : unmanaged, IComparable<TKey> where TValue : unmanaged
     {
         /// <summary>
         ///     Gets a collection containing the keys in the sorted list.
@@ -96,8 +94,8 @@ namespace NativeCollections
         {
             ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
             var nativeCapacity = Usize.FromI32Unchecked(capacity);
-            var alignment = MathHelpers.Max(NativeMemoryAllocator.AlignOf<TKey>(), NativeMemoryAllocator.AlignOf<TValue>());
-            var keysByteCount = NativeMemoryAllocator.AlignUp(nativeCapacity * Usize.FromI32Unchecked(Unsafe.SizeOf<TKey>()), alignment);
+            var alignment = MathHelpers.Max(UnsafeUtilities.AlignOf<TKey>(), UnsafeUtilities.AlignOf<TValue>());
+            var keysByteCount = UnsafeUtilities.AlignUp(nativeCapacity * Usize.FromI32Unchecked(Unsafe.SizeOf<TKey>()), alignment);
             var byteCount = keysByteCount + nativeCapacity * Usize.FromI32Unchecked(Unsafe.SizeOf<TValue>()) + alignment.WrappingSub(Usize.FromI32Unchecked(1));
             return I32.FromUsize(byteCount);
         }
@@ -140,8 +138,8 @@ namespace NativeCollections
         private StackallocSortedList([MustBePinned] Span<byte> buffer, int capacity)
         {
             ThrowHelpers.ThrowIfLessThan(buffer.Length, GetByteCount(capacity), ExceptionArgument.capacity);
-            var alignment = MathHelpers.Max(NativeMemoryAllocator.AlignOf<TKey>(), NativeMemoryAllocator.AlignOf<TValue>());
-            var keysByteCount = NativeMemoryAllocator.AlignUp(Usize.FromI32Unchecked(capacity) * Usize.FromI32Unchecked(Unsafe.SizeOf<TKey>()), alignment);
+            var alignment = MathHelpers.Max(UnsafeUtilities.AlignOf<TKey>(), UnsafeUtilities.AlignOf<TValue>());
+            var keysByteCount = UnsafeUtilities.AlignUp(Usize.FromI32Unchecked(capacity) * Usize.FromI32Unchecked(Unsafe.SizeOf<TKey>()), alignment);
             _keys = (TKey*)NativeArray<byte>.FromBytes(buffer, alignment).Buffer;
             _values = UnsafeHelpers.AddByteOffset<TValue>(_keys, Isize.FromUsizeUnchecked(keysByteCount));
             _count = 0;
@@ -157,7 +155,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public readonly bool Equals(StackallocSortedList<TKey, TValue> other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public readonly bool Equals(StackallocSortedList<TKey, TValue> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -295,8 +293,8 @@ namespace NativeCollections
                 _count = _count.WrappingSub(1);
                 if (index < _count)
                 {
-                    SpanHelpers.Copy(ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index))), ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TKey>())));
-                    SpanHelpers.Copy(ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index))), ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TValue>())));
+                    UnsafeUtilities.Move(ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index))), ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TKey>())));
+                    UnsafeUtilities.Move(ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index))), ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TValue>())));
                 }
 
                 _version = _version.WrappingAdd(1);
@@ -326,8 +324,8 @@ namespace NativeCollections
                 _count = _count.WrappingSub(1);
                 if (index < _count)
                 {
-                    SpanHelpers.Copy(ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index))), ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TKey>())));
-                    SpanHelpers.Copy(ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index))), ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TValue>())));
+                    UnsafeUtilities.Move(ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index))), ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TKey>())));
+                    UnsafeUtilities.Move(ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index))), ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TValue>())));
                 }
 
                 _version = _version.WrappingAdd(1);
@@ -353,8 +351,8 @@ namespace NativeCollections
             _count = _count.WrappingSub(1);
             if (index < _count)
             {
-                SpanHelpers.Copy(ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index))), ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TKey>())));
-                SpanHelpers.Copy(ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index))), ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TValue>())));
+                UnsafeUtilities.Move(ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index))), ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TKey>())));
+                UnsafeUtilities.Move(ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index))), ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TValue>())));
             }
 
             _version = _version.WrappingAdd(1);
@@ -377,8 +375,8 @@ namespace NativeCollections
             _count = _count.WrappingSub(1);
             if (index < _count)
             {
-                SpanHelpers.Copy(ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index))), ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TKey>())));
-                SpanHelpers.Copy(ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index))), ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TValue>())));
+                UnsafeUtilities.Move(ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index))), ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TKey>())));
+                UnsafeUtilities.Move(ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index))), ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TValue>())));
             }
 
             _version = _version.WrappingAdd(1);
@@ -401,8 +399,8 @@ namespace NativeCollections
             _count = _count.WrappingSub(1);
             if (index < _count)
             {
-                SpanHelpers.Copy(ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index))), ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TKey>())));
-                SpanHelpers.Copy(ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index))), ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TValue>())));
+                UnsafeUtilities.Move(ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index))), ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TKey>())));
+                UnsafeUtilities.Move(ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index))), ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TValue>())));
             }
 
             _version = _version.WrappingAdd(1);
@@ -430,8 +428,8 @@ namespace NativeCollections
             _count = _count.WrappingSub(1);
             if (index < _count)
             {
-                SpanHelpers.Copy(ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index))), ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TKey>())));
-                SpanHelpers.Copy(ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index))), ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TValue>())));
+                UnsafeUtilities.Move(ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index))), ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TKey>())));
+                UnsafeUtilities.Move(ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index))), ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index.WrappingAdd(1)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TValue>())));
             }
 
             _version = _version.WrappingAdd(1);
@@ -463,8 +461,8 @@ namespace NativeCollections
             _count = _count.WrappingSub(count);
             if (index < _count)
             {
-                SpanHelpers.Copy(ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index))), ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index.WrappingAdd(count)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TKey>())));
-                SpanHelpers.Copy(ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index))), ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index.WrappingAdd(count)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TValue>())));
+                UnsafeUtilities.Move(ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index))), ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index.WrappingAdd(count)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TKey>())));
+                UnsafeUtilities.Move(ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index))), ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index.WrappingAdd(count)))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TValue>())));
             }
 
             _version = _version.WrappingAdd(1);
@@ -764,8 +762,8 @@ namespace NativeCollections
 
             if (index < _count)
             {
-                SpanHelpers.Move(ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index.WrappingAdd(1)))), ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TKey>())));
-                SpanHelpers.Move(ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index.WrappingAdd(1)))), ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TValue>())));
+                UnsafeUtilities.Move(ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index.WrappingAdd(1)))), ref Unsafe.As<TKey, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TKey>())));
+                UnsafeUtilities.Move(ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index.WrappingAdd(1)))), ref Unsafe.As<TValue, byte>(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index))), Usize.FromI32Unchecked(_count.WrappingSub(index)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TValue>())));
             }
 
             Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index)) = key;
@@ -781,30 +779,6 @@ namespace NativeCollections
         /// <returns>An enumerator that iterates through the collection.</returns>
         [MustBePinned(SR.parameter_this)]
         public Enumerator GetEnumerator() => Enumerator.From(UnsafeHelpers.AsPointer(ref this));
-
-        /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        readonly IEnumerator<KeyValuePair<TKey, TValue>> IEnumerable<KeyValuePair<TKey, TValue>>.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
-
-        /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        readonly IEnumerator IEnumerable.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
 
         /// <summary>
         ///     Supports a simple iteration over a generic collection.
@@ -904,7 +878,7 @@ namespace NativeCollections
         ///     Represents the collection of keys.
         /// </summary>
         [StructLayout(LayoutKind.Sequential)]
-        public readonly struct KeyCollection : IIsCreated, IReadOnlyCollection<TKey>
+        public readonly struct KeyCollection : IIsCreated, ICountableIterable<TKey>
         {
             /// <summary>
             ///     Gets the handle to the underlying object.
@@ -952,30 +926,6 @@ namespace NativeCollections
             /// </summary>
             /// <returns>An enumerator that iterates through the collection.</returns>
             public Enumerator GetEnumerator() => Enumerator.From(_handle);
-
-            /// <summary>
-            ///     Returns an enumerator that iterates through the collection.
-            /// </summary>
-            /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-            [Obsolete(SR.parameter_obsolete)]
-            [EditorBrowsable(EditorBrowsableState.Never)]
-            IEnumerator<TKey> IEnumerable<TKey>.GetEnumerator()
-            {
-                ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-                return default;
-            }
-
-            /// <summary>
-            ///     Returns an enumerator that iterates through the collection.
-            /// </summary>
-            /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-            [Obsolete(SR.parameter_obsolete)]
-            [EditorBrowsable(EditorBrowsableState.Never)]
-            IEnumerator IEnumerable.GetEnumerator()
-            {
-                ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-                return default;
-            }
 
             /// <summary>
             ///     Supports a simple iteration over a generic collection.
@@ -1077,7 +1027,7 @@ namespace NativeCollections
         ///     Represents the collection of values.
         /// </summary>
         [StructLayout(LayoutKind.Sequential)]
-        public readonly struct ValueCollection : IIsCreated, IReadOnlyCollection<TValue>
+        public readonly struct ValueCollection : IIsCreated, ICountableIterable<TValue>
         {
             /// <summary>
             ///     Gets the handle to the underlying object.
@@ -1125,30 +1075,6 @@ namespace NativeCollections
             /// </summary>
             /// <returns>An enumerator that iterates through the collection.</returns>
             public Enumerator GetEnumerator() => Enumerator.From(_handle);
-
-            /// <summary>
-            ///     Returns an enumerator that iterates through the collection.
-            /// </summary>
-            /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-            [Obsolete(SR.parameter_obsolete)]
-            [EditorBrowsable(EditorBrowsableState.Never)]
-            IEnumerator<TValue> IEnumerable<TValue>.GetEnumerator()
-            {
-                ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-                return default;
-            }
-
-            /// <summary>
-            ///     Returns an enumerator that iterates through the collection.
-            /// </summary>
-            /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-            [Obsolete(SR.parameter_obsolete)]
-            [EditorBrowsable(EditorBrowsableState.Never)]
-            IEnumerator IEnumerable.GetEnumerator()
-            {
-                ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-                return default;
-            }
 
             /// <summary>
             ///     Supports a simple iteration over a generic collection.

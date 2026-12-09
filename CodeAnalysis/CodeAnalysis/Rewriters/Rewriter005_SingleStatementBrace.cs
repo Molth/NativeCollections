@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -9,13 +10,16 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Roslyn
 {
     /// <summary>
-    ///     Removes the braces around a single-line statement body when the braces do not declare a scope.
+    ///     Normalizes the braces around a single statement body.
     /// </summary>
     /// <remarks>
-    ///     A body that spans several lines keeps its braces, because removing them would change the grouping of the
-    ///     statements. The <see langword="using" />, <see langword="do" />, and <see langword="fixed" /> statements
-    ///     are deliberately not handled here: <see cref="Rewriter006_NestedControlBrace" /> adds braces to them later
-    ///     in the pipeline, so removing braces from them would only make the two rewriters undo each other's work.
+    ///     A block that does not declare a scope is unwrapped when its only statement occupies a single line and is
+    ///     not a control statement. A nested control statement always keeps or receives braces, because its own body
+    ///     sits one level deeper and the braces make the owner of that body explicit. A body that spans several lines
+    ///     also keeps its braces, because removing them would change the grouping of the statements. The
+    ///     <see langword="using" />, <see langword="do" />, and <see langword="fixed" /> statements are deliberately
+    ///     not handled here: <see cref="Rewriter006_NestedControlBrace" /> adds braces to them later in the pipeline,
+    ///     so removing braces from them would only make the two rewriters undo each other's work.
     /// </remarks>
     internal sealed class Rewriter005_SingleStatementBrace : CSharpSyntaxRewriter
     {
@@ -25,15 +29,16 @@ namespace Roslyn
         /// <param name="node">The if statement to rewrite.</param>
         /// <returns>The if statement with the removable braces removed or with the required braces added.</returns>
         /// <remarks>
-        ///     When any branch contains a multi-line statement the whole chain keeps or
-        ///     receives braces, so an <c>else if</c> chain is always formatted consistently.
+        ///     When any branch contains a multi-line statement or a nested control statement, the whole
+        ///     chain keeps or receives braces, so an <c>else if</c> chain is always formatted consistently.
         /// </remarks>
         public override SyntaxNode VisitIfStatement(IfStatementSyntax node)
         {
             var chainNeedsBraces = ChainNeedsBraces(node);
+            var ownerIndent = GetChainIndentation(node);
             var result = (IfStatementSyntax)base.VisitIfStatement(node)!;
             if (chainNeedsBraces)
-                return EnsureChainBraces(result);
+                return EnsureChainBraces(result, ownerIndent);
 
             if (result.Statement is BlockSyntax statementBlock && CanUnbrace(statementBlock))
                 result = result.WithStatement(Unbrace(statementBlock));
@@ -45,55 +50,61 @@ namespace Roslyn
         }
 
         /// <summary>
-        ///     Removes the braces from the body of a for statement when the body is a single-line statement.
+        ///     Normalizes the braces around the body of a for statement.
         /// </summary>
         /// <param name="node">The for statement to rewrite.</param>
-        /// <returns>The for statement with removable braces removed.</returns>
-        public override SyntaxNode VisitForStatement(ForStatementSyntax node) => RemoveSimpleBlock((ForStatementSyntax)base.VisitForStatement(node)!, static value => value.Statement, static (value, statement) => value.WithStatement(statement));
+        /// <returns>The for statement with the removable braces removed or the required braces added.</returns>
+        public override SyntaxNode VisitForStatement(ForStatementSyntax node) => NormalizeBody((ForStatementSyntax)base.VisitForStatement(node)!, static value => value.Statement, static (value, statement) => value.WithStatement(statement));
 
         /// <summary>
-        ///     Removes the braces from the body of a foreach statement when the body is a single-line statement.
+        ///     Normalizes the braces around the body of a foreach statement.
         /// </summary>
         /// <param name="node">The foreach statement to rewrite.</param>
-        /// <returns>The foreach statement with removable braces removed.</returns>
-        public override SyntaxNode VisitForEachStatement(ForEachStatementSyntax node) => RemoveSimpleBlock((ForEachStatementSyntax)base.VisitForEachStatement(node)!, static value => value.Statement, static (value, statement) => value.WithStatement(statement));
+        /// <returns>The foreach statement with the removable braces removed or the required braces added.</returns>
+        public override SyntaxNode VisitForEachStatement(ForEachStatementSyntax node) => NormalizeBody((ForEachStatementSyntax)base.VisitForEachStatement(node)!, static value => value.Statement, static (value, statement) => value.WithStatement(statement));
 
         /// <summary>
-        ///     Removes the braces from the body of a foreach statement
-        ///     with a variable when the body is a single-line statement.
+        ///     Normalizes the braces around the body of a foreach statement with a variable.
         /// </summary>
         /// <param name="node">The foreach statement to rewrite.</param>
-        /// <returns>The foreach statement with removable braces removed.</returns>
-        public override SyntaxNode VisitForEachVariableStatement(ForEachVariableStatementSyntax node) => RemoveSimpleBlock((ForEachVariableStatementSyntax)base.VisitForEachVariableStatement(node)!, static value => value.Statement, static (value, statement) => value.WithStatement(statement));
+        /// <returns>The foreach statement with the removable braces removed or the required braces added.</returns>
+        public override SyntaxNode VisitForEachVariableStatement(ForEachVariableStatementSyntax node) => NormalizeBody((ForEachVariableStatementSyntax)base.VisitForEachVariableStatement(node)!, static value => value.Statement, static (value, statement) => value.WithStatement(statement));
 
         /// <summary>
-        ///     Removes the braces from the body of a while statement when the body is a single-line statement.
+        ///     Normalizes the braces around the body of a while statement.
         /// </summary>
         /// <param name="node">The while statement to rewrite.</param>
-        /// <returns>The while statement with removable braces removed.</returns>
-        public override SyntaxNode VisitWhileStatement(WhileStatementSyntax node) => RemoveSimpleBlock((WhileStatementSyntax)base.VisitWhileStatement(node)!, static value => value.Statement, static (value, statement) => value.WithStatement(statement));
+        /// <returns>The while statement with the removable braces removed or the required braces added.</returns>
+        public override SyntaxNode VisitWhileStatement(WhileStatementSyntax node) => NormalizeBody((WhileStatementSyntax)base.VisitWhileStatement(node)!, static value => value.Statement, static (value, statement) => value.WithStatement(statement));
 
         /// <summary>
-        ///     Removes the braces from the body of a lock statement when the body is a single-line statement.
+        ///     Normalizes the braces around the body of a lock statement.
         /// </summary>
         /// <param name="node">The lock statement to rewrite.</param>
-        /// <returns>The lock statement with removable braces removed.</returns>
-        public override SyntaxNode VisitLockStatement(LockStatementSyntax node) => RemoveSimpleBlock((LockStatementSyntax)base.VisitLockStatement(node)!, static value => value.Statement, static (value, statement) => value.WithStatement(statement));
+        /// <returns>The lock statement with the removable braces removed or the required braces added.</returns>
+        public override SyntaxNode VisitLockStatement(LockStatementSyntax node) => NormalizeBody((LockStatementSyntax)base.VisitLockStatement(node)!, static value => value.Statement, static (value, statement) => value.WithStatement(statement));
 
         /// <summary>
-        ///     Replaces the body of the node with the unwrapped statement when the block can be removed.
+        ///     Replaces the body of the node with the unwrapped statement when the block can be removed,
+        ///     or wraps an unbraced control statement in a block.
         /// </summary>
-        /// <typeparam name="T">The type of the statement that owns the body.</typeparam>
         /// <param name="node">The rewritten statement.</param>
         /// <param name="get">Gets the current body of the statement.</param>
         /// <param name="set">Creates a copy of the statement with the given body.</param>
-        /// <returns>
-        ///     The statement with the braces removed, or the original statement when the block has to stay.
-        /// </returns>
-        private static T RemoveSimpleBlock<T>(T node, Func<T, StatementSyntax> get, Func<T, StatementSyntax, T> set) where T : StatementSyntax
+        /// <typeparam name="T">The type of the statement that owns the body.</typeparam>
+        /// <returns>The statement with the normalized body.</returns>
+        /// <remarks>
+        ///     A simple statement keeps the unbraced form, because its body is not written one level deeper.
+        ///     A control statement receives braces, so the statement that owns its nested body is explicit
+        ///     even when the body occupies a single line.
+        /// </remarks>
+        private static T NormalizeBody<T>(T node, Func<T, StatementSyntax> get, Func<T, StatementSyntax, T> set) where T : StatementSyntax
         {
             var statement = get(node);
-            return statement is BlockSyntax block && CanUnbrace(block) ? set(node, Unbrace(block)) : node;
+            if (statement is BlockSyntax block)
+                return CanUnbrace(block) ? set(node, Unbrace(block)) : node;
+
+            return IsNestedControl(statement) ? set(node, TriviaHelpers.WrapInBlock(node, statement)) : node;
         }
 
         /// <summary>
@@ -115,15 +126,20 @@ namespace Roslyn
         /// </returns>
         /// <remarks>
         ///     A block with anything other than one statement cannot be unwrapped. A single
-        ///     statement that spans more than one line also keeps the block, because an
-        ///     unbraced multi-line body would attach only its first line to the owner.
+        ///     control statement keeps the block even when it occupies one line, because its own
+        ///     body is written one level deeper. A single statement that spans more than one line
+        ///     also keeps the block, because an unbraced multi-line body would attach only its first
+        ///     line to the owner.
         /// </remarks>
         private static bool BlockNeedsBraces(BlockSyntax block)
         {
-            if (block.Statements.Count != 1)
+            if (block.Statements.Count != 1 || block.DescendantTrivia(descendIntoTrivia: true).Any(static trivia => trivia.IsDirective))
                 return true;
 
             var statement = block.Statements[0];
+            if (IsNestedControl(statement))
+                return true;
+
             var lineSpan = statement.GetLocation().GetLineSpan();
             return lineSpan.StartLinePosition.Line != lineSpan.EndLinePosition.Line;
         }
@@ -158,53 +174,135 @@ namespace Roslyn
         ///     <see langword="true" /> when any branch needs braces; otherwise, <see langword="false" />.
         /// </returns>
         /// <remarks>
-        ///     The else branch is inspected recursively, so a multi-line branch
-        ///     anywhere in an <c>else if</c> chain keeps the whole chain braced.
+        ///     The else branch of every <c>else if</c> chain is inspected, so a multi-line or nested
+        ///     control branch anywhere in the chain keeps the whole chain braced.
         /// </remarks>
         private static bool ChainNeedsBraces(IfStatementSyntax node)
         {
-            if (BranchNeedsBraces(node.Statement))
-                return true;
-
-            return node.Else?.Statement switch
+            while (true)
             {
-                null => false,
-                IfStatementSyntax nested => ChainNeedsBraces(nested),
-                var statement => BranchNeedsBraces(statement)
+                if (BranchNeedsBraces(node.Statement))
+                    return true;
+
+                switch (node.Else?.Statement)
+                {
+                    case null:
+                        return false;
+
+                    case IfStatementSyntax nested:
+                        node = nested;
+                        continue;
+
+                    case var statement:
+                        return BranchNeedsBraces(statement);
+                }
+            }
+        }
+
+        /// <summary>
+        ///     Determines whether a branch needs braces.
+        /// </summary>
+        /// <param name="statement">The branch to inspect.</param>
+        /// <returns>
+        ///     <see langword="true" /> when the branch is a block that has to keep its braces,
+        ///     or an unbraced control statement; otherwise, <see langword="false" />.
+        /// </returns>
+        /// <remarks>
+        ///     An unbraced control statement needs braces because its own body is written one level
+        ///     deeper, so the branch would otherwise hide the statement that owns the nested body.
+        /// </remarks>
+        private static bool BranchNeedsBraces(StatementSyntax statement) => statement is BlockSyntax block ? BlockNeedsBraces(block) : IsNestedControl(statement);
+
+        /// <summary>
+        ///     Determines whether the statement is a control statement that embeds another statement.
+        /// </summary>
+        /// <param name="statement">The statement to classify.</param>
+        /// <returns>
+        ///     <see langword="true" /> when the statement embeds a body; otherwise, <see langword="false" />.
+        /// </returns>
+        /// <remarks>
+        ///     Such a statement occupies more than one logical level even when it is written on one
+        ///     line, so it is excluded from brace removal and is braced when it is the unbraced body
+        ///     of another control statement. The <see langword="switch" /> and
+        ///     <see langword="try" /> statements are included, because their bodies always contain
+        ///     further statements.
+        /// </remarks>
+        private static bool IsNestedControl(StatementSyntax statement)
+        {
+            return statement switch
+            {
+                IfStatementSyntax => true,
+                ForStatementSyntax => true,
+                ForEachStatementSyntax => true,
+                ForEachVariableStatementSyntax => true,
+                WhileStatementSyntax => true,
+                DoStatementSyntax => true,
+                LockStatementSyntax => true,
+                UsingStatementSyntax => true,
+                FixedStatementSyntax => true,
+                SwitchStatementSyntax => true,
+                TryStatementSyntax => true,
+                _ => false
             };
         }
 
         /// <summary>
-        ///     Determines whether a branch is a block that has to keep its braces.
+        ///     Gets the indentation of the line that starts the if chain that contains the node.
         /// </summary>
-        /// <param name="statement">The branch to inspect.</param>
-        /// <returns>
-        ///     <see langword="true" /> when the branch is a block with a
-        ///     multi-line body; otherwise, <see langword="false" />.
-        /// </returns>
-        private static bool BranchNeedsBraces(StatementSyntax statement) => statement is BlockSyntax block && BlockNeedsBraces(block);
+        /// <param name="node">The if statement whose chain is inspected.</param>
+        /// <returns>The indentation of the outermost if statement of the chain.</returns>
+        /// <remarks>
+        ///     A nested <c>else if</c> starts after the else keyword, so the leading trivia of its own
+        ///     first token does not describe the line indentation. Walking to the outermost if statement
+        ///     of the chain and reading the trivia of its first token yields the indentation that every
+        ///     branch of the chain has to use.
+        /// </remarks>
+        private static string GetChainIndentation(IfStatementSyntax node)
+        {
+            var current = node;
+            while (current.Parent is ElseClauseSyntax { Parent: IfStatementSyntax parent })
+                current = parent;
+
+            return TriviaHelpers.GetLineIndentation(current, current.GetFirstToken());
+        }
 
         /// <summary>
         ///     Adds the braces that a branch of an if chain requires.
         /// </summary>
         /// <param name="node">The if statement to rewrite.</param>
-        /// <param name="ownerIndent">The indentation of the owner; derived from the statement when omitted.</param>
+        /// <param name="ownerIndent">The indentation of the outermost statement of the chain.</param>
         /// <returns>The if statement whose branches all have the required braces.</returns>
         /// <remarks>
         ///     The indentation of the outermost if statement is passed down the chain, so every branch uses
         ///     the same owner indentation even when the branches were originally written on different columns.
+        ///     The chain is collected first and rebuilt from the innermost branch outward.
         /// </remarks>
-        private static IfStatementSyntax EnsureChainBraces(IfStatementSyntax node, string? ownerIndent = null)
+        private static IfStatementSyntax EnsureChainBraces(IfStatementSyntax node, string ownerIndent)
         {
-            ownerIndent ??= TriviaHelpers.GetIndentation(node.GetFirstToken().LeadingTrivia);
-            var result = node.Statement is BlockSyntax ? node : node.WithStatement(TriviaHelpers.WrapInBlock(node, node.Statement, ownerIndent));
-            if (result.Else is null)
-                return result;
+            var chain = new Stack<IfStatementSyntax>();
+            var current = node;
+            while (true)
+            {
+                chain.Push(current);
+                if (current.Else?.Statement is not IfStatementSyntax nested)
+                    break;
 
-            if (result.Else.Statement is IfStatementSyntax nested)
-                return result.WithElse(result.Else.WithStatement(EnsureChainBraces(nested, ownerIndent)));
+                current = nested;
+            }
 
-            return result.Else.Statement is BlockSyntax ? result : result.WithElse(result.Else.WithStatement(TriviaHelpers.WrapInBlock(result, result.Else.Statement, ownerIndent)));
+            var innermost = chain.Pop();
+            var result = innermost.Statement is BlockSyntax ? innermost : innermost.WithStatement(TriviaHelpers.WrapInBlock(innermost, innermost.Statement, ownerIndent));
+            if (result.Else is { Statement: not BlockSyntax } lastElse)
+                result = result.WithElse(lastElse.WithStatement(TriviaHelpers.WrapInBlock(result, lastElse.Statement, ownerIndent)));
+
+            while (chain.Count > 0)
+            {
+                var outer = chain.Pop();
+                var outerResult = outer.Statement is BlockSyntax ? outer : outer.WithStatement(TriviaHelpers.WrapInBlock(outer, outer.Statement, ownerIndent));
+                result = outerResult.WithElse(outerResult.Else!.WithStatement(result));
+            }
+
+            return result;
         }
     }
 }

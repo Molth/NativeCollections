@@ -61,28 +61,17 @@ namespace Roslyn
         /// </summary>
         /// <param name="context">The syntax context of the struct declaration.</param>
         /// <remarks>
-        ///     The attribute is matched on the rightmost identifier of its name, so both the short form and
-        ///     a namespace-qualified form are accepted, together with the optional <c>Attribute</c> suffix.
+        ///     The attribute is resolved through the compilation, so aliases, qualified names and the optional
+        ///     <c>Attribute</c> suffix are accepted while an unrelated type with the same name is ignored.
         /// </remarks>
         private static void AnalyzeStruct(SyntaxNodeAnalysisContext context)
         {
             var structDeclaration = (StructDeclarationSyntax)context.Node;
-            var hasStructLayout = structDeclaration.AttributeLists.SelectMany(list => list.Attributes).Any(attribute => GetRightmostIdentifier(attribute.Name) is "StructLayout" or "StructLayoutAttribute");
+            var structSymbol = context.SemanticModel.GetDeclaredSymbol(structDeclaration);
+            var layoutAttribute = context.Compilation.GetTypeByMetadataName("System.Runtime.InteropServices.StructLayoutAttribute");
+            var hasStructLayout = structSymbol != null && layoutAttribute != null && structSymbol.GetAttributes().Any(attribute => SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, layoutAttribute));
             if (!hasStructLayout)
                 context.ReportDiagnostic(Diagnostic.Create(Rule, structDeclaration.Identifier.GetLocation(), structDeclaration.Identifier.ValueText));
         }
-
-        /// <summary>
-        ///     Gets the rightmost identifier of an attribute name.
-        /// </summary>
-        /// <param name="name">The attribute name, which may be qualified or alias qualified.</param>
-        /// <returns>The rightmost identifier text, or the full name text when the shape is not recognized.</returns>
-        private static string GetRightmostIdentifier(NameSyntax name) => name switch
-        {
-            QualifiedNameSyntax qualified => qualified.Right.Identifier.ValueText,
-            AliasQualifiedNameSyntax aliasQualified => aliasQualified.Name.Identifier.ValueText,
-            SimpleNameSyntax simple => simple.Identifier.ValueText,
-            _ => name.ToString()
-        };
     }
 }

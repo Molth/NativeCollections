@@ -10,7 +10,7 @@ namespace NativeCollections
     /// <summary>
     ///     An epoch-based memory reclamation (EBR) collector. Implements a lock-free
     ///     garbage collection mechanism for concurrent data structures. This
-    ///     implementation uses three epochs (0, 1, 2) and per-slot bags of retired objects.
+    ///     implementation maps epochs to four slots with per-slot bags of retired objects.
     /// </summary>
     /// <remarks>
     ///     https://github.com/dotnet/dotNext/blob/master/src/DotNext/Threading/Epoch.cs
@@ -56,7 +56,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public bool Equals(NativeEpochCollector other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public bool Equals(NativeEpochCollector other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.

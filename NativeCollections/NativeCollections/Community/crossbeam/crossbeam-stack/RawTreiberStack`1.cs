@@ -42,13 +42,6 @@ namespace NativeCollections
         ///                 Always <see langword="true" />.
         ///             </description>
         ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 The default value of this type is a valid empty stack: the head pointer starts
-        ///                 <see langword="null" /> and the first node is allocated by the first push,
-        ///                 so there is no separate initialization step.
-        ///             </description>
-        ///         </item>
         ///     </list>
         /// </remarks>
         public readonly bool IsCreated => true;
@@ -101,7 +94,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public readonly bool Equals(RawTreiberStack<T> other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public readonly bool Equals(RawTreiberStack<T> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.

@@ -8,7 +8,7 @@ namespace NativeCollections
     /// <summary>
     ///     Provides conversions from signed and unsigned integer values to native-sized unsigned integers.
     /// </summary>
-    internal static class Usize
+    internal static unsafe class Usize
     {
         /// <summary>
         ///     Converts a 32-bit signed integer to native-sized unsigned integer using unchecked conversion.
@@ -49,6 +49,14 @@ namespace NativeCollections
         /// <returns>The converted value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static nuint FromIsizeUnchecked(nint value) => unchecked((nuint)value);
+
+        /// <summary>
+        ///     Converts a pointer to a native-sized unsigned integer using an unchecked conversion.
+        /// </summary>
+        /// <param name="value">The pointer to convert.</param>
+        /// <returns>The converted address.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static nuint FromPtrUnchecked(void* value) => unchecked((nuint)value);
 
         /// <summary>
         ///     Converts a 32-bit signed integer to a native-sized unsigned integer.

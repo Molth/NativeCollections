@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -15,36 +16,23 @@ namespace NativeCollections
     /// </remarks>
     [StructLayout(LayoutKind.Sequential)]
     [NativeCollection(FromType.Standard)]
-    [BindingType(typeof(UnsafeConcurrentStack<>))]
-    public readonly unsafe struct NativeConcurrentStack<T> : IIsCreated, IDisposable, IEquatable<NativeConcurrentStack<T>> where T : unmanaged
+    [BindingType(typeof(ConcurrentStack<>))]
+    public readonly struct NativeConcurrentStack<T> : IIsCreated, IDisposable, IEquatable<NativeConcurrentStack<T>> where T : unmanaged
     {
         /// <summary>
         ///     Gets the handle to the underlying object.
         /// </summary>
-        private readonly UnsafeConcurrentStack<T>* _handle;
+        private readonly NativeObject<ConcurrentStack<T>> _handle;
 
         /// <summary>
-        ///     Initializes a new instance of this class.
+        ///     Gets the handle to the underlying object.
         /// </summary>
-        /// <param name="handle">The handle to the underlying object.</param>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private NativeConcurrentStack(UnsafeConcurrentStack<T>* handle) => _handle = handle;
-
-        /// <summary>
-        ///     Initializes a new instance of this class.
-        /// </summary>
-        /// <returns>A new instance.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static NativeConcurrentStack<T> Create()
-        {
-            var value = UnsafeConcurrentStack<T>.Create();
-            return new NativeConcurrentStack<T>(Box.New(ref value));
-        }
+        private ConcurrentStack<T> Handle => _handle.Value;
 
         /// <summary>
         ///     Gets a value that indicates whether this has been allocated or initialized.
         /// </summary>
-        public bool IsCreated => _handle != null;
+        public bool IsCreated => _handle.IsCreated;
 
         /// <summary>
         ///     Gets a value that indicates whether this is empty.
@@ -56,7 +44,7 @@ namespace NativeCollections
         ///     However, as this collection is intended to be accessed concurrently, it may be the case that another
         ///     thread will modify the collection after <see cref="IsEmpty" /> returns, thus invalidating the result.
         /// </remarks>
-        public bool IsEmpty => _handle->IsEmpty;
+        public bool IsEmpty => Handle.IsEmpty;
 
         /// <summary>
         ///     Gets the number of elements contained in this.
@@ -67,7 +55,21 @@ namespace NativeCollections
         ///     <see cref="IsEmpty" /> property is recommended rather than retrieving the
         ///     number of items from the <see cref="Count" /> property and comparing it to 0.
         /// </remarks>
-        public int Count => _handle->Count;
+        public int Count => Handle.Count;
+
+        /// <summary>
+        ///     Initializes a new instance of this class.
+        /// </summary>
+        /// <param name="handle">The handle to the underlying concurrent stack.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private NativeConcurrentStack(NativeObject<ConcurrentStack<T>> handle) => _handle = handle;
+
+        /// <summary>
+        ///     Initializes a new instance of this class.
+        /// </summary>
+        /// <returns>A new instance.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static NativeConcurrentStack<T> Create() => new(NativeObject<ConcurrentStack<T>>.Create(new ConcurrentStack<T>()));
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -77,7 +79,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public bool Equals(NativeConcurrentStack<T> other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public bool Equals(NativeConcurrentStack<T> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -126,13 +128,13 @@ namespace NativeCollections
         /// <summary>
         ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
         /// </summary>
-        public void Dispose() => Box.Drop(_handle);
+        public void Dispose() => _handle.Dispose();
 
         /// <summary>
         ///     Removes all objects from this.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void Clear() => _handle->Clear();
+        public void Clear() => Handle.Clear();
 
         /// <summary>
         ///     Inserts an object at the top of this.
@@ -141,7 +143,7 @@ namespace NativeCollections
         ///     The object to push onto this.
         /// </param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void Push(T item) => _handle->Push(item);
+        public void Push(T item) => Handle.Push(item);
 
         /// <summary>
         ///     Attempts to pop and return the object at the top of this.
@@ -155,6 +157,6 @@ namespace NativeCollections
         ///     returned from the top of this; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool TryPop(out T result) => _handle->TryPop(out result);
+        public bool TryPop(out T result) => Handle.TryPop(out result);
     }
 }

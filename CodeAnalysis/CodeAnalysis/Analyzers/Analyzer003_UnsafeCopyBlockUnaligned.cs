@@ -58,7 +58,7 @@ namespace Roslyn
         }
 
         /// <summary>
-        ///     Reports the <c>Unsafe.CopyBlockUnaligned(void*, void*, uint)</c> overload.
+        ///     Reports the <see cref="Unsafe.CopyBlockUnaligned(void*, void*, uint)" /> overload.
         /// </summary>
         /// <param name="context">The syntax context of the invocation.</param>
         /// <remarks>

@@ -18,7 +18,9 @@ namespace Roslyn
     ///     when another step is inserted or removed around it. This type composes the steps instead of being one
     ///     of them, so it lives in its own <c>Pipelines</c> folder rather than in the <c>Rewriters</c> folder,
     ///     which holds only the rewriters themselves. The literal suffix rewriter runs after the code has been
-    ///     restructured, because it changes the text of a token in place. The end-of-line rewriter runs last,
+    ///     restructured, because it changes the text of a token in place. The summary rewriter runs after the
+    ///     structural steps so that documentation comments have their final surrounding trivia. The end-of-line rewriter runs
+    ///     last,
     ///     because the earlier rewriters create trivia from the line ending of the source and the normalization
     ///     must also cover what they inserted.
     /// </remarks>
@@ -41,6 +43,7 @@ namespace Roslyn
             result = new Rewriter008_ExpressionLine().Visit(result);
             result = new Rewriter009_BlankLine().Visit(result);
             result = new Rewriter012_SuffixedLiteral().Visit(result);
+            result = new Rewriter013_SummaryLine().Visit(result);
             result = new Rewriter010_EndOfLine().Visit(result);
             return result ?? root;
         }

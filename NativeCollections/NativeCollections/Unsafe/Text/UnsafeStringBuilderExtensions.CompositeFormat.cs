@@ -11,10 +11,10 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -49,12 +49,12 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
         /// <param name="arg1">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -93,14 +93,14 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
         /// <param name="arg1">The argument to format.</param>
         /// <param name="arg2">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -143,16 +143,16 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
         /// <param name="arg1">The argument to format.</param>
         /// <param name="arg2">The argument to format.</param>
         /// <param name="arg3">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -199,11 +199,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
@@ -211,6 +206,11 @@ namespace NativeCollections
         /// <param name="arg2">The argument to format.</param>
         /// <param name="arg3">The argument to format.</param>
         /// <param name="arg4">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -261,12 +261,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
@@ -275,6 +269,12 @@ namespace NativeCollections
         /// <param name="arg3">The argument to format.</param>
         /// <param name="arg4">The argument to format.</param>
         /// <param name="arg5">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -329,13 +329,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
@@ -345,6 +338,13 @@ namespace NativeCollections
         /// <param name="arg4">The argument to format.</param>
         /// <param name="arg5">The argument to format.</param>
         /// <param name="arg6">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -403,14 +403,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
@@ -421,6 +413,14 @@ namespace NativeCollections
         /// <param name="arg5">The argument to format.</param>
         /// <param name="arg6">The argument to format.</param>
         /// <param name="arg7">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -483,15 +483,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
@@ -503,6 +494,15 @@ namespace NativeCollections
         /// <param name="arg6">The argument to format.</param>
         /// <param name="arg7">The argument to format.</param>
         /// <param name="arg8">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -569,16 +569,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
-        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
@@ -591,6 +581,16 @@ namespace NativeCollections
         /// <param name="arg7">The argument to format.</param>
         /// <param name="arg8">The argument to format.</param>
         /// <param name="arg9">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
+        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -661,17 +661,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
-        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
-        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
@@ -685,6 +674,17 @@ namespace NativeCollections
         /// <param name="arg8">The argument to format.</param>
         /// <param name="arg9">The argument to format.</param>
         /// <param name="arg10">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
+        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
+        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -759,18 +759,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
-        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
-        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
-        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
@@ -785,6 +773,18 @@ namespace NativeCollections
         /// <param name="arg9">The argument to format.</param>
         /// <param name="arg10">The argument to format.</param>
         /// <param name="arg11">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
+        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
+        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
+        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -863,19 +863,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
-        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
-        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
-        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
-        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
@@ -891,6 +878,19 @@ namespace NativeCollections
         /// <param name="arg10">The argument to format.</param>
         /// <param name="arg11">The argument to format.</param>
         /// <param name="arg12">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
+        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
+        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
+        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
+        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -973,20 +973,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
-        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
-        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
-        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
-        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
-        /// <typeparam name="T13">The type of the fourteenth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
@@ -1003,6 +989,20 @@ namespace NativeCollections
         /// <param name="arg11">The argument to format.</param>
         /// <param name="arg12">The argument to format.</param>
         /// <param name="arg13">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
+        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
+        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
+        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
+        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
+        /// <typeparam name="T13">The type of the fourteenth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -1089,21 +1089,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
-        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
-        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
-        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
-        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
-        /// <typeparam name="T13">The type of the fourteenth argument to format.</typeparam>
-        /// <typeparam name="T14">The type of the fifteenth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
@@ -1121,6 +1106,21 @@ namespace NativeCollections
         /// <param name="arg12">The argument to format.</param>
         /// <param name="arg13">The argument to format.</param>
         /// <param name="arg14">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
+        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
+        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
+        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
+        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
+        /// <typeparam name="T13">The type of the fourteenth argument to format.</typeparam>
+        /// <typeparam name="T14">The type of the fifteenth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -1211,22 +1211,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
-        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
-        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
-        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
-        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
-        /// <typeparam name="T13">The type of the fourteenth argument to format.</typeparam>
-        /// <typeparam name="T14">The type of the fifteenth argument to format.</typeparam>
-        /// <typeparam name="T15">The type of the sixteenth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
@@ -1245,6 +1229,22 @@ namespace NativeCollections
         /// <param name="arg13">The argument to format.</param>
         /// <param name="arg14">The argument to format.</param>
         /// <param name="arg15">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
+        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
+        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
+        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
+        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
+        /// <typeparam name="T13">The type of the fourteenth argument to format.</typeparam>
+        /// <typeparam name="T14">The type of the fifteenth argument to format.</typeparam>
+        /// <typeparam name="T15">The type of the sixteenth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -1339,11 +1339,11 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -1378,13 +1378,13 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
         /// <param name="arg1">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -1423,15 +1423,15 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
         /// <param name="arg1">The argument to format.</param>
         /// <param name="arg2">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -1474,10 +1474,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -1485,6 +1481,10 @@ namespace NativeCollections
         /// <param name="arg1">The argument to format.</param>
         /// <param name="arg2">The argument to format.</param>
         /// <param name="arg3">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -1531,11 +1531,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -1544,6 +1539,11 @@ namespace NativeCollections
         /// <param name="arg2">The argument to format.</param>
         /// <param name="arg3">The argument to format.</param>
         /// <param name="arg4">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -1594,12 +1594,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -1609,6 +1603,12 @@ namespace NativeCollections
         /// <param name="arg3">The argument to format.</param>
         /// <param name="arg4">The argument to format.</param>
         /// <param name="arg5">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -1663,13 +1663,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -1680,6 +1673,13 @@ namespace NativeCollections
         /// <param name="arg4">The argument to format.</param>
         /// <param name="arg5">The argument to format.</param>
         /// <param name="arg6">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -1738,14 +1738,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -1757,6 +1749,14 @@ namespace NativeCollections
         /// <param name="arg5">The argument to format.</param>
         /// <param name="arg6">The argument to format.</param>
         /// <param name="arg7">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -1819,15 +1819,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -1840,6 +1831,15 @@ namespace NativeCollections
         /// <param name="arg6">The argument to format.</param>
         /// <param name="arg7">The argument to format.</param>
         /// <param name="arg8">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -1906,16 +1906,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
-        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -1929,6 +1919,16 @@ namespace NativeCollections
         /// <param name="arg7">The argument to format.</param>
         /// <param name="arg8">The argument to format.</param>
         /// <param name="arg9">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
+        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -1999,17 +1999,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
-        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
-        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -2024,6 +2013,17 @@ namespace NativeCollections
         /// <param name="arg8">The argument to format.</param>
         /// <param name="arg9">The argument to format.</param>
         /// <param name="arg10">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
+        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
+        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -2098,18 +2098,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
-        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
-        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
-        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -2125,6 +2113,18 @@ namespace NativeCollections
         /// <param name="arg9">The argument to format.</param>
         /// <param name="arg10">The argument to format.</param>
         /// <param name="arg11">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
+        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
+        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
+        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -2203,19 +2203,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
-        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
-        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
-        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
-        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -2232,6 +2219,19 @@ namespace NativeCollections
         /// <param name="arg10">The argument to format.</param>
         /// <param name="arg11">The argument to format.</param>
         /// <param name="arg12">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
+        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
+        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
+        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
+        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -2314,20 +2314,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
-        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
-        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
-        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
-        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
-        /// <typeparam name="T13">The type of the fourteenth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -2345,6 +2331,20 @@ namespace NativeCollections
         /// <param name="arg11">The argument to format.</param>
         /// <param name="arg12">The argument to format.</param>
         /// <param name="arg13">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
+        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
+        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
+        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
+        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
+        /// <typeparam name="T13">The type of the fourteenth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -2431,21 +2431,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
-        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
-        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
-        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
-        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
-        /// <typeparam name="T13">The type of the fourteenth argument to format.</typeparam>
-        /// <typeparam name="T14">The type of the fifteenth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -2464,6 +2449,21 @@ namespace NativeCollections
         /// <param name="arg12">The argument to format.</param>
         /// <param name="arg13">The argument to format.</param>
         /// <param name="arg14">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
+        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
+        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
+        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
+        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
+        /// <typeparam name="T13">The type of the fourteenth argument to format.</typeparam>
+        /// <typeparam name="T14">The type of the fifteenth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -2554,22 +2554,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
-        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
-        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
-        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
-        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
-        /// <typeparam name="T13">The type of the fourteenth argument to format.</typeparam>
-        /// <typeparam name="T14">The type of the fifteenth argument to format.</typeparam>
-        /// <typeparam name="T15">The type of the sixteenth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -2589,6 +2573,22 @@ namespace NativeCollections
         /// <param name="arg13">The argument to format.</param>
         /// <param name="arg14">The argument to format.</param>
         /// <param name="arg15">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
+        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
+        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
+        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
+        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
+        /// <typeparam name="T13">The type of the fourteenth argument to format.</typeparam>
+        /// <typeparam name="T14">The type of the fifteenth argument to format.</typeparam>
+        /// <typeparam name="T15">The type of the sixteenth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -2683,10 +2683,10 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -2721,12 +2721,12 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
         /// <param name="arg1">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -2765,14 +2765,14 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
         /// <param name="arg1">The argument to format.</param>
         /// <param name="arg2">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -2815,16 +2815,16 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
         /// <param name="arg1">The argument to format.</param>
         /// <param name="arg2">The argument to format.</param>
         /// <param name="arg3">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -2871,11 +2871,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
@@ -2883,6 +2878,11 @@ namespace NativeCollections
         /// <param name="arg2">The argument to format.</param>
         /// <param name="arg3">The argument to format.</param>
         /// <param name="arg4">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -2933,12 +2933,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
@@ -2947,6 +2941,12 @@ namespace NativeCollections
         /// <param name="arg3">The argument to format.</param>
         /// <param name="arg4">The argument to format.</param>
         /// <param name="arg5">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -3001,13 +3001,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
@@ -3017,6 +3010,13 @@ namespace NativeCollections
         /// <param name="arg4">The argument to format.</param>
         /// <param name="arg5">The argument to format.</param>
         /// <param name="arg6">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -3075,14 +3075,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
@@ -3093,6 +3085,14 @@ namespace NativeCollections
         /// <param name="arg5">The argument to format.</param>
         /// <param name="arg6">The argument to format.</param>
         /// <param name="arg7">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -3155,15 +3155,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
@@ -3175,6 +3166,15 @@ namespace NativeCollections
         /// <param name="arg6">The argument to format.</param>
         /// <param name="arg7">The argument to format.</param>
         /// <param name="arg8">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -3241,16 +3241,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
-        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
@@ -3263,6 +3253,16 @@ namespace NativeCollections
         /// <param name="arg7">The argument to format.</param>
         /// <param name="arg8">The argument to format.</param>
         /// <param name="arg9">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
+        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -3333,17 +3333,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
-        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
-        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
@@ -3357,6 +3346,17 @@ namespace NativeCollections
         /// <param name="arg8">The argument to format.</param>
         /// <param name="arg9">The argument to format.</param>
         /// <param name="arg10">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
+        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
+        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -3431,18 +3431,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
-        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
-        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
-        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
@@ -3457,6 +3445,18 @@ namespace NativeCollections
         /// <param name="arg9">The argument to format.</param>
         /// <param name="arg10">The argument to format.</param>
         /// <param name="arg11">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
+        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
+        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
+        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -3535,19 +3535,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
-        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
-        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
-        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
-        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
@@ -3563,6 +3550,19 @@ namespace NativeCollections
         /// <param name="arg10">The argument to format.</param>
         /// <param name="arg11">The argument to format.</param>
         /// <param name="arg12">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
+        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
+        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
+        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
+        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -3645,20 +3645,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
-        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
-        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
-        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
-        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
-        /// <typeparam name="T13">The type of the fourteenth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
@@ -3675,6 +3661,20 @@ namespace NativeCollections
         /// <param name="arg11">The argument to format.</param>
         /// <param name="arg12">The argument to format.</param>
         /// <param name="arg13">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
+        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
+        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
+        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
+        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
+        /// <typeparam name="T13">The type of the fourteenth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -3761,21 +3761,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
-        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
-        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
-        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
-        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
-        /// <typeparam name="T13">The type of the fourteenth argument to format.</typeparam>
-        /// <typeparam name="T14">The type of the fifteenth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
@@ -3793,6 +3778,21 @@ namespace NativeCollections
         /// <param name="arg12">The argument to format.</param>
         /// <param name="arg13">The argument to format.</param>
         /// <param name="arg14">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
+        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
+        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
+        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
+        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
+        /// <typeparam name="T13">The type of the fourteenth argument to format.</typeparam>
+        /// <typeparam name="T14">The type of the fifteenth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -3883,22 +3883,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
-        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
-        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
-        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
-        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
-        /// <typeparam name="T13">The type of the fourteenth argument to format.</typeparam>
-        /// <typeparam name="T14">The type of the fifteenth argument to format.</typeparam>
-        /// <typeparam name="T15">The type of the sixteenth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
@@ -3917,6 +3901,22 @@ namespace NativeCollections
         /// <param name="arg13">The argument to format.</param>
         /// <param name="arg14">The argument to format.</param>
         /// <param name="arg15">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
+        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
+        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
+        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
+        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
+        /// <typeparam name="T13">The type of the fourteenth argument to format.</typeparam>
+        /// <typeparam name="T14">The type of the fifteenth argument to format.</typeparam>
+        /// <typeparam name="T15">The type of the sixteenth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -4011,11 +4011,11 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -4050,13 +4050,13 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
         /// <param name="arg1">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -4095,15 +4095,15 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
         /// <param name="arg1">The argument to format.</param>
         /// <param name="arg2">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -4146,10 +4146,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -4157,6 +4153,10 @@ namespace NativeCollections
         /// <param name="arg1">The argument to format.</param>
         /// <param name="arg2">The argument to format.</param>
         /// <param name="arg3">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -4203,11 +4203,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -4216,6 +4211,11 @@ namespace NativeCollections
         /// <param name="arg2">The argument to format.</param>
         /// <param name="arg3">The argument to format.</param>
         /// <param name="arg4">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -4266,12 +4266,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -4281,6 +4275,12 @@ namespace NativeCollections
         /// <param name="arg3">The argument to format.</param>
         /// <param name="arg4">The argument to format.</param>
         /// <param name="arg5">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -4335,13 +4335,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -4352,6 +4345,13 @@ namespace NativeCollections
         /// <param name="arg4">The argument to format.</param>
         /// <param name="arg5">The argument to format.</param>
         /// <param name="arg6">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -4410,14 +4410,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -4429,6 +4421,14 @@ namespace NativeCollections
         /// <param name="arg5">The argument to format.</param>
         /// <param name="arg6">The argument to format.</param>
         /// <param name="arg7">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -4491,15 +4491,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -4512,6 +4503,15 @@ namespace NativeCollections
         /// <param name="arg6">The argument to format.</param>
         /// <param name="arg7">The argument to format.</param>
         /// <param name="arg8">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -4578,16 +4578,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
-        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -4601,6 +4591,16 @@ namespace NativeCollections
         /// <param name="arg7">The argument to format.</param>
         /// <param name="arg8">The argument to format.</param>
         /// <param name="arg9">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
+        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -4671,17 +4671,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
-        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
-        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -4696,6 +4685,17 @@ namespace NativeCollections
         /// <param name="arg8">The argument to format.</param>
         /// <param name="arg9">The argument to format.</param>
         /// <param name="arg10">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
+        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
+        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -4770,18 +4770,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
-        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
-        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
-        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -4797,6 +4785,18 @@ namespace NativeCollections
         /// <param name="arg9">The argument to format.</param>
         /// <param name="arg10">The argument to format.</param>
         /// <param name="arg11">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
+        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
+        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
+        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -4875,19 +4875,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
-        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
-        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
-        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
-        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -4904,6 +4891,19 @@ namespace NativeCollections
         /// <param name="arg10">The argument to format.</param>
         /// <param name="arg11">The argument to format.</param>
         /// <param name="arg12">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
+        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
+        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
+        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
+        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -4986,20 +4986,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
-        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
-        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
-        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
-        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
-        /// <typeparam name="T13">The type of the fourteenth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -5017,6 +5003,20 @@ namespace NativeCollections
         /// <param name="arg11">The argument to format.</param>
         /// <param name="arg12">The argument to format.</param>
         /// <param name="arg13">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
+        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
+        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
+        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
+        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
+        /// <typeparam name="T13">The type of the fourteenth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -5103,21 +5103,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
-        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
-        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
-        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
-        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
-        /// <typeparam name="T13">The type of the fourteenth argument to format.</typeparam>
-        /// <typeparam name="T14">The type of the fifteenth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -5136,6 +5121,21 @@ namespace NativeCollections
         /// <param name="arg12">The argument to format.</param>
         /// <param name="arg13">The argument to format.</param>
         /// <param name="arg14">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
+        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
+        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
+        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
+        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
+        /// <typeparam name="T13">The type of the fourteenth argument to format.</typeparam>
+        /// <typeparam name="T14">The type of the fifteenth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
@@ -5226,22 +5226,6 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
-        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
-        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
-        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
-        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
-        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
-        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
-        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
-        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
-        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
-        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
-        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
-        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
-        /// <typeparam name="T13">The type of the fourteenth argument to format.</typeparam>
-        /// <typeparam name="T14">The type of the fifteenth argument to format.</typeparam>
-        /// <typeparam name="T15">The type of the sixteenth argument to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -5261,6 +5245,22 @@ namespace NativeCollections
         /// <param name="arg13">The argument to format.</param>
         /// <param name="arg14">The argument to format.</param>
         /// <param name="arg15">The argument to format.</param>
+        /// <typeparam name="T0">The type of the first argument to format.</typeparam>
+        /// <typeparam name="T1">The type of the second argument to format.</typeparam>
+        /// <typeparam name="T2">The type of the third argument to format.</typeparam>
+        /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
+        /// <typeparam name="T4">The type of the fifth argument to format.</typeparam>
+        /// <typeparam name="T5">The type of the sixth argument to format.</typeparam>
+        /// <typeparam name="T6">The type of the seventh argument to format.</typeparam>
+        /// <typeparam name="T7">The type of the eighth argument to format.</typeparam>
+        /// <typeparam name="T8">The type of the ninth argument to format.</typeparam>
+        /// <typeparam name="T9">The type of the tenth argument to format.</typeparam>
+        /// <typeparam name="T10">The type of the eleventh argument to format.</typeparam>
+        /// <typeparam name="T11">The type of the twelfth argument to format.</typeparam>
+        /// <typeparam name="T12">The type of the thirteenth argument to format.</typeparam>
+        /// <typeparam name="T13">The type of the fourteenth argument to format.</typeparam>
+        /// <typeparam name="T14">The type of the fifteenth argument to format.</typeparam>
+        /// <typeparam name="T15">The type of the sixteenth argument to format.</typeparam>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>

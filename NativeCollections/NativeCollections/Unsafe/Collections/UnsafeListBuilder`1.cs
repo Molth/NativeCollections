@@ -1,12 +1,8 @@
 ﻿using System;
 using System.Buffers;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-#if NET9_0_OR_GREATER
-using System.Collections;
-#endif
 
 #pragma warning disable CS0809 // Obsolete member overrides non-obsolete member.
 
@@ -22,10 +18,10 @@ namespace NativeCollections
     [UnsafeCollection(FromType.Standard)]
     [IsReferenceOrContainsReferences]
     [BindingType(typeof(ArrayPool<>))]
-    [IsAssignableTo(typeof(IIsCreated), typeof(IDisposable), typeof(IReadOnlyCollection<>))]
+    [IsAssignableTo(typeof(IIsCreated), typeof(IDisposable), typeof(ICountableIterable<>))]
     public ref struct UnsafeListBuilder<T>
 #if NET9_0_OR_GREATER
-        : IIsCreated, IDisposable, IReadOnlyCollection<T>
+        : IIsCreated, IDisposable, ICountableIterable<T>
 #endif
     {
         /// <summary>
@@ -952,31 +948,5 @@ namespace NativeCollections
         /// </summary>
         /// <returns>An enumerator that iterates through the collection.</returns>
         public readonly Span<T>.Enumerator GetEnumerator() => AsSpan().GetEnumerator();
-
-#if NET9_0_OR_GREATER
-        /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        readonly IEnumerator<T> IEnumerable<T>.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
-
-        /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        readonly IEnumerator IEnumerable.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
-#endif
     }
 }

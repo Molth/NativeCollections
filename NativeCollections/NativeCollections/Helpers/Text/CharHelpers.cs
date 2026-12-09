@@ -46,7 +46,7 @@ namespace NativeCollections
         ///     is less than <paramref name="minInclusive" />, the behavior is undefined.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool IsBetween(char c, char minInclusive, char maxInclusive) => U32.FromI32Unchecked(c.WrappingSub(minInclusive)) <= U32.FromI32Unchecked(maxInclusive.WrappingSub(minInclusive));
+        public static bool IsBetween(char c, char minInclusive, char maxInclusive) => U32.FromCharUnchecked(c.WrappingSub(minInclusive)) <= U32.FromCharUnchecked(maxInclusive.WrappingSub(minInclusive));
 #endif
     }
 }

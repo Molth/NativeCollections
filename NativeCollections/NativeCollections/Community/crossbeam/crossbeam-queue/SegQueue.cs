@@ -166,10 +166,10 @@ namespace NativeCollections
             ///     property. Declaring it as <c>UnsafeAtomicPtr&lt;Block&lt;T&gt;&gt;</c> would make the layout of the
             ///     generic type depend on its own instantiation, and <see cref="Block{T}" /> then fails to load with
             ///     a <see cref="TypeLoadException" /> on some target frameworks (net5.0 / net6.0), which takes the
-            ///     whole <see cref="SegQueue" /> down. Storing one non-generic <see cref="UnsafeAtomicIsize" /> here
+            ///     whole <see cref="SegQueue" /> down. Storing one non-generic <see cref="UnsafeAtomicUsize" /> here
             ///     keeps a single, identical memory layout on all target frameworks. Do not write it any other way.
             /// </remarks>
-            private UnsafeAtomicIsize _next;
+            private UnsafeAtomicUsize _next;
 
             /// <summary>
             ///     The next block in the linked list.
@@ -180,10 +180,10 @@ namespace NativeCollections
             ///     with its own instantiation cannot be loaded on net5.0 / net6.0 (<see cref="TypeLoadException" />
             ///     when the type is loaded), so every access goes through this property and the queue stays
             ///     usable there. The reinterpretation is layout compatible: <see cref="UnsafeAtomicPtr{T}" />
-            ///     wraps exactly one <see cref="UnsafeAtomicIsize" /> (a single <see cref="IntPtr" />),
+            ///     wraps exactly one <see cref="UnsafeAtomicUsize" /> (a single <see cref="UIntPtr" />),
             ///     so size and alignment are identical. Do not "simplify" this back into a direct field.
             /// </remarks>
-            public ref UnsafeAtomicPtr<Block<T>> Next => ref Unsafe.As<UnsafeAtomicIsize, UnsafeAtomicPtr<Block<T>>>(ref _next);
+            public ref UnsafeAtomicPtr<Block<T>> Next => ref Unsafe.As<UnsafeAtomicUsize, UnsafeAtomicPtr<Block<T>>>(ref _next);
 
             /// <summary>
             ///     Slots for values.
@@ -278,12 +278,6 @@ namespace NativeCollections
             ///                 Always <see langword="true" />.
             ///             </description>
             ///         </item>
-            ///         <item>
-            ///             <description>
-            ///                 The default value of this type is a valid empty queue: the first block is
-            ///                 allocated by the first enqueue, so there is no separate initialization step.
-            ///             </description>
-            ///         </item>
             ///     </list>
             /// </remarks>
             public readonly bool IsCreated => true;
@@ -296,7 +290,7 @@ namespace NativeCollections
             ///     <see langword="true" /> if this instance is equal to
             ///     the other object; otherwise, <see langword="false" />.
             /// </returns>
-            public readonly bool Equals(RawSegQueue<T> other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+            public readonly bool Equals(RawSegQueue<T> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
             /// <summary>
             ///     Indicates whether the current object is equal to another object.
@@ -667,7 +661,7 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Releases the resources used by the queue.
+            ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
             /// </summary>
             public void Dispose()
             {

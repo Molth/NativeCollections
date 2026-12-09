@@ -3,6 +3,7 @@ using System.Buffers;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using static NativeCollections.PaddingHelpers;
+
 #if NET5_0_OR_GREATER
 using System.Text;
 #endif
@@ -126,7 +127,7 @@ namespace NativeCollections
                     local = index1;
                 }
 
-                var hashCodesByteCount = NativeMemoryAllocator.AlignUp(Usize.FromI32Unchecked(hashCodes.Length) * Usize.FromI32Unchecked(Unsafe.SizeOf<int>()), Usize.FromI32Unchecked(CACHE_LINE_SIZE));
+                var hashCodesByteCount = UnsafeUtilities.AlignUp(Usize.FromI32Unchecked(hashCodes.Length) * Usize.FromI32Unchecked(Unsafe.SizeOf<int>()), Usize.FromI32Unchecked(CACHE_LINE_SIZE));
                 var hashCodes1Ptr = (int*)NativeMemoryAllocator.AlignedAllocZeroed(hashCodesByteCount + Usize.FromI32Unchecked(span1.Length) * Usize.FromI32Unchecked(Unsafe.SizeOf<Bucket>()), Usize.FromI32Unchecked(CACHE_LINE_SIZE));
                 var bucketsPtr = UnsafeHelpers.AddByteOffset<Bucket>(hashCodes1Ptr, Isize.FromUsizeUnchecked(hashCodesByteCount));
                 var hashCodes1 = NativeArray<int>.From(hashCodes1Ptr, hashCodes.Length);
@@ -213,7 +214,7 @@ namespace NativeCollections
             private static int CalculateNumBuckets(ReadOnlySpan<int> hashCodes, bool hashCodesAreUnique)
             {
                 NativeHashSet<int> intSet = default;
-                using (UnsafeDisposable<NativeHashSet<int>>.From(&intSet))
+                using (NativeDisposable<NativeHashSet<int>>.From(&intSet))
                 {
                     var min = hashCodes.Length;
                     ReadOnlySpan<int> readOnlySpan;

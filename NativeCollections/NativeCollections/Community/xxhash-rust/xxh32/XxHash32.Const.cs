@@ -8,15 +8,6 @@ namespace NativeCollections
     internal static partial class XxHash32
     {
         /// <summary>
-        ///     Reads a little-endian 32-bit unsigned integer from the specified position.
-        /// </summary>
-        /// <param name="input">The input bytes to read.</param>
-        /// <param name="cursor">The zero-based position at which to read.</param>
-        /// <returns>The value read from the input.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static uint ReadU32(ReadOnlySpan<byte> input, int cursor) => BinaryPrimitivesHelpers.ReadUInt32LittleEndian(input.Slice(cursor));
-
-        /// <summary>
         ///     Processes the remaining bytes and applies the final xxHash32 avalanche mix.
         /// </summary>
         /// <param name="input">The current hash accumulator.</param>
@@ -29,10 +20,10 @@ namespace NativeCollections
 
             while (len >= 4)
             {
-                input = input.WrappingAdd(ReadU32(data, cursor).WrappingMul(PRIME_3));
+                input = input.WrappingAdd(BinaryPrimitivesHelpers.ReadU32LittleEndian(data, cursor).WrappingMul(PRIME_3));
                 cursor = cursor.WrappingAdd(Unsafe.SizeOf<uint>());
                 len = len.WrappingSub(Unsafe.SizeOf<uint>());
-                input = input.RotateLeft(17).WrappingMul(PRIME_4);
+                input = BitOperationsHelpers.RotateLeft(input, 17).WrappingMul(PRIME_4);
             }
 
             while (len > 0)
@@ -40,7 +31,7 @@ namespace NativeCollections
                 input = input.WrappingAdd(U32.FromU8Unchecked(data[cursor]).WrappingMul(PRIME_5));
                 cursor = cursor.WrappingAdd(Unsafe.SizeOf<byte>());
                 len = len.WrappingSub(Unsafe.SizeOf<byte>());
-                input = input.RotateLeft(11).WrappingMul(PRIME_1);
+                input = BitOperationsHelpers.RotateLeft(input, 11).WrappingMul(PRIME_1);
             }
 
             return Avalanche(input);
@@ -66,20 +57,20 @@ namespace NativeCollections
 
                 while (true)
                 {
-                    v1 = Round(v1, ReadU32(input, cursor));
+                    v1 = Round(v1, BinaryPrimitivesHelpers.ReadU32LittleEndian(input, cursor));
                     cursor = cursor.WrappingAdd(Unsafe.SizeOf<uint>());
-                    v2 = Round(v2, ReadU32(input, cursor));
+                    v2 = Round(v2, BinaryPrimitivesHelpers.ReadU32LittleEndian(input, cursor));
                     cursor = cursor.WrappingAdd(Unsafe.SizeOf<uint>());
-                    v3 = Round(v3, ReadU32(input, cursor));
+                    v3 = Round(v3, BinaryPrimitivesHelpers.ReadU32LittleEndian(input, cursor));
                     cursor = cursor.WrappingAdd(Unsafe.SizeOf<uint>());
-                    v4 = Round(v4, ReadU32(input, cursor));
+                    v4 = Round(v4, BinaryPrimitivesHelpers.ReadU32LittleEndian(input, cursor));
                     cursor = cursor.WrappingAdd(Unsafe.SizeOf<uint>());
 
                     if (input.Length.WrappingSub(cursor) < CHUNK_SIZE)
                         break;
                 }
 
-                result = result.WrappingAdd(v1.RotateLeft(1).WrappingAdd(v2.RotateLeft(7).WrappingAdd(v3.RotateLeft(12).WrappingAdd(v4.RotateLeft(18)))));
+                result = result.WrappingAdd(BitOperationsHelpers.RotateLeft(v1, 1).WrappingAdd(BitOperationsHelpers.RotateLeft(v2, 7).WrappingAdd(BitOperationsHelpers.RotateLeft(v3, 12).WrappingAdd(BitOperationsHelpers.RotateLeft(v4, 18)))));
             }
             else
             {

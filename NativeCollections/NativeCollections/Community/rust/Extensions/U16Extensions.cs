@@ -15,6 +15,6 @@ namespace NativeCollections
         /// <param name="value">The value to negate.</param>
         /// <returns>The wrapped negation.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static ushort WrappingNeg(this ushort value) => unchecked((ushort)-value);
+        public static ushort WrappingNeg(this ushort value) => U16.FromI32Unchecked(I32.FromU16Unchecked(value).WrappingNeg());
     }
 }

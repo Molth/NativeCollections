@@ -32,9 +32,9 @@ namespace NativeCollections
         /// <summary>
         ///     Returns a pointer to the element at the specified index without performing bounds checking.
         /// </summary>
-        /// <typeparam name="T">The type of the elements in the array.</typeparam>
         /// <param name="array">The array to access.</param>
         /// <param name="index">The zero-based index of the element to access.</param>
+        /// <typeparam name="T">The type of the elements in the array.</typeparam>
         /// <returns>A pointer to the element at <paramref name="index" />.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static T* GetUnchecked<T>(this NativeArray<T> array, nuint index) where T : unmanaged => UnsafeHelpers.Add<T>(array.Buffer, Isize.FromUsizeUnchecked(index));
@@ -130,7 +130,7 @@ namespace NativeCollections
             ///     <see langword="true" /> if this instance is equal to
             ///     the other object; otherwise, <see langword="false" />.
             /// </returns>
-            public readonly bool Equals(RawArrayQueue<T> other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+            public readonly bool Equals(RawArrayQueue<T> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
             /// <summary>
             ///     Indicates whether the current object is equal to another object.
@@ -205,7 +205,7 @@ namespace NativeCollections
                 for (var i = Usize.FromI32Unchecked(0); i < capacity; i = i.WrappingAdd(Usize.FromI32Unchecked(1)))
                     buffer.GetUnchecked(i)->Stamp = UnsafeAtomicUsize.Create(i);
 
-                var oneLap = Usize.FromU32Unchecked(BitOperationsHelpers.RoundUpToPowerOf2(U32.FromUsizeUnchecked(capacity.WrappingAdd(Usize.FromI32Unchecked(1)))));
+                var oneLap = BitOperationsHelpers.RoundUpToPowerOf2(capacity.WrappingAdd(Usize.FromI32Unchecked(1)));
                 return new RawArrayQueue<T>(head, tail, buffer, oneLap);
             }
 
@@ -551,7 +551,7 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Releases the resources used by the queue.
+            ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
             /// </summary>
             public readonly void Dispose() => _buffer.Dispose();
         }

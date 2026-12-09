@@ -11,19 +11,18 @@ namespace NativeCollections
     {
         /// <summary>
         ///     Copies elements from the source address to the destination address in reverse order,
-        ///     so that <c>destination[count - 1 - i] = source[i]</c>, without assuming architecture
-        ///     dependent alignment of the addresses.
+        ///     so that <c>destination[count - 1 - i] = source[i]</c>.
         /// </summary>
-        /// <typeparam name="T">The unmanaged element type of the values to copy.</typeparam>
         /// <param name="destination">A reference to the first element of the destination memory.</param>
         /// <param name="source">A reference to the first element of the source memory.</param>
         /// <param name="count">The number of elements to copy.</param>
+        /// <typeparam name="T">The unmanaged element type of the values to copy.</typeparam>
         /// <remarks>
         ///     This method performs no bounds validation; callers must ensure that both
         ///     references point to blocks of at least <paramref name="count" /> elements.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void Copy<T>(ref T destination, ref T source, int count) where T : unmanaged
+        public static void Copy<T>(ref T destination, [MustNotSelfAlias] ref T source, int count) where T : unmanaged
         {
             var num1 = 0;
             var num2 = count;

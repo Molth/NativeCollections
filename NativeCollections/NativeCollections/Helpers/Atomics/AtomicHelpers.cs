@@ -465,12 +465,12 @@ namespace NativeCollections
         /// <summary>
         ///     Fetches the value, and applies a function to it that returns a new value, as an atomic operation.
         /// </summary>
-        /// <typeparam name="T">The type used to interpret the value stored in <paramref name="location" />.</typeparam>
         /// <param name="location">The variable containing the value to update.</param>
         /// <param name="value">The value to pass to <paramref name="func" />.</param>
         /// <param name="func">
         ///     The function that receives the current value and <paramref name="value" />, and returns the new value.
         /// </param>
+        /// <typeparam name="T">The type used to interpret the value stored in <paramref name="location" />.</typeparam>
         /// <returns>The original value in <paramref name="location" />.</returns>
         /// <exception cref="NotSupportedException">
         ///     Thrown when the size of <typeparamref name="T" /> differs from the size of the storage type.
@@ -494,12 +494,12 @@ namespace NativeCollections
         /// <summary>
         ///     Fetches the value, and applies a function to it that returns a new value, as an atomic operation.
         /// </summary>
-        /// <typeparam name="T">The type used to interpret the value stored in <paramref name="location" />.</typeparam>
         /// <param name="location">The variable containing the value to update.</param>
         /// <param name="value">The value to pass to <paramref name="func" />.</param>
         /// <param name="func">
         ///     The function that receives the current value and <paramref name="value" />, and returns the new value.
         /// </param>
+        /// <typeparam name="T">The type used to interpret the value stored in <paramref name="location" />.</typeparam>
         /// <returns>The original value in <paramref name="location" />.</returns>
         /// <exception cref="NotSupportedException">
         ///     Thrown when the size of <typeparamref name="T" /> differs from the size of the storage type.
@@ -523,12 +523,12 @@ namespace NativeCollections
         /// <summary>
         ///     Fetches the value, and applies a function to it that returns a new value, as an atomic operation.
         /// </summary>
-        /// <typeparam name="T">The type used to interpret the value stored in <paramref name="location" />.</typeparam>
         /// <param name="location">The variable containing the value to update.</param>
         /// <param name="value">The value to pass to <paramref name="func" />.</param>
         /// <param name="func">
         ///     The function that receives the current value and <paramref name="value" />, and returns the new value.
         /// </param>
+        /// <typeparam name="T">The type used to interpret the value stored in <paramref name="location" />.</typeparam>
         /// <returns>The original value in <paramref name="location" />.</returns>
         /// <exception cref="NotSupportedException">
         ///     Thrown when the size of <typeparamref name="T" /> differs from the size of the storage type.
@@ -552,12 +552,12 @@ namespace NativeCollections
         /// <summary>
         ///     Fetches the value, and applies a function to it that returns a new value, as an atomic operation.
         /// </summary>
-        /// <typeparam name="T">The type used to interpret the value stored in <paramref name="location" />.</typeparam>
         /// <param name="location">The variable containing the value to update.</param>
         /// <param name="value">The value to pass to <paramref name="func" />.</param>
         /// <param name="func">
         ///     The function that receives the current value and <paramref name="value" />, and returns the new value.
         /// </param>
+        /// <typeparam name="T">The type used to interpret the value stored in <paramref name="location" />.</typeparam>
         /// <returns>The original value in <paramref name="location" />.</returns>
         /// <exception cref="NotSupportedException">
         ///     Thrown when the size of <typeparamref name="T" /> differs from the size of the storage type.

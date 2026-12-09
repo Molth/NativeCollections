@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Runtime.CompilerServices;
+
 #if NET7_0_OR_GREATER
 using System.Numerics;
 #endif
@@ -16,8 +17,8 @@ namespace NativeCollections
         /// <summary>
         ///     Determines if a value represents an odd integral number.
         /// </summary>
-        /// <typeparam name="T">The type of the value to test.</typeparam>
         /// <param name="value">The value to test.</param>
+        /// <typeparam name="T">The type of the value to test.</typeparam>
         /// <returns>
         ///     <see langword="true" /> if <paramref name="value" /> represents
         ///     an odd integral number; otherwise, <see langword="false" />.

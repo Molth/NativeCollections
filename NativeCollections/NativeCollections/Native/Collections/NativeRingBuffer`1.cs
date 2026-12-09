@@ -1,7 +1,4 @@
 ﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -11,13 +8,14 @@ namespace NativeCollections
 {
     /// <summary>
     ///     Represents a fixed-size circular buffer that supports insertion and
-    ///     removal from both ends, overwriting the oldest element when full.
+    ///     removal from both ends. When full, enqueuing at the tail overwrites the
+    ///     oldest element and enqueuing at the head overwrites the newest element.
     /// </summary>
     /// <typeparam name="T">The type of elements in the ring buffer.</typeparam>
     [StructLayout(LayoutKind.Sequential)]
     [NativeCollection(FromType.None)]
     [BindingType(typeof(UnsafeRingBuffer<>))]
-    public readonly unsafe struct NativeRingBuffer<T> : IIsCreated, IDisposable, IEquatable<NativeRingBuffer<T>>, IReadOnlyCollection<T> where T : unmanaged
+    public readonly unsafe struct NativeRingBuffer<T> : IIsCreated, IDisposable, IEquatable<NativeRingBuffer<T>>, ICountableIterable<T> where T : unmanaged
     {
         /// <summary>
         ///     Gets the handle to the underlying object.
@@ -40,7 +38,7 @@ namespace NativeCollections
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
         /// <remarks>
-        ///     The requested capacity is clamped to a minimum of 2; read <c>Capacity</c> for the effective value.
+        ///     The requested capacity is clamped to a minimum of 2; read <see cref="Capacity" /> for the effective value.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeRingBuffer<T> Create(int capacity)
@@ -99,7 +97,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public bool Equals(NativeRingBuffer<T> other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public bool Equals(NativeRingBuffer<T> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -158,7 +156,7 @@ namespace NativeCollections
 
         /// <summary>
         ///     Adds an item to the head of the ring buffer. If the buffer
-        ///     is full, the oldest element at the head is overwritten.
+        ///     is full, the newest element at the tail end is overwritten.
         /// </summary>
         /// <param name="item">The item to add.</param>
         /// <returns>
@@ -167,16 +165,16 @@ namespace NativeCollections
         ///     if an existing element was overwritten.
         /// </returns>
         /// <remarks>
-        ///     When the buffer is full, the new item takes the slot of the current head,
-        ///     so the head and tail indices both stay unchanged and the previously oldest
-        ///     element is the one that is discarded.
+        ///     When the buffer is full, the new item takes the slot immediately before
+        ///     the current head. The head and tail indices both move back one slot, so
+        ///     the previously newest element at the tail end is discarded.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public InsertResult EnqueueHead(T item) => _handle->EnqueueHead(item);
 
         /// <summary>
-        ///     Adds an item to the head of the ring buffer. If the buffer is full, the oldest
-        ///     element at the head is overwritten and returned via <paramref name="overwritten" />.
+        ///     Adds an item to the head of the ring buffer. If the buffer is full, the newest
+        ///     element at the tail end is overwritten and returned via <paramref name="overwritten" />.
         /// </summary>
         /// <param name="item">The item to add.</param>
         /// <param name="overwritten">
@@ -189,9 +187,10 @@ namespace NativeCollections
         ///     if an existing element was overwritten.
         /// </returns>
         /// <remarks>
-        ///     When the buffer is full, the new item takes the slot of the current head,
-        ///     so the head and tail indices both stay unchanged and the previously oldest
-        ///     element is the one returned through <paramref name="overwritten" />.
+        ///     When the buffer is full, the new item takes the slot immediately before
+        ///     the current head. The head and tail indices both move back one slot, so
+        ///     the previously newest element at the tail end is returned through
+        ///     <paramref name="overwritten" />.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public InsertResult EnqueueHead(T item, out T overwritten) => _handle->EnqueueHead(item, out overwritten);
@@ -308,7 +307,7 @@ namespace NativeCollections
         /// <returns>The actual number of elements copied from this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="count" /> is negative.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public int CopyTo(Span<T> buffer, int count) => _handle->CopyTo(buffer, count);
+        public int CopyTo([MustNotSelfAlias] Span<T> buffer, int count) => _handle->CopyTo(buffer, count);
 
         /// <summary>
         ///     Copies up to the specified number of elements from this. The actual number of copied elements is
@@ -319,7 +318,7 @@ namespace NativeCollections
         /// <returns>The actual number of elements copied from this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="count" /> is negative.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public int CopyTo(Span<byte> buffer, int count) => _handle->CopyTo(buffer, count);
+        public int CopyTo([MustNotSelfAlias] Span<byte> buffer, int count) => _handle->CopyTo(buffer, count);
 
         /// <summary>
         ///     Copies all elements from this into a destination span. The span must
@@ -330,7 +329,7 @@ namespace NativeCollections
         ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void CopyTo(Span<T> buffer) => _handle->CopyTo(buffer);
+        public void CopyTo([MustNotSelfAlias] Span<T> buffer) => _handle->CopyTo(buffer);
 
         /// <summary>
         ///     Copies all elements from this into a destination span. The span must
@@ -341,36 +340,12 @@ namespace NativeCollections
         ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void CopyTo(Span<byte> buffer) => _handle->CopyTo(buffer);
+        public void CopyTo([MustNotSelfAlias] Span<byte> buffer) => _handle->CopyTo(buffer);
 
         /// <summary>
         ///     Returns an enumerator that iterates through the collection.
         /// </summary>
         /// <returns>An enumerator that iterates through the collection.</returns>
         public UnsafeRingBuffer<T>.Enumerator GetEnumerator() => _handle->GetEnumerator();
-
-        /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        IEnumerator<T> IEnumerable<T>.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
-
-        /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        IEnumerator IEnumerable.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
     }
 }

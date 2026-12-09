@@ -1,7 +1,4 @@
 ﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -86,7 +83,7 @@ namespace NativeCollections
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
         /// <remarks>
-        ///     The requested capacity is clamped to a minimum of 2; read <c>Capacity</c> for the effective value.
+        ///     The requested capacity is clamped to a minimum of 2; read <see cref="Capacity" /> for the effective value.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafePriorityQueue<TElement, TPriority> Create(int capacity)
@@ -131,7 +128,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public readonly bool Equals(UnsafePriorityQueue<TElement, TPriority> other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public readonly bool Equals(UnsafePriorityQueue<TElement, TPriority> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -547,7 +544,7 @@ namespace NativeCollections
                 return _capacity;
 
             var nodes = NativeMemoryAllocator.AlignedAlloc<(TElement Element, TPriority Priority)>(Usize.FromI32Unchecked(_count));
-            SpanHelpers.Copy(ref Unsafe.AsRef<byte>(nodes), ref Unsafe.AsRef<byte>(_buffer), Usize.FromI32Unchecked(_count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<(TElement Element, TPriority Priority)>())));
+            UnsafeUtilities.Copy(ref Unsafe.AsRef<byte>(nodes), ref Unsafe.AsRef<byte>(_buffer), Usize.FromI32Unchecked(_count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<(TElement Element, TPriority Priority)>())));
             NativeMemoryAllocator.AlignedFree(_buffer);
             _buffer = nodes;
             _capacity = _count;
@@ -570,7 +567,7 @@ namespace NativeCollections
                 return _capacity;
 
             var nodes = NativeMemoryAllocator.AlignedAlloc<(TElement Element, TPriority Priority)>(Usize.FromI32Unchecked(capacity));
-            SpanHelpers.Copy(ref Unsafe.AsRef<byte>(nodes), ref Unsafe.AsRef<byte>(_buffer), Usize.FromI32Unchecked(_count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<(TElement Element, TPriority Priority)>())));
+            UnsafeUtilities.Copy(ref Unsafe.AsRef<byte>(nodes), ref Unsafe.AsRef<byte>(_buffer), Usize.FromI32Unchecked(_count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<(TElement Element, TPriority Priority)>())));
             NativeMemoryAllocator.AlignedFree(_buffer);
             _buffer = nodes;
             _capacity = capacity;
@@ -594,7 +591,7 @@ namespace NativeCollections
         {
             var newCapacity = CollectionHelpers.GrowCapacity(_capacity, capacity);
             var nodes = NativeMemoryAllocator.AlignedAlloc<(TElement Element, TPriority Priority)>(Usize.FromI32Unchecked(newCapacity));
-            SpanHelpers.Copy(ref Unsafe.AsRef<byte>(nodes), ref Unsafe.AsRef<byte>(_buffer), Usize.FromI32Unchecked(_count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<(TElement Element, TPriority Priority)>())));
+            UnsafeUtilities.Copy(ref Unsafe.AsRef<byte>(nodes), ref Unsafe.AsRef<byte>(_buffer), Usize.FromI32Unchecked(_count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<(TElement Element, TPriority Priority)>())));
             NativeMemoryAllocator.AlignedFree(_buffer);
             _buffer = nodes;
             _capacity = newCapacity;
@@ -681,7 +678,7 @@ namespace NativeCollections
         ///     Represents the collection of items, without any ordering guarantees.
         /// </summary>
         [StructLayout(LayoutKind.Sequential)]
-        public readonly struct UnorderedItemsCollection : IIsCreated, IReadOnlyCollection<(TElement Element, TPriority Priority)>
+        public readonly struct UnorderedItemsCollection : IIsCreated, ICountableIterable<(TElement Element, TPriority Priority)>
         {
             /// <summary>
             ///     Gets the handle to the underlying object.
@@ -725,30 +722,6 @@ namespace NativeCollections
             /// </summary>
             /// <returns>An enumerator that iterates through the collection.</returns>
             public Enumerator GetEnumerator() => Enumerator.From(_handle);
-
-            /// <summary>
-            ///     Returns an enumerator that iterates through the collection.
-            /// </summary>
-            /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-            [Obsolete(SR.parameter_obsolete)]
-            [EditorBrowsable(EditorBrowsableState.Never)]
-            IEnumerator<(TElement Element, TPriority Priority)> IEnumerable<(TElement Element, TPriority Priority)>.GetEnumerator()
-            {
-                ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-                return default;
-            }
-
-            /// <summary>
-            ///     Returns an enumerator that iterates through the collection.
-            /// </summary>
-            /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-            [Obsolete(SR.parameter_obsolete)]
-            [EditorBrowsable(EditorBrowsableState.Never)]
-            IEnumerator IEnumerable.GetEnumerator()
-            {
-                ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-                return default;
-            }
 
             /// <summary>
             ///     Supports a simple iteration over a generic collection.

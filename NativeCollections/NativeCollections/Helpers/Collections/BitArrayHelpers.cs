@@ -1,7 +1,10 @@
 ﻿using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-#if NET5_0_OR_GREATER
+
+#if !NET5_0_OR_GREATER
+using System.Numerics;
+#else
 using System.Runtime.Intrinsics;
 #if !NET7_0_OR_GREATER
 using System.Runtime.Intrinsics.Arm;
@@ -19,17 +22,14 @@ namespace NativeCollections
     internal static class BitArrayHelpers
     {
         /// <summary>
-        ///     Performs the bitwise AND operation between the elements of <paramref name="destination" />
-        ///     and the corresponding elements of <paramref name="source" />, storing the result in
-        ///     <paramref name="destination" />.
+        ///     Applies bitwise AND to the specified words and stores the result in the destination.
         /// </summary>
-        /// <param name="destination">The span of 32-bit words that receives the result of the operation.</param>
-        /// <param name="source">The span of 32-bit words to combine with <paramref name="destination" />.</param>
-        /// <param name="count">The number of 32-bit words to process, starting at index <c>0</c>.</param>
+        /// <param name="destination">The span of 32-bit words that receives the result.</param>
+        /// <param name="source">The span of 32-bit words to combine with the destination.</param>
+        /// <param name="count">The number of words to process, starting at index <c>0</c>.</param>
         /// <remarks>
-        ///     The span lengths are validated only for counts of seven or fewer, which are accessed
-        ///     through the span indexers; larger counts are accessed through references without span
-        ///     validation, so both spans must contain at least <paramref name="count" /> elements.
+        ///     Counts up to seven use span indexers. For larger counts, the caller must supply
+        ///     at least <paramref name="count" /> words in both spans.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void And(Span<int> destination, Span<int> source, uint count)
@@ -68,57 +68,18 @@ namespace NativeCollections
                     return;
             }
 
-            ref var left = ref MemoryMarshal.GetReference(destination);
-            ref var right = ref MemoryMarshal.GetReference(source);
-            var i = 0U;
-#if NET5_0_OR_GREATER
-#if NET8_0_OR_GREATER
-            if (Vector512.IsHardwareAccelerated && count >= U32.FromI32Unchecked(Vector512<int>.Count))
-            {
-                var n = count.WrappingSub(U32.FromI32Unchecked(Vector512<int>.Count).WrappingSub(1U));
-                for (; i < n; i = i.WrappingAdd(U32.FromI32Unchecked(Vector512<int>.Count)))
-                {
-                    var result = Vector512.LoadUnsafe(ref left, Usize.FromU32Unchecked(i)) & Vector512.LoadUnsafe(ref right, Usize.FromU32Unchecked(i));
-                    result.StoreUnsafe(ref left, Usize.FromU32Unchecked(i));
-                }
-            }
-            else
-#endif
-            if (IsHardwareAccelerated256 && count >= U32.FromI32Unchecked(Vector256<int>.Count))
-            {
-                var n = count.WrappingSub(U32.FromI32Unchecked(Vector256<int>.Count).WrappingSub(1U));
-                for (; i < n; i = i.WrappingAdd(U32.FromI32Unchecked(Vector256<int>.Count)))
-                {
-                    var result = And(Load256(ref left, Usize.FromU32Unchecked(i)), Load256(ref right, Usize.FromU32Unchecked(i)));
-                    Store256(ref left, Usize.FromU32Unchecked(i), result);
-                }
-            }
-            else if (IsHardwareAccelerated128 && count >= U32.FromI32Unchecked(Vector128<int>.Count))
-            {
-                var n = count.WrappingSub(U32.FromI32Unchecked(Vector128<int>.Count).WrappingSub(1U));
-                for (; i < n; i = i.WrappingAdd(U32.FromI32Unchecked(Vector128<int>.Count)))
-                {
-                    var result = And(Load128(ref left, Usize.FromU32Unchecked(i)), Load128(ref right, Usize.FromU32Unchecked(i)));
-                    Store128(ref left, Usize.FromU32Unchecked(i), result);
-                }
-            }
-#endif
-            for (; i < count; i = i.WrappingAdd(1U))
-                Unsafe.Add(ref left, Isize.FromU32Unchecked(i)) &= Unsafe.Add(ref right, Isize.FromU32Unchecked(i));
+            Apply<AndOperation>(ref MemoryMarshal.GetReference(destination), ref MemoryMarshal.GetReference(source), count);
         }
 
         /// <summary>
-        ///     Performs the bitwise OR operation between the elements of <paramref name="destination" />
-        ///     and the corresponding elements of <paramref name="source" />, storing the result in
-        ///     <paramref name="destination" />.
+        ///     Applies bitwise OR to the specified words and stores the result in the destination.
         /// </summary>
-        /// <param name="destination">The span of 32-bit words that receives the result of the operation.</param>
-        /// <param name="source">The span of 32-bit words to combine with <paramref name="destination" />.</param>
-        /// <param name="count">The number of 32-bit words to process, starting at index <c>0</c>.</param>
+        /// <param name="destination">The span of 32-bit words that receives the result.</param>
+        /// <param name="source">The span of 32-bit words to combine with the destination.</param>
+        /// <param name="count">The number of words to process, starting at index <c>0</c>.</param>
         /// <remarks>
-        ///     The span lengths are validated only for counts of seven or fewer, which are accessed
-        ///     through the span indexers; larger counts are accessed through references without span
-        ///     validation, so both spans must contain at least <paramref name="count" /> elements.
+        ///     Counts up to seven use span indexers. For larger counts, the caller must supply
+        ///     at least <paramref name="count" /> words in both spans.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Or(Span<int> destination, Span<int> source, uint count)
@@ -157,57 +118,18 @@ namespace NativeCollections
                     return;
             }
 
-            ref var left = ref MemoryMarshal.GetReference(destination);
-            ref var right = ref MemoryMarshal.GetReference(source);
-            var i = 0U;
-#if NET5_0_OR_GREATER
-#if NET8_0_OR_GREATER
-            if (Vector512.IsHardwareAccelerated && count >= U32.FromI32Unchecked(Vector512<int>.Count))
-            {
-                var n = count.WrappingSub(U32.FromI32Unchecked(Vector512<int>.Count).WrappingSub(1U));
-                for (; i < n; i = i.WrappingAdd(U32.FromI32Unchecked(Vector512<int>.Count)))
-                {
-                    var result = Vector512.LoadUnsafe(ref left, Usize.FromU32Unchecked(i)) | Vector512.LoadUnsafe(ref right, Usize.FromU32Unchecked(i));
-                    result.StoreUnsafe(ref left, Usize.FromU32Unchecked(i));
-                }
-            }
-            else
-#endif
-            if (IsHardwareAccelerated256 && count >= U32.FromI32Unchecked(Vector256<int>.Count))
-            {
-                var n = count.WrappingSub(U32.FromI32Unchecked(Vector256<int>.Count).WrappingSub(1U));
-                for (; i < n; i = i.WrappingAdd(U32.FromI32Unchecked(Vector256<int>.Count)))
-                {
-                    var result = Or(Load256(ref left, Usize.FromU32Unchecked(i)), Load256(ref right, Usize.FromU32Unchecked(i)));
-                    Store256(ref left, Usize.FromU32Unchecked(i), result);
-                }
-            }
-            else if (IsHardwareAccelerated128 && count >= U32.FromI32Unchecked(Vector128<int>.Count))
-            {
-                var n = count.WrappingSub(U32.FromI32Unchecked(Vector128<int>.Count).WrappingSub(1U));
-                for (; i < n; i = i.WrappingAdd(U32.FromI32Unchecked(Vector128<int>.Count)))
-                {
-                    var result = Or(Load128(ref left, Usize.FromU32Unchecked(i)), Load128(ref right, Usize.FromU32Unchecked(i)));
-                    Store128(ref left, Usize.FromU32Unchecked(i), result);
-                }
-            }
-#endif
-            for (; i < count; i = i.WrappingAdd(1U))
-                Unsafe.Add(ref left, Isize.FromU32Unchecked(i)) |= Unsafe.Add(ref right, Isize.FromU32Unchecked(i));
+            Apply<OrOperation>(ref MemoryMarshal.GetReference(destination), ref MemoryMarshal.GetReference(source), count);
         }
 
         /// <summary>
-        ///     Performs the bitwise XOR operation between the elements of <paramref name="destination" />
-        ///     and the corresponding elements of <paramref name="source" />, storing the result in
-        ///     <paramref name="destination" />.
+        ///     Applies bitwise XOR to the specified words and stores the result in the destination.
         /// </summary>
-        /// <param name="destination">The span of 32-bit words that receives the result of the operation.</param>
-        /// <param name="source">The span of 32-bit words to combine with <paramref name="destination" />.</param>
-        /// <param name="count">The number of 32-bit words to process, starting at index <c>0</c>.</param>
+        /// <param name="destination">The span of 32-bit words that receives the result.</param>
+        /// <param name="source">The span of 32-bit words to combine with the destination.</param>
+        /// <param name="count">The number of words to process, starting at index <c>0</c>.</param>
         /// <remarks>
-        ///     The span lengths are validated only for counts of seven or fewer, which are accessed
-        ///     through the span indexers; larger counts are accessed through references without span
-        ///     validation, so both spans must contain at least <paramref name="count" /> elements.
+        ///     Counts up to seven use span indexers. For larger counts, the caller must supply
+        ///     at least <paramref name="count" /> words in both spans.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Xor(Span<int> destination, Span<int> source, uint count)
@@ -246,56 +168,17 @@ namespace NativeCollections
                     return;
             }
 
-            ref var left = ref MemoryMarshal.GetReference(destination);
-            ref var right = ref MemoryMarshal.GetReference(source);
-            var i = 0U;
-#if NET5_0_OR_GREATER
-#if NET8_0_OR_GREATER
-            if (Vector512.IsHardwareAccelerated && count >= U32.FromI32Unchecked(Vector512<int>.Count))
-            {
-                var n = count.WrappingSub(U32.FromI32Unchecked(Vector512<int>.Count).WrappingSub(1U));
-                for (; i < n; i = i.WrappingAdd(U32.FromI32Unchecked(Vector512<int>.Count)))
-                {
-                    var result = Vector512.LoadUnsafe(ref left, Usize.FromU32Unchecked(i)) ^ Vector512.LoadUnsafe(ref right, Usize.FromU32Unchecked(i));
-                    result.StoreUnsafe(ref left, Usize.FromU32Unchecked(i));
-                }
-            }
-            else
-#endif
-            if (IsHardwareAccelerated256 && count >= U32.FromI32Unchecked(Vector256<int>.Count))
-            {
-                var n = count.WrappingSub(U32.FromI32Unchecked(Vector256<int>.Count).WrappingSub(1U));
-                for (; i < n; i = i.WrappingAdd(U32.FromI32Unchecked(Vector256<int>.Count)))
-                {
-                    var result = Xor(Load256(ref left, Usize.FromU32Unchecked(i)), Load256(ref right, Usize.FromU32Unchecked(i)));
-                    Store256(ref left, Usize.FromU32Unchecked(i), result);
-                }
-            }
-            else if (IsHardwareAccelerated128 && count >= U32.FromI32Unchecked(Vector128<int>.Count))
-            {
-                var n = count.WrappingSub(U32.FromI32Unchecked(Vector128<int>.Count).WrappingSub(1U));
-                for (; i < n; i = i.WrappingAdd(U32.FromI32Unchecked(Vector128<int>.Count)))
-                {
-                    var result = Xor(Load128(ref left, Usize.FromU32Unchecked(i)), Load128(ref right, Usize.FromU32Unchecked(i)));
-                    Store128(ref left, Usize.FromU32Unchecked(i), result);
-                }
-            }
-#endif
-            for (; i < count; i = i.WrappingAdd(1U))
-                Unsafe.Add(ref left, Isize.FromU32Unchecked(i)) ^= Unsafe.Add(ref right, Isize.FromU32Unchecked(i));
+            Apply<XorOperation>(ref MemoryMarshal.GetReference(destination), ref MemoryMarshal.GetReference(source), count);
         }
 
         /// <summary>
-        ///     Inverts all the bits in the specified span, so that bits set to
-        ///     <see langword="true" /> are changed to <see langword="false" />, and bits
-        ///     set to <see langword="false" /> are changed to <see langword="true" />.
+        ///     Inverts the specified 32-bit words in place.
         /// </summary>
-        /// <param name="destination">The span of 32-bit words to complement in place.</param>
-        /// <param name="count">The number of 32-bit words to process, starting at index <c>0</c>.</param>
+        /// <param name="destination">The span of 32-bit words that receives the result.</param>
+        /// <param name="count">The number of words to process, starting at index <c>0</c>.</param>
         /// <remarks>
-        ///     The span length is validated only for counts of seven or fewer, which are accessed
-        ///     through the span indexer; larger counts are accessed through references without span
-        ///     validation, so the span must contain at least <paramref name="count" /> elements.
+        ///     Counts up to seven use span indexers. For larger counts, the caller must supply
+        ///     at least <paramref name="count" /> words in the span.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Not(Span<int> destination, uint count)
@@ -334,260 +217,430 @@ namespace NativeCollections
                     return;
             }
 
-            ref var location = ref MemoryMarshal.GetReference(destination);
-            var i = 0U;
+            ref var words = ref MemoryMarshal.GetReference(destination);
+            Apply<NotOperation>(ref words, ref words, count);
+        }
+
+        /// <summary>
+        ///     Applies an operation to the requested words in the destination.
+        /// </summary>
+        /// <param name="left">The first destination word.</param>
+        /// <param name="right">The first source word, or the destination word when the source is not read.</param>
+        /// <param name="count">The number of words to update.</param>
+        /// <typeparam name="TOperation">The bitwise operation to apply.</typeparam>
+        /// <remarks>
+        ///     <typeparamref name="TOperation" /> must be one of <see cref="AndOperation" />, <see cref="OrOperation" />,
+        ///     <see cref="XorOperation" />, or <see cref="NotOperation" />.
+        /// </remarks>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static void Apply<TOperation>(ref int left, ref int right, uint count) where TOperation : unmanaged
+        {
 #if NET5_0_OR_GREATER
+            var offset = 0U;
 #if NET8_0_OR_GREATER
             if (Vector512.IsHardwareAccelerated && count >= U32.FromI32Unchecked(Vector512<int>.Count))
             {
-                var n = count.WrappingSub(U32.FromI32Unchecked(Vector512<int>.Count).WrappingSub(1U));
-                for (; i < n; i = i.WrappingAdd(U32.FromI32Unchecked(Vector512<int>.Count)))
+                var width = U32.FromI32Unchecked(Vector512<int>.Count);
+                var end = count & ~width.WrappingSub(1U);
+                while (true)
                 {
-                    var result = ~Vector512.LoadUnsafe(ref location, Usize.FromU32Unchecked(i));
-                    result.StoreUnsafe(ref location, Usize.FromU32Unchecked(i));
+                    ApplyVector512<TOperation>(ref left, ref right, offset);
+                    offset = offset.WrappingAdd(width);
+
+                    if (offset == end)
+                        break;
                 }
             }
             else
 #endif
-            if (IsHardwareAccelerated256 && count >= U32.FromI32Unchecked(Vector256<int>.Count))
+            if (IsHardwareAccelerated256 && (Environment.Is64BitProcess || count >= U32.FromI32Unchecked(Vector256<int>.Count)))
             {
-                var n = count.WrappingSub(U32.FromI32Unchecked(Vector256<int>.Count).WrappingSub(1U));
-                for (; i < n; i = i.WrappingAdd(U32.FromI32Unchecked(Vector256<int>.Count)))
+                var width = U32.FromI32Unchecked(Vector256<int>.Count);
+                if (Environment.Is64BitProcess)
                 {
-                    var result = Not(Load256(ref location, Usize.FromU32Unchecked(i)));
-                    Store256(ref location, Usize.FromU32Unchecked(i), result);
+                    var end = count & ~width.WrappingSub(1U);
+                    while (true)
+                    {
+                        ApplyVector256<TOperation>(ref left, ref right, offset);
+                        offset = offset.WrappingAdd(width);
+
+                        if (offset == end)
+                            break;
+                    }
+                }
+                else
+                {
+                    var limit = count.WrappingSub(width.WrappingSub(1U));
+                    for (; offset < limit; offset = offset.WrappingAdd(width))
+                        ApplyVector256<TOperation>(ref left, ref right, offset);
                 }
             }
             else if (IsHardwareAccelerated128 && count >= U32.FromI32Unchecked(Vector128<int>.Count))
             {
-                var n = count.WrappingSub(U32.FromI32Unchecked(Vector128<int>.Count).WrappingSub(1U));
-                for (; i < n; i = i.WrappingAdd(U32.FromI32Unchecked(Vector128<int>.Count)))
+                var width = U32.FromI32Unchecked(Vector128<int>.Count);
+                var limit = count.WrappingSub(width.WrappingSub(1U));
+                for (; offset < limit; offset = offset.WrappingAdd(width))
+                    ApplyVector128<TOperation>(ref left, ref right, offset);
+            }
+            else
+            {
+                ApplyScalar<TOperation>(ref left, ref right, count);
+                return;
+            }
+
+            ApplyRemainingWords<TOperation>(ref left, ref right, offset, count);
+#else
+            if (count >= 64U && Vector.IsHardwareAccelerated && (typeof(TOperation) == typeof(NotOperation) || Usize.FromIsizeUnchecked(Unsafe.ByteOffset(ref right, ref left).WrappingSub(Isize.FromI32Unchecked(1))) >= Usize.FromI32Unchecked(Vector<byte>.Count.WrappingSub(1))))
+            {
+                ApplyPortableVectors<TOperation>(ref left, ref right, count);
+                return;
+            }
+
+            ApplyScalar<TOperation>(ref left, ref right, count);
+#endif
+        }
+
+#if !NET5_0_OR_GREATER
+        /// <summary>
+        ///     Applies the operation using the runtime's accelerated vector width.
+        /// </summary>
+        /// <param name="left">The first destination word.</param>
+        /// <param name="right">The first source word, ignored by the NOT operation.</param>
+        /// <param name="count">The number of words to update.</param>
+        /// <typeparam name="TOperation">The bitwise operation to apply.</typeparam>
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ApplyPortableVectors<TOperation>(ref int left, ref int right, uint count) where TOperation : unmanaged
+        {
+            var width = U32.FromI32Unchecked(Vector<int>.Count);
+            var limit = count.WrappingSub(width.WrappingSub(1U));
+            var offset = 0U;
+            for (; offset < limit; offset = offset.WrappingAdd(width))
+            {
+                var index = Isize.FromU32Unchecked(offset);
+                ref var target = ref Unsafe.As<int, byte>(ref Unsafe.Add(ref left, index));
+                var value = Unsafe.ReadUnaligned<Vector<int>>(ref target);
+                if (typeof(TOperation) == typeof(NotOperation))
                 {
-                    var result = Not(Load128(ref location, Usize.FromU32Unchecked(i)));
-                    Store128(ref location, Usize.FromU32Unchecked(i), result);
+                    value = ~value;
+                }
+                else
+                {
+                    var operand = Unsafe.ReadUnaligned<Vector<int>>(ref Unsafe.As<int, byte>(ref Unsafe.Add(ref right, index)));
+                    if (typeof(TOperation) == typeof(AndOperation))
+                        value &= operand;
+                    else if (typeof(TOperation) == typeof(OrOperation))
+                        value |= operand;
+                    else if (typeof(TOperation) == typeof(XorOperation))
+                        value ^= operand;
+                }
+
+                Unsafe.WriteUnaligned(ref target, value);
+            }
+
+            ApplyRemainingWords<TOperation>(ref left, ref right, offset, count);
+        }
+#endif
+
+        /// <summary>
+        ///     Applies a bitwise operation to a single word.
+        /// </summary>
+        /// <param name="left">The word to update.</param>
+        /// <param name="right">The source word to combine with the destination; ignored by the NOT operation.</param>
+        /// <typeparam name="TOperation">The bitwise operation to apply.</typeparam>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static void ApplyWord<TOperation>(ref int left, ref int right) where TOperation : unmanaged
+        {
+            if (typeof(TOperation) == typeof(NotOperation))
+                left = ~left;
+            else if (typeof(TOperation) == typeof(AndOperation))
+                left &= right;
+            else if (typeof(TOperation) == typeof(OrOperation))
+                left |= right;
+            else if (typeof(TOperation) == typeof(XorOperation))
+                left ^= right;
+        }
+
+        /// <summary>
+        ///     Processes the words using unrolled scalar operations.
+        /// </summary>
+        /// <param name="left">The first destination word.</param>
+        /// <param name="right">The first source word.</param>
+        /// <param name="count">The number of words to update.</param>
+        /// <typeparam name="TOperation">The bitwise operation to apply.</typeparam>
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ApplyScalar<TOperation>(ref int left, ref int right, uint count) where TOperation : unmanaged
+        {
+            var offset = 0U;
+            if (Environment.Is64BitProcess && (typeof(TOperation) == typeof(NotOperation) || Usize.FromIsizeUnchecked(Unsafe.ByteOffset(ref right, ref left).WrappingSub(Isize.FromI32Unchecked(1))) >= Usize.FromI32Unchecked(7)))
+            {
+                var end = count & ~3U;
+                while (true)
+                {
+                    ApplyWordPair<TOperation>(ref left, ref right, offset);
+                    ApplyWordPair<TOperation>(ref left, ref right, offset.WrappingAdd(2U));
+                    offset = offset.WrappingAdd(4U);
+
+                    if (offset == end)
+                        break;
                 }
             }
-#endif
-            for (; i < count; i = i.WrappingAdd(1U))
-                Unsafe.Add(ref location, Isize.FromU32Unchecked(i)) = ~ Unsafe.Add(ref location, Isize.FromU32Unchecked(i));
+
+            ApplyRemainingWords<TOperation>(ref left, ref right, offset, count);
+        }
+
+        /// <summary>
+        ///     Processes the remaining words in ascending order, including scalar-only inputs.
+        /// </summary>
+        /// <param name="left">The first destination word.</param>
+        /// <param name="right">The first source word.</param>
+        /// <param name="offset">The first word to update.</param>
+        /// <param name="count">The total number of words to update.</param>
+        /// <typeparam name="TOperation">The bitwise operation to apply.</typeparam>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static void ApplyRemainingWords<TOperation>(ref int left, ref int right, uint offset, uint count) where TOperation : unmanaged
+        {
+            var end = count & ~3U;
+            for (; offset < end; offset = offset.WrappingAdd(4U))
+            {
+                ApplyWord<TOperation>(ref Unsafe.Add(ref left, Isize.FromU32Unchecked(offset)), ref Unsafe.Add(ref right, Isize.FromU32Unchecked(offset)));
+                ApplyWord<TOperation>(ref Unsafe.Add(ref left, Isize.FromU32Unchecked(offset.WrappingAdd(1U))), ref Unsafe.Add(ref right, Isize.FromU32Unchecked(offset.WrappingAdd(1U))));
+                ApplyWord<TOperation>(ref Unsafe.Add(ref left, Isize.FromU32Unchecked(offset.WrappingAdd(2U))), ref Unsafe.Add(ref right, Isize.FromU32Unchecked(offset.WrappingAdd(2U))));
+                ApplyWord<TOperation>(ref Unsafe.Add(ref left, Isize.FromU32Unchecked(offset.WrappingAdd(3U))), ref Unsafe.Add(ref right, Isize.FromU32Unchecked(offset.WrappingAdd(3U))));
+            }
+
+            for (; offset < count; offset = offset.WrappingAdd(1U))
+                ApplyWord<TOperation>(ref Unsafe.Add(ref left, Isize.FromU32Unchecked(offset)), ref Unsafe.Add(ref right, Isize.FromU32Unchecked(offset)));
+        }
+
+        /// <summary>
+        ///     Processes two consecutive words as one 64-bit value.
+        /// </summary>
+        /// <param name="left">The first destination word.</param>
+        /// <param name="right">The first source word.</param>
+        /// <param name="offset">The first word in the pair.</param>
+        /// <typeparam name="TOperation">The bitwise operation to apply.</typeparam>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static void ApplyWordPair<TOperation>(ref int left, ref int right, uint offset) where TOperation : unmanaged
+        {
+            var index = Isize.FromU32Unchecked(offset);
+            ref var target = ref Unsafe.As<int, byte>(ref Unsafe.Add(ref left, index));
+            var value = Unsafe.ReadUnaligned<ulong>(ref target);
+            if (typeof(TOperation) == typeof(NotOperation))
+            {
+                value = ~value;
+            }
+            else
+            {
+                var operand = Unsafe.ReadUnaligned<ulong>(ref Unsafe.As<int, byte>(ref Unsafe.Add(ref right, index)));
+                if (typeof(TOperation) == typeof(AndOperation))
+                    value &= operand;
+                else if (typeof(TOperation) == typeof(OrOperation))
+                    value |= operand;
+                else if (typeof(TOperation) == typeof(XorOperation))
+                    value ^= operand;
+            }
+
+            Unsafe.WriteUnaligned(ref target, value);
         }
 
 #if NET5_0_OR_GREATER
         /// <summary>
-        ///     Gets a value that indicates whether 256-bit vector operations are
-        ///     subject to hardware acceleration through JIT intrinsic support.
+        ///     Gets whether 256-bit operations on integer vectors have hardware support.
         /// </summary>
-        /// <value>
-        ///     <see langword="true" /> if 256-bit vector operations are subject
-        ///     to hardware acceleration; otherwise, <see langword="false" />.
-        /// </value>
-        private static bool IsHardwareAccelerated256 =>
-#if NET7_0_OR_GREATER
-            Vector256.IsHardwareAccelerated;
-#else
-            Avx2.IsSupported;
-#endif
-
-        /// <summary>
-        ///     Gets a value that indicates whether 128-bit vector operations are
-        ///     subject to hardware acceleration through JIT intrinsic support.
-        /// </summary>
-        /// <value>
-        ///     <see langword="true" /> if 128-bit vector operations are subject
-        ///     to hardware acceleration; otherwise, <see langword="false" />.
-        /// </value>
-        private static bool IsHardwareAccelerated128 =>
-#if NET7_0_OR_GREATER
-            Vector128.IsHardwareAccelerated;
-#else
-            Sse2.IsSupported || AdvSimd.IsSupported;
-#endif
-
-        /// <summary>
-        ///     Loads a vector from the given source and element offset.
-        /// </summary>
-        /// <param name="source">
-        ///     The source to which <paramref name="elementOffset" /> will be added before loading the vector.
-        /// </param>
-        /// <param name="elementOffset">
-        ///     The element offset from <paramref name="source" /> from which the vector will be loaded.
-        /// </param>
-        /// <returns>The vector loaded from <paramref name="source" /> plus <paramref name="elementOffset" />.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static Vector256<int> Load256(ref int source, nuint elementOffset) => Unsafe.ReadUnaligned<Vector256<int>>(ref Unsafe.As<int, byte>(ref Unsafe.Add(ref source, Isize.FromUsizeUnchecked(elementOffset))));
-
-        /// <summary>
-        ///     Loads a vector from the given source and element offset.
-        /// </summary>
-        /// <param name="source">
-        ///     The source to which <paramref name="elementOffset" /> will be added before loading the vector.
-        /// </param>
-        /// <param name="elementOffset">
-        ///     The element offset from <paramref name="source" /> from which the vector will be loaded.
-        /// </param>
-        /// <returns>The vector loaded from <paramref name="source" /> plus <paramref name="elementOffset" />.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static Vector128<int> Load128(ref int source, nuint elementOffset) => Unsafe.ReadUnaligned<Vector128<int>>(ref Unsafe.As<int, byte>(ref Unsafe.Add(ref source, Isize.FromUsizeUnchecked(elementOffset))));
-
-        /// <summary>
-        ///     Stores a vector at the given destination.
-        /// </summary>
-        /// <param name="source">The vector that will be stored.</param>
-        /// <param name="destination">
-        ///     The destination to which <paramref name="elementOffset" />
-        ///     will be added before the vector will be stored.
-        /// </param>
-        /// <param name="elementOffset">
-        ///     The element offset from <paramref name="destination" /> from which the vector will be stored.
-        /// </param>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static void Store256(ref int destination, nuint elementOffset, Vector256<int> source) => Unsafe.WriteUnaligned(ref Unsafe.As<int, byte>(ref Unsafe.Add(ref destination, Isize.FromUsizeUnchecked(elementOffset))), source);
-
-        /// <summary>
-        ///     Stores a vector at the given destination.
-        /// </summary>
-        /// <param name="source">The vector that will be stored.</param>
-        /// <param name="destination">
-        ///     The destination to which <paramref name="elementOffset" />
-        ///     will be added before the vector will be stored.
-        /// </param>
-        /// <param name="elementOffset">
-        ///     The element offset from <paramref name="destination" /> from which the vector will be stored.
-        /// </param>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static void Store128(ref int destination, nuint elementOffset, Vector128<int> source) => Unsafe.WriteUnaligned(ref Unsafe.As<int, byte>(ref Unsafe.Add(ref destination, Isize.FromUsizeUnchecked(elementOffset))), source);
-
-        /// <summary>
-        ///     Computes the bitwise-and of two vectors.
-        /// </summary>
-        /// <param name="left">The vector to bitwise-and with <paramref name="right" />.</param>
-        /// <param name="right">The vector to bitwise-and with <paramref name="left" />.</param>
-        /// <returns>The bitwise-and of <paramref name="left" /> and <paramref name="right" />.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static Vector256<int> And(Vector256<int> left, Vector256<int> right)
+        private static bool IsHardwareAccelerated256
         {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get =>
 #if NET7_0_OR_GREATER
-            return left & right;
+                Vector256.IsHardwareAccelerated;
 #else
-            return Avx2.And(left, right);
+                Avx2.IsSupported;
 #endif
         }
 
         /// <summary>
-        ///     Computes the bitwise-or of two vectors.
+        ///     Gets whether 128-bit operations on integer vectors have hardware support.
         /// </summary>
-        /// <param name="left">The vector to bitwise-or with <paramref name="right" />.</param>
-        /// <param name="right">The vector to bitwise-or with <paramref name="left" />.</param>
-        /// <returns>The bitwise-or of <paramref name="left" /> and <paramref name="right" />.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static Vector256<int> Or(Vector256<int> left, Vector256<int> right)
+        private static bool IsHardwareAccelerated128
         {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get =>
 #if NET7_0_OR_GREATER
-            return left | right;
+                Vector128.IsHardwareAccelerated;
 #else
-            return Avx2.Or(left, right);
+                Sse2.IsSupported || AdvSimd.IsSupported;
+#endif
+        }
+
+#if NET8_0_OR_GREATER
+        /// <summary>
+        ///     Applies a bitwise operation to 16 consecutive words.
+        /// </summary>
+        /// <param name="left">The first destination word.</param>
+        /// <param name="right">The first source word.</param>
+        /// <param name="offset">The first word in the batch.</param>
+        /// <typeparam name="TOperation">The bitwise operation to apply.</typeparam>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static void ApplyVector512<TOperation>(ref int left, ref int right, uint offset) where TOperation : unmanaged
+        {
+            var index = Usize.FromU32Unchecked(offset);
+            var value = Vector512.LoadUnsafe(ref left, index);
+            if (typeof(TOperation) == typeof(NotOperation))
+            {
+                value = ~value;
+            }
+            else
+            {
+                var operand = Vector512.LoadUnsafe(ref right, index);
+                if (typeof(TOperation) == typeof(AndOperation))
+                    value &= operand;
+                else if (typeof(TOperation) == typeof(OrOperation))
+                    value |= operand;
+                else if (typeof(TOperation) == typeof(XorOperation))
+                    value ^= operand;
+            }
+
+            value.StoreUnsafe(ref left, index);
+        }
+#endif
+
+        /// <summary>
+        ///     Applies a bitwise operation to 8 consecutive words.
+        /// </summary>
+        /// <param name="left">The first destination word.</param>
+        /// <param name="right">The first source word.</param>
+        /// <param name="offset">The first word in the batch.</param>
+        /// <typeparam name="TOperation">The bitwise operation to apply.</typeparam>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static void ApplyVector256<TOperation>(ref int left, ref int right, uint offset) where TOperation : unmanaged
+        {
+            var index = Usize.FromU32Unchecked(offset);
+
+#if NET7_0_OR_GREATER
+            var value = Vector256.LoadUnsafe(ref left, index);
+            if (typeof(TOperation) == typeof(NotOperation))
+            {
+                value = ~value;
+            }
+            else
+            {
+                var operand = Vector256.LoadUnsafe(ref right, index);
+                if (typeof(TOperation) == typeof(AndOperation))
+                    value &= operand;
+                else if (typeof(TOperation) == typeof(OrOperation))
+                    value |= operand;
+                else if (typeof(TOperation) == typeof(XorOperation))
+                    value ^= operand;
+            }
+
+            value.StoreUnsafe(ref left, index);
+#else
+            var signedIndex = Isize.FromUsizeUnchecked(index);
+            ref var target = ref Unsafe.As<int, byte>(ref Unsafe.Add(ref left, signedIndex));
+            var value = Unsafe.ReadUnaligned<Vector256<int>>(ref target);
+            if (typeof(TOperation) == typeof(NotOperation))
+            {
+                value = Avx2.Xor(value, Vector256.Create(-1));
+            }
+            else
+            {
+                var operand = Unsafe.ReadUnaligned<Vector256<int>>(ref Unsafe.As<int, byte>(ref Unsafe.Add(ref right, signedIndex)));
+                if (typeof(TOperation) == typeof(AndOperation))
+                    value = Avx2.And(value, operand);
+                else if (typeof(TOperation) == typeof(OrOperation))
+                    value = Avx2.Or(value, operand);
+                else if (typeof(TOperation) == typeof(XorOperation))
+                    value = Avx2.Xor(value, operand);
+            }
+
+            Unsafe.WriteUnaligned(ref target, value);
 #endif
         }
 
         /// <summary>
-        ///     Computes the exclusive-or of two vectors.
+        ///     Applies a bitwise operation to 4 consecutive words.
         /// </summary>
-        /// <param name="left">The vector to exclusive-or with <paramref name="right" />.</param>
-        /// <param name="right">The vector to exclusive-or with <paramref name="left" />.</param>
-        /// <returns>The exclusive-or of <paramref name="left" /> and <paramref name="right" />.</returns>
+        /// <param name="left">The first destination word.</param>
+        /// <param name="right">The first source word.</param>
+        /// <param name="offset">The first word in the batch.</param>
+        /// <typeparam name="TOperation">The bitwise operation to apply.</typeparam>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static Vector256<int> Xor(Vector256<int> left, Vector256<int> right)
+        private static void ApplyVector128<TOperation>(ref int left, ref int right, uint offset) where TOperation : unmanaged
         {
+            var index = Usize.FromU32Unchecked(offset);
+
 #if NET7_0_OR_GREATER
-            return left ^ right;
+            var value = Vector128.LoadUnsafe(ref left, index);
+            if (typeof(TOperation) == typeof(NotOperation))
+            {
+                value = ~value;
+            }
+            else
+            {
+                var operand = Vector128.LoadUnsafe(ref right, index);
+                if (typeof(TOperation) == typeof(AndOperation))
+                    value &= operand;
+                else if (typeof(TOperation) == typeof(OrOperation))
+                    value |= operand;
+                else if (typeof(TOperation) == typeof(XorOperation))
+                    value ^= operand;
+            }
+
+            value.StoreUnsafe(ref left, index);
 #else
-            return Avx2.Xor(left, right);
+            var signedIndex = Isize.FromUsizeUnchecked(index);
+            ref var target = ref Unsafe.As<int, byte>(ref Unsafe.Add(ref left, signedIndex));
+            var value = Unsafe.ReadUnaligned<Vector128<int>>(ref target);
+            if (typeof(TOperation) == typeof(NotOperation))
+            {
+                value = Sse2.IsSupported ? Sse2.Xor(value, Vector128.Create(-1)) : AdvSimd.Not(value);
+            }
+            else
+            {
+                var operand = Unsafe.ReadUnaligned<Vector128<int>>(ref Unsafe.As<int, byte>(ref Unsafe.Add(ref right, signedIndex)));
+                if (typeof(TOperation) == typeof(AndOperation))
+                    value = Sse2.IsSupported ? Sse2.And(value, operand) : AdvSimd.And(value, operand);
+                else if (typeof(TOperation) == typeof(OrOperation))
+                    value = Sse2.IsSupported ? Sse2.Or(value, operand) : AdvSimd.Or(value, operand);
+                else if (typeof(TOperation) == typeof(XorOperation))
+                    value = Sse2.IsSupported ? Sse2.Xor(value, operand) : AdvSimd.Xor(value, operand);
+            }
+
+            Unsafe.WriteUnaligned(ref target, value);
 #endif
+        }
+#endif
+
+        /// <summary>
+        ///     Selects the bitwise AND operation.
+        /// </summary>
+        [StructLayout(LayoutKind.Sequential)]
+        private readonly struct AndOperation
+        {
         }
 
         /// <summary>
-        ///     Computes the ones-complement of a vector.
+        ///     Selects the bitwise OR operation.
         /// </summary>
-        /// <param name="vector">The vector whose ones-complement is to be computed.</param>
-        /// <returns>
-        ///     A vector whose elements are the ones-complement of the
-        ///     corresponding elements in <paramref name="vector" />.
-        /// </returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static Vector256<int> Not(Vector256<int> vector)
+        [StructLayout(LayoutKind.Sequential)]
+        private readonly struct OrOperation
         {
-#if NET7_0_OR_GREATER
-            return ~vector;
-#else
-            return Avx2.Xor(vector, Vector256.Create(-1));
-#endif
         }
 
         /// <summary>
-        ///     Computes the bitwise-and of two vectors.
+        ///     Selects the bitwise XOR operation.
         /// </summary>
-        /// <param name="left">The vector to bitwise-and with <paramref name="right" />.</param>
-        /// <param name="right">The vector to bitwise-and with <paramref name="left" />.</param>
-        /// <returns>The bitwise-and of <paramref name="left" /> and <paramref name="right" />.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static Vector128<int> And(Vector128<int> left, Vector128<int> right)
+        [StructLayout(LayoutKind.Sequential)]
+        private readonly struct XorOperation
         {
-#if NET7_0_OR_GREATER
-            return left & right;
-#else
-            return Sse2.IsSupported ? Sse2.And(left, right) : AdvSimd.And(left, right);
-#endif
         }
 
         /// <summary>
-        ///     Computes the bitwise-or of two vectors.
+        ///     Selects the bitwise NOT operation.
         /// </summary>
-        /// <param name="left">The vector to bitwise-or with <paramref name="right" />.</param>
-        /// <param name="right">The vector to bitwise-or with <paramref name="left" />.</param>
-        /// <returns>The bitwise-or of <paramref name="left" /> and <paramref name="right" />.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static Vector128<int> Or(Vector128<int> left, Vector128<int> right)
+        [StructLayout(LayoutKind.Sequential)]
+        private readonly struct NotOperation
         {
-#if NET7_0_OR_GREATER
-            return left | right;
-#else
-            return Sse2.IsSupported ? Sse2.Or(left, right) : AdvSimd.Or(left, right);
-#endif
         }
-
-        /// <summary>
-        ///     Computes the exclusive-or of two vectors.
-        /// </summary>
-        /// <param name="left">The vector to exclusive-or with <paramref name="right" />.</param>
-        /// <param name="right">The vector to exclusive-or with <paramref name="left" />.</param>
-        /// <returns>The exclusive-or of <paramref name="left" /> and <paramref name="right" />.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static Vector128<int> Xor(Vector128<int> left, Vector128<int> right)
-        {
-#if NET7_0_OR_GREATER
-            return left ^ right;
-#else
-            return Sse2.IsSupported ? Sse2.Xor(left, right) : AdvSimd.Xor(left, right);
-#endif
-        }
-
-        /// <summary>
-        ///     Computes the ones-complement of a vector.
-        /// </summary>
-        /// <param name="vector">The vector whose ones-complement is to be computed.</param>
-        /// <returns>
-        ///     A vector whose elements are the ones-complement of the
-        ///     corresponding elements in <paramref name="vector" />.
-        /// </returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static Vector128<int> Not(Vector128<int> vector)
-        {
-#if NET7_0_OR_GREATER
-            return ~vector;
-#else
-            return Sse2.IsSupported ? Sse2.Xor(vector, Vector128.Create(-1)) : AdvSimd.Not(vector);
-#endif
-        }
-#endif
     }
 }

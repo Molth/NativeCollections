@@ -1,7 +1,5 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -16,7 +14,7 @@ namespace NativeCollections
     /// <remarks>https://github.com/bombela/sparseset</remarks>
     [StructLayout(LayoutKind.Sequential)]
     [StackallocCollection(FromType.Community | FromType.Rust)]
-    public unsafe struct StackallocSparseSet<TValue> : IIsCreated, IEquatable<StackallocSparseSet<TValue>>, IReadOnlyCollection<KeyValuePair<int, TValue>> where TValue : unmanaged
+    public unsafe struct StackallocSparseSet<TValue> : IIsCreated, IEquatable<StackallocSparseSet<TValue>>, ICountableIterable<KeyValuePair<int, TValue>> where TValue : unmanaged
     {
         /// <summary>
         ///     The dense array of entries (key-value pairs).
@@ -181,8 +179,8 @@ namespace NativeCollections
         {
             ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
             var nativeCapacity = Usize.FromI32Unchecked(capacity);
-            var alignment = MathHelpers.Max(NativeMemoryAllocator.AlignOf<Entry>(), NativeMemoryAllocator.AlignOf<int>());
-            var denseByteCount = NativeMemoryAllocator.AlignUp(nativeCapacity * Usize.FromI32Unchecked(Unsafe.SizeOf<Entry>()), alignment);
+            var alignment = MathHelpers.Max(UnsafeUtilities.AlignOf<Entry>(), UnsafeUtilities.AlignOf<int>());
+            var denseByteCount = UnsafeUtilities.AlignUp(nativeCapacity * Usize.FromI32Unchecked(Unsafe.SizeOf<Entry>()), alignment);
             var byteCount = denseByteCount + nativeCapacity * Usize.FromI32Unchecked(Unsafe.SizeOf<int>()) + alignment.WrappingSub(Usize.FromI32Unchecked(1));
             return I32.FromUsize(byteCount);
         }
@@ -225,8 +223,8 @@ namespace NativeCollections
         private StackallocSparseSet([MustBePinned] Span<byte> buffer, int capacity)
         {
             ThrowHelpers.ThrowIfLessThan(buffer.Length, GetByteCount(capacity), ExceptionArgument.capacity);
-            var alignment = MathHelpers.Max(NativeMemoryAllocator.AlignOf<Entry>(), NativeMemoryAllocator.AlignOf<int>());
-            var denseByteCount = NativeMemoryAllocator.AlignUp(Usize.FromI32Unchecked(capacity) * Usize.FromI32Unchecked(Unsafe.SizeOf<Entry>()), alignment);
+            var alignment = MathHelpers.Max(UnsafeUtilities.AlignOf<Entry>(), UnsafeUtilities.AlignOf<int>());
+            var denseByteCount = UnsafeUtilities.AlignUp(Usize.FromI32Unchecked(capacity) * Usize.FromI32Unchecked(Unsafe.SizeOf<Entry>()), alignment);
             _dense = (Entry*)NativeArray<byte>.FromBytes(buffer, alignment).Buffer;
             _sparse = UnsafeHelpers.AddByteOffset<int>(_dense, Isize.FromUsizeUnchecked(denseByteCount));
             MemoryMarshal.CreateSpan(ref Unsafe.AsRef<int>(_sparse), capacity).Fill(-1);
@@ -243,7 +241,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public readonly bool Equals(StackallocSparseSet<TValue> other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public readonly bool Equals(StackallocSparseSet<TValue> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -893,30 +891,6 @@ namespace NativeCollections
         public Enumerator GetEnumerator() => Enumerator.From(UnsafeHelpers.AsPointer(ref this));
 
         /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        readonly IEnumerator<KeyValuePair<int, TValue>> IEnumerable<KeyValuePair<int, TValue>>.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
-
-        /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        readonly IEnumerator IEnumerable.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
-
-        /// <summary>
         ///     Supports a simple iteration over a generic collection.
         /// </summary>
         [StructLayout(LayoutKind.Sequential)]
@@ -1000,7 +974,7 @@ namespace NativeCollections
         ///     Represents the collection of keys.
         /// </summary>
         [StructLayout(LayoutKind.Sequential)]
-        public readonly struct KeyCollection : IIsCreated, IReadOnlyCollection<int>
+        public readonly struct KeyCollection : IIsCreated, ICountableIterable<int>
         {
             /// <summary>
             ///     Gets the handle to the underlying object.
@@ -1056,30 +1030,6 @@ namespace NativeCollections
             /// </summary>
             /// <returns>An enumerator that iterates through the collection.</returns>
             public Enumerator GetEnumerator() => Enumerator.From(_handle);
-
-            /// <summary>
-            ///     Returns an enumerator that iterates through the collection.
-            /// </summary>
-            /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-            [Obsolete(SR.parameter_obsolete)]
-            [EditorBrowsable(EditorBrowsableState.Never)]
-            IEnumerator<int> IEnumerable<int>.GetEnumerator()
-            {
-                ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-                return default;
-            }
-
-            /// <summary>
-            ///     Returns an enumerator that iterates through the collection.
-            /// </summary>
-            /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-            [Obsolete(SR.parameter_obsolete)]
-            [EditorBrowsable(EditorBrowsableState.Never)]
-            IEnumerator IEnumerable.GetEnumerator()
-            {
-                ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-                return default;
-            }
 
             /// <summary>
             ///     Supports a simple iteration over a generic collection.
@@ -1167,7 +1117,7 @@ namespace NativeCollections
         ///     Represents the collection of values.
         /// </summary>
         [StructLayout(LayoutKind.Sequential)]
-        public readonly struct ValueCollection : IIsCreated, IReadOnlyCollection<TValue>
+        public readonly struct ValueCollection : IIsCreated, ICountableIterable<TValue>
         {
             /// <summary>
             ///     Gets the handle to the underlying object.
@@ -1223,30 +1173,6 @@ namespace NativeCollections
             /// </summary>
             /// <returns>An enumerator that iterates through the collection.</returns>
             public Enumerator GetEnumerator() => Enumerator.From(_handle);
-
-            /// <summary>
-            ///     Returns an enumerator that iterates through the collection.
-            /// </summary>
-            /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-            [Obsolete(SR.parameter_obsolete)]
-            [EditorBrowsable(EditorBrowsableState.Never)]
-            IEnumerator<TValue> IEnumerable<TValue>.GetEnumerator()
-            {
-                ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-                return default;
-            }
-
-            /// <summary>
-            ///     Returns an enumerator that iterates through the collection.
-            /// </summary>
-            /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-            [Obsolete(SR.parameter_obsolete)]
-            [EditorBrowsable(EditorBrowsableState.Never)]
-            IEnumerator IEnumerable.GetEnumerator()
-            {
-                ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-                return default;
-            }
 
             /// <summary>
             ///     Supports a simple iteration over a generic collection.

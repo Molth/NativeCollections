@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.CompilerServices;
@@ -23,7 +21,7 @@ namespace NativeCollections
     [UnsafeCollection(FromType.Standard)]
     [IsAssignableTo(typeof(IEquatable<>))]
     [Customizable("public static int GetHashCode(ReadOnlySpan<char> buffer)")]
-    public unsafe struct UnsafeString : IIsCreated, IEquatable<UnsafeString>, IReadOnlyCollection<char>
+    public unsafe struct UnsafeString : IIsCreated, IEquatable<UnsafeString>, ICountableIterable<char>
 #if NET9_0_OR_GREATER
         , IEquatable<ReadOnlySpan<char>>
 #endif
@@ -175,12 +173,12 @@ namespace NativeCollections
         /// <param name="buffer">The characters to append.</param>
         /// <returns><see langword="true" /> if the operation succeeded; otherwise, <see langword="false" />.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool Append(ReadOnlySpan<char> buffer)
+        public bool Append([MustNotSelfAlias] ReadOnlySpan<char> buffer)
         {
             if (I64.FromI32Unchecked(_length).WrappingAdd(I64.FromI32Unchecked(buffer.Length)) > I64.FromI32Unchecked(Capacity))
                 return false;
 
-            SpanHelpers.Copy(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref _buffer.GetPinnableReference(), Isize.FromI32Unchecked(_length))), ref Unsafe.As<char, byte>(ref MemoryMarshal.GetReference(buffer)), Usize.FromI32Unchecked(buffer.Length).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
+            UnsafeUtilities.Copy(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref _buffer.GetPinnableReference(), Isize.FromI32Unchecked(_length))), ref Unsafe.As<char, byte>(ref MemoryMarshal.GetReference(buffer)), Usize.FromI32Unchecked(buffer.Length).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
             _length = _length.WrappingAdd(buffer.Length);
             return true;
         }
@@ -196,7 +194,7 @@ namespace NativeCollections
                 return false;
 
             ref var reference = ref _buffer.GetPinnableReference();
-            SpanHelpers.Copy(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(_length))), ref Unsafe.As<char, byte>(ref MemoryMarshal.GetReference(newLine)), Usize.FromI32Unchecked(newLine.Length).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
+            UnsafeUtilities.Copy(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(_length))), ref Unsafe.As<char, byte>(ref MemoryMarshal.GetReference(newLine)), Usize.FromI32Unchecked(newLine.Length).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
             _length = _length.WrappingAdd(newLine.Length);
             return true;
         }
@@ -206,16 +204,16 @@ namespace NativeCollections
         /// </summary>
         /// <param name="buffer">The characters to append before the line terminator.</param>
         /// <returns><see langword="true" /> if the operation succeeded; otherwise, <see langword="false" />.</returns>
-        public bool AppendLine(ReadOnlySpan<char> buffer)
+        public bool AppendLine([MustNotSelfAlias] ReadOnlySpan<char> buffer)
         {
             var newLine = NewLine;
             if (I64.FromI32Unchecked(_length).WrappingAdd(I64.FromI32Unchecked(buffer.Length)).WrappingAdd(I64.FromI32Unchecked(newLine.Length)) > I64.FromI32Unchecked(Capacity))
                 return false;
 
             ref var reference = ref _buffer.GetPinnableReference();
-            SpanHelpers.Copy(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(_length))), ref Unsafe.As<char, byte>(ref MemoryMarshal.GetReference(buffer)), Usize.FromI32Unchecked(buffer.Length).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
+            UnsafeUtilities.Copy(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(_length))), ref Unsafe.As<char, byte>(ref MemoryMarshal.GetReference(buffer)), Usize.FromI32Unchecked(buffer.Length).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
             _length = _length.WrappingAdd(buffer.Length);
-            SpanHelpers.Copy(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(_length))), ref Unsafe.As<char, byte>(ref MemoryMarshal.GetReference(newLine)), Usize.FromI32Unchecked(newLine.Length).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
+            UnsafeUtilities.Copy(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(_length))), ref Unsafe.As<char, byte>(ref MemoryMarshal.GetReference(newLine)), Usize.FromI32Unchecked(newLine.Length).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
             _length = _length.WrappingAdd(newLine.Length);
             return true;
         }
@@ -276,7 +274,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="buffer">The character sequence to remove.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void Remove(ReadOnlySpan<char> buffer) => Replace(buffer, "");
+        public void Remove([MustNotSelfAlias] ReadOnlySpan<char> buffer) => Replace(buffer, "");
 
         /// <summary>
         ///     Inserts the sequence of characters into this instance at the specified character position.
@@ -293,9 +291,9 @@ namespace NativeCollections
             ref var reference = ref _buffer.GetPinnableReference();
             var count = _length.WrappingSub(startIndex);
             if (count > 0)
-                SpanHelpers.Move(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(startIndex.WrappingAdd(buffer.Length)))), ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(startIndex))), Usize.FromI32Unchecked(count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
+                UnsafeUtilities.Move(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(startIndex.WrappingAdd(buffer.Length)))), ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(startIndex))), Usize.FromI32Unchecked(count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
 
-            SpanHelpers.Copy(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(startIndex))), ref Unsafe.As<char, byte>(ref MemoryMarshal.GetReference(buffer)), Usize.FromI32Unchecked(buffer.Length).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
+            UnsafeUtilities.Copy(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(startIndex))), ref Unsafe.As<char, byte>(ref MemoryMarshal.GetReference(buffer)), Usize.FromI32Unchecked(buffer.Length).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
             _length = _length.WrappingAdd(buffer.Length);
             return true;
         }
@@ -313,7 +311,7 @@ namespace NativeCollections
         ///     Thrown when the result of the replacement would exceed <see cref="int.MaxValue" /> characters.
         /// </exception>
         [SkipLocalsInit]
-        public bool Replace(ReadOnlySpan<char> oldValue, ReadOnlySpan<char> newValue)
+        public bool Replace([MustNotSelfAlias] ReadOnlySpan<char> oldValue, [MustNotSelfAlias] ReadOnlySpan<char> newValue)
         {
             if (Unsafe.IsNullRef(ref MemoryMarshal.GetReference(oldValue)) || oldValue.IsEmpty)
                 return false;
@@ -504,7 +502,7 @@ namespace NativeCollections
 
             _buffer[(_length = _length.WrappingAdd(1)).WrappingSub(1)] = value;
             ref var reference = ref _buffer.GetPinnableReference();
-            SpanHelpers.Copy(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(_length))), ref Unsafe.As<char, byte>(ref MemoryMarshal.GetReference(newLine)), Usize.FromI32Unchecked(newLine.Length).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
+            UnsafeUtilities.Copy(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(_length))), ref Unsafe.As<char, byte>(ref MemoryMarshal.GetReference(newLine)), Usize.FromI32Unchecked(newLine.Length).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
             _length = _length.WrappingAdd(newLine.Length);
             return true;
         }
@@ -572,7 +570,7 @@ namespace NativeCollections
             ref var reference = ref _buffer.GetPinnableReference();
             var count = _length.WrappingSub(startIndex);
             if (count > 0)
-                SpanHelpers.Move(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(startIndex.WrappingAdd(1)))), ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(startIndex))), Usize.FromI32Unchecked(count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
+                UnsafeUtilities.Move(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(startIndex.WrappingAdd(1)))), ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(startIndex))), Usize.FromI32Unchecked(count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
 
             _buffer[startIndex] = value;
             _length = _length.WrappingAdd(1);
@@ -638,7 +636,7 @@ namespace NativeCollections
             if (length > 0)
             {
                 ref var reference = ref _buffer.GetPinnableReference();
-                SpanHelpers.Copy(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(startIndex))), ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(startIndex.WrappingAdd(length)))), Usize.FromI32Unchecked(_length.WrappingSub(startIndex).WrappingSub(length)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
+                UnsafeUtilities.Move(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(startIndex))), ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(startIndex.WrappingAdd(length)))), Usize.FromI32Unchecked(_length.WrappingSub(startIndex).WrappingSub(length)).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
                 _length = _length.WrappingSub(length);
             }
 
@@ -674,7 +672,7 @@ namespace NativeCollections
             if (start > 0 && start < _length)
             {
                 var count = _length.WrappingSub(start);
-                SpanHelpers.Copy(ref Unsafe.As<char, byte>(ref reference), ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(start))), Usize.FromI32Unchecked(count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
+                UnsafeUtilities.Move(ref Unsafe.As<char, byte>(ref reference), ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(start))), Usize.FromI32Unchecked(count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
                 _length = count;
             }
             else if (start >= _length)
@@ -725,7 +723,7 @@ namespace NativeCollections
             }
 
             if (start > 0)
-                SpanHelpers.Copy(ref Unsafe.As<char, byte>(ref reference), ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(start))), Usize.FromI32Unchecked(newLength).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
+                UnsafeUtilities.Move(ref Unsafe.As<char, byte>(ref reference), ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(start))), Usize.FromI32Unchecked(newLength).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
 
             _length = newLength;
         }
@@ -747,7 +745,7 @@ namespace NativeCollections
             if (start > 0 && start < _length)
             {
                 var count = _length.WrappingSub(start);
-                SpanHelpers.Copy(ref Unsafe.As<char, byte>(ref reference), ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(start))), Usize.FromI32Unchecked(count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
+                UnsafeUtilities.Move(ref Unsafe.As<char, byte>(ref reference), ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(start))), Usize.FromI32Unchecked(count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
                 _length = count;
             }
             else if (start >= _length)
@@ -800,7 +798,7 @@ namespace NativeCollections
             }
 
             if (start > 0)
-                SpanHelpers.Copy(ref Unsafe.As<char, byte>(ref reference), ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(start))), Usize.FromI32Unchecked(newLength).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
+                UnsafeUtilities.Move(ref Unsafe.As<char, byte>(ref reference), ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(start))), Usize.FromI32Unchecked(newLength).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
 
             _length = newLength;
         }
@@ -822,7 +820,7 @@ namespace NativeCollections
             if (start > 0 && start < _length)
             {
                 var count = _length.WrappingSub(start);
-                SpanHelpers.Copy(ref Unsafe.As<char, byte>(ref reference), ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(start))), Usize.FromI32Unchecked(count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
+                UnsafeUtilities.Move(ref Unsafe.As<char, byte>(ref reference), ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(start))), Usize.FromI32Unchecked(count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
                 _length = count;
             }
             else if (start >= _length)
@@ -876,7 +874,7 @@ namespace NativeCollections
             }
 
             if (start > 0)
-                SpanHelpers.Copy(ref Unsafe.As<char, byte>(ref reference), ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(start))), Usize.FromI32Unchecked(newLength).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
+                UnsafeUtilities.Move(ref Unsafe.As<char, byte>(ref reference), ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(start))), Usize.FromI32Unchecked(newLength).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
 
             _length = newLength;
         }
@@ -989,8 +987,8 @@ namespace NativeCollections
         /// <summary>
         ///     Casts an instance of one primitive type to another primitive type.
         /// </summary>
-        /// <typeparam name="TTo">The type to reinterpret the characters as.</typeparam>
         /// <param name="start">The starting element index.</param>
+        /// <typeparam name="TTo">The type to reinterpret the characters as.</typeparam>
         /// <returns>
         ///     A span over the characters currently considered part of this, starting at <paramref name="start" />.
         /// </returns>
@@ -1000,9 +998,9 @@ namespace NativeCollections
         /// <summary>
         ///     Casts an instance of one primitive type to another primitive type.
         /// </summary>
-        /// <typeparam name="TTo">The type to reinterpret the characters as.</typeparam>
         /// <param name="start">The starting element index.</param>
         /// <param name="length">The number of elements to include in the span.</param>
+        /// <typeparam name="TTo">The type to reinterpret the characters as.</typeparam>
         /// <returns>A span over the specified portion of the characters currently considered part of this.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly Span<TTo> Cast<TTo>(int start, int length) where TTo : unmanaged => MemoryMarshal.Cast<char, TTo>(AsSpan().Slice(start, length));
@@ -1068,7 +1066,7 @@ namespace NativeCollections
         ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the characters of this.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public readonly void CopyTo(Span<char> buffer) => Text.CopyTo(buffer);
+        public readonly void CopyTo([MustNotSelfAlias] Span<char> buffer) => Text.CopyTo(buffer);
 
         /// <summary>
         ///     Copies the contents of this string into the destination span. If the source
@@ -1081,7 +1079,7 @@ namespace NativeCollections
         ///     <paramref name="buffer" />; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public readonly bool TryCopyTo(Span<char> buffer) => Text.TryCopyTo(buffer);
+        public readonly bool TryCopyTo([MustNotSelfAlias] Span<char> buffer) => Text.TryCopyTo(buffer);
 
         /// <summary>
         ///     Advances the length of this by <paramref name="count" /> characters.
@@ -1506,7 +1504,7 @@ namespace NativeCollections
         ///     Configures custom get hash code handler.
         /// </summary>
         /// <param name="getHashCode">The function to use to compute hash codes.</param>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public static void Custom(delegate* managed<ReadOnlySpan<char>, int> getHashCode) => _getHashCode = getHashCode;
 
         /// <summary>
@@ -1548,58 +1546,34 @@ namespace NativeCollections
         public readonly Span<char>.Enumerator GetEnumerator() => Text.GetEnumerator();
 
         /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        readonly IEnumerator<char> IEnumerable<char>.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
-
-        /// <summary>
-        ///     Returns an enumerator that iterates through the collection.
-        /// </summary>
-        /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
-        [Obsolete(SR.parameter_obsolete)]
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        readonly IEnumerator IEnumerable.GetEnumerator()
-        {
-            ThrowHelpers.ThrowCannotCallGetEnumeratorException();
-            return default;
-        }
-
-        /// <summary>
         ///     Appends the string representation of <paramref name="obj" />, formatted using
         ///     the specified <paramref name="format" /> and <paramref name="provider" />, to this instance.
         /// </summary>
-        /// <typeparam name="T">The type of the value to format.</typeparam>
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format specifier used to format <paramref name="obj" />.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <typeparam name="T">The type of the value to format.</typeparam>
         /// <returns>
         ///     <see langword="true" /> if <paramref name="obj" /> is <see langword="null" /> or the formatted
         ///     value was appended; otherwise, <see langword="false" /> if the remaining space is insufficient.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool AppendFormat<T>(T? obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null) where T : struct => !obj.HasValue || AppendFormat(obj.GetValueOrDefault(), format, provider);
+        public bool AppendFormat<T>(T? obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null) where T : struct => !obj.HasValue || AppendFormat(obj.GetValueOrDefault(), format, provider);
 
         /// <summary>
         ///     Appends the string representation of <paramref name="obj" />, formatted using
         ///     the specified <paramref name="format" /> and <paramref name="provider" />, to this instance.
         /// </summary>
-        /// <typeparam name="T">The type of the value to format.</typeparam>
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format specifier used to format <paramref name="obj" />.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <typeparam name="T">The type of the value to format.</typeparam>
         /// <returns>
         ///     <see langword="true" /> if the formatted value was appended; otherwise,
         ///     <see langword="false" /> if the remaining space is insufficient.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool AppendFormat<T>(T? obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public bool AppendFormat<T>(T? obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             if (FormatHelpers.TryFormat(obj, Space, out var charsWritten, format, provider))
             {
@@ -1621,7 +1595,7 @@ namespace NativeCollections
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool AppendFormattable(bool obj, ReadOnlySpan<char> _ = default, IFormatProvider? __ = null)
+        public bool AppendFormattable(bool obj, [MustNotSelfAlias] ReadOnlySpan<char> _ = default, IFormatProvider? __ = null)
         {
             if (obj.TryFormat(Space, out var charsWritten))
             {
@@ -1690,12 +1664,13 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <typeparam name="T">The type of the value to format.</typeparam>
         /// <returns>
         ///     <see langword="true" /> if the value was successfully
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool AppendFormattable<T>(T obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null) where T : ISpanFormattable
+        public bool AppendFormattable<T>(T obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null) where T : ISpanFormattable
         {
             if (obj.TryFormat(Space, out var charsWritten, format, provider))
             {
@@ -1717,7 +1692,7 @@ namespace NativeCollections
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool AppendFormattable(decimal obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public bool AppendFormattable(decimal obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             if (obj.TryFormat(Space, out var charsWritten, format, provider))
             {
@@ -1739,7 +1714,7 @@ namespace NativeCollections
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool AppendFormattable(DateTime obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public bool AppendFormattable(DateTime obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             if (obj.TryFormat(Space, out var charsWritten, format, provider))
             {
@@ -1761,7 +1736,7 @@ namespace NativeCollections
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool AppendFormattable(byte obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public bool AppendFormattable(byte obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             if (obj.TryFormat(Space, out var charsWritten, format, provider))
             {
@@ -1783,7 +1758,7 @@ namespace NativeCollections
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool AppendFormattable(DateTimeOffset obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public bool AppendFormattable(DateTimeOffset obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             if (obj.TryFormat(Space, out var charsWritten, format, provider))
             {
@@ -1805,7 +1780,7 @@ namespace NativeCollections
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool AppendFormattable(double obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public bool AppendFormattable(double obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             if (obj.TryFormat(Space, out var charsWritten, format, provider))
             {
@@ -1827,7 +1802,7 @@ namespace NativeCollections
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool AppendFormattable(Guid obj, ReadOnlySpan<char> format = default, IFormatProvider? _ = null)
+        public bool AppendFormattable(Guid obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? _ = null)
         {
             if (obj.TryFormat(Space, out var charsWritten, format))
             {
@@ -1850,7 +1825,7 @@ namespace NativeCollections
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool AppendFormattable(Half obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public bool AppendFormattable(Half obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             if (obj.TryFormat(Space, out var charsWritten, format, provider))
             {
@@ -1873,7 +1848,7 @@ namespace NativeCollections
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool AppendFormattable(short obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public bool AppendFormattable(short obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             if (obj.TryFormat(Space, out var charsWritten, format, provider))
             {
@@ -1895,7 +1870,7 @@ namespace NativeCollections
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool AppendFormattable(int obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public bool AppendFormattable(int obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             if (obj.TryFormat(Space, out var charsWritten, format, provider))
             {
@@ -1917,7 +1892,7 @@ namespace NativeCollections
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool AppendFormattable(long obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public bool AppendFormattable(long obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             if (obj.TryFormat(Space, out var charsWritten, format, provider))
             {
@@ -1939,7 +1914,7 @@ namespace NativeCollections
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool AppendFormattable(sbyte obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public bool AppendFormattable(sbyte obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             if (obj.TryFormat(Space, out var charsWritten, format, provider))
             {
@@ -1961,7 +1936,7 @@ namespace NativeCollections
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool AppendFormattable(float obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public bool AppendFormattable(float obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             if (obj.TryFormat(Space, out var charsWritten, format, provider))
             {
@@ -1983,7 +1958,7 @@ namespace NativeCollections
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool AppendFormattable(TimeSpan obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public bool AppendFormattable(TimeSpan obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             if (obj.TryFormat(Space, out var charsWritten, format, provider))
             {
@@ -2005,7 +1980,7 @@ namespace NativeCollections
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool AppendFormattable(ushort obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public bool AppendFormattable(ushort obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             if (obj.TryFormat(Space, out var charsWritten, format, provider))
             {
@@ -2027,7 +2002,7 @@ namespace NativeCollections
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool AppendFormattable(uint obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public bool AppendFormattable(uint obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             if (obj.TryFormat(Space, out var charsWritten, format, provider))
             {
@@ -2049,7 +2024,7 @@ namespace NativeCollections
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool AppendFormattable(ulong obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public bool AppendFormattable(ulong obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             if (obj.TryFormat(Space, out var charsWritten, format, provider))
             {
@@ -2071,7 +2046,7 @@ namespace NativeCollections
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool AppendFormattable(nint obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null) => Environment.Is64BitProcess ? AppendFormattable(I64.FromIsizeUnchecked(obj), format, provider) : AppendFormattable(I32.FromIsizeUnchecked(obj), format, provider);
+        public bool AppendFormattable(nint obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null) => Environment.Is64BitProcess ? AppendFormattable(I64.FromIsizeUnchecked(obj), format, provider) : AppendFormattable(I32.FromIsizeUnchecked(obj), format, provider);
 
         /// <summary>
         ///     Appends the string representation of the specified value to this instance.
@@ -2084,7 +2059,7 @@ namespace NativeCollections
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool AppendFormattable(nuint obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null) => Environment.Is64BitProcess ? AppendFormattable(U64.FromUsizeUnchecked(obj), format, provider) : AppendFormattable(U32.FromUsizeUnchecked(obj), format, provider);
+        public bool AppendFormattable(nuint obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null) => Environment.Is64BitProcess ? AppendFormattable(U64.FromUsizeUnchecked(obj), format, provider) : AppendFormattable(U32.FromUsizeUnchecked(obj), format, provider);
 
         /// <summary>
         ///     Appends the string representation of the specified value to this instance.
@@ -2097,7 +2072,7 @@ namespace NativeCollections
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool AppendFormattable(Version obj, ReadOnlySpan<char> _ = default, IFormatProvider? __ = null)
+        public bool AppendFormattable(Version obj, [MustNotSelfAlias] ReadOnlySpan<char> _ = default, IFormatProvider? __ = null)
         {
             if (obj.TryFormat(Space, out var charsWritten))
             {

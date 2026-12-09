@@ -43,7 +43,7 @@ namespace Roslyn
             var indentation = TriviaHelpers.GetLineIndentation(result, lists[0].OpenBracketToken);
             var lineBreak = SyntaxFactory.TriviaList(SyntaxFactory.EndOfLine(lineEnding));
             var replacements = new Dictionary<int, AttributeListSyntax>();
-            for (var index = 0; index < lists.Length; ++index)
+            for (var index = 0; index < lists.Length; index = index.WrappingAdd(1))
             {
                 var current = lists[index];
                 if (index + 1 < lists.Length && current.CloseBracketToken.GetLocation().GetLineSpan().EndLinePosition.Line == lists[index + 1].OpenBracketToken.GetLocation().GetLineSpan().StartLinePosition.Line)
@@ -62,7 +62,7 @@ namespace Roslyn
             var restored = result.ReplaceNodes(lists, (oldNode, _) => replacements[oldNode.SpanStart]);
             if (indentation.Length > 0)
             {
-                for (var index = 1; index < lists.Length; ++index)
+                for (var index = 1; index < lists.Length; index = index.WrappingAdd(1))
                 {
                     var currentLists = restored.ChildNodes().OfType<AttributeListSyntax>().ToArray();
                     restored = restored.ReplaceToken(currentLists[index].OpenBracketToken, TriviaHelpers.WithIndentation(currentLists[index].OpenBracketToken, indentation));

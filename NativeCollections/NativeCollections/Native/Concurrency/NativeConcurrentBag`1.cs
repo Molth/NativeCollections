@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -15,36 +16,23 @@ namespace NativeCollections
     /// </remarks>
     [StructLayout(LayoutKind.Sequential)]
     [NativeCollection(FromType.Standard | FromType.NotImplemented)]
-    [BindingType(typeof(UnsafeConcurrentBag<>))]
-    public readonly unsafe struct NativeConcurrentBag<T> : IIsCreated, IDisposable, IEquatable<NativeConcurrentBag<T>> where T : unmanaged
+    [BindingType(typeof(ConcurrentBag<>))]
+    public readonly struct NativeConcurrentBag<T> : IIsCreated, IDisposable, IEquatable<NativeConcurrentBag<T>> where T : unmanaged
     {
         /// <summary>
         ///     Gets the handle to the underlying object.
         /// </summary>
-        private readonly UnsafeConcurrentBag<T>* _handle;
+        private readonly NativeObject<ConcurrentBag<T>> _handle;
 
         /// <summary>
-        ///     Initializes a new instance of this class.
+        ///     Gets the handle to the underlying object.
         /// </summary>
-        /// <param name="handle">The handle to the underlying object.</param>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private NativeConcurrentBag(UnsafeConcurrentBag<T>* handle) => _handle = handle;
-
-        /// <summary>
-        ///     Initializes a new instance of this class.
-        /// </summary>
-        /// <returns>A new instance.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static NativeConcurrentBag<T> Create()
-        {
-            var value = UnsafeConcurrentBag<T>.Create();
-            return new NativeConcurrentBag<T>(Box.New(ref value));
-        }
+        private ConcurrentBag<T> Handle => _handle.Value;
 
         /// <summary>
         ///     Gets a value that indicates whether this has been allocated or initialized.
         /// </summary>
-        public bool IsCreated => _handle != null;
+        public bool IsCreated => _handle.IsCreated;
 
         /// <summary>
         ///     Gets a value that indicates whether this is empty.
@@ -52,7 +40,7 @@ namespace NativeCollections
         public bool IsEmpty
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => _handle->IsEmpty;
+            get => Handle.IsEmpty;
         }
 
         /// <summary>
@@ -60,14 +48,28 @@ namespace NativeCollections
         /// </summary>
         /// <value>The number of elements contained in this.</value>
         /// <remarks>
-        ///     The count returned is a moment-in-time snapshot of the contents of the bag. It does not
-        ///     reflect additions or removals performed by other threads after the value was obtained.
+        ///     The count returned represents a moment-in-time snapshot of the contents of the bag. It does not
+        ///     reflect any updates to the collection after <see cref="ConcurrentBag{T}.GetEnumerator" /> was called.
         /// </remarks>
         public int Count
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => _handle->Count;
+            get => Handle.Count;
         }
+
+        /// <summary>
+        ///     Initializes a new instance of this class.
+        /// </summary>
+        /// <param name="handle">The handle to the underlying object.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private NativeConcurrentBag(NativeObject<ConcurrentBag<T>> handle) => _handle = handle;
+
+        /// <summary>
+        ///     Initializes a new instance of this class.
+        /// </summary>
+        /// <returns>A new instance.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static NativeConcurrentBag<T> Create() => new(NativeObject<ConcurrentBag<T>>.Create(new ConcurrentBag<T>()));
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -77,7 +79,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public bool Equals(NativeConcurrentBag<T> other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public bool Equals(NativeConcurrentBag<T> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -126,13 +128,13 @@ namespace NativeCollections
         /// <summary>
         ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
         /// </summary>
-        public void Dispose() => Box.Drop(_handle);
+        public void Dispose() => _handle.Dispose();
 
         /// <summary>
         ///     Removes all values from this.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void Clear() => _handle->Clear();
+        public void Clear() => Handle.Clear();
 
         /// <summary>
         ///     Adds an object to this.
@@ -141,7 +143,7 @@ namespace NativeCollections
         ///     The object to be added to this.
         /// </param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void Add(T item) => _handle->Add(item);
+        public void Add(T item) => Handle.Add(item);
 
         /// <summary>
         ///     Attempts to remove and return an object from this.
@@ -154,6 +156,6 @@ namespace NativeCollections
         ///     <see langword="true" /> if an object was removed successfully; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool TryTake(out T result) => _handle->TryTake(out result);
+        public bool TryTake(out T result) => Handle.TryTake(out result);
     }
 }

@@ -70,9 +70,9 @@ namespace Roslyn
         {
             foreach (var switchStatement in root.DescendantNodes().OfType<SwitchStatementSyntax>())
             {
-                for (var index = 1; index < switchStatement.Sections.Count; ++index)
+                for (var index = 1; index < switchStatement.Sections.Count; index = index.WrappingAdd(1))
                 {
-                    var previous = switchStatement.Sections[index - 1];
+                    var previous = switchStatement.Sections[index.WrappingSub(1)];
                     var current = switchStatement.Sections[index];
                     if (previous.Statements.Count > 0 && current.Statements.Count > 0)
                         AddTarget(current.GetFirstToken(), previous.GetLastToken(), source, targets);
@@ -90,11 +90,11 @@ namespace Roslyn
         {
             foreach (var block in root.DescendantNodes().OfType<BlockSyntax>())
             {
-                for (var index = 0; index + 1 < block.Statements.Count; ++index)
+                for (var index = 0; index.WrappingAdd(1) < block.Statements.Count; index = index.WrappingAdd(1))
                 {
                     var previous = block.Statements[index];
                     if (IsControlFlowStatement(previous))
-                        AddTarget(block.Statements[index + 1], previous, source, targets);
+                        AddTarget(block.Statements[index.WrappingAdd(1)], previous, source, targets);
                 }
             }
         }
@@ -112,9 +112,9 @@ namespace Roslyn
                 if (!IsTrueExpression(whileStatement.Condition) || whileStatement.Statement is not BlockSyntax block || block.Statements.Count < 2)
                     continue;
 
-                var exit = block.Statements[block.Statements.Count - 1];
+                var exit = block.Statements[block.Statements.Count.WrappingSub(1)];
                 if (IsExitStatement(exit))
-                    AddTarget(exit, block.Statements[block.Statements.Count - 2], source, targets);
+                    AddTarget(exit, block.Statements[block.Statements.Count.WrappingSub(2)], source, targets);
             }
         }
 
@@ -141,7 +141,7 @@ namespace Roslyn
             if (nextLine.LineNumber <= previousLine.LineNumber || nextLine.LineNumber == 0)
                 return;
 
-            var lineBeforeNext = source.Lines[nextLine.LineNumber - 1].ToString();
+            var lineBeforeNext = source.Lines[nextLine.LineNumber.WrappingSub(1)].ToString();
             if (string.IsNullOrWhiteSpace(lineBeforeNext) || lineBeforeNext.TrimStart().StartsWith("#", StringComparison.Ordinal))
                 return;
 
@@ -158,13 +158,13 @@ namespace Roslyn
         {
             var leading = token.LeadingTrivia;
             var lastLineBreak = -1;
-            for (var index = 0; index < leading.Count; ++index)
+            for (var index = 0; index < leading.Count; index = index.WrappingAdd(1))
             {
                 if (leading[index].IsKind(SyntaxKind.EndOfLineTrivia))
                     lastLineBreak = index;
             }
 
-            var insertion = lastLineBreak + 1;
+            var insertion = lastLineBreak.WrappingAdd(1);
             return token.WithLeadingTrivia(leading.Insert(insertion, SyntaxFactory.EndOfLine(lineEnding)));
         }
 
@@ -176,15 +176,15 @@ namespace Roslyn
         /// <returns><see langword="true" /> when a sibling was found; otherwise, <see langword="false" />.</returns>
         private static bool TryGetFollowingSibling(ReturnStatementSyntax returnStatement, out StatementSyntax nextStatement)
         {
-            if (returnStatement.Parent is BlockSyntax block && block.Statements.IndexOf(returnStatement) is var blockIndex && blockIndex >= 0 && blockIndex + 1 < block.Statements.Count)
+            if (returnStatement.Parent is BlockSyntax block && block.Statements.IndexOf(returnStatement) is var blockIndex && blockIndex >= 0 && blockIndex.WrappingAdd(1) < block.Statements.Count)
             {
-                nextStatement = block.Statements[blockIndex + 1];
+                nextStatement = block.Statements[blockIndex.WrappingAdd(1)];
                 return true;
             }
 
-            if (returnStatement.Parent is SwitchSectionSyntax section && section.Statements.IndexOf(returnStatement) is var sectionIndex && sectionIndex >= 0 && sectionIndex + 1 < section.Statements.Count)
+            if (returnStatement.Parent is SwitchSectionSyntax section && section.Statements.IndexOf(returnStatement) is var sectionIndex && sectionIndex >= 0 && sectionIndex.WrappingAdd(1) < section.Statements.Count)
             {
-                nextStatement = section.Statements[sectionIndex + 1];
+                nextStatement = section.Statements[sectionIndex.WrappingAdd(1)];
                 return true;
             }
 
@@ -216,12 +216,36 @@ namespace Roslyn
         /// </summary>
         /// <param name="statement">The statement to inspect.</param>
         /// <returns><see langword="true" /> when every path exits; otherwise, <see langword="false" />.</returns>
-        private static bool IsExitStatement(StatementSyntax statement) => statement switch
+        /// <remarks>
+        ///     An if statement is expanded into its branches, so a branch that falls through
+        ///     anywhere in the nesting makes the whole statement fall through.
+        /// </remarks>
+        private static bool IsExitStatement(StatementSyntax statement)
         {
-            BreakStatementSyntax or ReturnStatementSyntax or ThrowStatementSyntax => true,
-            IfStatementSyntax { Else: null, Statement: var thenStatement } => IsExitStatement(thenStatement),
-            IfStatementSyntax { Else.Statement: var elseStatement, Statement: var thenStatement } => IsExitStatement(thenStatement) && IsExitStatement(elseStatement),
-            _ => false
-        };
+            var pending = new Stack<StatementSyntax>();
+            pending.Push(statement);
+            while (pending.Count > 0)
+            {
+                switch (pending.Pop())
+                {
+                    case BreakStatementSyntax or ReturnStatementSyntax or ThrowStatementSyntax:
+                        continue;
+
+                    case IfStatementSyntax { Else: null } ifOnly:
+                        pending.Push(ifOnly.Statement);
+                        continue;
+
+                    case IfStatementSyntax ifElse:
+                        pending.Push(ifElse.Statement);
+                        pending.Push(ifElse.Else!.Statement);
+                        continue;
+
+                    default:
+                        return false;
+                }
+            }
+
+            return true;
+        }
     }
 }

@@ -26,7 +26,7 @@ namespace NativeCollections
             var newLine = UnsafeString.NewLine;
             builderRef.EnsureCapacity(builderRef.Length.WrappingAdd(newLine.Length));
             ref var reference = ref MemoryMarshal.GetReference(builderRef.Buffer);
-            SpanHelpers.Copy(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(builderRef.Length))), ref Unsafe.As<char, byte>(ref MemoryMarshal.GetReference(newLine)), Usize.FromI32Unchecked(newLine.Length).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
+            UnsafeUtilities.Copy(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(builderRef.Length))), ref Unsafe.As<char, byte>(ref MemoryMarshal.GetReference(newLine)), Usize.FromI32Unchecked(newLine.Length).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
             builderRef.Advance(newLine.Length);
         }
 
@@ -41,9 +41,9 @@ namespace NativeCollections
             var newLine = UnsafeString.NewLine;
             builderRef.EnsureCapacity(builderRef.Length.WrappingAdd(buffer.Length).WrappingAdd(newLine.Length));
             ref var reference = ref MemoryMarshal.GetReference(builderRef.Buffer);
-            SpanHelpers.Copy(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(builderRef.Length))), ref Unsafe.As<char, byte>(ref MemoryMarshal.GetReference(buffer)), Usize.FromI32Unchecked(buffer.Length).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
+            UnsafeUtilities.Copy(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(builderRef.Length))), ref Unsafe.As<char, byte>(ref MemoryMarshal.GetReference(buffer)), Usize.FromI32Unchecked(buffer.Length).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
             builderRef.Advance(buffer.Length);
-            SpanHelpers.Copy(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(builderRef.Length))), ref Unsafe.As<char, byte>(ref MemoryMarshal.GetReference(newLine)), Usize.FromI32Unchecked(newLine.Length).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
+            UnsafeUtilities.Copy(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(builderRef.Length))), ref Unsafe.As<char, byte>(ref MemoryMarshal.GetReference(newLine)), Usize.FromI32Unchecked(newLine.Length).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
             builderRef.Advance(newLine.Length);
         }
 
@@ -60,7 +60,7 @@ namespace NativeCollections
             builderRef.Buffer[builderRef.Length] = value;
             builderRef.Advance(1);
             ref var reference = ref MemoryMarshal.GetReference(builderRef.Buffer);
-            SpanHelpers.Copy(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(builderRef.Length))), ref Unsafe.As<char, byte>(ref MemoryMarshal.GetReference(newLine)), Usize.FromI32Unchecked(newLine.Length).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
+            UnsafeUtilities.Copy(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(builderRef.Length))), ref Unsafe.As<char, byte>(ref MemoryMarshal.GetReference(newLine)), Usize.FromI32Unchecked(newLine.Length).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
             builderRef.Advance(newLine.Length);
         }
 
@@ -68,12 +68,12 @@ namespace NativeCollections
         ///     Concatenates the strings of the provided span, using the specified separator between
         ///     each string, then appends the result to the current instance of the string builder.
         /// </summary>
-        /// <typeparam name="T">The type of the values to join.</typeparam>
         /// <param name="builder">The string builder to which to append the result.</param>
         /// <param name="separator">The separator to place between values.</param>
         /// <param name="values">The values to join and append.</param>
+        /// <typeparam name="T">The type of the values to join.</typeparam>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendJoin<T>(in this UnsafeStringBuilder<char> builder, char separator, ReadOnlySpan<T> values)
+        public static void AppendJoin<T>(in this UnsafeStringBuilder<char> builder, char separator, [MustNotSelfAlias] ReadOnlySpan<T> values)
         {
             ref var builderRef = ref builder.AsRef();
             ref var reference = ref MemoryMarshal.GetReference(values);
@@ -91,10 +91,10 @@ namespace NativeCollections
         ///     Concatenates the strings of the provided sequence, using the specified separator between
         ///     each string, then appends the result to the current instance of the string builder.
         /// </summary>
-        /// <typeparam name="T">The type of the values to join.</typeparam>
         /// <param name="builder">The string builder to which to append the result.</param>
         /// <param name="separator">The separator to place between values.</param>
         /// <param name="values">The values to join and append.</param>
+        /// <typeparam name="T">The type of the values to join.</typeparam>
         public static void AppendJoin<T>(in this UnsafeStringBuilder<char> builder, char separator, IEnumerable<T> values)
         {
             ref var builderRef = ref builder.AsRef();
@@ -114,12 +114,12 @@ namespace NativeCollections
         ///     Concatenates the strings of the provided span, using the specified separator between
         ///     each string, then appends the result to the current instance of the string builder.
         /// </summary>
-        /// <typeparam name="T">The type of the values to join.</typeparam>
         /// <param name="builder">The string builder to which to append the result.</param>
         /// <param name="separator">The separator to place between values.</param>
         /// <param name="values">The values to join and append.</param>
+        /// <typeparam name="T">The type of the values to join.</typeparam>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendJoin<T>(in this UnsafeStringBuilder<char> builder, ReadOnlySpan<char> separator, ReadOnlySpan<T> values)
+        public static void AppendJoin<T>(in this UnsafeStringBuilder<char> builder, [MustNotSelfAlias] ReadOnlySpan<char> separator, [MustNotSelfAlias] ReadOnlySpan<T> values)
         {
             ref var builderRef = ref builder.AsRef();
             ref var reference = ref MemoryMarshal.GetReference(values);
@@ -137,11 +137,11 @@ namespace NativeCollections
         ///     Concatenates the strings of the provided sequence, using the specified separator between
         ///     each string, then appends the result to the current instance of the string builder.
         /// </summary>
-        /// <typeparam name="T">The type of the values to join.</typeparam>
         /// <param name="builder">The string builder to which to append the result.</param>
         /// <param name="separator">The separator to place between values.</param>
         /// <param name="values">The values to join and append.</param>
-        public static void AppendJoin<T>(in this UnsafeStringBuilder<char> builder, ReadOnlySpan<char> separator, IEnumerable<T> values)
+        /// <typeparam name="T">The type of the values to join.</typeparam>
+        public static void AppendJoin<T>(in this UnsafeStringBuilder<char> builder, [MustNotSelfAlias] ReadOnlySpan<char> separator, IEnumerable<T> values)
         {
             ref var builderRef = ref builder.AsRef();
             var first = false;
@@ -174,7 +174,7 @@ namespace NativeCollections
             if (start > 0 && start < builderRef.Length)
             {
                 var count = builderRef.Length.WrappingSub(start);
-                SpanHelpers.Copy(ref Unsafe.As<char, byte>(ref reference), ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(start))), Usize.FromI32Unchecked(count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
+                UnsafeUtilities.Move(ref Unsafe.As<char, byte>(ref reference), ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(start))), Usize.FromI32Unchecked(count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
                 builderRef.SetLength(count);
             }
             else if (start >= builderRef.Length)
@@ -229,7 +229,7 @@ namespace NativeCollections
             }
 
             if (start > 0)
-                SpanHelpers.Copy(ref Unsafe.As<char, byte>(ref reference), ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(start))), Usize.FromI32Unchecked(newLength).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
+                UnsafeUtilities.Move(ref Unsafe.As<char, byte>(ref reference), ref Unsafe.As<char, byte>(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked(start))), Usize.FromI32Unchecked(newLength).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<char>())));
 
             builderRef.SetLength(newLength);
         }
@@ -278,13 +278,13 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T">The type of the value to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted value.</param>
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <typeparam name="T">The type of the value to format.</typeparam>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormat<T>(in this UnsafeStringBuilder<char> builder, T? obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null) where T : struct
+        public static void AppendFormat<T>(in this UnsafeStringBuilder<char> builder, T? obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null) where T : struct
         {
             if (!obj.HasValue)
                 return;
@@ -297,13 +297,13 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T">The type of the value to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted value.</param>
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <typeparam name="T">The type of the value to format.</typeparam>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormat<T>(in this UnsafeStringBuilder<char> builder, T? obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormat<T>(in this UnsafeStringBuilder<char> builder, T? obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             int charsWritten;
@@ -321,7 +321,7 @@ namespace NativeCollections
         /// <param name="_">The format string, which is ignored by this overload.</param>
         /// <param name="__">The format provider, which is ignored by this overload.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, bool obj, ReadOnlySpan<char> _ = default, IFormatProvider? __ = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, bool obj, [MustNotSelfAlias] ReadOnlySpan<char> _ = default, IFormatProvider? __ = null)
         {
             ref var builderRef = ref builder.AsRef();
             int charsWritten;
@@ -365,6 +365,7 @@ namespace NativeCollections
         public static void AppendFormatted(in this UnsafeStringBuilder<char> builder, ref DefaultInterpolatedStringHandler handler, bool clear = true)
         {
             ref var builderRef = ref builder.AsRef();
+
 #if NET10_0_OR_GREATER
             builderRef.Append(handler.Text);
             if (clear)
@@ -388,6 +389,7 @@ namespace NativeCollections
         public static void AppendFormatted(in this UnsafeStringBuilder<char> builder, IFormatProvider? provider, [InterpolatedStringHandlerArgument("provider")] ref DefaultInterpolatedStringHandler handler, bool clear = true)
         {
             ref var builderRef = ref builder.AsRef();
+
 #if NET10_0_OR_GREATER
             builderRef.Append(handler.Text);
             if (clear)
@@ -405,8 +407,9 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <typeparam name="T">The type of the value to format.</typeparam>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormattable<T>(in this UnsafeStringBuilder<char> builder, T obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null) where T : ISpanFormattable
+        public static void AppendFormattable<T>(in this UnsafeStringBuilder<char> builder, T obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null) where T : ISpanFormattable
         {
             ref var builderRef = ref builder.AsRef();
             int charsWritten;
@@ -424,7 +427,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, decimal obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, decimal obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             int charsWritten;
@@ -442,7 +445,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, DateTime obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, DateTime obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             int charsWritten;
@@ -460,7 +463,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, byte obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, byte obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             int charsWritten;
@@ -478,7 +481,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, DateTimeOffset obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, DateTimeOffset obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             int charsWritten;
@@ -496,7 +499,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, double obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, double obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             int charsWritten;
@@ -514,7 +517,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="_">The format provider, which is ignored by this overload.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, Guid obj, ReadOnlySpan<char> format = default, IFormatProvider? _ = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, Guid obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? _ = null)
         {
             ref var builderRef = ref builder.AsRef();
             int charsWritten;
@@ -533,12 +536,13 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, Half obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, Half obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             int charsWritten;
             while (!obj.TryFormat(builderRef.Space, out charsWritten, format, provider))
                 builderRef.EnsureCapacity(builderRef.Capacity.WrappingAdd(1));
+
             builderRef.Advance(charsWritten);
         }
 #endif
@@ -551,7 +555,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, short obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, short obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             int charsWritten;
@@ -569,7 +573,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, int obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, int obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             int charsWritten;
@@ -587,7 +591,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, long obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, long obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             int charsWritten;
@@ -605,7 +609,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, sbyte obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, sbyte obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             int charsWritten;
@@ -623,7 +627,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, float obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, float obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             int charsWritten;
@@ -641,7 +645,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, TimeSpan obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, TimeSpan obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             int charsWritten;
@@ -659,7 +663,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, ushort obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, ushort obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             int charsWritten;
@@ -677,7 +681,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, uint obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, uint obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             int charsWritten;
@@ -695,7 +699,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, ulong obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, ulong obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             int charsWritten;
@@ -713,7 +717,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, nint obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, nint obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             if (Environment.Is64BitProcess)
                 builder.AppendFormattable(I64.FromIsizeUnchecked(obj), format, provider);
@@ -729,7 +733,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, nuint obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, nuint obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             if (Environment.Is64BitProcess)
                 builder.AppendFormattable(U64.FromUsizeUnchecked(obj), format, provider);
@@ -745,7 +749,7 @@ namespace NativeCollections
         /// <param name="_">The format string, which is ignored by this overload.</param>
         /// <param name="__">The format provider, which is ignored by this overload.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, Version obj, ReadOnlySpan<char> _ = default, IFormatProvider? __ = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, Version obj, [MustNotSelfAlias] ReadOnlySpan<char> _ = default, IFormatProvider? __ = null)
         {
             ref var builderRef = ref builder.AsRef();
             int charsWritten;
@@ -943,7 +947,7 @@ namespace NativeCollections
         /// <param name="builder">The string builder to modify.</param>
         /// <param name="buffer">The characters to remove.</param>
         [SkipLocalsInit]
-        public static void Remove(in this UnsafeStringBuilder<byte> builder, ReadOnlySpan<char> buffer)
+        public static void Remove(in this UnsafeStringBuilder<byte> builder, [MustNotSelfAlias] ReadOnlySpan<char> buffer)
         {
             ref var builderRef = ref builder.AsRef();
             var byteCount = Encoding.UTF8.GetByteCount(buffer);
@@ -975,7 +979,7 @@ namespace NativeCollections
         ///     UTF-8 byte offset before the bytes are inserted.
         /// </remarks>
         [SkipLocalsInit]
-        public static bool Insert(in this UnsafeStringBuilder<byte> builder, int startIndex, ReadOnlySpan<char> buffer)
+        public static bool Insert(in this UnsafeStringBuilder<byte> builder, int startIndex, [MustNotSelfAlias] ReadOnlySpan<char> buffer)
         {
             ref var builderRef = ref builder.AsRef();
             var byteCount = Encoding.UTF8.GetByteCount(buffer);
@@ -1020,7 +1024,7 @@ namespace NativeCollections
         /// <param name="newValue">The replacement sequence.</param>
         /// <returns><see langword="true" /> if the operation succeeded; otherwise, <see langword="false" />.</returns>
         [SkipLocalsInit]
-        public static bool Replace(in this UnsafeStringBuilder<byte> builder, ReadOnlySpan<char> oldValue, ReadOnlySpan<char> newValue)
+        public static bool Replace(in this UnsafeStringBuilder<byte> builder, [MustNotSelfAlias] ReadOnlySpan<char> oldValue, [MustNotSelfAlias] ReadOnlySpan<char> newValue)
         {
             ref var builderRef = ref builder.AsRef();
             var byteCount1 = Encoding.UTF8.GetByteCount(oldValue);
@@ -1153,15 +1157,15 @@ namespace NativeCollections
             switch (byteCount)
             {
                 case 1:
-                    SpanHelpers.Fill(ref destination, Usize.FromI32Unchecked(repeatCount), source);
+                    UnsafeUtilities.Fill(ref destination, source, Usize.FromI32Unchecked(repeatCount));
                     break;
 
                 case 2:
-                    SpanHelpers.Fill(ref Unsafe.As<byte, Utf8FormatHelpers.DummyBytes2>(ref destination), Usize.FromI32Unchecked(repeatCount), Unsafe.ReadUnaligned<Utf8FormatHelpers.DummyBytes2>(ref source));
+                    UnsafeUtilities.Fill(ref destination, Unsafe.ReadUnaligned<Utf8FormatHelpers.DummyBytes2>(ref source), Usize.FromI32Unchecked(repeatCount));
                     break;
 
                 case 3:
-                    SpanHelpers.Fill(ref Unsafe.As<byte, Utf8FormatHelpers.DummyBytes3>(ref destination), Usize.FromI32Unchecked(repeatCount), Unsafe.ReadUnaligned<Utf8FormatHelpers.DummyBytes3>(ref source));
+                    UnsafeUtilities.Fill(ref destination, Unsafe.ReadUnaligned<Utf8FormatHelpers.DummyBytes3>(ref source), Usize.FromI32Unchecked(repeatCount));
                     break;
             }
 
@@ -1174,7 +1178,7 @@ namespace NativeCollections
         /// <param name="builder">The string builder to which to append the result.</param>
         /// <param name="buffer">The values to append.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void Append(in this UnsafeStringBuilder<byte> builder, ReadOnlySpan<char> buffer)
+        public static void Append(in this UnsafeStringBuilder<byte> builder, [MustNotSelfAlias] ReadOnlySpan<char> buffer)
         {
             ref var builderRef = ref builder.AsRef();
             var byteCount = Encoding.UTF8.GetByteCount(buffer);
@@ -1214,7 +1218,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="builder">The string builder to which to append the result.</param>
         /// <param name="buffer">The values to append before the line terminator.</param>
-        public static void AppendLine(in this UnsafeStringBuilder<byte> builder, ReadOnlySpan<char> buffer)
+        public static void AppendLine(in this UnsafeStringBuilder<byte> builder, [MustNotSelfAlias] ReadOnlySpan<char> buffer)
         {
             ref var builderRef = ref builder.AsRef();
             var newLine = UnsafeString.NewLineUtf8;
@@ -1223,7 +1227,7 @@ namespace NativeCollections
             var bytes = builderRef.GetSpan(byteCount);
             Encoding.UTF8.GetBytes(buffer, bytes);
             builderRef.Advance(bytes.Length);
-            SpanHelpers.Copy(ref Unsafe.AddByteOffset(ref MemoryMarshal.GetReference(builderRef.Buffer), new IntPtr(builderRef.Length)), ref MemoryMarshal.GetReference(newLine), Usize.FromI32Unchecked(newLine.Length));
+            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref MemoryMarshal.GetReference(builderRef.Buffer), new IntPtr(builderRef.Length)), ref MemoryMarshal.GetReference(newLine), Usize.FromI32Unchecked(newLine.Length));
             builderRef.Advance(newLine.Length);
         }
 
@@ -1251,9 +1255,9 @@ namespace NativeCollections
             var newLine = UnsafeString.NewLineUtf8;
             builderRef.EnsureCapacity(builderRef.Length.WrappingAdd(buffer.Length).WrappingAdd(newLine.Length));
             ref var reference = ref MemoryMarshal.GetReference(builderRef.Buffer);
-            SpanHelpers.Copy(ref Unsafe.AddByteOffset(ref reference, new IntPtr(builderRef.Length)), ref MemoryMarshal.GetReference(buffer), Usize.FromI32Unchecked(buffer.Length));
+            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref reference, new IntPtr(builderRef.Length)), ref MemoryMarshal.GetReference(buffer), Usize.FromI32Unchecked(buffer.Length));
             builderRef.Advance(buffer.Length);
-            SpanHelpers.Copy(ref Unsafe.AddByteOffset(ref reference, new IntPtr(builderRef.Length)), ref MemoryMarshal.GetReference(newLine), Usize.FromI32Unchecked(newLine.Length));
+            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref reference, new IntPtr(builderRef.Length)), ref MemoryMarshal.GetReference(newLine), Usize.FromI32Unchecked(newLine.Length));
             builderRef.Advance(newLine.Length);
         }
 
@@ -1270,7 +1274,7 @@ namespace NativeCollections
             builderRef.Buffer[builderRef.Length] = value;
             builderRef.Advance(1);
             ref var reference = ref MemoryMarshal.GetReference(builderRef.Buffer);
-            SpanHelpers.Copy(ref Unsafe.AddByteOffset(ref reference, new IntPtr(builderRef.Length)), ref MemoryMarshal.GetReference(newLine), Usize.FromI32Unchecked(newLine.Length));
+            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref reference, new IntPtr(builderRef.Length)), ref MemoryMarshal.GetReference(newLine), Usize.FromI32Unchecked(newLine.Length));
             builderRef.Advance(newLine.Length);
         }
 
@@ -1278,12 +1282,12 @@ namespace NativeCollections
         ///     Concatenates the strings of the provided span, using the specified separator between
         ///     each string, then appends the result to the current instance of the string builder.
         /// </summary>
-        /// <typeparam name="T">The type of the values to join.</typeparam>
         /// <param name="builder">The string builder to which to append the result.</param>
         /// <param name="separator">The separator to place between values.</param>
         /// <param name="values">The values to join and append.</param>
+        /// <typeparam name="T">The type of the values to join.</typeparam>
         [SkipLocalsInit]
-        public static void AppendJoin<T>(in this UnsafeStringBuilder<byte> builder, char separator, ReadOnlySpan<T> values)
+        public static void AppendJoin<T>(in this UnsafeStringBuilder<byte> builder, char separator, [MustNotSelfAlias] ReadOnlySpan<T> values)
         {
             ref var builderRef = ref builder.AsRef();
             using (var temp = UnsafeStringBuilder<char>.From(stackalloc char[512], 0))
@@ -1297,10 +1301,10 @@ namespace NativeCollections
         ///     Concatenates the strings of the provided sequence, using the specified separator between
         ///     each string, then appends the result to the current instance of the string builder.
         /// </summary>
-        /// <typeparam name="T">The type of the values to join.</typeparam>
         /// <param name="builder">The string builder to which to append the result.</param>
         /// <param name="separator">The separator to place between values.</param>
         /// <param name="values">The values to join and append.</param>
+        /// <typeparam name="T">The type of the values to join.</typeparam>
         [SkipLocalsInit]
         public static void AppendJoin<T>(in this UnsafeStringBuilder<byte> builder, char separator, IEnumerable<T> values)
         {
@@ -1316,12 +1320,12 @@ namespace NativeCollections
         ///     Concatenates the strings of the provided span, using the specified separator between
         ///     each string, then appends the result to the current instance of the string builder.
         /// </summary>
-        /// <typeparam name="T">The type of the values to join.</typeparam>
         /// <param name="builder">The string builder to which to append the result.</param>
         /// <param name="separator">The separator to place between values.</param>
         /// <param name="values">The values to join and append.</param>
+        /// <typeparam name="T">The type of the values to join.</typeparam>
         [SkipLocalsInit]
-        public static void AppendJoin<T>(in this UnsafeStringBuilder<byte> builder, ReadOnlySpan<char> separator, ReadOnlySpan<T> values)
+        public static void AppendJoin<T>(in this UnsafeStringBuilder<byte> builder, [MustNotSelfAlias] ReadOnlySpan<char> separator, [MustNotSelfAlias] ReadOnlySpan<T> values)
         {
             ref var builderRef = ref builder.AsRef();
             using (var temp = UnsafeStringBuilder<char>.From(stackalloc char[512], 0))
@@ -1335,12 +1339,12 @@ namespace NativeCollections
         ///     Concatenates the strings of the provided sequence, using the specified separator between
         ///     each string, then appends the result to the current instance of the string builder.
         /// </summary>
-        /// <typeparam name="T">The type of the values to join.</typeparam>
         /// <param name="builder">The string builder to which to append the result.</param>
         /// <param name="separator">The separator to place between values.</param>
         /// <param name="values">The values to join and append.</param>
+        /// <typeparam name="T">The type of the values to join.</typeparam>
         [SkipLocalsInit]
-        public static void AppendJoin<T>(in this UnsafeStringBuilder<byte> builder, ReadOnlySpan<char> separator, IEnumerable<T> values)
+        public static void AppendJoin<T>(in this UnsafeStringBuilder<byte> builder, [MustNotSelfAlias] ReadOnlySpan<char> separator, IEnumerable<T> values)
         {
             ref var builderRef = ref builder.AsRef();
             using (var temp = UnsafeStringBuilder<char>.From(stackalloc char[512], 0))
@@ -1384,6 +1388,7 @@ namespace NativeCollections
         public static void AppendFormatted(in this UnsafeStringBuilder<byte> builder, ref DefaultInterpolatedStringHandler handler, bool clear = true)
         {
             ref var builderRef = ref builder.AsRef();
+
 #if NET10_0_OR_GREATER
             builderRef.Append(handler.Text);
             if (clear)
@@ -1407,6 +1412,7 @@ namespace NativeCollections
         public static void AppendFormatted(in this UnsafeStringBuilder<byte> builder, IFormatProvider? provider, [InterpolatedStringHandlerArgument("provider")] ref DefaultInterpolatedStringHandler handler, bool clear = true)
         {
             ref var builderRef = ref builder.AsRef();
+
 #if NET10_0_OR_GREATER
             builderRef.Append(handler.Text);
             if (clear)
@@ -1423,13 +1429,13 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T">The type of the value to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted value.</param>
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <typeparam name="T">The type of the value to format.</typeparam>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormat<T>(in this UnsafeStringBuilder<byte> builder, T? obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null) where T : struct
+        public static void AppendFormat<T>(in this UnsafeStringBuilder<byte> builder, T? obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null) where T : struct
         {
             if (!obj.HasValue)
                 return;
@@ -1442,13 +1448,13 @@ namespace NativeCollections
         ///     contains zero or more format items, to this instance. Each format item is replaced
         ///     by the string representation of a corresponding argument in a parameter span.
         /// </summary>
-        /// <typeparam name="T">The type of the value to format.</typeparam>
         /// <param name="builder">The string builder to which to append the formatted value.</param>
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <typeparam name="T">The type of the value to format.</typeparam>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormat<T>(in this UnsafeStringBuilder<byte> builder, T? obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormat<T>(in this UnsafeStringBuilder<byte> builder, T? obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             int bytesWritten;
@@ -1467,7 +1473,7 @@ namespace NativeCollections
         /// <param name="__">The format provider, which is ignored by this overload.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [SkipLocalsInit]
-        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, bool obj, ReadOnlySpan<char> _ = default, IFormatProvider? __ = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, bool obj, [MustNotSelfAlias] ReadOnlySpan<char> _ = default, IFormatProvider? __ = null)
         {
             ref var builderRef = ref builder.AsRef();
             Span<char> destination = stackalloc char[8];
@@ -1483,8 +1489,9 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <typeparam name="T">The type of the value to format.</typeparam>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormattable<T>(in this UnsafeStringBuilder<byte> builder, T obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null) where T : IUtf8SpanFormattable
+        public static void AppendFormattable<T>(in this UnsafeStringBuilder<byte> builder, T obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null) where T : IUtf8SpanFormattable
         {
             ref var builderRef = ref builder.AsRef();
             int bytesWritten;
@@ -1501,7 +1508,8 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
-        public static void AppendFormattable<T>(in this UnsafeStringBuilder<byte> builder, T obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null) where T : ISpanFormattable
+        /// <typeparam name="T">The type of the value to format.</typeparam>
+        public static void AppendFormattable<T>(in this UnsafeStringBuilder<byte> builder, T obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null) where T : ISpanFormattable
         {
             ref var builderRef = ref builder.AsRef();
             using (var temp = UnsafeStringBuilder<char>.From(stackalloc char[512], 0))
@@ -1519,7 +1527,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [SkipLocalsInit]
-        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, decimal obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, decimal obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             using (var temp = UnsafeStringBuilder<char>.From(stackalloc char[512], 0))
@@ -1537,7 +1545,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [SkipLocalsInit]
-        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, DateTime obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, DateTime obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             using (var temp = UnsafeStringBuilder<char>.From(stackalloc char[512], 0))
@@ -1555,7 +1563,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [SkipLocalsInit]
-        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, byte obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, byte obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             using (var temp = UnsafeStringBuilder<char>.From(stackalloc char[512], 0))
@@ -1573,7 +1581,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [SkipLocalsInit]
-        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, DateTimeOffset obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, DateTimeOffset obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             using (var temp = UnsafeStringBuilder<char>.From(stackalloc char[512], 0))
@@ -1591,7 +1599,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [SkipLocalsInit]
-        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, double obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, double obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             using (var temp = UnsafeStringBuilder<char>.From(stackalloc char[512], 0))
@@ -1609,7 +1617,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="_">The format provider, which is ignored by this overload.</param>
         [SkipLocalsInit]
-        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, Guid obj, ReadOnlySpan<char> format = default, IFormatProvider? _ = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, Guid obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? _ = null)
         {
             ref var builderRef = ref builder.AsRef();
             using (var temp = UnsafeStringBuilder<char>.From(stackalloc char[512], 0))
@@ -1627,7 +1635,7 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
-        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, Half obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, Half obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             using (var temp = UnsafeStringBuilder<char>.From(stackalloc char[512], 0))
@@ -1646,7 +1654,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [SkipLocalsInit]
-        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, short obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, short obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             using (var temp = UnsafeStringBuilder<char>.From(stackalloc char[512], 0))
@@ -1664,7 +1672,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [SkipLocalsInit]
-        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, int obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, int obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             using (var temp = UnsafeStringBuilder<char>.From(stackalloc char[512], 0))
@@ -1682,7 +1690,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [SkipLocalsInit]
-        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, long obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, long obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             using (var temp = UnsafeStringBuilder<char>.From(stackalloc char[512], 0))
@@ -1700,7 +1708,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [SkipLocalsInit]
-        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, sbyte obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, sbyte obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             using (var temp = UnsafeStringBuilder<char>.From(stackalloc char[512], 0))
@@ -1718,7 +1726,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [SkipLocalsInit]
-        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, float obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, float obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             using (var temp = UnsafeStringBuilder<char>.From(stackalloc char[512], 0))
@@ -1736,7 +1744,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [SkipLocalsInit]
-        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, TimeSpan obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, TimeSpan obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             using (var temp = UnsafeStringBuilder<char>.From(stackalloc char[512], 0))
@@ -1754,7 +1762,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [SkipLocalsInit]
-        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, ushort obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, ushort obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             using (var temp = UnsafeStringBuilder<char>.From(stackalloc char[512], 0))
@@ -1772,7 +1780,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [SkipLocalsInit]
-        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, uint obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, uint obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             using (var temp = UnsafeStringBuilder<char>.From(stackalloc char[512], 0))
@@ -1790,7 +1798,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [SkipLocalsInit]
-        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, ulong obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, ulong obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
             using (var temp = UnsafeStringBuilder<char>.From(stackalloc char[512], 0))
@@ -1808,7 +1816,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, nint obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, nint obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             if (Environment.Is64BitProcess)
                 builder.AppendFormattable(I64.FromIsizeUnchecked(obj), format, provider);
@@ -1824,7 +1832,7 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, nuint obj, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, nuint obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             if (Environment.Is64BitProcess)
                 builder.AppendFormattable(U64.FromUsizeUnchecked(obj), format, provider);
@@ -1840,7 +1848,7 @@ namespace NativeCollections
         /// <param name="_">The format string, which is ignored by this overload.</param>
         /// <param name="__">The format provider, which is ignored by this overload.</param>
         [SkipLocalsInit]
-        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, Version obj, ReadOnlySpan<char> _ = default, IFormatProvider? __ = null)
+        public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, Version obj, [MustNotSelfAlias] ReadOnlySpan<char> _ = default, IFormatProvider? __ = null)
         {
             ref var builderRef = ref builder.AsRef();
             using (var temp = UnsafeStringBuilder<char>.From(stackalloc char[512], 0))
