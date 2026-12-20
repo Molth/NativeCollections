@@ -48,7 +48,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Creates an allocator that takes ownership of the specified native buffer.
+        ///     Creates an allocator over the specified native buffer.
         /// </summary>
         /// <param name="buffer">Represents a contiguous region of arbitrary memory.</param>
         /// <param name="length">The size of the buffer in bytes. Must be non-negative.</param>
@@ -60,11 +60,8 @@ namespace NativeCollections
         ///     Thrown when <paramref name="length" /> is negative.
         /// </exception>
         /// <remarks>
-        ///     The returned allocator owns <paramref name="buffer" />; <see cref="Dispose" /> calls
-        ///     <see cref="NativeMemoryAllocator.AlignedFree" /> on it. Therefore, <paramref name="buffer" />
-        ///     must be allocated by <see cref="NativeMemoryAllocator" /> or a compatible allocator, or the
-        ///     caller must release it separately and must not call <see cref="Dispose" /> on the returned
-        ///     allocator.
+        ///     Call <see cref="Dispose" /> only if ownership of <paramref name="buffer" /> is transferred to the allocator
+        ///     and the buffer was allocated by <see cref="NativeMemoryAllocator" /> or a compatible allocator.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeLinearAllocator From(byte* buffer, int length) => new(buffer, length);
@@ -78,16 +75,14 @@ namespace NativeCollections
         ///     size is the span length and whose current position is zero.
         /// </returns>
         /// <remarks>
-        ///     The span must remain pinned and valid for the lifetime of the allocator. Do not call
-        ///     <see cref="Dispose" /> on the returned allocator: it calls
-        ///     <see cref="NativeMemoryAllocator.AlignedFree" /> on the span's address, which is not
-        ///     necessarily memory allocated by <see cref="NativeMemoryAllocator" />.
+        ///     Do not call <see cref="Dispose" /> on the returned allocator.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeLinearAllocator From([MustBePinned] Span<byte> value) => new(UnsafeHelpers.AsPointer(ref MemoryMarshal.GetReference(value)), value.Length);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public readonly void Dispose() => NativeMemoryAllocator.AlignedFree(Buffer);
 
@@ -249,7 +244,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Allocates an aligned block of memory of the specified size and alignment, in bytes.
+        ///     Attempts to allocate aligned storage for unmanaged elements.
         /// </summary>
         /// <param name="elementCount">The number of elements to allocate.</param>
         /// <param name="ptr">
@@ -277,7 +272,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Allocates and zeroes an aligned block of memory of the specified size and alignment, in bytes.
+        ///     Attempts to allocate aligned storage for unmanaged elements and clear the requested bytes.
         /// </summary>
         /// <param name="elementCount">The number of elements to allocate.</param>
         /// <param name="ptr">
@@ -305,7 +300,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Allocates an aligned block of memory of the specified size and alignment, in bytes.
+        ///     Attempts to allocate an aligned block of memory of the specified size and alignment, in bytes.
         /// </summary>
         /// <param name="byteCount">The number of bytes to allocate.</param>
         /// <param name="alignment">The required alignment in bytes. The value must be a power of two.</param>
@@ -337,7 +332,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Allocates and zeroes an aligned block of memory of the specified size and alignment, in bytes.
+        ///     Attempts to allocate and zero an aligned block of memory of the specified size and alignment, in bytes.
         /// </summary>
         /// <param name="byteCount">The number of bytes to allocate.</param>
         /// <param name="alignment">The required alignment in bytes. The value must be a power of two.</param>
@@ -360,16 +355,16 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Returns a span over the entire contents of this.
+        ///     Returns a span over the entire allocator buffer.
         /// </summary>
-        /// <returns>A span over the entire contents of this.</returns>
+        /// <returns>A span of <see cref="Length" /> bytes, regardless of the current position.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly Span<byte> AsSpan() => MemoryMarshal.CreateSpan(ref Unsafe.AsRef<byte>(Buffer), Length);
 
         /// <summary>
-        ///     Returns a read-only span over the entire contents of this.
+        ///     Returns a read-only span over the entire allocator buffer.
         /// </summary>
-        /// <returns>A read-only span over the entire contents of this.</returns>
+        /// <returns>A read-only span of <see cref="Length" /> bytes, regardless of the current position.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly ReadOnlySpan<byte> AsReadOnlySpan() => MemoryMarshal.CreateReadOnlySpan(ref Unsafe.AsRef<byte>(Buffer), Length);
     }

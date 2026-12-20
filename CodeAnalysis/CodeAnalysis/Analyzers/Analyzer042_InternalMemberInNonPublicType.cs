@@ -8,19 +8,17 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Roslyn
 {
     /// <summary>
-    ///     Requires a member of a non-public type to use <c>public</c> instead of <c>internal</c>.
+    ///     Requires a member of a non-public type to use <see langword="public" /> instead of <see langword="internal" />.
     /// </summary>
     /// <remarks>
-    ///     The containing type already limits the effective visibility of the member. Using <c>public</c>
-    ///     keeps the member declaration consistent with that effective visibility without exposing it from
-    ///     the containing type. Nested containing types are evaluated from the innermost type to the top level,
-    ///     so a public nested type inside an internal type is still treated as non-public.
+    ///     An internal containing type limits direct access to its members. A public member
+    ///     may still be accessible through a public derived type.
     /// </remarks>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     internal sealed class Analyzer042_InternalMemberInNonPublicType : DiagnosticAnalyzer
     {
         /// <summary>
-        ///     The identifier of the rule reported by this analyzer.
+        ///     The id of the rule reported by this analyzer.
         /// </summary>
         public const string DIAGNOSTIC_ID = SR.DIAGNOSTIC_ID_DESIGN + "041";
 
@@ -45,7 +43,7 @@ namespace Roslyn
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule];
 
         /// <summary>
-        ///     Registers callbacks for members and nested types.
+        ///     Registers the symbol callback.
         /// </summary>
         /// <param name="context">The analysis context of the compilation.</param>
         public override void Initialize(AnalysisContext context)
@@ -58,13 +56,17 @@ namespace Roslyn
         /// <summary>
         ///     Reports an internal member whose final visibility is limited by a containing type.
         /// </summary>
-        /// <param name="context">The symbol analysis context.</param>
+        /// <param name="context">The symbol context of the declaration.</param>
         private static void AnalyzeSymbol(SymbolAnalysisContext context)
         {
             if (context.Symbol.DeclaredAccessibility != Accessibility.Internal || context.Symbol.ContainingType is not { } containingType || IsPubliclyAccessible(containingType))
                 return;
 
-            var location = context.Symbol.Locations.FirstOrDefault(static candidate => candidate.IsInSource);
+            if (context.Symbol.IsOverride || context.Symbol is IMethodSymbol { AssociatedSymbol: IPropertySymbol or IEventSymbol })
+                return;
+
+            var tree = HelperFacts.FirstDeclaration(context.Symbol, context.Compilation, context.CancellationToken)?.SyntaxTree;
+            var location = context.Symbol.Locations.FirstOrDefault(candidate => candidate.IsInSource && (tree == null || candidate.SourceTree == tree));
             if (location != null)
                 context.ReportDiagnostic(Diagnostic.Create(Rule, location, context.Symbol.Name));
         }
@@ -74,7 +76,7 @@ namespace Roslyn
         /// </summary>
         /// <param name="type">The innermost containing type.</param>
         /// <returns>
-        ///     <see langword="true" /> when the type and every containing type are declared <c>public</c>;
+        ///     <see langword="true" /> when the type and every containing type are declared <see langword="public" />;
         ///     otherwise, <see langword="false" />.
         /// </returns>
         private static bool IsPubliclyAccessible(INamedTypeSymbol type)

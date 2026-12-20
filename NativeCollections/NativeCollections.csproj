@@ -10,7 +10,7 @@
         <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
 
         <PackageId>NativeCollections</PackageId>
-        <Version>1.7.8</Version>
+        <Version>1.7.9</Version>
         <Authors>Molth Nevin</Authors>
         <Company>Hell</Company>
         <Description>High performance pure C# native collections.</Description>
@@ -34,6 +34,12 @@
     </ItemGroup>
 
     <ItemGroup>
+        <None Include="$(SolutionRoot)AGENTS.md">
+            <Pack>true</Pack>
+            <PackagePath>\</PackagePath>
+            <Link>AGENTS.md</Link>
+        </None>
+
         <None Include="$(SolutionRoot)README.md">
             <Pack>true</Pack>
             <PackagePath>\</PackagePath>

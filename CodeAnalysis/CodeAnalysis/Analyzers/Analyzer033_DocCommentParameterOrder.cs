@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
@@ -26,7 +25,7 @@ namespace Roslyn
     internal sealed class Analyzer033_DocCommentParameterOrder : DiagnosticAnalyzer
     {
         /// <summary>
-        ///     The prefix shared by the two rules of this analyzer.
+        ///     The prefix shared by the three rules of this analyzer.
         /// </summary>
         public const string DIAGNOSTIC_ID = SR.DIAGNOSTIC_ID_DESIGN + "033";
 
@@ -102,8 +101,8 @@ namespace Roslyn
         private static void AnalyzeDeclaration(SyntaxNodeAnalysisContext context)
         {
             var node = context.Node;
-            var documentation = GetDocumentationComment(node);
-            if (documentation == null)
+            var documentation = SyntaxHelpers.DocumentationContent(node.GetFirstToken()).ToList();
+            if (documentation.Count == 0)
                 return;
 
             var parameterNames = GetParameterNames(node);
@@ -114,44 +113,26 @@ namespace Roslyn
             if (typeParameterNames.Count > 1 && !IsOrdered(GetDocumentedNames(documentation, "typeparam"), typeParameterNames))
                 context.ReportDiagnostic(Diagnostic.Create(Rule002, GetIdentifierLocation(node) ?? node.GetLocation()));
 
-            var firstTypeparamIndex = GetTagIndex(documentation, "typeparam");
-            var firstParamIndex = GetTagIndex(documentation, "param");
-            if (firstTypeparamIndex >= 0 && firstParamIndex >= 0 && firstTypeparamIndex < firstParamIndex)
+            var firstTypeparamIndex = documentation.FindIndex(static item => GetTagName(item) == "typeparam");
+            if (firstTypeparamIndex >= 0 && firstTypeparamIndex < documentation.FindLastIndex(static item => GetTagName(item) == "param"))
                 context.ReportDiagnostic(Diagnostic.Create(Rule003, GetIdentifierLocation(node) ?? node.GetLocation()));
-        }
-
-        /// <summary>
-        ///     Gets the documentation comment that precedes a declaration.
-        /// </summary>
-        /// <param name="node">The declaration node.</param>
-        /// <returns>The documentation comment, or <see langword="null" /> when the declaration has none.</returns>
-        private static DocumentationCommentTriviaSyntax? GetDocumentationComment(SyntaxNode node)
-        {
-            DocumentationCommentTriviaSyntax? result = null;
-            foreach (var trivia in node.GetLeadingTrivia())
-            {
-                if (trivia.GetStructure() is DocumentationCommentTriviaSyntax documentation)
-                    result = documentation;
-            }
-
-            return result;
         }
 
         /// <summary>
         ///     Gets the documented names of a tag in the order in which they appear.
         /// </summary>
         /// <param name="documentation">The documentation comment of the declaration.</param>
-        /// <param name="tagName">The local name of the tags to read.</param>
+        /// <param name="tagName">The local name of the elements to read.</param>
         /// <returns>The documented names in comment order.</returns>
-        private static List<string> GetDocumentedNames(DocumentationCommentTriviaSyntax documentation, string tagName)
+        private static List<string> GetDocumentedNames(List<XmlNodeSyntax> documentation, string tagName)
         {
             var names = new List<string>();
-            foreach (var node in documentation.Content)
+            foreach (var node in documentation)
             {
                 var name = node switch
                 {
-                    XmlElementSyntax element when element.StartTag.Name.LocalName.ValueText == tagName => GetNameAttribute(element.StartTag.Attributes),
-                    XmlEmptyElementSyntax empty when empty.Name.LocalName.ValueText == tagName => GetNameAttribute(empty.Attributes),
+                    XmlElementSyntax element when element.StartTag.Name.Prefix == null && element.StartTag.Name.LocalName.ValueText == tagName => GetNameAttribute(element.StartTag.Attributes),
+                    XmlEmptyElementSyntax empty when empty.Name.Prefix == null && empty.Name.LocalName.ValueText == tagName => GetNameAttribute(empty.Attributes),
                     _ => null
                 };
 
@@ -163,34 +144,16 @@ namespace Roslyn
         }
 
         /// <summary>
-        ///     Gets the position of the first top-level element of a tag.
+        ///     Gets the local name of a top-level XML element.
         /// </summary>
-        /// <param name="documentation">The documentation comment of the declaration.</param>
-        /// <param name="tagName">The local name of the tag to find.</param>
-        /// <returns>The zero-based position among the top-level elements, or -1 when the tag is absent.</returns>
-        private static int GetTagIndex(DocumentationCommentTriviaSyntax documentation, string tagName)
+        /// <param name="node">The XML node to inspect.</param>
+        /// <returns>The local name, or <see langword="null" /> for other nodes.</returns>
+        private static string? GetTagName(XmlNodeSyntax node) => node switch
         {
-            var index = 0;
-            foreach (var node in documentation.Content)
-            {
-                var name = node switch
-                {
-                    XmlElementSyntax element => element.StartTag.Name.LocalName.ValueText,
-                    XmlEmptyElementSyntax empty => empty.Name.LocalName.ValueText,
-                    _ => null
-                };
-
-                if (name == null)
-                    continue;
-
-                if (name == tagName)
-                    return index;
-
-                index = index.WrappingAdd(1);
-            }
-
-            return -1;
-        }
+            XmlElementSyntax element when element.StartTag.Name.Prefix == null => element.StartTag.Name.LocalName.ValueText,
+            XmlEmptyElementSyntax empty when empty.Name.Prefix == null => empty.Name.LocalName.ValueText,
+            _ => null
+        };
 
         /// <summary>
         ///     Gets the value of the <c>name</c> attribute of a tag.
@@ -223,11 +186,20 @@ namespace Roslyn
         /// </remarks>
         private static bool IsOrdered(List<string> documented, List<string> declared)
         {
-            var documentedSet = new HashSet<string>(documented, StringComparer.Ordinal);
-            var declaredSet = new HashSet<string>(declared, StringComparer.Ordinal);
-            var expected = declared.Where(documentedSet.Contains).ToList();
-            var actual = documented.Where(declaredSet.Contains).ToList();
-            return actual.SequenceEqual(expected, StringComparer.Ordinal);
+            var previous = -1;
+            foreach (var name in documented)
+            {
+                var index = declared.IndexOf(name);
+                if (index < 0)
+                    continue;
+
+                if (index < previous)
+                    return false;
+
+                previous = index;
+            }
+
+            return true;
         }
 
         /// <summary>
@@ -239,6 +211,7 @@ namespace Roslyn
         {
             BaseParameterListSyntax? parameterList = node switch
             {
+                TypeDeclarationSyntax type => type.ParameterList,
                 MethodDeclarationSyntax method => method.ParameterList,
                 ConstructorDeclarationSyntax constructor => constructor.ParameterList,
                 OperatorDeclarationSyntax operatorDeclaration => operatorDeclaration.ParameterList,

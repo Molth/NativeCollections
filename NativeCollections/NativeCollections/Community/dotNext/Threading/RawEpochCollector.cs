@@ -9,7 +9,7 @@ using System.Runtime.InteropServices;
 namespace NativeCollections
 {
     /// <summary>
-    ///     An epoch-based memory reclamation (EBR) collector. Implements a lock-free
+    ///     An epoch-based memory reclamation (EBR) collector. Implements a
     ///     garbage collection mechanism for concurrent data structures. This
     ///     implementation maps epochs to four slots with per-slot bags of retired objects.
     /// </summary>
@@ -115,7 +115,8 @@ namespace NativeCollections
         public static bool operator !=(RawEpochCollector left, RawEpochCollector right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose()
         {
@@ -145,7 +146,7 @@ namespace NativeCollections
         public NativeEpochCollectorRefScope EnterRefScope() => NativeEpochCollectorRefScope.From(NativeRef<RawEpochCollector>.From(ref this), Pin());
 
         /// <summary>
-        ///     Enters the current epoch and returns the epoch identifier.
+        ///     Enters the current epoch and returns the epoch id.
         /// </summary>
         /// <returns>The current epoch number that the caller is pinned to.</returns>
         /// <remarks>
@@ -245,7 +246,7 @@ namespace NativeCollections
         /// <param name="data">The pointer to be freed.</param>
         /// <remarks>
         ///     The pointer will be deallocated using <see cref="NativeMemoryAllocator.AlignedFree" />.
-        ///     This method is thread-safe and does not block the caller.
+        ///     This method is thread-safe. Enqueuing can wait for another thread to finish linking a segment.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Retire(uint epoch, void* data) => Retire(epoch, data, &NativeMemoryAllocator.AlignedFree);
@@ -262,8 +263,10 @@ namespace NativeCollections
         ///     Thrown when <paramref name="call" /> is <see langword="null" />.
         /// </exception>
         /// <remarks>
-        ///     This method is thread-safe and does not block the caller. The deallocation
-        ///     callback will be invoked exactly once after the epoch advances.
+        ///     This method is thread-safe. Enqueuing can wait for another thread to finish linking a segment.
+        ///     The callback must not throw. It is invoked once when the retired item is reclaimed. Disposing the
+        ///     collector instead invokes all pending callbacks immediately on the disposing
+        ///     thread, without advancing the epoch and regardless of pin counts.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Retire(uint epoch, void* data, delegate* managed<void*, void> call)
@@ -357,7 +360,7 @@ namespace NativeCollections
             public CachePaddedAtomicU32 UnpinCount;
 
             /// <summary>
-            ///     The bag (lock-free queue) of actions pending collection for this slot.
+            ///     The bag (queue) of actions pending collection for this slot.
             /// </summary>
             public SegQueue.RawSegQueue<Deferred> Bag;
 

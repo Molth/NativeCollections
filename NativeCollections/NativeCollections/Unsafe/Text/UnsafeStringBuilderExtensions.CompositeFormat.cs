@@ -9,7 +9,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -47,7 +47,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -91,7 +91,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -141,7 +141,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -197,7 +197,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -259,7 +259,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -327,7 +327,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -401,7 +401,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -481,7 +481,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -567,7 +567,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -659,7 +659,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -757,7 +757,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -861,7 +861,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -971,7 +971,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -1087,7 +1087,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -1209,7 +1209,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -1337,7 +1337,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -1376,7 +1376,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -1421,7 +1421,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -1472,7 +1472,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -1529,7 +1529,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -1592,7 +1592,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -1661,7 +1661,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -1736,7 +1736,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -1817,7 +1817,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -1904,7 +1904,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -1997,7 +1997,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -2096,7 +2096,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -2201,7 +2201,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -2312,7 +2312,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -2429,7 +2429,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -2552,7 +2552,7 @@ namespace NativeCollections
         /// <summary>
         ///     Appends the string returned by processing a composite format string, which
         ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -2679,9 +2679,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -2717,9 +2717,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -2761,9 +2761,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -2811,9 +2811,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -2867,9 +2867,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -2929,9 +2929,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -2997,9 +2997,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -3071,9 +3071,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -3151,9 +3151,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -3237,9 +3237,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -3329,9 +3329,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -3427,9 +3427,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -3531,9 +3531,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -3641,9 +3641,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -3757,9 +3757,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -3879,9 +3879,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="format">The parsed composite format string.</param>
@@ -4007,9 +4007,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -4046,9 +4046,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -4091,9 +4091,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -4142,9 +4142,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -4199,9 +4199,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -4262,9 +4262,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -4331,9 +4331,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -4406,9 +4406,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -4487,9 +4487,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -4574,9 +4574,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -4667,9 +4667,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -4766,9 +4766,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -4871,9 +4871,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -4982,9 +4982,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -5099,9 +5099,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
@@ -5222,9 +5222,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string as UTF-8 encoded bytes, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string returned by processing a composite format string, which contains zero or more
+        ///     format items, to this instance as UTF-8 encoded bytes. Each format item is replaced
+        ///     by the string representation of a corresponding argument.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted string as UTF-8 encoded bytes.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>

@@ -18,8 +18,8 @@ namespace NativeCollections
     /// </summary>
     /// <typeparam name="T">The unmanaged enumeration type.</typeparam>
     /// <remarks>
-    ///     For 2-byte underlying types the natural-alignment requirement applies
-    ///     on .NET 8 and earlier only; see <see cref="UnsafeAtomicU16" /> for details.
+    ///     A 2-byte underlying value must be naturally aligned to 2 bytes;
+    ///     see <see cref="UnsafeAtomicU16" /> for details.
     /// </remarks>
     [StructLayout(LayoutKind.Sequential)]
     [UnsafeCollection(FromType.Standard)]
@@ -46,7 +46,7 @@ namespace NativeCollections
         public static UnsafeAtomicEnum<T> Create(T value) => new(value);
 
         /// <summary>
-        ///     Reinterprets the given location as a reference to this.
+        ///     Returns a reference to the underlying atomic value.
         /// </summary>
         /// <returns>A reference to the atomic value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -395,6 +395,10 @@ namespace NativeCollections
         ///     Thrown when the size of <typeparamref name="T" /> is
         ///     not <c>1</c>, <c>2</c>, <c>4</c>, or <c>8</c> bytes.
         /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the size of <typeparamref name="T" /> is 2 bytes and
+        ///     the underlying value is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T Exchange(T value)
         {
@@ -425,6 +429,10 @@ namespace NativeCollections
         /// <exception cref="NotSupportedException">
         ///     Thrown when the size of <typeparamref name="T" /> is
         ///     not <c>1</c>, <c>2</c>, <c>4</c>, or <c>8</c> bytes.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the size of <typeparamref name="T" /> is 2 bytes and
+        ///     the underlying value is not naturally aligned to 2 bytes.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T CompareExchange(T value, T comparand)

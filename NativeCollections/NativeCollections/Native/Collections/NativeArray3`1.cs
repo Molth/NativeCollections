@@ -35,7 +35,7 @@ namespace NativeCollections
         private readonly int _z;
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified dimensions, using the natural
+        ///     Creates a new instance of this class with the specified dimensions, using the natural
         ///     alignment of <typeparamref name="T" /> and without zero-initializing the allocated memory.
         /// </summary>
         /// <param name="x">The size of the first dimension.</param>
@@ -60,7 +60,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified dimensions, using the natural
+        ///     Creates a new instance of this class with the specified dimensions, using the natural
         ///     alignment of <typeparamref name="T" /> and optionally zero-initializing the memory.
         /// </summary>
         /// <param name="x">The size of the first dimension.</param>
@@ -89,7 +89,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified dimensions
+        ///     Creates a new instance of this class with the specified dimensions
         ///     and alignment, without zero-initializing the allocated memory.
         /// </summary>
         /// <param name="x">The size of the first dimension.</param>
@@ -127,7 +127,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified
+        ///     Creates a new instance of this class with the specified
         ///     dimensions, alignment, and zero-initialization option.
         /// </summary>
         /// <param name="x">The size of the first dimension.</param>
@@ -220,6 +220,9 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static nuint GetElementCount(int x, int y, int z)
         {
+            if (!Environment.Is64BitProcess && z == 0)
+                return Usize.FromI32Unchecked(0);
+
             var nativeX = Usize.FromI32Unchecked(x);
             var nativeY = Usize.FromI32Unchecked(y);
             var nativeZ = Usize.FromI32Unchecked(z);
@@ -376,7 +379,8 @@ namespace NativeCollections
         public static bool operator !=(NativeArray3<T> left, NativeArray3<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => NativeMemoryAllocator.AlignedFree(_buffer);
 

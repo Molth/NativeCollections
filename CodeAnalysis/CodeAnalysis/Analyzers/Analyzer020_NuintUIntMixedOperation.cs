@@ -14,16 +14,15 @@ namespace Roslyn
     ///     operands in a single binary or compound assignment operation.
     /// </summary>
     /// <remarks>
-    ///     The common type of <see cref="UIntPtr" /> and <see cref="uint" /> is <see cref="UIntPtr" />,
-    ///     so an intended 32-bit computation silently widens to the platform pointer size and
-    ///     then narrows again at the assignment. On a 64-bit platform that hides the wrap-around
-    ///     at <c>2^32</c> and makes the result differ between 32-bit and 64-bit builds.
+    ///     Mixed arithmetic can depend on the native integer width. A compound assignment to
+    ///     <see cref="uint" /> can also narrow the result. Overflow behavior depends on the
+    ///     checked context, while comparisons yield a Boolean result.
     /// </remarks>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     internal sealed class Analyzer020_NuintUIntMixedOperation : DiagnosticAnalyzer
     {
         /// <summary>
-        ///     The identifier of the rule reported by this analyzer.
+        ///     The id of the rule reported by this analyzer.
         /// </summary>
         public const string DIAGNOSTIC_ID = SR.DIAGNOSTIC_ID_DESIGN + "020";
 

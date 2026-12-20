@@ -106,7 +106,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Initializes a new instance of this class that uses a caller-provided byte buffer as storage.
+        ///     Creates a new instance of this class that uses a caller-provided byte buffer as storage.
         /// </summary>
         /// <param name="buffer">
         ///     The byte buffer to use as underlying storage. It must be large enough
@@ -143,7 +143,7 @@ namespace NativeCollections
         /// </exception>
         private StackallocPriorityQueue([MustBePinned] Span<byte> buffer, int capacity)
         {
-            ThrowHelpers.ThrowIfLessThan(buffer.Length, GetByteCount(capacity), ExceptionArgument.capacity);
+            ThrowHelpers.ThrowIfLessThan(buffer.Length, GetByteCount(capacity), ExceptionArgument.buffer);
             _buffer = NativeArray<TPriority>.FromBytes(buffer).Buffer;
             _capacity = capacity;
             _count = 0;
@@ -219,7 +219,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">The zero-based index of the item to remove.</param>
         /// <returns>
-        ///     <see langword="true" /> if the item was successfully removed; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the item is successfully removed; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool RemoveAt(int index)
@@ -249,7 +249,7 @@ namespace NativeCollections
         /// <param name="index">The zero-based index of the item to remove.</param>
         /// <param name="priority">The element that was removed from the queue.</param>
         /// <returns>
-        ///     <see langword="true" /> if the item was successfully removed; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the item is successfully removed; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool RemoveAt(int index, out TPriority priority)
@@ -281,8 +281,8 @@ namespace NativeCollections
         /// </summary>
         /// <param name="priority">The element to add to this.</param>
         /// <returns>
-        ///     <see langword="true" /> if the item was successfully added to this;
-        ///     <see langword="false" /> if this is already full and the item could not be added.
+        ///     <see langword="true" /> if the element was successfully added to this;
+        ///     <see langword="false" /> if this is already full and the element could not be added.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryEnqueue(TPriority priority)
@@ -372,7 +372,10 @@ namespace NativeCollections
         /// <summary>
         ///     Removes the minimal element from this and copies it to the <paramref name="priority" />.
         /// </summary>
-        /// <param name="priority">When this method returns, contains the removed element.</param>
+        /// <param name="priority">
+        ///     When this method returns <see langword="true" />, contains the removed element;
+        ///     otherwise, the default value of <typeparamref name="TPriority" />.
+        /// </param>
         /// <returns>
         ///     <see langword="true" /> if the element is successfully
         ///     removed; <see langword="false" /> if this is empty.
@@ -416,9 +419,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="priority">The element to add to this.</param>
         /// <param name="result">
-        ///     When this method returns, the minimal element removed after the
-        ///     enqueue operation; otherwise, the default value for the type of the
-        ///     <paramref name="result" /> parameter. This parameter is passed uninitialized.
+        ///     When this method returns, the minimal priority removed before inserting the specified priority
+        ///     if the method returned <see langword="true" />; otherwise, the default value of the priority
+        ///     type if the queue was empty.
         /// </param>
         /// <returns>
         ///     <see langword="true" /> if the minimal priority was removed and the specified priority was added
@@ -460,7 +463,10 @@ namespace NativeCollections
         ///     Returns a value that indicates whether there is a minimal element in this, and if one is
         ///     present, copies it to the <paramref name="priority" />. The element is not removed from this.
         /// </summary>
-        /// <param name="priority">When this method returns, contains the minimal element in the queue.</param>
+        /// <param name="priority">
+        ///     When this method returns <see langword="true" />, contains the minimal element;
+        ///     otherwise, the default value of <typeparamref name="TPriority" />.
+        /// </param>
         /// <returns>
         ///     <see langword="true" /> if there is a minimal element; <see langword="false" /> if this is empty.
         /// </returns>
@@ -501,8 +507,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Moves a node upward in the heap to restore heap order,
-        ///     assuming the node's priority is lower than its parent's.
+        ///     Moves a node upward in the heap to restore heap order.
         /// </summary>
         /// <param name="node">The priority of the node to move through the heap.</param>
         /// <param name="nodeIndex">The zero-based index in the heap from which the node starts moving.</param>
@@ -525,8 +530,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Moves a node downward in the heap to restore heap order,
-        ///     assuming the node's priority is greater than its children's.
+        ///     Moves a node downward in the heap to restore heap order.
         /// </summary>
         /// <param name="node">The priority of the node to move through the heap.</param>
         /// <param name="nodeIndex">The zero-based index in the heap from which the node starts moving.</param>
@@ -632,9 +636,8 @@ namespace NativeCollections
                 private int _index;
 
                 /// <summary>
-                ///     Gets the element in the collection at the current position of the enumerator.
+                ///     The element in the collection at the current position of the enumerator.
                 /// </summary>
-                /// <returns>The element in the collection at the current position of the enumerator.</returns>
                 private TPriority _current;
 
                 /// <summary>
@@ -666,7 +669,7 @@ namespace NativeCollections
                 ///     <see langword="false" /> if the enumerator has passed the end of the collection.
                 /// </returns>
                 /// <exception cref="InvalidOperationException">
-                ///     Thrown when the collection was modified after the enumerator was created.
+                ///     Thrown when the collection version has changed after the enumerator was created.
                 /// </exception>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 public bool MoveNext()

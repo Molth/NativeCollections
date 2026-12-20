@@ -11,8 +11,11 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Roslyn
 {
     /// <summary>
-    ///     Prohibits passing a negative offset to <c>Unsafe.Add</c> / <c>Unsafe.AddByteOffset</c>,
-    ///     or a negated expression to <c>Unsafe.Subtract</c> / <c>Unsafe.SubtractByteOffset</c>.
+    ///     Prohibits passing a negative constant or a nonconstant unary minus expression to
+    ///     <see cref="Unsafe.Add{T}(ref T, IntPtr)" /> /
+    ///     <see cref="Unsafe.AddByteOffset{T}(ref T, IntPtr)" />, or a negated expression to
+    ///     <see cref="Unsafe.Subtract{T}(ref T, IntPtr)" /> /
+    ///     <see cref="Unsafe.SubtractByteOffset{T}(ref T, IntPtr)" />.
     /// </summary>
     /// <remarks>
     ///     The negative forms hide the direction of the movement and are easy to double negate. The matching
@@ -38,7 +41,9 @@ namespace Roslyn
         private static readonly LocalizableString MessageFormat001 = "Use Unsafe.Subtract{0} instead of negative offset call to Unsafe.Add{0}";
 
         /// <summary>
-        ///     Flags <c>Unsafe.Add</c> and <c>Unsafe.AddByteOffset</c> with a negative offset.
+        ///     Flags <see cref="Unsafe.Add{T}(ref T, IntPtr)" /> and
+        ///     <see cref="Unsafe.AddByteOffset{T}(ref T, IntPtr)" /> with a negative constant or a nonconstant
+        ///     unary minus expression.
         /// </summary>
         private static readonly DiagnosticDescriptor Rule001 = new(DIAGNOSTIC_ID + "_1", Title001, MessageFormat001, SR.CATEGORY_SAFETY, DiagnosticSeverity.Error, true);
 
@@ -54,7 +59,9 @@ namespace Roslyn
         private static readonly LocalizableString MessageFormat002 = "The offset argument of Unsafe.Subtract{0} should not be a negative expression";
 
         /// <summary>
-        ///     Flags <c>Unsafe.Subtract</c> and <c>Unsafe.SubtractByteOffset</c> with a unary minus offset.
+        ///     Flags <see cref="Unsafe.Subtract{T}(ref T, IntPtr)" /> and
+        ///     <see cref="Unsafe.SubtractByteOffset{T}(ref T, IntPtr)" /> with a unary
+        ///     minus offset.
         /// </summary>
         private static readonly DiagnosticDescriptor Rule002 = new(DIAGNOSTIC_ID + "_2", Title002, MessageFormat002, SR.CATEGORY_SAFETY, DiagnosticSeverity.Error, true);
 
@@ -75,8 +82,8 @@ namespace Roslyn
         }
 
         /// <summary>
-        ///     Reports a negative offset passed to an <c>Add</c> helper
-        ///     or a negated offset passed to a <c>Subtract</c> helper.
+        ///     Reports a negative constant or a nonconstant unary minus expression passed to an <c>Add</c>
+        ///     helper or a negated offset passed to a <c>Subtract</c> helper.
         /// </summary>
         /// <param name="context">The syntax context of the invocation.</param>
         /// <remarks>
@@ -88,24 +95,27 @@ namespace Roslyn
         private static void AnalyzeInvocation(SyntaxNodeAnalysisContext context)
         {
             var invocation = (InvocationExpressionSyntax)context.Node;
-            if (invocation.ArgumentList.Arguments.Count != 2 || context.SemanticModel.GetSymbolInfo(invocation).Symbol is not IMethodSymbol method || method.ContainingType.ToDisplayString() is not (SR.UNSAFE_TYPE_NAME or SR.UNSAFE_HELPERS_TYPE_NAME))
+            if (invocation.ArgumentList.Arguments.Count != 2 || context.SemanticModel.GetSymbolInfo(invocation).Symbol is not IMethodSymbol method || (!HelperFacts.IsFrameworkType(method.ContainingType, SR.UNSAFE_TYPE_NAME) && method.ContainingType.ToDisplayString() != SR.UNSAFE_HELPERS_TYPE_NAME))
                 return;
 
             var methodName = method.Name;
             if (methodName is not ("Add" or "AddByteOffset" or "Subtract" or "SubtractByteOffset"))
                 return;
 
-            var offset = SyntaxHelpers.UnwrapParentheses(invocation.ArgumentList.Arguments[1].Expression);
+            if (HelperFacts.GetArgument(invocation, method, 1) is not { } argument)
+                return;
+
+            var offset = SyntaxHelpers.UnwrapContext(argument.Expression);
             if (methodName is "Add" or "AddByteOffset")
             {
-                if (IsNegativeConstant(offset, context.SemanticModel) || IsNegativeUnary(offset))
-                    context.ReportDiagnostic(Diagnostic.Create(Rule001, invocation.ArgumentList.Arguments[1].GetLocation(), methodName == "AddByteOffset" ? "ByteOffset" : string.Empty));
+                if (IsNegativeConstant(argument.Expression, context.SemanticModel) || (IsNegativeUnary(offset) && !context.SemanticModel.GetConstantValue(argument.Expression).HasValue))
+                    context.ReportDiagnostic(Diagnostic.Create(Rule001, argument.GetLocation(), methodName == "AddByteOffset" ? "ByteOffset" : string.Empty));
 
                 return;
             }
 
             if (IsNegativeUnary(offset))
-                context.ReportDiagnostic(Diagnostic.Create(Rule002, invocation.ArgumentList.Arguments[1].GetLocation(), methodName == "SubtractByteOffset" ? "ByteOffset" : string.Empty));
+                context.ReportDiagnostic(Diagnostic.Create(Rule002, argument.GetLocation(), methodName == "SubtractByteOffset" ? "ByteOffset" : string.Empty));
         }
 
         /// <summary>

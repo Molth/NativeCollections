@@ -16,14 +16,13 @@ namespace Roslyn
     ///     The suffix spells a type, and every type name in the source is written in the case that the type
     ///     declares. The case of the suffix letters is otherwise meaningless, so a single case keeps the
     ///     spelling consistent and avoids the easily confused <c>0l</c> and <c>0L</c>.
-    ///     A hexadecimal literal shares the letters <c>a</c> to <c>f</c> with the floating-point and decimal
-    ///     suffixes, so those suffixes are only recognized in a literal without a radix prefix.
+    ///     Hexadecimal digits include the floating-point suffix letters D and F but not the decimal suffix M.
     /// </remarks>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     internal sealed class Analyzer039_NumericLiteralSuffixCase : DiagnosticAnalyzer
     {
         /// <summary>
-        ///     The identifier of the rule reported by this analyzer.
+        ///     The id of the rule reported by this analyzer.
         /// </summary>
         public const string DIAGNOSTIC_ID = SR.DIAGNOSTIC_ID_DESIGN + "039";
 
@@ -83,8 +82,8 @@ namespace Roslyn
         /// </returns>
         /// <remarks>
         ///     The unsigned and long suffixes cannot be spelled by a digit of a prefixed literal, so they are
-        ///     recognized in every spelling. The floating-point and decimal suffixes share their letters with
-        ///     the hexadecimal digits, so they are only recognized in a literal without a radix prefix.
+        ///     recognized in every spelling. D and F are hexadecimal digits, whereas M is not a digit.
+        ///     Floating-point and decimal suffixes are only valid in a literal without a radix prefix.
         /// </remarks>
         private static bool TryGetSuffix(string text, out string suffix)
         {

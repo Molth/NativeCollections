@@ -81,8 +81,7 @@ namespace NativeCollections
         /// <typeparam name="TValue">The type of the values in the dictionary.</typeparam>
         /// <returns>A reference to the value if the key is found; otherwise, a null reference.</returns>
         /// <remarks>
-        ///     Items should not be added or removed from this while the ref <typeparamref name="TValue" />
-        ///     is in use. The ref null can be detected using <see cref="Unsafe.IsNullRef" />.
+        ///     The ref null can be detected using <see cref="Unsafe.IsNullRef" />.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static ref readonly TValue GetValueRefOrNullRef<T, TKey, TValue>(void* ptr, TKey key) where T : unmanaged, IFrozenDictionary<TKey, TValue> where TKey : unmanaged, IEquatable<TKey> where TValue : unmanaged => ref Unsafe.AsRef<T>(ptr).GetValueRefOrNullRef(key);
@@ -140,7 +139,8 @@ namespace NativeCollections
         private static NativeFrozenDictionary<TKey, TValue>.Enumerator GetEnumerator<T, TKey, TValue>(void* ptr) where T : unmanaged, IFrozenDictionary<TKey, TValue> where TKey : unmanaged, IEquatable<TKey> where TValue : unmanaged => Unsafe.AsRef<T>(ptr).GetEnumerator();
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         /// <param name="ptr">The pointer to the unmanaged storage that holds the frozen dictionary instance.</param>
         /// <typeparam name="T">
@@ -176,8 +176,7 @@ namespace NativeCollections
         /// <typeparam name="TValue">The type of the values in the dictionary.</typeparam>
         /// <returns>A reference to the value if the key is found; otherwise, a null reference.</returns>
         /// <remarks>
-        ///     Items should not be added or removed from this while the ref <typeparamref name="TValue" />
-        ///     is in use. The ref null can be detected using <see cref="Unsafe.IsNullRef" />.
+        ///     The ref null can be detected using <see cref="Unsafe.IsNullRef" />.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static ref readonly TValue GetValueRefOrNullRef<T, TKey, TValue>(ref FrozenDictionaryValue ptr, TKey key) where T : unmanaged, IFrozenDictionary<TKey, TValue> where TKey : unmanaged, IEquatable<TKey> where TValue : unmanaged => ref Unsafe.As<FrozenDictionaryValue, T>(ref ptr).GetValueRefOrNullRef(key);
@@ -235,7 +234,8 @@ namespace NativeCollections
         private static NativeFrozenDictionary<TKey, TValue>.Enumerator GetEnumerator<T, TKey, TValue>(ref FrozenDictionaryValue ptr) where T : unmanaged, IFrozenDictionary<TKey, TValue> where TKey : unmanaged, IEquatable<TKey> where TValue : unmanaged => Unsafe.As<FrozenDictionaryValue, T>(ref ptr).GetEnumerator();
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         /// <param name="ptr">The reference to the storage that holds the frozen dictionary instance.</param>
         /// <typeparam name="T">
@@ -277,8 +277,7 @@ namespace NativeCollections
             /// <param name="key">The key used for lookup.</param>
             /// <returns>A reference to the value if the key is found; otherwise, a null reference.</returns>
             /// <remarks>
-            ///     Items should not be added or removed from this while the ref <typeparamref name="TValue" />
-            ///     is in use. The ref null can be detected using <see cref="Unsafe.IsNullRef" />.
+            ///     The ref null can be detected using <see cref="Unsafe.IsNullRef" />.
             /// </remarks>
             ref readonly TValue GetValueRefOrNullRef(TKey key);
 
@@ -313,8 +312,7 @@ namespace NativeCollections
             ///     The function pointer that gets a reference to the value associated with the specified key.
             /// </summary>
             /// <remarks>
-            ///     Items should not be added or removed from this while the ref <typeparamref name="TValue" />
-            ///     is in use. The ref null can be detected using <see cref="Unsafe.IsNullRef" />.
+            ///     The ref null can be detected using <see cref="Unsafe.IsNullRef" />.
             /// </remarks>
             public readonly delegate* managed<void*, TKey, ref readonly TValue> GetValueRefOrNullRef;
 
@@ -402,8 +400,7 @@ namespace NativeCollections
             ///     The function pointer that gets a reference to the value associated with the specified key.
             /// </summary>
             /// <remarks>
-            ///     Items should not be added or removed from this while the ref <typeparamref name="TValue" />
-            ///     is in use. The ref null can be detected using <see cref="Unsafe.IsNullRef" />.
+            ///     The ref null can be detected using <see cref="Unsafe.IsNullRef" />.
             /// </remarks>
             public readonly delegate* managed<ref FrozenDictionaryValue, TKey, ref readonly TValue> GetValueRefOrNullRef;
 
@@ -489,27 +486,32 @@ namespace NativeCollections
             /// <summary>
             ///     Union field.
             /// </summary>
-            [FieldOffset(0)] private readonly EmptyFrozenDictionary<int, int> _element0;
+            [FieldOffset(0)]
+            private readonly EmptyFrozenDictionary<int, int> _element0;
 
             /// <summary>
             ///     Union field.
             /// </summary>
-            [FieldOffset(0)] private readonly SmallFrozenDictionary<int, int> _element1;
+            [FieldOffset(0)]
+            private readonly SmallFrozenDictionary<int, int> _element1;
 
             /// <summary>
             ///     Union field.
             /// </summary>
-            [FieldOffset(0)] private readonly SmallComparableFrozenDictionary<int, int> _element2;
+            [FieldOffset(0)]
+            private readonly SmallComparableFrozenDictionary<int, int> _element2;
 
             /// <summary>
             ///     Union field.
             /// </summary>
-            [FieldOffset(0)] private readonly Int32FrozenDictionary<int> _element3;
+            [FieldOffset(0)]
+            private readonly Int32FrozenDictionary<int> _element3;
 
             /// <summary>
             ///     Union field.
             /// </summary>
-            [FieldOffset(0)] private readonly DefaultFrozenDictionary<int, int> _element4;
+            [FieldOffset(0)]
+            private readonly DefaultFrozenDictionary<int, int> _element4;
         }
 
         /// <summary>
@@ -524,11 +526,10 @@ namespace NativeCollections
             ///     Gets either a ref to a <typeparamref name="TValue" />
             ///     in this or a ref null if it does not exist in this.
             /// </summary>
-            /// <param name="key">The key to locate in this.</param>
+            /// <param name="key">The key used for lookup.</param>
             /// <returns>A null reference, because this dictionary never contains any element.</returns>
             /// <remarks>
-            ///     Items should not be added or removed from this while the ref <typeparamref name="TValue" />
-            ///     is in use. The ref null can be detected using <see cref="Unsafe.IsNullRef" />.
+            ///     The ref null can be detected using <see cref="Unsafe.IsNullRef" />.
             /// </remarks>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public ref readonly TValue GetValueRefOrNullRef(TKey key) => ref Unsafe.NullRef<TValue>();
@@ -623,11 +624,10 @@ namespace NativeCollections
             ///     Gets either a ref to a <typeparamref name="TValue" />
             ///     in this or a ref null if it does not exist in this.
             /// </summary>
-            /// <param name="key">The key to locate in this.</param>
+            /// <param name="key">The key used for lookup.</param>
             /// <returns>A reference to the value if the key is found; otherwise, a null reference.</returns>
             /// <remarks>
-            ///     Items should not be added or removed from this while the ref <typeparamref name="TValue" />
-            ///     is in use. The ref null can be detected using <see cref="Unsafe.IsNullRef" />.
+            ///     The ref null can be detected using <see cref="Unsafe.IsNullRef" />.
             /// </remarks>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public ref readonly TValue GetValueRefOrNullRef(TKey key)
@@ -735,11 +735,10 @@ namespace NativeCollections
             ///     Gets either a ref to a <typeparamref name="TValue" />
             ///     in this or a ref null if it does not exist in this.
             /// </summary>
-            /// <param name="key">The key to locate in this.</param>
+            /// <param name="key">The key used for lookup.</param>
             /// <returns>A reference to the value if the key is found; otherwise, a null reference.</returns>
             /// <remarks>
-            ///     Items should not be added or removed from this while the ref <typeparamref name="TValue" />
-            ///     is in use. The ref null can be detected using <see cref="Unsafe.IsNullRef" />.
+            ///     The ref null can be detected using <see cref="Unsafe.IsNullRef" />.
             /// </remarks>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public ref readonly TValue GetValueRefOrNullRef(TKey key)
@@ -860,11 +859,10 @@ namespace NativeCollections
             ///     Gets either a ref to a <typeparamref name="TValue" />
             ///     in this or a ref null if it does not exist in this.
             /// </summary>
-            /// <param name="key">The key to locate in this.</param>
+            /// <param name="key">The key used for lookup.</param>
             /// <returns>A reference to the value if the key is found; otherwise, a null reference.</returns>
             /// <remarks>
-            ///     Items should not be added or removed from this while the ref <typeparamref name="TValue" />
-            ///     is in use. The ref null can be detected using <see cref="Unsafe.IsNullRef" />.
+            ///     The ref null can be detected using <see cref="Unsafe.IsNullRef" />.
             /// </remarks>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public ref readonly TValue GetValueRefOrNullRef(int key)
@@ -998,11 +996,10 @@ namespace NativeCollections
             ///     Gets either a ref to a <typeparamref name="TValue" />
             ///     in this or a ref null if it does not exist in this.
             /// </summary>
-            /// <param name="key">The key to locate in this.</param>
+            /// <param name="key">The key used for lookup.</param>
             /// <returns>A reference to the value if the key is found; otherwise, a null reference.</returns>
             /// <remarks>
-            ///     Items should not be added or removed from this while the ref <typeparamref name="TValue" />
-            ///     is in use. The ref null can be detected using <see cref="Unsafe.IsNullRef" />.
+            ///     The ref null can be detected using <see cref="Unsafe.IsNullRef" />.
             /// </remarks>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public ref readonly TValue GetValueRefOrNullRef(TKey key)

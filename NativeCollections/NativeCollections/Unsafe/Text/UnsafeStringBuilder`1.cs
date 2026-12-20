@@ -68,7 +68,8 @@ namespace NativeCollections
         public readonly int Capacity => _buffer.Length;
 
         /// <summary>
-        ///     Represents a contiguous region of arbitrary memory.
+        ///     Gets the entire underlying buffer, including the unused space after the current sequence; its
+        ///     length equals <see cref="Capacity" />.
         /// </summary>
         public readonly Span<T> Buffer => _buffer.AsSpan();
 
@@ -120,7 +121,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="buffer">The underlying buffer used as storage.</param>
         /// <param name="array">
-        ///     The array that owns the storage, or a default value when the storage is externally provided.
+        ///     The array that owns the storage unless the storage is externally provided.
         /// </param>
         /// <param name="length">The number of elements in use.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -145,14 +146,11 @@ namespace NativeCollections
         public static UnsafeStringBuilder<T> From([MustBePinned] Span<T> buffer) => new(NativeArray<T>.From(buffer), default, buffer.Length);
 
         /// <summary>
-        ///     Creates a builder over the specified span with the given initial length.
+        ///     Wraps an external span as storage with the specified initial length.
         /// </summary>
         /// <param name="buffer">The underlying span to use as storage.</param>
         /// <param name="length">The initial number of elements considered in use.</param>
-        /// <returns>
-        ///     A builder that wraps <paramref name="buffer" /> with
-        ///     <paramref name="length" /> elements considered in use.
-        /// </returns>
+        /// <returns>A builder that uses <paramref name="buffer" /> as its storage.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="length" /> is negative or greater than the length of
         ///     <paramref name="buffer" />.
@@ -169,12 +167,12 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Creates a builder with the specified capacity.
+        ///     Creates a builder with the specified initial capacity and an empty sequence.
         /// </summary>
         /// <param name="capacity">
-        ///     The initial storage capacity. Must be non‑negative.
+        ///     The initial number of elements that the instance can hold. Must be non-negative.
         /// </param>
-        /// <returns>A newly allocated builder with an empty sequence.</returns>
+        /// <returns>A newly allocated builder.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
@@ -187,13 +185,16 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Creates a builder with the specified capacity and initial length.
+        ///     Creates a builder with the specified initial capacity and length.
         /// </summary>
-        /// <param name="capacity">The initial storage capacity. Must be non‑negative.</param>
-        /// <param name="length">
-        ///     The initial number of elements considered in use. Must be between 0 and <paramref name="capacity" />.
+        /// <param name="capacity">
+        ///     The initial number of elements that the instance can hold. Must be non-negative.
         /// </param>
-        /// <returns>A newly allocated builder containing the specified initial sequence length.</returns>
+        /// <param name="length">
+        ///     The initial number of elements considered in use. Must
+        ///     be between 0 and <paramref name="capacity" />, inclusive.
+        /// </param>
+        /// <returns>A newly allocated builder.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> or <paramref name="length" /> is
         ///     negative or <paramref name="length" /> exceeds <paramref name="capacity" />.
@@ -209,7 +210,8 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose()
         {
@@ -279,7 +281,7 @@ namespace NativeCollections
         ///     Searches for the specified values and returns <see langword="true" /> if found. If not
         ///     found, returns <see langword="false" />. Values are compared using IEquatable{T}.Equals(T).
         /// </summary>
-        /// <param name="buffer">The values to search for.</param>
+        /// <param name="buffer">The sequence to search for.</param>
         /// <returns>
         ///     <see langword="true" /> if this contains the specified sequence; otherwise, <see langword="false" />.
         /// </returns>
@@ -325,7 +327,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if the replacement operation succeeded; otherwise, <see langword="false" />.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when the result of the replacement would exceed <see cref="int.MaxValue" /> characters.
+        ///     Thrown when the result of the replacement would exceed <see cref="int.MaxValue" /> elements.
         /// </exception>
         [SkipLocalsInit]
         public bool Replace([MustNotSelfAlias] ReadOnlySpan<T> oldValue, [MustNotSelfAlias] ReadOnlySpan<T> newValue)
@@ -408,7 +410,7 @@ namespace NativeCollections
         /// <param name="indices">The starting indices of the occurrences to replace.</param>
         /// <param name="dstLength">When this method returns, contains the number of elements in the result.</param>
         /// <returns>
-        ///     A newly allocated array that holds the result and whose length is <paramref name="dstLength" />.
+        ///     A newly allocated array that holds the result and whose length is at least <paramref name="dstLength" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.NoInlining)]
         private readonly NativeArray<T> ReplaceHelper(int oldValueLength, ReadOnlySpan<T> newValue, ReadOnlySpan<int> indices, out int dstLength)
@@ -443,7 +445,7 @@ namespace NativeCollections
         /// <summary>
         ///     Determines whether the specified sequence appears at the start of the span.
         /// </summary>
-        /// <param name="buffer">The sequence to compare with this.</param>
+        /// <param name="buffer">The sequence to search for.</param>
         /// <returns>
         ///     <see langword="true" /> if this starts with the specified sequence; otherwise, <see langword="false" />.
         /// </returns>
@@ -453,7 +455,7 @@ namespace NativeCollections
         /// <summary>
         ///     Determines whether the specified sequence appears at the end of the span.
         /// </summary>
-        /// <param name="buffer">The sequence to compare with this.</param>
+        /// <param name="buffer">The sequence to search for.</param>
         /// <returns>
         ///     <see langword="true" /> if this ends with the specified sequence; otherwise, <see langword="false" />.
         /// </returns>
@@ -594,7 +596,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to compare with this.</param>
         /// <returns>
-        ///     <see langword="true" /> if this starts with the specified sequence; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if this starts with the specified value; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly bool StartsWith(T value) => _length > 0 && _buffer[0].Equals(value);
@@ -604,19 +606,19 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to compare with this.</param>
         /// <returns>
-        ///     <see langword="true" /> if this ends with the specified sequence; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if this ends with the specified value; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly bool EndsWith(T value) => _length > 0 && _buffer[_length.WrappingSub(1)].Equals(value);
 
         /// <summary>
-        ///     Removes a range of elements from this builder.
+        ///     Removes a range of elements from this instance.
         /// </summary>
         /// <param name="startIndex">The zero-based index at which to start removing elements.</param>
         /// <param name="length">The number of elements to remove.</param>
         /// <returns><see langword="true" /> if the operation succeeded; otherwise, <see langword="false" />.</returns>
         /// <remarks>
-        ///     This method does not reduce the capacity of this builder.
+        ///     This method does not reduce the capacity of this instance.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Remove(int startIndex, int length)
@@ -635,22 +637,22 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Reverses the sequence of the elements in the specified span.
+        ///     Reverses the sequence of the elements in this instance.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly void Reverse() => Text.Reverse();
 
         /// <summary>
-        ///     Fills the contents of this span with the given value.
+        ///     Fills the contents of this instance with the given value.
         /// </summary>
-        /// <param name="value">The value with which to fill this.</param>
+        /// <param name="value">The value to fill this instance with.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly void Fill(T value) => Text.Fill(value);
 
         /// <summary>
         ///     Removes all leading occurrences of a specified element from this builder.
         /// </summary>
-        /// <param name="value">The value to remove from the beginning of this.</param>
+        /// <param name="value">The element to trim.</param>
         public void TrimStart(T value)
         {
             if (_length == 0)
@@ -674,9 +676,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Removes all trailing occurrences of the specified value from this builder.
+        ///     Removes all trailing occurrences of a specified element from this builder.
         /// </summary>
-        /// <param name="value">The value to remove from the end of this.</param>
+        /// <param name="value">The element to trim.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void TrimEnd(T value)
         {
@@ -694,7 +696,7 @@ namespace NativeCollections
         /// <summary>
         ///     Removes all leading and trailing occurrences of a specified element from this builder.
         /// </summary>
-        /// <param name="value">The value to remove from the beginning and end of this.</param>
+        /// <param name="value">The element to trim.</param>
         public void Trim(T value)
         {
             if (_length == 0)
@@ -725,7 +727,7 @@ namespace NativeCollections
         /// <summary>
         ///     Removes all leading occurrences of a set of elements specified in a readonly span from this builder.
         /// </summary>
-        /// <param name="buffer">The values to remove from the beginning of this.</param>
+        /// <param name="buffer">The elements to trim.</param>
         public void TrimStart(ReadOnlySpan<T> buffer)
         {
             if (_length == 0 || Unsafe.IsNullRef(ref MemoryMarshal.GetReference(buffer)) || buffer.IsEmpty)
@@ -751,7 +753,7 @@ namespace NativeCollections
         /// <summary>
         ///     Removes all trailing occurrences of a set of elements specified in a readonly span from this builder.
         /// </summary>
-        /// <param name="buffer">The values to remove from the end of this.</param>
+        /// <param name="buffer">The elements to trim.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void TrimEnd(ReadOnlySpan<T> buffer)
         {
@@ -767,9 +769,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Removes all leading and trailing occurrences of values specified in a readonly span from this builder.
+        ///     Removes all leading and trailing occurrences of a set of elements specified in a readonly span from this builder.
         /// </summary>
-        /// <param name="buffer">The values to remove from the beginning and end of this.</param>
+        /// <param name="buffer">The elements to trim.</param>
         public void Trim(ReadOnlySpan<T> buffer)
         {
             if (_length == 0 || Unsafe.IsNullRef(ref MemoryMarshal.GetReference(buffer)) || buffer.IsEmpty)
@@ -802,6 +804,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="start">The zero-based starting element index of the slice.</param>
         /// <returns>A slice of this beginning at <paramref name="start" />.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="start" /> is negative or greater than <see cref="Length" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly Span<T> Substring(int start) => Text.Slice(start);
 
@@ -814,6 +819,10 @@ namespace NativeCollections
         /// <returns>
         ///     A slice of this beginning at <paramref name="start" /> with <paramref name="length" /> elements.
         /// </returns>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="start" /> or <paramref name="length" /> is negative, or when
+        ///     <paramref name="start" /> plus <paramref name="length" /> exceeds <see cref="Length" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly Span<T> Substring(int start, int length) => Text.Slice(start, length);
 
@@ -840,7 +849,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Attempts to set the length of this builder.
+        ///     Attempts to set the length of this instance.
         /// </summary>
         /// <param name="length">The length to set.</param>
         /// <returns><see langword="true" /> if the operation succeeded; otherwise, <see langword="false" />.</returns>
@@ -855,10 +864,18 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Attempts to advance the length of this builder.
+        ///     Attempts to change the length of this instance by the specified number of elements.
         /// </summary>
-        /// <param name="length">The number of elements by which to advance the length.</param>
-        /// <returns><see langword="true" /> if the operation succeeded; otherwise, <see langword="false" />.</returns>
+        /// <param name="length">
+        ///     The number of elements to add to the length; a negative value shortens it.
+        /// </param>
+        /// <returns>
+        ///     <see langword="true" /> if the resulting length is within the buffer; otherwise, <see langword="false" />.
+        /// </returns>
+        /// <remarks>
+        ///     Unlike <see cref="Advance" />, this method accepts negative values and does not throw.
+        ///     When the resulting length is negative or greater than <see cref="Capacity" />, the length is left unchanged.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Skip(int length)
         {
@@ -871,7 +888,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Casts an instance of one primitive type to another primitive type.
+        ///     Reinterprets the elements as a span of <typeparamref name="TTo" /> elements.
         /// </summary>
         /// <typeparam name="TTo">The type to reinterpret the elements as.</typeparam>
         /// <returns>A span over the elements currently considered part of this.</returns>
@@ -879,23 +896,30 @@ namespace NativeCollections
         public readonly Span<TTo> Cast<TTo>() where TTo : unmanaged => MemoryMarshal.Cast<T, TTo>(AsSpan());
 
         /// <summary>
-        ///     Casts an instance of one primitive type to another primitive type.
+        ///     Reinterprets the elements starting at <paramref name="start" /> as a span of <typeparamref name="TTo" /> elements.
         /// </summary>
         /// <param name="start">The starting element index.</param>
         /// <typeparam name="TTo">The type to reinterpret the elements as.</typeparam>
         /// <returns>
         ///     A span over the elements currently considered part of this, starting at <paramref name="start" />.
         /// </returns>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="start" /> is negative or greater than <see cref="Length" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly Span<TTo> Cast<TTo>(int start) where TTo : unmanaged => MemoryMarshal.Cast<T, TTo>(AsSpan().Slice(start));
 
         /// <summary>
-        ///     Casts an instance of one primitive type to another primitive type.
+        ///     Reinterprets the specified range of elements as a span of <typeparamref name="TTo" /> elements.
         /// </summary>
         /// <param name="start">The starting element index.</param>
         /// <param name="length">The number of elements to include in the span.</param>
         /// <typeparam name="TTo">The type to reinterpret the elements as.</typeparam>
         /// <returns>A span over the specified portion of the elements currently considered part of this.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="start" /> or <paramref name="length" /> is negative, or when
+        ///     <paramref name="start" /> plus <paramref name="length" /> exceeds <see cref="Length" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly Span<TTo> Cast<TTo>(int start, int length) where TTo : unmanaged => MemoryMarshal.Cast<T, TTo>(AsSpan().Slice(start, length));
 
@@ -942,6 +966,12 @@ namespace NativeCollections
         ///     Returns the hash code for this instance.
         /// </summary>
         /// <returns>The hash code for this instance.</returns>
+        /// <remarks>
+        ///     For <see cref="char" />, this method uses the string hash. For all other element types,
+        ///     it hashes the raw bytes of the written elements, including any padding. Equal elements
+        ///     with different byte representations can produce different hashes. Use a comparer with
+        ///     a matching element-based hash when using such builders as keys.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly override int GetHashCode()
         {
@@ -959,6 +989,11 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <remarks>
+        ///     For <see cref="char" />, the result contains the written characters. For <see cref="byte" />,
+        ///     the written bytes are decoded as UTF-8. For other types, the result identifies the element
+        ///     type and the number of written elements without formatting their values.
+        /// </remarks>
         public readonly override string ToString()
         {
             if (typeof(T) == typeof(char))
@@ -982,12 +1017,13 @@ namespace NativeCollections
         public readonly void CopyTo([MustNotSelfAlias] Span<T> buffer) => Text.CopyTo(buffer);
 
         /// <summary>
-        ///     Copies the contents of this into <paramref name="buffer" />. If the source and destination overlap,
-        ///     this method behaves as if the original values were first copied to a temporary location
-        ///     before the destination is overwritten.
+        ///     Attempts to copy the contents to <paramref name="buffer" />.
         /// </summary>
         /// <param name="buffer">The destination span to which all elements are copied.</param>
-        /// <returns><see langword="true" /> if all elements were copied; otherwise, <see langword="false" />.</returns>
+        /// <returns>
+        ///     <see langword="true" /> if the contents were copied to
+        ///     <paramref name="buffer" />; otherwise, <see langword="false" />.
+        /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly bool TryCopyTo([MustNotSelfAlias] Span<T> buffer) => Text.TryCopyTo(buffer);
 
@@ -1017,6 +1053,9 @@ namespace NativeCollections
         ///     Thrown when <paramref name="sizeHint" /> is negative
         ///     or does not fit in the unused portion of the buffer.
         /// </exception>
+        /// <remarks>
+        ///     When <paramref name="sizeHint" /> is 0, the returned span is empty; no minimum space is reserved.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly Span<T> GetSpan(int sizeHint = 0) => _buffer.AsSpan().Slice(_length, sizeHint);
 
@@ -1079,7 +1118,7 @@ namespace NativeCollections
         ///     Splits the source span using a single element as the delimiter.
         /// </summary>
         /// <param name="separator">The single element to use as the delimiter.</param>
-        /// <returns>An enumerator that enumerates the split segments as <see cref="ReadOnlySpan{T}" />.</returns>
+        /// <returns>An enumerable that yields the split segments as <see cref="ReadOnlySpan{T}" /> values.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly NativeSplit<T> Split(T separator) => NativeSplit<T>.From(ref MemoryMarshal.GetReference(Text), Text.Length, separator);
 
@@ -1087,27 +1126,26 @@ namespace NativeCollections
         ///     Splits the source span using a sequence of elements as the delimiter.
         /// </summary>
         /// <param name="separator">The element sequence to use as the delimiter.</param>
-        /// <returns>An enumerator that enumerates the split segments as <see cref="ReadOnlySpan{T}" />.</returns>
+        /// <returns>An enumerable that yields the split segments as <see cref="ReadOnlySpan{T}" /> values.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly NativeSplit<T> Split(ReadOnlySpan<T> separator) => NativeSplit<T>.From(ref MemoryMarshal.GetReference(Text), Text.Length, ref MemoryMarshal.GetReference(separator), separator.Length);
 
         /// <summary>
         ///     Splits the source span using any of the specified single elements as delimiters.
         ///     The first occurrence of any element in the <paramref name="separator" /> set causes
-        ///     a split. The resulting enumerator yields <see cref="ReadOnlySpan{T}" /> segments.
+        ///     a split.
         /// </summary>
         /// <param name="separator">A set of single elements, any of which can act as a delimiter.</param>
-        /// <returns>An enumerator that enumerates the split segments as <see cref="ReadOnlySpan{T}" />.</returns>
+        /// <returns>An enumerable that yields the split segments as <see cref="ReadOnlySpan{T}" /> values.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly NativeSplitAny<T> SplitAny(ReadOnlySpan<T> separator) => NativeSplitAny<T>.From(ref MemoryMarshal.GetReference(Text), Text.Length, ref MemoryMarshal.GetReference(separator), separator.Length);
 
         /// <summary>
-        ///     Splits the source span using a single element as the delimiter, but returns the positional ranges
-        ///     (<see cref="Range" />) of each segment instead of the segment slices themselves. This is more
-        ///     lightweight when only positions are needed, allowing deferred slicing via <c>Text[range]</c>.
+        ///     Splits the source span using a single element as the delimiter, but returns the positional
+        ///     ranges (<see cref="Range" />) of each segment instead of the segment slices themselves.
         /// </summary>
         /// <param name="separator">The single element to use as the delimiter.</param>
-        /// <returns>An enumerator that enumerates the <see cref="Range" /> of each segment.</returns>
+        /// <returns>An enumerable that yields the <see cref="Range" /> of each segment.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly NativeSplitRange<T> SplitRange(T separator) => NativeSplitRange<T>.From(ref MemoryMarshal.GetReference(Text), Text.Length, separator);
 
@@ -1117,7 +1155,7 @@ namespace NativeCollections
         ///     segment slices themselves. The entire sequence must match for a split to occur.
         /// </summary>
         /// <param name="separator">The element sequence to use as the delimiter.</param>
-        /// <returns>An enumerator that enumerates the <see cref="Range" /> of each segment.</returns>
+        /// <returns>An enumerable that yields the <see cref="Range" /> of each segment.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly NativeSplitRange<T> SplitRange(ReadOnlySpan<T> separator) => NativeSplitRange<T>.From(ref MemoryMarshal.GetReference(Text), Text.Length, ref MemoryMarshal.GetReference(separator), separator.Length);
 
@@ -1127,7 +1165,7 @@ namespace NativeCollections
         ///     The first occurrence of any element in the <paramref name="separator" /> set causes a split.
         /// </summary>
         /// <param name="separator">A set of single elements, any of which can act as a delimiter.</param>
-        /// <returns>An enumerator that enumerates the <see cref="Range" /> of each segment.</returns>
+        /// <returns>An enumerable that yields the <see cref="Range" /> of each segment.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly NativeSplitAnyRange<T> SplitAnyRange(ReadOnlySpan<T> separator) => NativeSplitAnyRange<T>.From(ref MemoryMarshal.GetReference(Text), Text.Length, ref MemoryMarshal.GetReference(separator), separator.Length);
 
@@ -1173,14 +1211,17 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Reduces the capacity of this to its current length when
-        ///     the current length is less than 90 percent of the capacity.
+        ///     Trims the excess capacity of this based on the current count.
         /// </summary>
         /// <returns>The new capacity of this.</returns>
+        /// <remarks>
+        ///     When the length is less than 90 percent of the capacity rounded down to an integer, the capacity
+        ///     is reduced to the current length.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int TrimExcess()
         {
-            var threshold = I32.FromF64Unchecked(F64.FromI32Unchecked(Capacity) * 0.9);
+            var threshold = I32.FromF64Unchecked(F64.FromI32Unchecked(Capacity) * 0.9D);
             if (_length < threshold)
                 SetCapacity(_length);
 
@@ -1188,13 +1229,28 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Trims the capacity of this to the specified number of elements.
+        ///     Trims the excess capacity of this to the specified number of elements.
         /// </summary>
         /// <param name="capacity">The new capacity.</param>
         /// <returns>The new capacity of this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
+        /// <remarks>
+        ///     <list type="bullet">
+        ///         <item>
+        ///             <description>
+        ///                 If <paramref name="capacity" /> is less than <see cref="Length" /> or is greater than
+        ///                 or equal to the current capacity, the capacity is left unchanged.
+        ///             </description>
+        ///         </item>
+        ///         <item>
+        ///             <description>
+        ///                 The returned value is the capacity after the call.
+        ///             </description>
+        ///         </item>
+        ///     </list>
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int TrimExcess(int capacity)
         {

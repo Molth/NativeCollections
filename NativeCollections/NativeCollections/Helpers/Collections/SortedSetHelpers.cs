@@ -152,7 +152,7 @@ namespace NativeCollections
             public void ColorRed() => Color = NodeColor.Red;
 
             /// <summary>
-            ///     Determines the rotation needed to balance the tree after an insertion or deletion.
+            ///     Determines the rotation needed to balance the tree during deletion.
             /// </summary>
             /// <param name="current">The child node that is currently unbalanced.</param>
             /// <param name="sibling">The sibling of the current node.</param>
@@ -274,7 +274,7 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Merges two black children into a 2‑node by recoloring.
+            ///     Merges the parent and its two black children into a 4‑node by recoloring.
             /// </summary>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public void Merge2Nodes()
@@ -403,7 +403,7 @@ namespace NativeCollections
             public void ColorRed() => Color = NodeColor.Red;
 
             /// <summary>
-            ///     Determines the rotation needed to balance the tree after an insertion or deletion.
+            ///     Determines the rotation needed to balance the tree during deletion.
             /// </summary>
             /// <param name="current">The child node that is currently unbalanced.</param>
             /// <param name="sibling">The sibling of the current node.</param>
@@ -525,7 +525,7 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Merges two black children into a 2‑node by recoloring.
+            ///     Merges the parent and its two black children into a 4‑node by recoloring.
             /// </summary>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public void Merge2Nodes()

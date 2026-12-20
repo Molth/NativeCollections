@@ -99,7 +99,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Initializes a new instance of this class that uses a caller-provided byte buffer as storage.
+        ///     Creates a new instance of this class that uses a caller-provided byte buffer as storage.
         /// </summary>
         /// <param name="buffer">
         ///     The byte buffer to use as underlying storage. It must be large enough
@@ -136,7 +136,7 @@ namespace NativeCollections
         /// </exception>
         private StackallocStack([MustBePinned] Span<byte> buffer, int capacity)
         {
-            ThrowHelpers.ThrowIfLessThan(buffer.Length, GetByteCount(capacity), ExceptionArgument.capacity);
+            ThrowHelpers.ThrowIfLessThan(buffer.Length, GetByteCount(capacity), ExceptionArgument.buffer);
             _buffer = NativeArray<T>.FromBytes(buffer).Buffer;
             _capacity = capacity;
             _count = 0;
@@ -208,12 +208,12 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Attempts to push an item to the top of the stack.
+        ///     Attempts to push an object onto this.
         /// </summary>
-        /// <param name="item">The item to push.</param>
+        /// <param name="item">The object to push onto this.</param>
         /// <returns>
-        ///     <see langword="true" /> if the item was successfully pushed to the stack;
-        ///     <see langword="false" /> if the stack is already full and the item could not be pushed.
+        ///     <see langword="true" /> if the object was successfully pushed onto this;
+        ///     <see langword="false" /> if this is already full and the object could not be pushed.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryPush(T item)
@@ -400,9 +400,8 @@ namespace NativeCollections
             private int _index;
 
             /// <summary>
-            ///     Gets the element in the collection at the current position of the enumerator.
+            ///     The element in the collection at the current position of the enumerator.
             /// </summary>
-            /// <returns>The element in the collection at the current position of the enumerator.</returns>
             private T _current;
 
             /// <summary>
@@ -434,7 +433,7 @@ namespace NativeCollections
             ///     <see langword="false" /> if the enumerator has passed the end of the collection.
             /// </returns>
             /// <exception cref="InvalidOperationException">
-            ///     Thrown when the collection was modified after the enumerator was created.
+            ///     Thrown when the collection version has changed after the enumerator was created.
             /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public bool MoveNext()

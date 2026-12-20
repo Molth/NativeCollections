@@ -16,7 +16,7 @@ namespace NativeCollections
     public readonly unsafe struct NativeArrayPool<T> : IIsCreated, IDisposable, IEquatable<NativeArrayPool<T>> where T : unmanaged
     {
         /// <summary>
-        ///     Array of bucket.
+        ///     Array of buckets.
         /// </summary>
         private readonly NativeArrayPoolBucket* _buckets;
 
@@ -38,7 +38,7 @@ namespace NativeCollections
         /// <summary>
         ///     Initializes a new instance of this class with the specified state.
         /// </summary>
-        /// <param name="buckets">Array of bucket.</param>
+        /// <param name="buckets">Array of buckets.</param>
         /// <param name="length">The number of buckets in the pool.</param>
         /// <param name="capacity">The maximum number of buffers that can be retained per bucket.</param>
         /// <param name="allocator">The custom memory allocator used for allocating and deallocating buffers.</param>
@@ -70,7 +70,7 @@ namespace NativeCollections
         ///     equal to zero or <paramref name="maxLength" /> is negative.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static NativeArrayPool<T> Create(int capacity, int maxLength) => Create(capacity, maxLength, CustomMemoryAllocator.Default);
+        public static NativeArrayPool<T> Create(int capacity, int maxLength) => CreateAndFrom(capacity, maxLength, CustomMemoryAllocator.Default);
 
         /// <summary>
         ///     Creates an array pool using a custom memory allocator.
@@ -89,22 +89,15 @@ namespace NativeCollections
         ///     The custom memory allocator used to allocate and free the per-bucket element buffers.
         ///     The pool's own metadata, including the bucket table and the bucket storage that backs
         ///     those buffers, is allocated and freed with the static <see cref="NativeMemoryAllocator" />
-        ///     instead, so this allocator only observes the buffers handed out by <see cref="Rent" />
-        ///     and reclaimed by <see cref="Return(NativeArray{T})" />.
+        ///     instead.
         /// </param>
         /// <returns>A newly allocated array pool.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is less than or
         ///     equal to zero or <paramref name="maxLength" /> is negative.
         /// </exception>
-        /// <remarks>
-        ///     Because part of the pool is allocated with the static <see cref="NativeMemoryAllocator" />,
-        ///     a counting or tracking custom allocator will not see a balanced allocation count for the
-        ///     pool as a whole; only the element buffers it manages are reported to
-        ///     <paramref name="allocator" />.
-        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static NativeArrayPool<T> Create(int capacity, int maxLength, CustomMemoryAllocator allocator)
+        public static NativeArrayPool<T> CreateAndFrom(int capacity, int maxLength, CustomMemoryAllocator allocator)
         {
             ThrowHelpers.ThrowIfNegativeOrZero(capacity, ExceptionArgument.capacity);
             ThrowHelpers.ThrowIfNegative(maxLength, ExceptionArgument.maxLength);
@@ -200,7 +193,8 @@ namespace NativeCollections
         public static bool operator !=(NativeArrayPool<T> left, NativeArrayPool<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose()
         {
@@ -238,7 +232,7 @@ namespace NativeCollections
         /// <param name="minimumLength">The minimum number of elements in the returned buffer.</param>
         /// <param name="nativeArray">
         ///     When this method returns, contains the rented array if
-        ///     the operation succeeds; otherwise, the default value.
+        ///     the operation succeeds.
         /// </param>
         /// <returns>
         ///     <see langword="true" /> if a buffer was successfully retrieved; otherwise, <see langword="false" />.
@@ -264,7 +258,8 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Returns to the pool an array that was previously obtained via <see cref="Rent" /> on the same instance.
+        ///     Returns to the pool an array that was previously obtained via <see cref="Rent" /> or <see cref="TryRent" /> on the
+        ///     same instance.
         /// </summary>
         /// <param name="nativeArray">The array to return to the pool.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -272,7 +267,7 @@ namespace NativeCollections
 
         /// <summary>
         ///     Attempts to return to the pool an array that was previously
-        ///     obtained via <see cref="Rent" /> on the same instance.
+        ///     obtained via <see cref="Rent" /> or <see cref="TryRent" /> on the same instance.
         /// </summary>
         /// <param name="nativeArray">The array to return to the pool.</param>
         /// <returns>
@@ -283,10 +278,11 @@ namespace NativeCollections
         public bool TryReturn(NativeArray<T> nativeArray) => TryReturn(nativeArray.Buffer, nativeArray.Length);
 
         /// <summary>
-        ///     Returns to the pool an array that was previously obtained via <see cref="Rent" /> on the same instance.
+        ///     Returns to the pool an array that was previously obtained via <see cref="Rent" /> or <see cref="TryRent" /> on the
+        ///     same instance.
         /// </summary>
         /// <param name="buffer">A pointer to the buffer to return to the pool.</param>
-        /// <param name="length">The length of the buffer.</param>
+        /// <param name="length">The number of elements in the buffer.</param>
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="length" /> is less than <c>16</c>, is not a
         ///     power of two, or is greater than the maximum length supported by this pool.
@@ -306,10 +302,10 @@ namespace NativeCollections
 
         /// <summary>
         ///     Attempts to return to the pool an array that was previously
-        ///     obtained via <see cref="Rent" /> on the same instance.
+        ///     obtained via <see cref="Rent" /> or <see cref="TryRent" /> on the same instance.
         /// </summary>
         /// <param name="buffer">A pointer to the buffer to return to the pool.</param>
-        /// <param name="length">The length of the buffer.</param>
+        /// <param name="length">The number of elements in the buffer.</param>
         /// <returns>
         ///     <see langword="true" /> if the buffer was successfully
         ///     returned to the pool; otherwise, <see langword="false" />.
@@ -352,10 +348,11 @@ namespace NativeCollections
             /// <summary>
             ///     Represents a contiguous region of arbitrary memory.
             /// </summary>
-            [BindingType(typeof(void*))] private readonly nuint* _buffer;
+            [BindingType(typeof(void*))]
+            private readonly nuint* _buffer;
 
             /// <summary>
-            ///     Gets the total number of elements the internal data structure can hold.
+            ///     The number of elements in each rented buffer.
             /// </summary>
             private readonly int _length;
 
@@ -373,7 +370,7 @@ namespace NativeCollections
             ///     Initializes a new instance of this class.
             /// </summary>
             /// <param name="buffer">The native buffer that backs the bucket.</param>
-            /// <param name="length">The number of elements in the buffer.</param>
+            /// <param name="length">The number of elements in each rented buffer.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             private NativeArrayPoolBucket(nuint* buffer, int length)
             {
@@ -387,7 +384,7 @@ namespace NativeCollections
             ///     Creates a new instance of this class that wraps the specified buffer.
             /// </summary>
             /// <param name="buffer">The native buffer that backs the bucket.</param>
-            /// <param name="length">The number of elements in the buffer.</param>
+            /// <param name="length">The number of elements in each rented buffer.</param>
             /// <returns>A new instance of this class.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public static NativeArrayPoolBucket From(nuint* buffer, int length) => new(buffer, length);
@@ -411,7 +408,7 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Retrieves a buffer that is at least the requested length.
+            ///     Retrieves a buffer of the bucket's configured length.
             /// </summary>
             /// <param name="capacity">The maximum number of cached buffers the bucket can hold.</param>
             /// <param name="allocator">

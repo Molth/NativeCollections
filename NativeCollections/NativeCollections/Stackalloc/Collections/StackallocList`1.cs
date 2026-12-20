@@ -8,7 +8,7 @@ namespace NativeCollections
 {
     /// <summary>
     ///     Represents a strongly typed list of objects that can be accessed
-    ///     by index. Provides methods to search, sort, and manipulate lists.
+    ///     by index. Provides methods to search and manipulate lists.
     /// </summary>
     /// <typeparam name="T">The type of elements in the list.</typeparam>
     [StructLayout(LayoutKind.Sequential)]
@@ -97,7 +97,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Initializes a new instance of this class that uses a caller-provided byte buffer as storage.
+        ///     Creates a new instance of this class that uses a caller-provided byte buffer as storage.
         /// </summary>
         /// <param name="buffer">
         ///     The byte buffer to use as underlying storage. It must be large enough
@@ -134,7 +134,7 @@ namespace NativeCollections
         /// </exception>
         private StackallocList([MustBePinned] Span<byte> buffer, int capacity)
         {
-            ThrowHelpers.ThrowIfLessThan(buffer.Length, GetByteCount(capacity), ExceptionArgument.capacity);
+            ThrowHelpers.ThrowIfLessThan(buffer.Length, GetByteCount(capacity), ExceptionArgument.buffer);
             _buffer = NativeArray<T>.FromBytes(buffer).Buffer;
             _capacity = capacity;
             _count = 0;
@@ -210,9 +210,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="item">The object to add.</param>
         /// <returns>
-        ///     <see cref="InsertResult.Success" /> if the item was successfully
+        ///     <see cref="InsertResult.Success" /> if the object was successfully
         ///     added to the list; <see cref="InsertResult.InsufficientCapacity" />
-        ///     if the list is already full and the item could not be added.
+        ///     if the list is already full and the object could not be added.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public InsertResult TryAdd(T item)
@@ -257,14 +257,14 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Attempts to insert an element into this at the specified index.
+        ///     Attempts to insert an object into this at the specified index.
         /// </summary>
         /// <param name="index">The zero-based index at which <paramref name="item" /> should be inserted.</param>
         /// <param name="item">The object to insert.</param>
         /// <returns>
-        ///     <see cref="InsertResult.Success" /> if the item was successfully
+        ///     <see cref="InsertResult.Success" /> if the object was successfully
         ///     added to the list; <see cref="InsertResult.InsufficientCapacity" />
-        ///     if the list is already full and the item could not be added.
+        ///     if the list is already full and the object could not be added.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="index" /> is negative or greater than <see cref="Count" />.
@@ -452,8 +452,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">The zero-based starting index.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> or the end index
-        ///     is not in range (&lt;0 or &gt;<see cref="Count" />).
+        ///     Thrown when <paramref name="index" /> is negative or greater than <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Reverse(int index)
@@ -529,8 +528,7 @@ namespace NativeCollections
         /// <param name="index">The zero-based starting index of the search.</param>
         /// <returns>The index of <paramref name="item" /> if found; otherwise, -1.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> or the end index
-        ///     is not in range (&lt;0 or &gt;<see cref="Count" />).
+        ///     Thrown when <paramref name="index" /> is negative or greater than <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly int IndexOf(T item, int index)
@@ -650,9 +648,8 @@ namespace NativeCollections
             private int _index;
 
             /// <summary>
-            ///     Gets the element in the collection at the current position of the enumerator.
+            ///     The element in the collection at the current position of the enumerator.
             /// </summary>
-            /// <returns>The element in the collection at the current position of the enumerator.</returns>
             private T _current;
 
             /// <summary>
@@ -684,7 +681,7 @@ namespace NativeCollections
             ///     <see langword="false" /> if the enumerator has passed the end of the collection.
             /// </returns>
             /// <exception cref="InvalidOperationException">
-            ///     Thrown when the collection was modified after the enumerator was created.
+            ///     Thrown when the collection version has changed after the enumerator was created.
             /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public bool MoveNext()

@@ -39,15 +39,12 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified
-        ///     chunk size and maximum number of free chunks to retain.
+        ///     Creates a concurrent chunked stream with the specified chunk size and free-list limit.
         /// </summary>
         /// <param name="size">
         ///     The number of bytes each chunk can hold. Must be greater than zero.
         /// </param>
-        /// <param name="maxFreeChunks">
-        ///     The maximum number of free chunks to keep in the free list. Must be non-negative.
-        /// </param>
+        /// <param name="maxFreeChunks">The maximum number of free chunks to retain. Must be non-negative.</param>
         /// <returns>A newly allocated concurrent chunked stream.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="size" /> is less than or equal
@@ -71,9 +68,11 @@ namespace NativeCollections
         public readonly bool IsEmpty => _handle.IsEmpty;
 
         /// <summary>
-        ///     Gets the number of chunks currently in use by the stream, excluding free chunks.
+        ///     Gets the number of active chunks, excluding free chunks.
         /// </summary>
         /// <remarks>
+        ///     A read ending at a chunk boundary can leave the consumed head chunk
+        ///     in the active chain until a later read advances past it.
         ///     This property is read without taking the internal lock, so the
         ///     value may be stale when it is observed concurrently.
         /// </remarks>
@@ -162,13 +161,13 @@ namespace NativeCollections
         public static bool operator !=(UnsafeConcurrentChunkedStream left, UnsafeConcurrentChunkedStream right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => _handle.Dispose();
 
         /// <summary>
-        ///     Reads a sequence of bytes from the current memory stream, and advances
-        ///     the position within the memory stream by the number of bytes read.
+        ///     Reads and removes bytes from the beginning of the stream.
         /// </summary>
         /// <param name="buffer">A pointer to the buffer that receives the bytes read from the stream.</param>
         /// <param name="length">The maximum number of bytes to read.</param>
@@ -185,13 +184,15 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Writes the sequence of bytes into the current memory stream, and advances the
-        ///     current position within this memory stream by the number of bytes written.
+        ///     Appends the specified bytes to the stream.
         /// </summary>
         /// <param name="buffer">A pointer to the buffer containing the bytes to write to the stream.</param>
         /// <param name="length">The number of bytes to write.</param>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="length" /> is negative.
+        /// </exception>
+        /// <exception cref="IOException">
+        ///     Thrown when the resulting stream length exceeds <see cref="int.MaxValue" /> bytes.
         /// </exception>
         public void Write([MustNotSelfAlias] byte* buffer, int length)
         {
@@ -202,8 +203,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Reads a sequence of bytes from the current memory stream, and advances
-        ///     the position within the memory stream by the number of bytes read.
+        ///     Reads and removes bytes from the beginning of the stream.
         /// </summary>
         /// <param name="buffer">The buffer that receives the bytes read from the stream.</param>
         /// <returns>The number of bytes read.</returns>
@@ -216,8 +216,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Writes the sequence of bytes into the current memory stream, and advances the
-        ///     current position within this memory stream by the number of bytes written.
+        ///     Appends the specified bytes to the stream.
         /// </summary>
         /// <param name="buffer">The buffer containing the bytes to write to the stream.</param>
         /// <exception cref="IOException">
@@ -232,13 +231,20 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Advances the position within the memory stream by the number of bytes read.
+        ///     Discards up to <paramref name="length" /> bytes from the start of this stream without
+        ///     copying them anywhere, and returns the number of bytes discarded.
         /// </summary>
-        /// <param name="length">The maximum number of bytes to read.</param>
-        /// <returns>The number of bytes read.</returns>
+        /// <param name="length">The maximum number of bytes to discard.</param>
+        /// <returns>
+        ///     The number of bytes discarded, which is <paramref name="length" /> limited by the
+        ///     number of bytes currently buffered.
+        /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="length" /> is negative.
         /// </exception>
+        /// <remarks>
+        ///     An empty stream retains one active chunk.
+        /// </remarks>
         public int Read(int length)
         {
             using (_spinLock.EnterRefScope())
@@ -248,9 +254,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Advances the current position within this memory stream by the number of bytes written.
+        ///     Increases the length of this stream by the specified number of bytes without writing any data.
         /// </summary>
-        /// <param name="length">The number of bytes by which to advance the position.</param>
+        /// <param name="length">The number of bytes to add to the stream length.</param>
         /// <exception cref="IOException">
         ///     Thrown when the resulting stream length exceeds <see cref="int.MaxValue" /> bytes.
         /// </exception>
@@ -258,9 +264,7 @@ namespace NativeCollections
         ///     Thrown when <paramref name="length" /> is negative.
         /// </exception>
         /// <remarks>
-        ///     This method advances the current position without writing any data. The newly exposed
-        ///     range is left untouched, so it may contain data previously written to recycled chunks
-        ///     instead of zero bytes.
+        ///     The newly exposed bytes are not guaranteed to be zero.
         /// </remarks>
         public void Write(int length)
         {
@@ -302,7 +306,7 @@ namespace NativeCollections
         /// <summary>
         ///     Trims the retained free-chunk capacity of this to the specified number of chunks.
         /// </summary>
-        /// <param name="capacity">The number of free chunks to retain.</param>
+        /// <param name="capacity">The maximum number of free chunks to retain.</param>
         /// <returns>The number of free chunks retained.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.

@@ -167,7 +167,7 @@ namespace NativeCollections
         ///     Creates a builder with the specified initial capacity and length.
         /// </summary>
         /// <param name="capacity">
-        ///     The initial storage capacity. Must be non‑negative.
+        ///     The initial number of elements that the instance can hold. Must be non-negative.
         /// </param>
         /// <param name="length">
         ///     The initial number of elements considered in use. Must
@@ -654,7 +654,8 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose()
         {
@@ -763,7 +764,7 @@ namespace NativeCollections
             else
             {
                 if (U32.FromI32Unchecked(_length.WrappingAdd(source.Length)) > U32.FromI32Unchecked(Capacity))
-                    Grow(Capacity.WrappingSub(_length).WrappingAdd(source.Length));
+                    Grow(source.Length.WrappingSub(Capacity.WrappingSub(_length)));
 
                 source.CopyTo(_buffer.Slice(_length));
                 _length = _length.WrappingAdd(source.Length);
@@ -793,7 +794,7 @@ namespace NativeCollections
         ///     and <see cref="Length" /> is greater than zero.
         /// </exception>
         /// <remarks>
-        ///     When this instance wraps an external span, no array backs the storage and the returned
+        ///     When this instance wraps an external span and <see cref="Length" /> is greater than zero, the returned
         ///     memory would have to be constructed over a <see langword="null" /> array, which is
         ///     rejected by the <see cref="Memory{T}" /> constructor. When this instance rents its
         ///     storage from <see cref="ArrayPool{T}" />, the returned memory refers to the array that
@@ -812,7 +813,7 @@ namespace NativeCollections
         ///     and <see cref="Length" /> is greater than zero.
         /// </exception>
         /// <remarks>
-        ///     When this instance wraps an external span, no array backs the storage and the returned
+        ///     When this instance wraps an external span and <see cref="Length" /> is greater than zero, the returned
         ///     memory would have to be constructed over a <see langword="null" /> array, which is
         ///     rejected by the <see cref="ReadOnlyMemory{T}" /> constructor. When this instance rents
         ///     its storage from <see cref="ArrayPool{T}" />, the returned memory refers to the array
@@ -862,10 +863,15 @@ namespace NativeCollections
         ///     Trims the excess capacity of this based on the current count.
         /// </summary>
         /// <returns>The new capacity of this.</returns>
+        /// <remarks>
+        ///     When the length is less than 90 percent of the capacity rounded down to an integer, the
+        ///     requested capacity is the current length. The effective capacity may be rounded up to the next
+        ///     pool bucket size; <see cref="Capacity" /> reports the actual value.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int TrimExcess()
         {
-            var threshold = I32.FromF64Unchecked(F64.FromI32Unchecked(Capacity) * 0.9);
+            var threshold = I32.FromF64Unchecked(F64.FromI32Unchecked(Capacity) * 0.9D);
             if (_length < threshold)
                 SetCapacity(_length);
 
@@ -880,6 +886,22 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
+        /// <remarks>
+        ///     <list type="bullet">
+        ///         <item>
+        ///             <description>
+        ///                 If <paramref name="capacity" /> is less than <see cref="Length" /> or is greater than
+        ///                 or equal to the current capacity, the capacity is left unchanged.
+        ///             </description>
+        ///         </item>
+        ///         <item>
+        ///             <description>
+        ///                 The effective capacity may be rounded up to the next pool bucket size;
+        ///                 <see cref="Capacity" /> reports the actual value.
+        ///             </description>
+        ///         </item>
+        ///     </list>
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int TrimExcess(int capacity)
         {

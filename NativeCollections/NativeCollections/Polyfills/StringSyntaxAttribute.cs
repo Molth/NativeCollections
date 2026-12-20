@@ -10,69 +10,69 @@ namespace System.Diagnostics.CodeAnalysis
     internal sealed class StringSyntaxAttribute : Attribute
     {
         /// <summary>
-        ///     The syntax identifier for strings containing composite formats for string formatting.
+        ///     The syntax id for strings containing composite formats for string formatting.
         /// </summary>
         public const string CompositeFormat = "CompositeFormat";
 
         /// <summary>
-        ///     The syntax identifier for strings containing date format specifiers.
+        ///     The syntax id for strings containing date format specifiers.
         /// </summary>
         public const string DateOnlyFormat = "DateOnlyFormat";
 
         /// <summary>
-        ///     The syntax identifier for strings containing date and time format specifiers.
+        ///     The syntax id for strings containing date and time format specifiers.
         /// </summary>
         public const string DateTimeFormat = "DateTimeFormat";
 
         /// <summary>
-        ///     The syntax identifier for strings containing <see cref="Enum" /> format specifiers.
+        ///     The syntax id for strings containing <see cref="Enum" /> format specifiers.
         /// </summary>
         public const string EnumFormat = "EnumFormat";
 
         /// <summary>
-        ///     The syntax identifier for strings containing <see cref="Guid" /> format specifiers.
+        ///     The syntax id for strings containing <see cref="Guid" /> format specifiers.
         /// </summary>
         public const string GuidFormat = "GuidFormat";
 
         /// <summary>
-        ///     The syntax identifier for strings containing JavaScript Object Notation (JSON).
+        ///     The syntax id for strings containing JavaScript Object Notation (JSON).
         /// </summary>
         public const string Json = "Json";
 
         /// <summary>
-        ///     The syntax identifier for strings containing numeric format specifiers.
+        ///     The syntax id for strings containing numeric format specifiers.
         /// </summary>
         public const string NumericFormat = "NumericFormat";
 
         /// <summary>
-        ///     The syntax identifier for strings containing regular expressions.
+        ///     The syntax id for strings containing regular expressions.
         /// </summary>
         public const string Regex = "Regex";
 
         /// <summary>
-        ///     The syntax identifier for strings containing time format specifiers.
+        ///     The syntax id for strings containing time format specifiers.
         /// </summary>
         public const string TimeOnlyFormat = "TimeOnlyFormat";
 
         /// <summary>
-        ///     The syntax identifier for strings containing <see cref="TimeSpan" /> format specifiers.
+        ///     The syntax id for strings containing <see cref="TimeSpan" /> format specifiers.
         /// </summary>
         public const string TimeSpanFormat = "TimeSpanFormat";
 
         /// <summary>
-        ///     The syntax identifier for strings containing URIs.
+        ///     The syntax id for strings containing URIs.
         /// </summary>
         public const string Uri = "Uri";
 
         /// <summary>
-        ///     The syntax identifier for strings containing XML.
+        ///     The syntax id for strings containing XML.
         /// </summary>
         public const string Xml = "Xml";
 
         /// <summary>
-        ///     Initializes the <see cref="StringSyntaxAttribute" /> with the identifier of the syntax used.
+        ///     Initializes the <see cref="StringSyntaxAttribute" /> with the id of the syntax used.
         /// </summary>
-        /// <param name="syntax">The syntax identifier.</param>
+        /// <param name="syntax">The syntax id.</param>
         public StringSyntaxAttribute(string syntax)
         {
             Syntax = syntax;
@@ -80,9 +80,9 @@ namespace System.Diagnostics.CodeAnalysis
         }
 
         /// <summary>
-        ///     Initializes the <see cref="StringSyntaxAttribute" /> with the identifier of the syntax used.
+        ///     Initializes the <see cref="StringSyntaxAttribute" /> with the id of the syntax used.
         /// </summary>
-        /// <param name="syntax">The syntax identifier.</param>
+        /// <param name="syntax">The syntax id.</param>
         /// <param name="arguments">Optional arguments associated with the specific syntax employed.</param>
         public StringSyntaxAttribute(string syntax, params object?[] arguments)
         {
@@ -91,7 +91,7 @@ namespace System.Diagnostics.CodeAnalysis
         }
 
         /// <summary>
-        ///     Gets the identifier of the syntax used.
+        ///     Gets the id of the syntax used.
         /// </summary>
         public string Syntax { get; }
 

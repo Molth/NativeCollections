@@ -175,7 +175,8 @@ namespace NativeCollections
         public static bool operator !=(UnsafePriorityQueue<TElement, TPriority> left, UnsafePriorityQueue<TElement, TPriority> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public readonly void Dispose() => NativeMemoryAllocator.AlignedFree(_buffer);
 
@@ -194,7 +195,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">The zero-based index of the item to remove.</param>
         /// <returns>
-        ///     <see langword="true" /> if the item was successfully removed; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the item is successfully removed; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool RemoveAt(int index)
@@ -225,7 +226,7 @@ namespace NativeCollections
         /// <param name="element">The actual element that got removed from the queue.</param>
         /// <param name="priority">The priority value associated with the removed element.</param>
         /// <returns>
-        ///     <see langword="true" /> if the item was successfully removed; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the item is successfully removed; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool RemoveAt(int index, out TElement element, out TPriority priority)
@@ -276,8 +277,8 @@ namespace NativeCollections
         /// <param name="element">The element to add to this.</param>
         /// <param name="priority">The priority with which to associate the new element.</param>
         /// <returns>
-        ///     <see langword="true" /> if the item was successfully added to this;
-        ///     <see langword="false" /> if this is already full and the item could not be added.
+        ///     <see langword="true" /> if the element was successfully added to this;
+        ///     <see langword="false" /> if this is already full and the element could not be added.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryEnqueue(TElement element, TPriority priority)
@@ -354,9 +355,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Removes and returns the object at the beginning of this.
+        ///     Removes and returns the minimal element from this.
         /// </summary>
-        /// <returns>The object that is removed from the beginning of this.</returns>
+        /// <returns>The minimal element that is removed from this.</returns>
         /// <exception cref="InvalidOperationException">Thrown when this is empty.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public TElement Dequeue()
@@ -370,7 +371,10 @@ namespace NativeCollections
         /// <summary>
         ///     Removes the minimal element from this and copies it to the <paramref name="element" />.
         /// </summary>
-        /// <param name="element">When this method returns, contains the removed element.</param>
+        /// <param name="element">
+        ///     When this method returns <see langword="true" />, contains the removed element;
+        ///     otherwise, the default value of <typeparamref name="TElement" />.
+        /// </param>
         /// <returns>
         ///     <see langword="true" /> if the element is successfully
         ///     removed; <see langword="false" /> if this is empty.
@@ -393,9 +397,13 @@ namespace NativeCollections
         ///     Removes the minimal element from this, and copies it and its associated priority
         ///     to the <paramref name="element" /> and <paramref name="priority" /> arguments.
         /// </summary>
-        /// <param name="element">When this method returns, contains the removed element.</param>
+        /// <param name="element">
+        ///     When this method returns <see langword="true" />, contains the removed element;
+        ///     otherwise, the default value of <typeparamref name="TElement" />.
+        /// </param>
         /// <param name="priority">
-        ///     When this method returns, contains the priority associated with the removed element.
+        ///     When this method returns <see langword="true" />, contains the priority associated with the removed element;
+        ///     otherwise, the default value of <typeparamref name="TPriority" />.
         /// </param>
         /// <returns>
         ///     <see langword="true" /> if the element is successfully
@@ -445,9 +453,9 @@ namespace NativeCollections
         /// <param name="element">The element to add to this.</param>
         /// <param name="priority">The priority with which to associate the new element.</param>
         /// <param name="result">
-        ///     When this method returns, the minimal element removed before the specified
-        ///     element is added; otherwise, the default value for the type of the
-        ///     <paramref name="result" /> parameter. This parameter is passed uninitialized.
+        ///     When this method returns, the minimal element removed before inserting the specified element if
+        ///     the method returned <see langword="true" />; otherwise, the default value of the element type if
+        ///     the queue was empty.
         /// </param>
         /// <returns>
         ///     <see langword="true" /> if the minimal element was removed and the specified element was added
@@ -474,9 +482,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Returns the object at the beginning of this without removing it.
+        ///     Returns the minimal element from this without removing it.
         /// </summary>
-        /// <returns>The object at the beginning of this.</returns>
+        /// <returns>The minimal element in this.</returns>
         /// <exception cref="InvalidOperationException">Thrown when this is empty.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly TElement Peek()
@@ -490,9 +498,13 @@ namespace NativeCollections
         ///     is present, copies it and its associated priority to the <paramref name="element" />
         ///     and <paramref name="priority" /> arguments. The element is not removed from this.
         /// </summary>
-        /// <param name="element">When this method returns, contains the minimal element in the queue.</param>
+        /// <param name="element">
+        ///     When this method returns <see langword="true" />, contains the minimal element;
+        ///     otherwise, the default value of <typeparamref name="TElement" />.
+        /// </param>
         /// <param name="priority">
-        ///     When this method returns, contains the priority associated with the minimal element.
+        ///     When this method returns <see langword="true" />, contains the priority associated with the minimal element;
+        ///     otherwise, the default value of <typeparamref name="TPriority" />.
         /// </param>
         /// <returns>
         ///     <see langword="true" /> if there is a minimal element; <see langword="false" /> if this is empty.
@@ -540,7 +552,7 @@ namespace NativeCollections
         /// <returns>The new capacity of this.</returns>
         public int TrimExcess()
         {
-            if (_count >= I32.FromF64Unchecked(F64.FromI32Unchecked(_capacity) * 0.9))
+            if (_count >= I32.FromF64Unchecked(F64.FromI32Unchecked(_capacity) * 0.9D))
                 return _capacity;
 
             var nodes = NativeMemoryAllocator.AlignedAlloc<(TElement Element, TPriority Priority)>(Usize.FromI32Unchecked(_count));
@@ -560,6 +572,10 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
+        /// <remarks>
+        ///     If <paramref name="capacity" /> is less than <see cref="Count" /> or is greater than or equal to
+        ///     the current capacity, the capacity is left unchanged.
+        /// </remarks>
         public int TrimExcess(int capacity)
         {
             ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
@@ -585,7 +601,7 @@ namespace NativeCollections
         /// <summary>
         ///     Increases the capacity of this to a new size that is at least the specified minimum capacity.
         /// </summary>
-        /// <param name="capacity">The new capacity.</param>
+        /// <param name="capacity">The minimum capacity to ensure.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void Grow(int capacity)
         {
@@ -614,8 +630,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Moves a node upward in the heap to restore heap order,
-        ///     assuming the node's priority is lower than its parent's.
+        ///     Moves a node upward in the heap to restore heap order.
         /// </summary>
         /// <param name="node">The element and priority of the node to move through the heap.</param>
         /// <param name="nodeIndex">The zero-based index in the heap from which the node starts moving.</param>
@@ -638,8 +653,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Moves a node downward in the heap to restore heap order,
-        ///     assuming the node's priority is greater than its children's.
+        ///     Moves a node downward in the heap to restore heap order.
         /// </summary>
         /// <param name="node">The element and priority of the node to move through the heap.</param>
         /// <param name="nodeIndex">The zero-based index in the heap from which the node starts moving.</param>
@@ -745,9 +759,8 @@ namespace NativeCollections
                 private int _index;
 
                 /// <summary>
-                ///     Gets the element in the collection at the current position of the enumerator.
+                ///     The element in the collection at the current position of the enumerator.
                 /// </summary>
-                /// <returns>The element in the collection at the current position of the enumerator.</returns>
                 private (TElement Element, TPriority Priority) _current;
 
                 /// <summary>
@@ -779,7 +792,7 @@ namespace NativeCollections
                 ///     <see langword="false" /> if the enumerator has passed the end of the collection.
                 /// </returns>
                 /// <exception cref="InvalidOperationException">
-                ///     Thrown when the collection was modified after the enumerator was created.
+                ///     Thrown when the collection version has changed after the enumerator was created.
                 /// </exception>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 public bool MoveNext()

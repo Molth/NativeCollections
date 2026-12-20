@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Operations;
 using Microsoft.CodeAnalysis.Text;
 
 // ReSharper disable ALL
@@ -24,7 +26,7 @@ namespace Roslyn
     internal sealed class Analyzer017_AlignedAllocToBoxNew : DiagnosticAnalyzer
     {
         /// <summary>
-        ///     The identifier of the rule reported by this analyzer.
+        ///     The id of the rule reported by this analyzer.
         /// </summary>
         public const string DIAGNOSTIC_ID = SR.DIAGNOSTIC_ID_DESIGN + "017";
 
@@ -61,7 +63,8 @@ namespace Roslyn
 
         /// <summary>
         ///     Reports a block that allocates a single element, copies a value into
-        ///     it with <c>Unsafe.AsRef</c> and then stores the resulting pointer.
+        ///     it with <see cref="Unsafe.AsRef{T}(void*)" /> and then stores the resulting
+        ///     pointer.
         /// </summary>
         /// <param name="context">The syntax context of the block.</param>
         /// <remarks>
@@ -84,24 +87,26 @@ namespace Roslyn
             var semanticModel = context.SemanticModel;
             for (var index = 0; index <= statements.Count.WrappingSub(4); index = index.WrappingAdd(1))
             {
-                if (!TryGetLocalDeclaration(statements[index], out _, out var valueInitializer) || !TryGetLocalDeclaration(statements[index.WrappingAdd(1)], out _, out var handleInitializer))
+                if (!TryGetLocalDeclaration(statements[index], out _, out _) || !TryGetLocalDeclaration(statements[index.WrappingAdd(1)], out _, out var handleInitializer))
                     continue;
 
                 if (statements[index.WrappingAdd(2)] is not ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax asRefAssignment } || statements[index.WrappingAdd(3)] is not ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax handleAssignment })
                     continue;
 
-                if (valueInitializer is not ObjectCreationExpressionSyntax creation || semanticModel.GetTypeInfo(creation).Type is not { IsValueType: true } valueType)
+                if (!asRefAssignment.IsKind(SyntaxKind.SimpleAssignmentExpression) || !handleAssignment.IsKind(SyntaxKind.SimpleAssignmentExpression))
+                    continue;
+
+                if (GetDeclaredLocalSymbol(statements[index], semanticModel) is not ILocalSymbol { Type: { IsUnmanagedType: true, IsValueType: true } valueType, IsConst: false, RefKind: RefKind.None } valueSymbol || statements[index] is LocalDeclarationStatementSyntax { UsingKeyword.RawKind: not 0 })
                     continue;
 
                 if (!IsSingleElementAllocation(handleInitializer, valueType, semanticModel))
                     continue;
 
                 var handleSymbol = GetDeclaredLocalSymbol(statements[index.WrappingAdd(1)], semanticModel);
-                var valueSymbol = GetDeclaredLocalSymbol(statements[index], semanticModel);
-                if (handleSymbol == null || valueSymbol == null || !IsUnsafeAsRefAssignment(asRefAssignment, valueType, handleSymbol, valueSymbol, semanticModel))
+                if (handleSymbol == null || !IsUnsafeAsRefAssignment(asRefAssignment, valueType, handleSymbol, valueSymbol, semanticModel))
                     continue;
 
-                if (!IsSameSymbol(handleAssignment.Right, handleSymbol, semanticModel))
+                if (!IsSameSymbol(handleAssignment.Right, handleSymbol, semanticModel) || handleAssignment.Left.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>().Any(identifier => IsSameSymbol(identifier, handleSymbol, semanticModel)))
                     continue;
 
                 var fieldSymbol = semanticModel.GetSymbolInfo(handleAssignment.Left).Symbol;
@@ -128,7 +133,7 @@ namespace Roslyn
         /// </summary>
         /// <param name="statement">The statement to inspect.</param>
         /// <param name="name">
-        ///     The declared variable name, or <see langword="null" /> when the statement does not match.
+        ///     The declared variable name, or <see cref="string.Empty" /> when the statement does not match.
         /// </param>
         /// <param name="initializer">
         ///     The initializer expression, or <see langword="null" /> when the statement does not match.
@@ -174,13 +179,14 @@ namespace Roslyn
         /// </remarks>
         private static bool IsSingleElementAllocation(ExpressionSyntax initializer, ITypeSymbol valueType, SemanticModel semanticModel)
         {
-            if (initializer is not InvocationExpressionSyntax { ArgumentList.Arguments.Count: 1 } allocation || semanticModel.GetSymbolInfo(allocation).Symbol is not IMethodSymbol { Name: "AlignedAlloc", IsGenericMethod: true, TypeArguments.Length: 1 } allocator)
+            if (SyntaxHelpers.UnwrapContext(initializer) is not InvocationExpressionSyntax { ArgumentList.Arguments.Count: 1 } allocation || semanticModel.GetSymbolInfo(allocation).Symbol is not IMethodSymbol { Name: "AlignedAlloc", IsGenericMethod: true, TypeArguments.Length: 1 } allocator)
                 return false;
 
             if (allocator.ContainingType.ToDisplayString() != SR.NATIVE_COLLECTIONS_NAMESPACE + ".NativeMemoryAllocator" || !SymbolEqualityComparer.Default.Equals(allocator.TypeArguments[0], valueType))
                 return false;
 
-            return IsConstantOne(allocation.ArgumentList.Arguments[0].Expression, semanticModel);
+            var count = allocation.ArgumentList.Arguments[0].Expression;
+            return !semanticModel.GetConversion(count).IsUserDefined && IsConstantOne(count, semanticModel);
         }
 
         /// <summary>
@@ -193,12 +199,13 @@ namespace Roslyn
         /// </returns>
         /// <remarks>
         ///     A conversion helper such as <c>Usize.FromI32Unchecked(1)</c> is not a constant expression,
-        ///     so single-argument invocations and casts are unwrapped before the constant is evaluated.
+        ///     so recognized helpers and built-in integral casts are unwrapped before the constant is evaluated.
         /// </remarks>
         private static bool IsConstantOne(ExpressionSyntax expression, SemanticModel semanticModel)
         {
             while (true)
             {
+                expression = SyntaxHelpers.UnwrapContext(expression);
                 var constant = semanticModel.GetConstantValue(expression);
                 if (constant.HasValue)
                 {
@@ -212,6 +219,7 @@ namespace Roslyn
                         ushort value => I32.FromU16Unchecked(value) == 1,
                         byte value => I32.FromU8Unchecked(value) == 1,
                         sbyte value => I32.FromI8Unchecked(value) == 1,
+                        char value => I32.FromCharUnchecked(value) == 1,
                         _ => false
                     };
                 }
@@ -222,12 +230,8 @@ namespace Roslyn
                         expression = invocation.ArgumentList.Arguments[0].Expression;
                         continue;
 
-                    case CastExpressionSyntax cast:
+                    case CastExpressionSyntax cast when semanticModel.GetOperation(cast) is IConversionOperation { OperatorMethod: null, Operand.Type: { } source, Type: { } target } && NumericFacts.IsIntegral(source) && NumericFacts.IsIntegral(target):
                         expression = cast.Expression;
-                        continue;
-
-                    case ParenthesizedExpressionSyntax parenthesized:
-                        expression = parenthesized.Expression;
                         continue;
 
                     default:
@@ -245,17 +249,20 @@ namespace Roslyn
         ///     <see langword="true" /> when the invocation is a recognized conversion helper; otherwise,
         ///     <see langword="false" />.
         /// </returns>
-        private static bool IsUncheckedConversionHelper(InvocationExpressionSyntax invocation, SemanticModel semanticModel) => semanticModel.GetSymbolInfo(invocation).Symbol is IMethodSymbol method && method.Name.StartsWith("From", StringComparison.Ordinal) && method.Name.EndsWith("Unchecked", StringComparison.Ordinal) && HelperFacts.IsWrappingHelper(method);
+        private static bool IsUncheckedConversionHelper(InvocationExpressionSyntax invocation, SemanticModel semanticModel) => semanticModel.GetSymbolInfo(invocation).Symbol is IMethodSymbol method && method.Name.StartsWith("From", StringComparison.Ordinal) && method.Name.EndsWith("Unchecked", StringComparison.Ordinal) && HelperFacts.IsNumericConversion(method);
 
         /// <summary>
         ///     Determines whether the assignment is <c>Unsafe.AsRef&lt;T&gt;(handle) = value</c>.
         /// </summary>
         /// <param name="assignment">The assignment to inspect.</param>
-        /// <param name="valueType">The type that <c>Unsafe.AsRef</c> must request.</param>
+        /// <param name="valueType">
+        ///     The type that <see cref="Unsafe.AsRef{T}(void*)" /> must
+        ///     request.
+        /// </param>
         /// <param name="handleSymbol">The symbol of the pointer variable that receives the allocation.</param>
         /// <param name="valueSymbol">The symbol of the value variable that is copied into the allocation.</param>
         /// <param name="semanticModel">
-        ///     The semantic model used to resolve the invoked method and the assigned identifiers.
+        ///     The semantic model used to resolve the invoked method and the assigned ids.
         /// </param>
         /// <returns>
         ///     <see langword="true" /> when the assignment copies the value represented by
@@ -264,10 +271,10 @@ namespace Roslyn
         /// </returns>
         private static bool IsUnsafeAsRefAssignment(AssignmentExpressionSyntax assignment, ITypeSymbol valueType, ISymbol handleSymbol, ISymbol valueSymbol, SemanticModel semanticModel)
         {
-            if (assignment.Left is not InvocationExpressionSyntax { ArgumentList.Arguments.Count: 1 } invocation || semanticModel.GetSymbolInfo(invocation).Symbol is not IMethodSymbol { Name: "AsRef", IsGenericMethod: true, TypeArguments.Length: 1 } asRefMethod)
+            if (SyntaxHelpers.UnwrapParentheses(assignment.Left) is not InvocationExpressionSyntax { ArgumentList.Arguments.Count: 1 } invocation || semanticModel.GetSymbolInfo(invocation).Symbol is not IMethodSymbol { Name: "AsRef", IsGenericMethod: true, TypeArguments.Length: 1 } asRefMethod)
                 return false;
 
-            if (asRefMethod.ContainingType.ToDisplayString() != SR.UNSAFE_TYPE_NAME || !SymbolEqualityComparer.Default.Equals(asRefMethod.TypeArguments[0], valueType))
+            if (!HelperFacts.IsFrameworkType(asRefMethod.ContainingType, SR.UNSAFE_TYPE_NAME) || !SymbolEqualityComparer.Default.Equals(asRefMethod.TypeArguments[0], valueType))
                 return false;
 
             return IsSameSymbol(invocation.ArgumentList.Arguments[0].Expression, handleSymbol, semanticModel) && IsSameSymbol(assignment.Right, valueSymbol, semanticModel);
@@ -279,8 +286,11 @@ namespace Roslyn
         /// <param name="expression">The expression to inspect.</param>
         /// <param name="expectedSymbol">The symbol the expression must resolve to.</param>
         /// <param name="semanticModel">The semantic model used to resolve the expression.</param>
-        /// <returns><see langword="true" /> when the expression resolves to the expected symbol.</returns>
-        private static bool IsSameSymbol(ExpressionSyntax expression, ISymbol expectedSymbol, SemanticModel semanticModel) => SymbolEqualityComparer.Default.Equals(semanticModel.GetSymbolInfo(expression).Symbol, expectedSymbol);
+        /// <returns>
+        ///     <see langword="true" /> when the expression resolves to the expected symbol; otherwise,
+        ///     <see langword="false" />.
+        /// </returns>
+        private static bool IsSameSymbol(ExpressionSyntax expression, ISymbol expectedSymbol, SemanticModel semanticModel) => SymbolEqualityComparer.Default.Equals(semanticModel.GetSymbolInfo(SyntaxHelpers.UnwrapParentheses(expression)).Symbol, expectedSymbol);
 
         /// <summary>
         ///     Gets the symbol declared by a single-variable local declaration.
@@ -304,7 +314,7 @@ namespace Roslyn
         /// <param name="declaration">The statement that declares the handle.</param>
         /// <param name="asRefUse">The statement that copies the value into the allocation.</param>
         /// <param name="assignmentUse">The statement that stores the handle.</param>
-        /// <param name="semanticModel">The semantic model used to resolve identifier references.</param>
+        /// <param name="semanticModel">The semantic model used to resolve id references.</param>
         /// <returns>
         ///     <see langword="true" /> when the handle is referenced elsewhere; otherwise, <see langword="false" />.
         /// </returns>

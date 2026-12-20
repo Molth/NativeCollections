@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 namespace NativeCollections
 {
     /// <summary>
-    ///     Provides a resource pool that enables reusing instances of native-arrays.
+    ///     Provides a resource pool that enables reusing native memory buffers.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
     [NativeCollection(FromType.None)]
@@ -64,7 +64,11 @@ namespace NativeCollections
         /// <param name="alignment">
         ///     The required alignment (in bytes) for each buffer. Must be a power of two.
         /// </param>
-        /// <param name="allocator">The custom memory allocator to use for allocations and deallocations.</param>
+        /// <param name="allocator">
+        ///     The custom memory allocator used to allocate and free the element buffers.
+        ///     The pointer table and bucket metadata are allocated and freed with the static <see cref="NativeMemoryAllocator" />
+        ///     instead.
+        /// </param>
         /// <returns>A newly allocated bucket.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" />, <paramref name="length" />, or <paramref name="alignment" /> is negative.
@@ -73,9 +77,9 @@ namespace NativeCollections
         ///     Thrown when <paramref name="alignment" /> is not a power of two.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static NativeMemoryBucket Create(int capacity, int length, int alignment, CustomMemoryAllocator allocator)
+        public static NativeMemoryBucket CreateAndFrom(int capacity, int length, int alignment, CustomMemoryAllocator allocator)
         {
-            var value = UnsafeMemoryBucket.Create(capacity, length, alignment, allocator);
+            var value = UnsafeMemoryBucket.CreateAndFrom(capacity, length, alignment, allocator);
             return new NativeMemoryBucket(Box.New(ref value));
         }
 
@@ -154,7 +158,8 @@ namespace NativeCollections
         public static bool operator !=(NativeMemoryBucket left, NativeMemoryBucket right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => Box.Drop(_handle);
 

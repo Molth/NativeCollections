@@ -24,7 +24,7 @@ namespace Roslyn
     internal sealed class Analyzer024_ExplicitOverflowContext : DiagnosticAnalyzer
     {
         /// <summary>
-        ///     The identifier of the rule reported by this analyzer.
+        ///     The id of the rule reported by this analyzer.
         /// </summary>
         public const string DIAGNOSTIC_ID = SR.DIAGNOSTIC_ID_DESIGN + "024";
 

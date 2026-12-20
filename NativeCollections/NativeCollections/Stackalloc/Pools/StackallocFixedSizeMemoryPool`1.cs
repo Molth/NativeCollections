@@ -95,7 +95,7 @@ namespace NativeCollections
         public static StackallocFixedSizeMemoryPool<T> FromBytes([MustBePinned] Span<byte> buffer, int capacity)
         {
             var byteCount = GetLayout(capacity, out var directoryCount, out var bitmapOffset, out var alignment);
-            ThrowHelpers.ThrowIfLessThan(buffer.Length, byteCount, ExceptionArgument.capacity);
+            ThrowHelpers.ThrowIfLessThan(buffer.Length, byteCount, ExceptionArgument.buffer);
             var bufferStart = (T*)NativeArray<byte>.FromBytes(buffer, alignment).Buffer;
             var words = UnsafeHelpers.AddByteOffset<uint>(bufferStart, Isize.FromUsizeUnchecked(bitmapOffset));
             var pool = new StackallocFixedSizeMemoryPool<T>(bufferStart, words, capacity, directoryCount);
@@ -355,7 +355,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public readonly bool Equals(StackallocFixedSizeMemoryPool<T> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
+        public bool Equals(StackallocFixedSizeMemoryPool<T> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -365,19 +365,19 @@ namespace NativeCollections
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public readonly override bool Equals(object? obj) => obj is StackallocFixedSizeMemoryPool<T> other && other.Equals(this);
+        public override bool Equals(object? obj) => obj is StackallocFixedSizeMemoryPool<T> other && other.Equals(this);
 
         /// <summary>
         ///     Returns the hash code for this instance.
         /// </summary>
         /// <returns>The hash code for this instance.</returns>
-        public readonly override int GetHashCode() => NativeHashCode.GetHashCode(this);
+        public override int GetHashCode() => NativeHashCode.GetHashCode(this);
 
         /// <summary>
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
-        public readonly override string ToString() => SR.Format("StackallocFixedSizeMemoryPool<{0}>", SR.GetTypeName(typeof(T)));
+        public override string ToString() => SR.Format("StackallocFixedSizeMemoryPool<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.

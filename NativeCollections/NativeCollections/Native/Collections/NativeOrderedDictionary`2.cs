@@ -153,7 +153,8 @@ namespace NativeCollections
         public static bool operator !=(NativeOrderedDictionary<TKey, TValue> left, NativeOrderedDictionary<TKey, TValue> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => Box.Drop(_handle);
 
@@ -231,7 +232,7 @@ namespace NativeCollections
         ///     Removes the item at the specified index.
         /// </summary>
         /// <param name="index">The zero-based index of the item to remove.</param>
-        /// <param name="keyValuePair">The removed element.</param>
+        /// <param name="keyValuePair">The removed key/value pair at the specified index.</param>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
         /// </exception>
@@ -252,7 +253,11 @@ namespace NativeCollections
         ///     Removes the item at the specified index.
         /// </summary>
         /// <param name="index">The zero-based index of the item to remove.</param>
-        /// <param name="keyValuePair">The removed element.</param>
+        /// <param name="keyValuePair">
+        ///     When this method returns, contains the removed key/value pair at the specified index
+        ///     if the index is valid; otherwise, the default value for the type of the
+        ///     <paramref name="keyValuePair" /> parameter. This parameter is passed uninitialized.
+        /// </param>
         /// <returns>
         ///     <see langword="true" /> if the item is successfully removed; otherwise, <see langword="false" />.
         /// </returns>
@@ -395,7 +400,7 @@ namespace NativeCollections
         /// </param>
         /// <returns>
         ///     <see langword="true" /> if the specified index is valid and
-        ///     the value was retrieved; otherwise, <see langword="false" />.
+        ///     the key was retrieved; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryGetKeyAt(int index, out TKey key) => _handle->TryGetKeyAt(index, out key);
@@ -444,10 +449,10 @@ namespace NativeCollections
         public KeyValuePair<TKey, TValue> GetAt(int index) => _handle->GetAt(index);
 
         /// <summary>
-        ///     Gets the key/value pair at the specified index.
+        ///     Gets the key/value pair and a reference to its value at the specified index.
         /// </summary>
         /// <param name="index">The zero-based index of the pair to get.</param>
-        /// <returns>The element at the specified index.</returns>
+        /// <returns>A pair containing the key and a pointer to the value at the specified index.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
         /// </exception>
@@ -465,7 +470,7 @@ namespace NativeCollections
         /// </param>
         /// <returns>
         ///     <see langword="true" /> if the specified index is valid and
-        ///     the value was retrieved; otherwise, <see langword="false" />.
+        ///     the key/value pair was retrieved; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryGetAt(int index, out KeyValuePair<TKey, TValue> keyValuePair) => _handle->TryGetAt(index, out keyValuePair);
@@ -481,7 +486,7 @@ namespace NativeCollections
         /// </param>
         /// <returns>
         ///     <see langword="true" /> if the specified index is valid and
-        ///     the value was retrieved; otherwise, <see langword="false" />.
+        ///     the key/value pair was retrieved; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryGetReferenceAt(int index, out KeyValuePair<TKey, NativePtr<TValue>> keyValuePair) => _handle->TryGetReferenceAt(index, out keyValuePair);
@@ -495,9 +500,9 @@ namespace NativeCollections
         public int IndexOf(TKey key) => _handle->IndexOf(key);
 
         /// <summary>
-        ///     Inserts an item into the collection at the specified index.
+        ///     Inserts a key/value pair into the collection at the specified index.
         /// </summary>
-        /// <param name="index">The zero-based index at which item should be inserted.</param>
+        /// <param name="index">The zero-based index at which the key/value pair should be inserted.</param>
         /// <param name="key">The key to insert.</param>
         /// <param name="value">The value to insert.</param>
         /// <exception cref="ArgumentException">
@@ -534,7 +539,7 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
         /// </exception>
-        /// <exception cref="ArgumentException">Thrown when <paramref name="key" /> already exists in this.</exception>
+        /// <exception cref="ArgumentException">Thrown when <paramref name="key" /> already exists at a different index.</exception>
         /// <remarks>
         ///     When <paramref name="key" /> equals the existing key, only the value is replaced;
         ///     the order is preserved, enumerators are not invalidated, and the version counter
@@ -591,7 +596,8 @@ namespace NativeCollections
 
         /// <summary>
         ///     Copies up to the specified number of elements from this. The actual number of copied elements is
-        ///     limited by the span's length, the specified count, and the current number of elements in this.
+        ///     limited by the number of whole elements that fit in the byte span, the specified count, and the number of available
+        ///     elements.
         /// </summary>
         /// <param name="buffer">The destination span to which elements are copied.</param>
         /// <param name="count">The maximum number of elements to copy. Must be non-negative.</param>
@@ -612,8 +618,8 @@ namespace NativeCollections
         public void CopyTo([MustNotSelfAlias] Span<KeyValuePair<TKey, TValue>> buffer) => _handle->CopyTo(buffer);
 
         /// <summary>
-        ///     Copies all elements from this into a destination span. The span must
-        ///     have a length at least equal to the current number of elements in this.
+        ///     Copies all elements from this into a destination span. The byte span must
+        ///     have enough space for all elements in their entirety.
         /// </summary>
         /// <param name="buffer">The destination span to which all elements are copied.</param>
         /// <exception cref="ArgumentOutOfRangeException">

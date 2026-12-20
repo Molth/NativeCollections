@@ -13,7 +13,8 @@ namespace NativeCollections
     /// <remarks>
     ///     Backing off in spin loops reduces contention and improves overall performance. This primitive can
     ///     execute <c>YIELD</c> and <c>PAUSE</c> instructions and yield the current thread to the operating
-    ///     system scheduler. Each step of the backoff procedure takes roughly twice as long as the previous step.
+    ///     system scheduler. The spin count doubles up to <see cref="SPIN_LIMIT" />. After that step,
+    ///     <see cref="Spin" /> keeps the maximum spin count and <see cref="Snooze" /> yields.
     /// </remarks>
     [StructLayout(LayoutKind.Sequential)]
     internal struct Backoff

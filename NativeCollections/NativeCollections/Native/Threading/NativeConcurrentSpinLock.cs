@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using System.Threading;
 
 // ReSharper disable ALL
 
@@ -50,7 +49,8 @@ namespace NativeCollections
         public static NativeConcurrentSpinLock Create() => new(NativeMemoryAllocator.AlignedAllocZeroed<UnsafeConcurrentSpinLock>(Usize.FromI32Unchecked(1)));
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => NativeMemoryAllocator.AlignedFree(_handle);
 
@@ -60,12 +60,12 @@ namespace NativeCollections
         public bool IsCreated => _handle != null;
 
         /// <summary>
-        ///     Gets the current sequence number.
+        ///     Gets the ticket number that the next call to <see cref="Acquire" /> will issue.
         /// </summary>
         public int SequenceNumber => _handle->SequenceNumber;
 
         /// <summary>
-        ///     Gets the sequence number corresponding to the last released lock.
+        ///     Gets the ticket number currently being served. Releasing the lock advances this number.
         /// </summary>
         public int NextSequenceNumber => _handle->NextSequenceNumber;
 
@@ -139,8 +139,8 @@ namespace NativeCollections
         ///     Enters the lock and returns a <see cref="NativeConcurrentSpinLockScope" />.
         /// </summary>
         /// <param name="sleep1Threshold">
-        ///     A minimum spin count after which <see cref="Thread.Sleep(int)" /> may be
-        ///     used. A value of -1 disables the use of <see cref="Thread.Sleep(int)" />.
+        ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be
+        ///     used. A value of -1 disables the use of <code>Thread.Sleep(1)</code>.
         /// </param>
         /// <returns>A scope that holds the lock until it is disposed.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
@@ -160,8 +160,8 @@ namespace NativeCollections
         ///     Enters the lock and returns a <see cref="NativeConcurrentSpinLockRefScope" />.
         /// </summary>
         /// <param name="sleep1Threshold">
-        ///     A minimum spin count after which <see cref="Thread.Sleep(int)" /> may be
-        ///     used. A value of -1 disables the use of <see cref="Thread.Sleep(int)" />.
+        ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be
+        ///     used. A value of -1 disables the use of <code>Thread.Sleep(1)</code>.
         /// </param>
         /// <returns>A reference scope that holds the lock until it is disposed.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
@@ -190,12 +190,17 @@ namespace NativeCollections
         /// </summary>
         /// <param name="sequenceNumber">The sequence number obtained from <see cref="Acquire" />.</param>
         /// <param name="sleep1Threshold">
-        ///     A minimum spin count after which <see cref="Thread.Sleep(int)" /> may be
-        ///     used. A value of -1 disables the use of <see cref="Thread.Sleep(int)" />.
+        ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be
+        ///     used. A value of -1 disables the use of <code>Thread.Sleep(1)</code>.
         /// </param>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="sleep1Threshold" /> is less than -1.
         /// </exception>
+        /// <remarks>
+        ///     The threshold is validated before the first spin, so an invalid argument
+        ///     never starts spinning. A ticket already obtained from <see cref="Acquire" />
+        ///     is not released automatically, however, and must still be exited.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Wait(int sequenceNumber, int sleep1Threshold) => _handle->Wait(sequenceNumber, sleep1Threshold);
 
@@ -209,8 +214,8 @@ namespace NativeCollections
         ///     Enters the lock.
         /// </summary>
         /// <param name="sleep1Threshold">
-        ///     A minimum spin count after which <see cref="Thread.Sleep(int)" /> may be
-        ///     used. A value of -1 disables the use of <see cref="Thread.Sleep(int)" />.
+        ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be
+        ///     used. A value of -1 disables the use of <code>Thread.Sleep(1)</code>.
         /// </param>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="sleep1Threshold" /> is less than -1.

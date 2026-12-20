@@ -120,7 +120,8 @@ namespace NativeCollections
         public static bool operator !=(NativeSortedList<T> left, NativeSortedList<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => Box.Drop(_handle);
 
@@ -139,8 +140,8 @@ namespace NativeCollections
         public int IndexOf(T item) => _handle->IndexOf(item);
 
         /// <summary>
-        ///     Adds the given object at its sorted position. The size of the list is increased by
-        ///     one. If required, the capacity of the list is grown before adding the new element.
+        ///     Adds the given object to this list at its sorted position. The size of the list is increased
+        ///     by one. If required, the capacity of the list is grown before adding the new element.
         /// </summary>
         /// <param name="item">The object to add.</param>
         /// <exception cref="ArgumentException">Thrown when <paramref name="item" /> already exists in this.</exception>
@@ -152,8 +153,8 @@ namespace NativeCollections
         /// </summary>
         /// <param name="item">The object to add.</param>
         /// <returns>
-        ///     <see langword="true" /> if the item was successfully added to the list;
-        ///     <see langword="false" /> if the item already exists in the list.
+        ///     <see langword="true" /> if the object was successfully added to the list;
+        ///     <see langword="false" /> if the object already exists in the list.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryAdd(T item) => _handle->TryAdd(item);
@@ -225,10 +226,10 @@ namespace NativeCollections
         public void RemoveRange(int index, int count) => _handle->RemoveRange(index, count);
 
         /// <summary>
-        ///     Gets the item at the specified index.
+        ///     Gets the element at the specified index.
         /// </summary>
-        /// <param name="index">The zero-based starting index.</param>
-        /// <returns>The item at <paramref name="index" />.</returns>
+        /// <param name="index">The zero-based index of the element to get.</param>
+        /// <returns>A read-only reference to the element at the specified index.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
         /// </exception>
@@ -236,11 +237,11 @@ namespace NativeCollections
         public ref readonly T GetAt(int index) => ref _handle->GetAt(index);
 
         /// <summary>
-        ///     Determines whether this contains the specified item.
+        ///     Determines whether this contains the specified element.
         /// </summary>
-        /// <param name="item">The item to locate in this.</param>
+        /// <param name="item">The element to locate in this.</param>
         /// <returns>
-        ///     <see langword="true" /> if this contains the specified item; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if this contains the specified element; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Contains(T item) => _handle->Contains(item);
@@ -289,6 +290,10 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
+        /// <remarks>
+        ///     If <paramref name="capacity" /> is less than <see cref="Count" /> or is greater than or equal to
+        ///     the current capacity, the capacity is left unchanged.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int TrimExcess(int capacity) => _handle->TrimExcess(capacity);
 

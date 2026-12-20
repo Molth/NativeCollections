@@ -10,7 +10,7 @@ namespace Roslyn
     internal static class I32
     {
         /// <summary>
-        ///     Converts a 8-bit signed integer to 32-bit signed integer using unchecked conversion.
+        ///     Converts an 8-bit signed integer to 32-bit signed integer using unchecked conversion.
         /// </summary>
         /// <param name="value">The value to convert.</param>
         /// <returns>The converted value.</returns>
@@ -18,7 +18,7 @@ namespace Roslyn
         public static int FromI8Unchecked(sbyte value) => unchecked(value);
 
         /// <summary>
-        ///     Converts a 8-bit unsigned integer to 32-bit signed integer using unchecked conversion.
+        ///     Converts an 8-bit unsigned integer to 32-bit signed integer using unchecked conversion.
         /// </summary>
         /// <param name="value">The value to convert.</param>
         /// <returns>The converted value.</returns>
@@ -42,7 +42,7 @@ namespace Roslyn
         public static int FromU16Unchecked(ushort value) => unchecked(value);
 
         /// <summary>
-        ///     Converts a character to a 32-bit signed integer using unchecked conversion.
+        ///     Converts a character to a 32-bit signed integer using an unchecked conversion.
         /// </summary>
         /// <param name="value">The value to convert.</param>
         /// <returns>The converted value.</returns>

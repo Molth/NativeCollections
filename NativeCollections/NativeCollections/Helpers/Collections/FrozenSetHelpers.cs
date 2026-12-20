@@ -77,7 +77,8 @@ namespace NativeCollections
         private static NativeFrozenSet<TItem>.Enumerator GetEnumerator<T, TItem>(void* ptr) where T : unmanaged, IFrozenSet<TItem> where TItem : unmanaged, IEquatable<TItem> => Unsafe.AsRef<T>(ptr).GetEnumerator();
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         /// <param name="ptr">The pointer to the unmanaged storage that holds the frozen set instance.</param>
         /// <typeparam name="T">The type of the frozen set implementation stored in <paramref name="ptr" />.</typeparam>
@@ -137,7 +138,8 @@ namespace NativeCollections
         private static NativeFrozenSet<TItem>.Enumerator GetEnumerator<T, TItem>(ref FrozenSetValue ptr) where T : unmanaged, IFrozenSet<TItem> where TItem : unmanaged, IEquatable<TItem> => Unsafe.As<FrozenSetValue, T>(ref ptr).GetEnumerator();
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         /// <param name="ptr">The reference to the storage that holds the frozen set instance.</param>
         /// <typeparam name="T">The type of the frozen set implementation stored in <paramref name="ptr" />.</typeparam>
@@ -332,27 +334,32 @@ namespace NativeCollections
             /// <summary>
             ///     Union field.
             /// </summary>
-            [FieldOffset(0)] private readonly EmptyFrozenSet<int> _element0;
+            [FieldOffset(0)]
+            private readonly EmptyFrozenSet<int> _element0;
 
             /// <summary>
             ///     Union field.
             /// </summary>
-            [FieldOffset(0)] private readonly SmallFrozenSet<int> _element1;
+            [FieldOffset(0)]
+            private readonly SmallFrozenSet<int> _element1;
 
             /// <summary>
             ///     Union field.
             /// </summary>
-            [FieldOffset(0)] private readonly SmallComparableFrozenSet<int> _element2;
+            [FieldOffset(0)]
+            private readonly SmallComparableFrozenSet<int> _element2;
 
             /// <summary>
             ///     Union field.
             /// </summary>
-            [FieldOffset(0)] private readonly Int32FrozenSet _element3;
+            [FieldOffset(0)]
+            private readonly Int32FrozenSet _element3;
 
             /// <summary>
             ///     Union field.
             /// </summary>
-            [FieldOffset(0)] private readonly DefaultFrozenSet<int> _element4;
+            [FieldOffset(0)]
+            private readonly DefaultFrozenSet<int> _element4;
         }
 
         /// <summary>

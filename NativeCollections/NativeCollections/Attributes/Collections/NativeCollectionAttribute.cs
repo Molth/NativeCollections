@@ -5,8 +5,7 @@
 namespace NativeCollections
 {
     /// <summary>
-    ///     Specifies that the decorated type is a native collection wrapper that
-    ///     holds a handle pointer to manage the underlying unmanaged resource.
+    ///     Identifies a native collection type and the origin of its implementation.
     /// </summary>
     [AttributeUsage(AttributeTargets.Struct | AttributeTargets.Class)]
     internal sealed class NativeCollectionAttribute : Attribute

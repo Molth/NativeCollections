@@ -56,7 +56,7 @@ namespace NativeCollections
         private bool _result;
 
         /// <summary>
-        ///     Creates a handler used to append an interpolated string into a <see cref="UnsafeString" />.
+        ///     Creates a handler used to append an interpolated string into an <see cref="UnsafeString" />.
         /// </summary>
         /// <param name="literalLength">
         ///     The number of constant characters outside of interpolation expressions in the interpolated string.
@@ -77,7 +77,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Creates a handler used to append an interpolated string into a <see cref="UnsafeString" />.
+        ///     Creates a handler used to append an interpolated string into an <see cref="UnsafeString" />.
         /// </summary>
         /// <param name="literalLength">
         ///     The number of constant characters outside of interpolation expressions in the interpolated string.
@@ -97,6 +97,39 @@ namespace NativeCollections
             _hasCustomFormatter = provider != null && FormatHelpers.HasCustomFormatter(provider);
             _result = true;
         }
+
+#if NET6_0_OR_GREATER
+        /// <summary>
+        ///     Creates a handler used to append an interpolated string into an <see cref="UnsafeString" />.
+        /// </summary>
+        /// <param name="literalLength">
+        ///     The number of constant characters outside of interpolation expressions in the interpolated string.
+        /// </param>
+        /// <param name="formattedCount">The number of interpolation expressions in the interpolated string.</param>
+        /// <param name="stringBuilder">The associated <see cref="UnsafeString" /> to which the resulting text is copied.</param>
+        /// <param name="shouldAppend">Always <see langword="true" /> to evaluate all interpolation expressions.</param>
+        /// <remarks>
+        ///     This is intended to be called only by compiler-generated code. Arguments are
+        ///     not validated as they'd otherwise be for members intended to be used directly.
+        /// </remarks>
+        public UnsafeStringInterpolatedStringHandler(int literalLength, int formattedCount, ref UnsafeString stringBuilder, out bool shouldAppend) : this(literalLength, formattedCount, in stringBuilder) => shouldAppend = true;
+
+        /// <summary>
+        ///     Creates a handler used to append an interpolated string into an <see cref="UnsafeString" />.
+        /// </summary>
+        /// <param name="literalLength">
+        ///     The number of constant characters outside of interpolation expressions in the interpolated string.
+        /// </param>
+        /// <param name="formattedCount">The number of interpolation expressions in the interpolated string.</param>
+        /// <param name="stringBuilder">The associated <see cref="UnsafeString" /> to which the resulting text is copied.</param>
+        /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <param name="shouldAppend">Always <see langword="true" /> to evaluate all interpolation expressions.</param>
+        /// <remarks>
+        ///     This is intended to be called only by compiler-generated code. Arguments are
+        ///     not validated as they'd otherwise be for members intended to be used directly.
+        /// </remarks>
+        public UnsafeStringInterpolatedStringHandler(int literalLength, int formattedCount, ref UnsafeString stringBuilder, IFormatProvider? provider, out bool shouldAppend) : this(literalLength, formattedCount, in stringBuilder, provider) => shouldAppend = true;
+#endif
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -182,7 +215,12 @@ namespace NativeCollections
         public void AppendFormatted<T>(T? value) where T : struct
         {
             if (!value.HasValue)
+            {
+                if (_hasCustomFormatter)
+                    AppendFormatted<T?>(value);
+
                 return;
+            }
 
             AppendFormatted(value.GetValueOrDefault());
         }
@@ -198,10 +236,11 @@ namespace NativeCollections
             if (_hasCustomFormatter)
             {
                 var formatter = (ICustomFormatter?)_provider!.GetFormat(typeof(ICustomFormatter));
-                if (formatter != null)
-                    _result &= sbRef.Append(formatter.Format(null, value, _provider));
-
-                return;
+                if (formatter?.Format(null, value, _provider) is string formatted)
+                {
+                    _result &= sbRef.Append(formatted);
+                    return;
+                }
             }
 
             _result &= sbRef.AppendFormat(value, default, _provider);
@@ -216,7 +255,12 @@ namespace NativeCollections
         public void AppendFormatted<T>(T? value, string? format) where T : struct
         {
             if (!value.HasValue)
+            {
+                if (_hasCustomFormatter)
+                    AppendFormatted<T?>(value, format);
+
                 return;
+            }
 
             AppendFormatted(value.GetValueOrDefault(), format);
         }
@@ -233,10 +277,11 @@ namespace NativeCollections
             if (_hasCustomFormatter)
             {
                 var formatter = (ICustomFormatter?)_provider!.GetFormat(typeof(ICustomFormatter));
-                if (formatter != null)
-                    _result &= sbRef.Append(formatter.Format(format, value, _provider));
-
-                return;
+                if (formatter?.Format(format, value, _provider) is string formatted)
+                {
+                    _result &= sbRef.Append(formatted);
+                    return;
+                }
             }
 
             _result &= sbRef.AppendFormat(value, format, _provider);
@@ -254,7 +299,14 @@ namespace NativeCollections
         public void AppendFormatted<T>(T? value, int alignment) where T : struct
         {
             if (!value.HasValue)
+            {
+                if (_hasCustomFormatter)
+                    AppendFormatted<T?>(value, alignment);
+                else
+                    AppendFormatted(ReadOnlySpan<char>.Empty, alignment);
+
                 return;
+            }
 
             AppendFormatted(value.GetValueOrDefault(), alignment);
         }
@@ -283,7 +335,14 @@ namespace NativeCollections
         public void AppendFormatted<T>(T? value, int alignment, string? format) where T : struct
         {
             if (!value.HasValue)
+            {
+                if (_hasCustomFormatter)
+                    AppendFormatted<T?>(value, alignment, format);
+                else
+                    AppendFormatted(ReadOnlySpan<char>.Empty, alignment);
+
                 return;
+            }
 
             AppendFormatted(value.GetValueOrDefault(), alignment, format);
         }
@@ -311,7 +370,9 @@ namespace NativeCollections
                 var start = sbRef.Length;
                 AppendFormatted(value, format);
                 var paddingRequired = alignment.WrappingNeg().WrappingSub(sbRef.Length.WrappingSub(start));
-                if (paddingRequired > 0)
+                if (paddingRequired == int.MinValue)
+                    _result = false;
+                else if (paddingRequired > 0)
                     _result &= sbRef.Append(' ', paddingRequired);
             }
             else
@@ -321,7 +382,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Formats into temporary space and then appends the result into the UnsafeStringBuilder.
+        ///     Formats into temporary space and then appends the result into the <see cref="UnsafeString" />.
         /// </summary>
         /// <param name="value">The value to format.</param>
         /// <param name="alignment">
@@ -336,10 +397,9 @@ namespace NativeCollections
             if (_hasCustomFormatter)
             {
                 var formatter = (ICustomFormatter?)_provider!.GetFormat(typeof(ICustomFormatter));
-                if (formatter != null)
+                if (formatter?.Format(format, value, _provider) is string formatted)
                 {
-                    var formatted = formatter.Format(format, value, _provider);
-                    AppendFormatted(formatted is null ? ReadOnlySpan<char>.Empty : formatted.AsSpan(), alignment);
+                    AppendFormatted(formatted.AsSpan(), alignment);
                     return;
                 }
             }
@@ -388,7 +448,11 @@ namespace NativeCollections
                 }
 
                 var paddingRequired = alignment.WrappingSub(value.Length);
-                if (paddingRequired <= 0)
+                if (paddingRequired == int.MinValue)
+                {
+                    _result = false;
+                }
+                else if (paddingRequired <= 0)
                 {
                     _result &= sbRef.Append(value);
                 }

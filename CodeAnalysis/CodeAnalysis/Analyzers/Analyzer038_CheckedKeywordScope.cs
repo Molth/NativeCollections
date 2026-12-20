@@ -24,7 +24,7 @@ namespace Roslyn
     internal sealed class Analyzer038_CheckedKeywordScope : DiagnosticAnalyzer
     {
         /// <summary>
-        ///     The identifier of the rule reported by this analyzer.
+        ///     The id of the rule reported by this analyzer.
         /// </summary>
         public const string DIAGNOSTIC_ID = SR.DIAGNOSTIC_ID_DESIGN + "038";
 
@@ -34,7 +34,7 @@ namespace Roslyn
         private static readonly LocalizableString Title = "Overflow keyword outside the wrapper types";
 
         /// <summary>
-        ///     The message of the rule, formatted with the keyword that was found.
+        ///     The message of the rule; the placeholder is the keyword that was found.
         /// </summary>
         private static readonly LocalizableString MessageFormat = "Call a wrapping helper instead of using the {0} keyword";
 

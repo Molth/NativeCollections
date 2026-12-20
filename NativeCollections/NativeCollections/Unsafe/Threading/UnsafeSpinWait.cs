@@ -32,12 +32,10 @@ namespace NativeCollections
         public readonly int Count => _spinWait.Count;
 
         /// <summary>
-        ///     Gets whether the next call to <see cref="SpinOnce()" /> will
-        ///     yield the processor, triggering a forced context switch.
+        ///     Gets whether the spin wait has reached the phase in which it may yield.
         /// </summary>
         /// <value>
-        ///     Whether the next call to <see cref="SpinOnce()" /> will
-        ///     yield the processor, triggering a forced context switch.
+        ///     Whether the spin wait has reached the phase in which it may yield.
         /// </value>
         /// <remarks>
         ///     On a single-CPU machine, <see cref="SpinOnce()" /> always yields the processor. On machines
@@ -50,7 +48,7 @@ namespace NativeCollections
         /// </summary>
         /// <remarks>
         ///     This makes <see cref="SpinOnce()" /> and <see cref="NextSpinWillYield" /> behave as though no
-        ///     calls to <see cref="SpinOnce()" /> had been issued on this instance. If a <see cref="UnsafeSpinWait" />
+        ///     calls to <see cref="SpinOnce()" /> had been issued on this instance. If an <see cref="UnsafeSpinWait" />
         ///     instance is reused many times, it may be useful to reset it to avoid yielding too soon.
         /// </remarks>
         public void Reset() => _spinWait.Reset();
@@ -69,8 +67,8 @@ namespace NativeCollections
         ///     Performs a single spin.
         /// </summary>
         /// <param name="sleep1Threshold">
-        ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be used. A value
-        ///     of <code>-1</code> may be used to disable the use of <code>Thread.Sleep(1)</code>.
+        ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be
+        ///     used. A value of -1 disables the use of <code>Thread.Sleep(1)</code>.
         /// </param>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="sleep1Threshold" /> is less than -1.

@@ -13,15 +13,13 @@ namespace Roslyn
     ///     Requires a public struct that exposes <c>IsCreated</c> to implement <c>NativeCollections.IIsCreated</c>.
     /// </summary>
     /// <remarks>
-    ///     <c>IIsCreated</c> is the contract used to test whether a native collection still owns its
-    ///     allocation. A struct that declares the property without the interface cannot be validated
-    ///     through the shared generic helpers and hides that it participates in the ownership contract.
+    ///     <c>IIsCreated</c> lets generic code test whether a collection has been allocated or initialized.
     /// </remarks>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     internal sealed class Analyzer012_IIsCreatedMissing : DiagnosticAnalyzer
     {
         /// <summary>
-        ///     The identifier of the rule reported by this analyzer.
+        ///     The id of the rule reported by this analyzer.
         /// </summary>
         public const string DIAGNOSTIC_ID = SR.DIAGNOSTIC_ID_DESIGN + "012";
 
@@ -53,7 +51,7 @@ namespace Roslyn
         {
             context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
             context.EnableConcurrentExecution();
-            context.RegisterSyntaxNodeAction(AnalyzeStruct, SyntaxKind.StructDeclaration);
+            context.RegisterSyntaxNodeAction(AnalyzeStruct, SyntaxKind.StructDeclaration, SyntaxKind.RecordStructDeclaration);
         }
 
         /// <summary>
@@ -61,22 +59,22 @@ namespace Roslyn
         /// </summary>
         /// <param name="context">The syntax context of the struct declaration.</param>
         /// <remarks>
-        ///     Reference structs are skipped. Only a get-only property counts, because the
-        ///     interface exposes a read-only member and a settable property would not satisfy it.
+        ///     <c>ref struct</c> types are skipped. The rule only checks get-only properties, even though a
+        ///     settable property can also satisfy the interface.
         /// </remarks>
         private static void AnalyzeStruct(SyntaxNodeAnalysisContext context)
         {
-            var structDeclaration = (StructDeclarationSyntax)context.Node;
-            if (structDeclaration.Modifiers.Any(SyntaxKind.RefKeyword))
+            var structDeclaration = (TypeDeclarationSyntax)context.Node;
+            if (context.SemanticModel.GetDeclaredSymbol(structDeclaration) is not { DeclaredAccessibility: Accessibility.Public } structSymbol || structSymbol.IsRefLikeType || context.Compilation.GetTypeByMetadataName(SR.NATIVE_COLLECTIONS_NAMESPACE + ".IIsCreated") is not { } isCreatedType)
                 return;
 
-            if (context.SemanticModel.GetDeclaredSymbol(structDeclaration) is not { DeclaredAccessibility: Accessibility.Public } structSymbol || context.Compilation.GetTypeByMetadataName(SR.NATIVE_COLLECTIONS_NAMESPACE + ".IIsCreated") is not { } isCreatedType)
+            if (structSymbol.DeclaringSyntaxReferences.Length > 1 && HelperFacts.FirstDeclaration(structSymbol, context.Compilation, context.CancellationToken)?.GetSyntax(context.CancellationToken) != structDeclaration)
                 return;
 
             if (structSymbol.AllInterfaces.Any(item => SymbolEqualityComparer.Default.Equals(item, isCreatedType)))
                 return;
 
-            var isCreatedProperty = structSymbol.GetMembers("IsCreated").OfType<IPropertySymbol>().FirstOrDefault(property => property.DeclaredAccessibility == Accessibility.Public && !property.IsStatic && property.Type.SpecialType == SpecialType.System_Boolean && property.GetMethod != null && property.SetMethod == null);
+            var isCreatedProperty = structSymbol.GetMembers("IsCreated").OfType<IPropertySymbol>().FirstOrDefault(property => property.DeclaredAccessibility == Accessibility.Public && !property.IsStatic && property.RefKind == RefKind.None && property.Type.SpecialType == SpecialType.System_Boolean && property.GetMethod != null && property.SetMethod == null);
             if (isCreatedProperty != null)
                 context.ReportDiagnostic(Diagnostic.Create(Rule, structDeclaration.Identifier.GetLocation(), structDeclaration.Identifier.ValueText));
         }

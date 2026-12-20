@@ -21,9 +21,7 @@ namespace NativeCollections
         /// </summary>
         /// <remarks>
         ///     This type is a direct rewrite of the corresponding .NET Standard types. The
-        ///     API surface and runtime behavior are kept as close as possible to the original, ensuring
-        ///     seamless substitution and predictable performance. Any deviations are explicitly documented
-        ///     and are limited to low-level optimizations that leverage native memory management.
+        ///     API surface and runtime behavior are kept as close as possible to the original.
         /// </remarks>
         Standard = 1 << 0,
 

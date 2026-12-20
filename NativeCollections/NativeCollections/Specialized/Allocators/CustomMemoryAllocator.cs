@@ -135,7 +135,7 @@ namespace NativeCollections
         public static bool operator !=(CustomMemoryAllocator left, CustomMemoryAllocator right) => !left.Equals(right);
 
         /// <summary>
-        ///     Allocates an aligned block of memory of the specified size and alignment, in bytes.
+        ///     Allocates aligned storage for unmanaged elements.
         /// </summary>
         /// <param name="elementCount">The count, in elements, of the block to allocate.</param>
         /// <typeparam name="T">The unmanaged element type of the block to allocate.</typeparam>
@@ -152,7 +152,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Allocates and zeroes an aligned block of memory of the specified size and alignment, in bytes.
+        ///     Allocates aligned storage for unmanaged elements and clears the requested bytes.
         /// </summary>
         /// <param name="elementCount">The count, in elements, of the block to allocate.</param>
         /// <typeparam name="T">The unmanaged element type of the block to allocate.</typeparam>

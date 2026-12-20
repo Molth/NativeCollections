@@ -23,7 +23,7 @@ namespace Roslyn
     internal sealed class Analyzer005_ForbiddenMemoryIntrinsic : DiagnosticAnalyzer
     {
         /// <summary>
-        ///     The identifier of the rule reported by this analyzer.
+        ///     The id of the rule reported by this analyzer.
         /// </summary>
         public const string DIAGNOSTIC_ID = SR.DIAGNOSTIC_ID_PTR + "005";
 
@@ -111,13 +111,13 @@ namespace Roslyn
         ///     The replacement member, or <see langword="null" /> when the method is not a forbidden helper.
         /// </returns>
         /// <remarks>
-        ///     A copy that may overlap is replaced by <c>Move</c>, which is why the copy helpers list
-        ///     both the non-overlap and the overlap-safe replacement.
+        ///     Buffer and NativeMemory copies list both Copy and Move to account for overlapping
+        ///     ranges. The Unsafe block-copy methods require non-overlapping ranges.
         /// </remarks>
         private static string? GetReplacement(IMethodSymbol method)
         {
-            var containingType = method.ContainingType.ToDisplayString();
-            if (containingType == SR.UNSAFE_TYPE_NAME)
+            var containingType = method.ContainingType;
+            if (HelperFacts.IsFrameworkType(containingType, SR.UNSAFE_TYPE_NAME))
             {
                 switch (method.Name)
                 {
@@ -133,10 +133,10 @@ namespace Roslyn
                 return null;
             }
 
-            if (containingType == SR.MEMORY_TYPE_NAME && method.Name == "MemoryCopy")
+            if (HelperFacts.IsFrameworkType(containingType, SR.MEMORY_TYPE_NAME) && method.Name == "MemoryCopy")
                 return "UnsafeUtilities.Copy or UnsafeUtilities.Move";
 
-            if (containingType != SR.NATIVE_MEMORY_TYPE_NAME)
+            if (!HelperFacts.IsFrameworkType(containingType, SR.NATIVE_MEMORY_TYPE_NAME))
                 return null;
 
             switch (method.Name)

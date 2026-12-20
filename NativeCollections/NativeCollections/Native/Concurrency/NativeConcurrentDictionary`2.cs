@@ -105,7 +105,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeConcurrentDictionary<TKey, TValue> Create()
         {
-            var handle = NativeObject<ConcurrentDictionary<TKey, TValue>>.Create(new ConcurrentDictionary<TKey, TValue>());
+            var handle = NativeObject<ConcurrentDictionary<TKey, TValue>>.CreateAndFrom(new ConcurrentDictionary<TKey, TValue>());
             return new NativeConcurrentDictionary<TKey, TValue>(handle);
         }
 
@@ -128,7 +128,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeConcurrentDictionary<TKey, TValue> Create(int concurrencyLevel, int capacity)
         {
-            var handle = NativeObject<ConcurrentDictionary<TKey, TValue>>.Create(new ConcurrentDictionary<TKey, TValue>(concurrencyLevel, capacity));
+            var handle = NativeObject<ConcurrentDictionary<TKey, TValue>>.CreateAndFrom(new ConcurrentDictionary<TKey, TValue>(concurrencyLevel, capacity));
             return new NativeConcurrentDictionary<TKey, TValue>(handle);
         }
 
@@ -187,7 +187,8 @@ namespace NativeCollections
         public static bool operator !=(NativeConcurrentDictionary<TKey, TValue> left, NativeConcurrentDictionary<TKey, TValue> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => _handle.Dispose();
 
@@ -350,7 +351,7 @@ namespace NativeCollections
         /// </param>
         /// <typeparam name="TArg">The type of the argument passed to the factory methods.</typeparam>
         /// <returns>
-        ///     The new value for the key. This will be either be the result of addValueFactory (if
+        ///     The new value for the key. This will be either the result of addValueFactory (if
         ///     the key was absent) or the result of updateValueFactory (if the key was present).
         /// </returns>
         /// <exception cref="ArgumentNullException">
@@ -410,10 +411,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="handle">The dictionary to enumerate.</param>
         /// <returns>A native object that holds an enumerator for the dictionary.</returns>
-        private static NativeObject<IEnumerator<KeyValuePair<TKey, TValue>>> AllocEnumerator(ConcurrentDictionary<TKey, TValue> handle) => NativeObject<IEnumerator<KeyValuePair<TKey, TValue>>>.Create(BoxEnumerator(handle));
+        private static NativeObject<IEnumerator<KeyValuePair<TKey, TValue>>> AllocEnumerator(ConcurrentDictionary<TKey, TValue> handle) => NativeObject<IEnumerator<KeyValuePair<TKey, TValue>>>.CreateAndFrom(BoxEnumerator(handle));
 
         /// <summary>
-        ///     Returns an enumerator for the dictionary, boxing the value‑type enumerator.
+        ///     Returns an enumerator for the dictionary.
         /// </summary>
         /// <param name="handle">The dictionary to enumerate.</param>
         /// <returns>An enumerator for the dictionary.</returns>
@@ -507,6 +508,13 @@ namespace NativeCollections
             /// <summary>
             ///     Gets the number of elements contained in this.
             /// </summary>
+            /// <exception cref="OverflowException">
+            ///     Thrown when the dictionary contains too many elements.
+            /// </exception>
+            /// <remarks>
+            ///     Count has snapshot semantics and represents the number
+            ///     of items in this at the moment when Count was accessed.
+            /// </remarks>
             public int Count => Handle.Count;
 
             /// <summary>
@@ -619,6 +627,13 @@ namespace NativeCollections
             /// <summary>
             ///     Gets the number of elements contained in this.
             /// </summary>
+            /// <exception cref="OverflowException">
+            ///     Thrown when the dictionary contains too many elements.
+            /// </exception>
+            /// <remarks>
+            ///     Count has snapshot semantics and represents the number
+            ///     of items in this at the moment when Count was accessed.
+            /// </remarks>
             public int Count => Handle.Count;
 
             /// <summary>

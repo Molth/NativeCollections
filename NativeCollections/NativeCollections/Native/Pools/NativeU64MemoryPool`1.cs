@@ -31,7 +31,7 @@ namespace NativeCollections
         ///     Creates a 64-bit bitmap memory pool using the natural length and alignment of type <typeparamref name="T" />.
         /// </summary>
         /// <param name="maxFreeSlabs">
-        ///     The maximum number of free slabs to retain in the free list. Must be non‑negative.
+        ///     The maximum number of free slabs to retain. Must be non-negative.
         /// </param>
         /// <returns>A newly allocated memory pool.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
@@ -55,14 +55,14 @@ namespace NativeCollections
         ///     maximum free slabs, and alignment.
         /// </summary>
         /// <param name="length">
-        ///     The length (in bytes) of the data region of each node. Must be at least <see cref="Unsafe.SizeOf{T}" />.
+        ///     The length in bytes of the data region of each node. Must be at least <see cref="Unsafe.SizeOf{T}" />.
         /// </param>
         /// <param name="maxFreeSlabs">
-        ///     The maximum number of free slabs to retain in the free list. Must be non‑negative.
+        ///     The maximum number of free slabs to retain. Must be non-negative.
         /// </param>
         /// <param name="alignment">
-        ///     The required alignment, in bytes, for allocations. Must be a power
-        ///     of two and at least <see cref="UnsafeUtilities.AlignOf{T}" />.
+        ///     The required alignment, in bytes. Must be a power of two and at least
+        ///     <see cref="UnsafeUtilities.AlignOf{T}" />.
         /// </param>
         /// <returns>A newly allocated memory pool.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
@@ -72,6 +72,9 @@ namespace NativeCollections
         /// </exception>
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="alignment" /> is not a power of two.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the aligned node size exceeds <see cref="int.MaxValue" />.
         /// </exception>
         /// <remarks>
         ///     Each slab contains exactly 64 nodes, as the allocation bitmap is stored as a <see cref="ulong" />.
@@ -89,7 +92,7 @@ namespace NativeCollections
         public bool IsCreated => _handle != null;
 
         /// <summary>
-        ///     Gets the total number of slabs currently allocated in the pool.
+        ///     Gets the number of active slabs, excluding those counted by <see cref="FreeSlabs" />.
         /// </summary>
         public int Slabs => _handle->Slabs;
 
@@ -173,7 +176,8 @@ namespace NativeCollections
         public static bool operator !=(NativeU64MemoryPool<T> left, NativeU64MemoryPool<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => Box.Drop(_handle);
 
@@ -186,7 +190,7 @@ namespace NativeCollections
         /// <summary>
         ///     Clears the contents of this.
         /// </summary>
-        /// <param name="capacity">The minimum number of free slabs to retain.</param>
+        /// <param name="capacity">The maximum number of free slabs to retain, subject to the pool limit.</param>
         /// <returns>The number of free slabs retained by this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
@@ -222,7 +226,7 @@ namespace NativeCollections
         /// <summary>
         ///     Releases all free slabs from this.
         /// </summary>
-        /// <returns>The new capacity of this.</returns>
+        /// <returns>The number of free slabs retained by this.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int TrimExcess() => _handle->TrimExcess();
 
@@ -230,7 +234,7 @@ namespace NativeCollections
         ///     Trims the retained free-slab capacity of this to the specified number of slabs.
         /// </summary>
         /// <param name="capacity">The maximum number of free slabs to retain.</param>
-        /// <returns>The new capacity of this.</returns>
+        /// <returns>The number of free slabs retained by this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>

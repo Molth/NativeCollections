@@ -24,7 +24,7 @@ namespace NativeCollections
         private MemorySlab* _freeList;
 
         /// <summary>
-        ///     Gets the total number of slabs currently allocated in the pool.
+        ///     Gets the number of active slabs, excluding those counted by <see cref="FreeSlabs" />.
         /// </summary>
         private int _slabs;
 
@@ -75,7 +75,7 @@ namespace NativeCollections
         public readonly bool IsCreated => _sentinel != null;
 
         /// <summary>
-        ///     Gets the total number of slabs currently allocated in the pool.
+        ///     Gets the number of active slabs, excluding those counted by <see cref="FreeSlabs" />.
         /// </summary>
         public readonly int Slabs => _slabs;
 
@@ -109,7 +109,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="sentinel">Sentinel node of the linked list of active slabs.</param>
         /// <param name="freeList">Head of the free list of slabs that are available for reuse.</param>
-        /// <param name="slabs">The total number of slabs currently allocated in the pool.</param>
+        /// <param name="slabs">The number of active slabs, excluding free slabs.</param>
         /// <param name="freeSlabs">The number of slabs that are currently free and available for reuse.</param>
         /// <param name="maxFreeSlabs">The maximum number of free slabs retained by the pool.</param>
         /// <param name="length">The length (in bytes) of the data region within each node.</param>
@@ -139,9 +139,13 @@ namespace NativeCollections
         ///     Creates a 64-bit bitmap memory pool with the specified node length,
         ///     maximum free slabs, and alignment.
         /// </summary>
-        /// <param name="length">The length in bytes of each node's data region.</param>
-        /// <param name="maxFreeSlabs">The maximum number of free slabs to retain.</param>
-        /// <param name="alignment">The required allocation alignment.</param>
+        /// <param name="length">The length in bytes of the data region of each node. Must be non-negative.</param>
+        /// <param name="maxFreeSlabs">
+        ///     The maximum number of free slabs to retain. Must be non-negative.
+        /// </param>
+        /// <param name="alignment">
+        ///     The requested alignment for allocations, in bytes. Must be a power of two.
+        /// </param>
         /// <returns>A newly allocated memory pool.</returns>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when an argument is negative.</exception>
         /// <exception cref="ArgumentException">Thrown when <paramref name="alignment" /> is not a power of two.</exception>
@@ -149,9 +153,7 @@ namespace NativeCollections
         ///     Thrown when the aligned node size exceeds <see cref="int.MaxValue" />.
         /// </exception>
         /// <remarks>
-        ///     The per-node stride is multiplied with pointer-width arithmetic when a node is
-        ///     rented or returned, so a slab whose total byte size exceeds <see cref="int.MaxValue" />
-        ///     is still addressed correctly on 64-bit runtimes.
+        ///     The total size of a slab can exceed <see cref="int.MaxValue" /> bytes on 64-bit runtimes.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeU64MemoryPool Create(int length, int maxFreeSlabs, int alignment)
@@ -226,7 +228,8 @@ namespace NativeCollections
         public static bool operator !=(UnsafeU64MemoryPool left, UnsafeU64MemoryPool right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose()
         {
@@ -258,7 +261,7 @@ namespace NativeCollections
         /// <summary>
         ///     Clears the contents of this.
         /// </summary>
-        /// <param name="capacity">The minimum number of free slabs to retain.</param>
+        /// <param name="capacity">The maximum number of free slabs to retain, subject to the pool limit.</param>
         /// <returns>The number of free slabs retained by this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
@@ -275,7 +278,7 @@ namespace NativeCollections
         /// <summary>
         ///     Clears the contents of this.
         /// </summary>
-        /// <param name="capacity">The minimum number of free slabs to retain.</param>
+        /// <param name="capacity">The maximum number of free slabs to retain, subject to the pool limit.</param>
         private void ClearInternal(int capacity)
         {
             TrimExcessInternal(capacity);
@@ -415,7 +418,7 @@ namespace NativeCollections
         /// <summary>
         ///     Releases all free slabs from this.
         /// </summary>
-        /// <returns>The new capacity of this.</returns>
+        /// <returns>The number of free slabs retained by this.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int TrimExcess()
         {
@@ -427,7 +430,7 @@ namespace NativeCollections
         ///     Trims the retained free-slab capacity of this to the specified number of slabs.
         /// </summary>
         /// <param name="capacity">The maximum number of free slabs to retain.</param>
-        /// <returns>The new capacity of this.</returns>
+        /// <returns>The number of free slabs retained by this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>

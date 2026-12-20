@@ -39,7 +39,8 @@ namespace NativeCollections
         internal static NativeConcurrentSpinLockScope From(UnsafeConcurrentSpinLock* handle) => new(handle);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose()
         {

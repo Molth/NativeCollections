@@ -30,11 +30,11 @@ namespace NativeCollections
         private readonly int _y;
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified dimensions, using the natural
+        ///     Creates a new instance of this class with the specified dimensions, using the natural
         ///     alignment of <typeparamref name="T" /> and without zero-initializing the allocated memory.
         /// </summary>
-        /// <param name="x">The number of rows (first dimension).</param>
-        /// <param name="y">The number of columns (second dimension).</param>
+        /// <param name="x">The size of the first dimension.</param>
+        /// <param name="y">The size of the second dimension.</param>
         /// <returns>A newly allocated array.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="x" /> or <paramref name="y" /> is negative.
@@ -53,11 +53,11 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified dimensions, using the natural
+        ///     Creates a new instance of this class with the specified dimensions, using the natural
         ///     alignment of <typeparamref name="T" /> and optionally zero-initializing the memory.
         /// </summary>
-        /// <param name="x">The number of rows (first dimension).</param>
-        /// <param name="y">The number of columns (second dimension).</param>
+        /// <param name="x">The size of the first dimension.</param>
+        /// <param name="y">The size of the second dimension.</param>
         /// <param name="zeroed">
         ///     <see langword="true" /> to zero-initialize the allocated
         ///     memory; otherwise, the memory content is undefined.
@@ -80,11 +80,11 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified dimensions
+        ///     Creates a new instance of this class with the specified dimensions
         ///     and alignment, without zero-initializing the allocated memory.
         /// </summary>
-        /// <param name="x">The number of rows (first dimension).</param>
-        /// <param name="y">The number of columns (second dimension).</param>
+        /// <param name="x">The size of the first dimension.</param>
+        /// <param name="y">The size of the second dimension.</param>
         /// <param name="alignment">
         ///     The required alignment in bytes, which must be a power of two
         ///     and at least the natural alignment of <typeparamref name="T" />.
@@ -115,11 +115,11 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified
+        ///     Creates a new instance of this class with the specified
         ///     dimensions, alignment, and zero-initialization option.
         /// </summary>
-        /// <param name="x">The number of rows (first dimension).</param>
-        /// <param name="y">The number of columns (second dimension).</param>
+        /// <param name="x">The size of the first dimension.</param>
+        /// <param name="y">The size of the second dimension.</param>
         /// <param name="alignment">
         ///     The required alignment in bytes, which must be a power of two
         ///     and at least the natural alignment of <typeparamref name="T" />.
@@ -328,7 +328,8 @@ namespace NativeCollections
         public static bool operator !=(NativeArray2<T> left, NativeArray2<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => NativeMemoryAllocator.AlignedFree(_buffer);
 

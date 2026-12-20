@@ -11,18 +11,17 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Roslyn
 {
     /// <summary>
-    ///     Requires a struct that exposes <c>Dispose()</c> to implement <see cref="IDisposable" />.
+    ///     Requires a struct that exposes <see cref="IDisposable.Dispose()" /> to implement <see cref="IDisposable" />.
     /// </summary>
     /// <remarks>
-    ///     A struct with a <c>Dispose()</c> method but no interface is not released by <see langword="using" />
-    ///     statements, <see langword="foreach" /> disposal or generic helpers constrained to
-    ///     <see cref="IDisposable" />, so its native allocation leaks whenever it is passed to such a helper.
+    ///     A public Dispose method alone does not satisfy an <see cref="IDisposable" /> constraint
+    ///     or make an ordinary struct usable in a <see langword="using" /> statement.
     /// </remarks>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     internal sealed class Analyzer013_StructMissingIDisposable : DiagnosticAnalyzer
     {
         /// <summary>
-        ///     The identifier of the rule reported by this analyzer.
+        ///     The id of the rule reported by this analyzer.
         /// </summary>
         public const string DIAGNOSTIC_ID = SR.DIAGNOSTIC_ID_DESIGN + "013";
 
@@ -37,7 +36,8 @@ namespace Roslyn
         private static readonly LocalizableString MessageFormat = "Struct '{0}' has a public Dispose() method but does not implement IDisposable";
 
         /// <summary>
-        ///     Flags a struct with a public parameterless <c>Dispose()</c> but without <see cref="IDisposable" />.
+        ///     Flags a struct with a public parameterless <see cref="IDisposable.Dispose()" /> but without
+        ///     <see cref="IDisposable" />.
         /// </summary>
         private static readonly DiagnosticDescriptor Rule = new(DIAGNOSTIC_ID, Title, MessageFormat, SR.CATEGORY_SAFETY, DiagnosticSeverity.Error, true);
 
@@ -54,30 +54,31 @@ namespace Roslyn
         {
             context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
             context.EnableConcurrentExecution();
-            context.RegisterSyntaxNodeAction(AnalyzeStruct, SyntaxKind.StructDeclaration);
+            context.RegisterSyntaxNodeAction(AnalyzeStruct, SyntaxKind.StructDeclaration, SyntaxKind.RecordStructDeclaration);
         }
 
         /// <summary>
-        ///     Reports a struct that declares <c>Dispose()</c> but does not implement <see cref="IDisposable" />.
+        ///     Reports a struct that declares <see cref="IDisposable.Dispose()" /> but does not implement
+        ///     <see cref="IDisposable" />.
         /// </summary>
         /// <param name="context">The syntax context of the struct declaration.</param>
         /// <remarks>
-        ///     Reference structs are skipped. The method must be public, instance and
+        ///     <c>ref struct</c> types are skipped. The method must be public, instance and
         ///     parameterless, because any other shape cannot satisfy the interface member.
         /// </remarks>
         private static void AnalyzeStruct(SyntaxNodeAnalysisContext context)
         {
-            var structDeclaration = (StructDeclarationSyntax)context.Node;
-            if (structDeclaration.Modifiers.Any(SyntaxKind.RefKeyword))
+            var structDeclaration = (TypeDeclarationSyntax)context.Node;
+            if (context.SemanticModel.GetDeclaredSymbol(structDeclaration) is not { } structSymbol || structSymbol.IsRefLikeType || context.Compilation.GetTypesByMetadataName("System.IDisposable").FirstOrDefault(static candidate => HelperFacts.IsFrameworkType(candidate, "System.IDisposable")) is not { } disposableType)
                 return;
 
-            if (context.SemanticModel.GetDeclaredSymbol(structDeclaration) is not { } structSymbol || context.Compilation.GetTypeByMetadataName("System.IDisposable") is not { } disposableType)
+            if (structSymbol.DeclaringSyntaxReferences.Length > 1 && HelperFacts.FirstDeclaration(structSymbol, context.Compilation, context.CancellationToken)?.GetSyntax(context.CancellationToken) != structDeclaration)
                 return;
 
             if (structSymbol.AllInterfaces.Any(item => SymbolEqualityComparer.Default.Equals(item, disposableType)))
                 return;
 
-            var disposeMethod = structSymbol.GetMembers("Dispose").OfType<IMethodSymbol>().FirstOrDefault(method => method.DeclaredAccessibility == Accessibility.Public && !method.IsStatic && method.ReturnsVoid && method.Parameters.Length == 0);
+            var disposeMethod = structSymbol.GetMembers("Dispose").OfType<IMethodSymbol>().FirstOrDefault(method => method.DeclaredAccessibility == Accessibility.Public && !method.IsStatic && !method.IsVararg && method.Arity == 0 && method.ReturnsVoid && method.Parameters.Length == 0);
             if (disposeMethod != null)
                 context.ReportDiagnostic(Diagnostic.Create(Rule, structDeclaration.Identifier.GetLocation(), structDeclaration.Identifier.ValueText));
         }

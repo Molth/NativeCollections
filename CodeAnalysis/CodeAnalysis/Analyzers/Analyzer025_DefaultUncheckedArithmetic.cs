@@ -14,8 +14,8 @@ namespace Roslyn
     ///     context to be written with an explicit <c>Wrapping</c> helper.
     /// </summary>
     /// <remarks>
-    ///     The analyzed library compiles with <c>CheckForOverflowUnderflow</c>, so every unchecked operation
-    ///     of the old code now throws. Index, counter, step and hash arithmetic that used to wrap silently
+    ///     The analyzed library compiles with <c>CheckForOverflowUnderflow</c>, so a previously unchecked
+    ///     operation can now throw on overflow. Index, counter, step and hash arithmetic that used to wrap silently
     ///     must therefore state its wrapping intent. Size arithmetic keeps the project-wide checked semantics
     ///     on purpose, because an overflowing allocation size or capacity must throw instead of wrapping.
     /// </remarks>
@@ -23,7 +23,7 @@ namespace Roslyn
     internal sealed class Analyzer025_DefaultUncheckedArithmetic : DiagnosticAnalyzer
     {
         /// <summary>
-        ///     The identifier of the rule reported by this analyzer.
+        ///     The id of the rule reported by this analyzer.
         /// </summary>
         public const string DIAGNOSTIC_ID = SR.DIAGNOSTIC_ID_DESIGN + "025";
 
@@ -48,12 +48,12 @@ namespace Roslyn
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule];
 
         /// <summary>
-        ///     Registers the callbacks for every arithmetic operation that the project-wide checked context changes.
+        ///     Registers the arithmetic operation callback.
         /// </summary>
         /// <param name="context">The analysis context of the compilation.</param>
         /// <remarks>
         ///     Conversions are not registered, because <see cref="Analyzer028_NumericConversions" />
-        ///     owns them and reports only the ones that can overflow.
+        ///     checks implicit numeric conversions as well as explicit narrowing and pointer conversions.
         /// </remarks>
         public override void Initialize(AnalysisContext context)
         {
@@ -67,9 +67,9 @@ namespace Roslyn
         /// </summary>
         /// <param name="context">The syntax context of the operation.</param>
         /// <remarks>
-        ///     Operations inside a <see langword="checked" /> context, constant
-        ///     expressions and size arithmetic are not reported, and neither are the
-        ///     bodies of the <c>Wrapping</c> and <c>From*Unchecked</c> helpers themselves.
+        ///     Operations inside a <see langword="checked" /> context, constant expressions and checked size arithmetic
+        ///     are not reported, and neither are the bodies of the <c>Wrapping*</c> arithmetic helpers and
+        ///     <c>From*</c> wrapper conversions themselves.
         /// </remarks>
         private static void AnalyzeOperation(SyntaxNodeAnalysisContext context)
         {

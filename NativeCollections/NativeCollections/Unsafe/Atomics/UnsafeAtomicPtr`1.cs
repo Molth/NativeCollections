@@ -60,13 +60,13 @@ namespace NativeCollections
         /// <summary>
         ///     Wraps the first element of an external span in an atomic pointer.
         /// </summary>
-        /// <param name="buffer">The span whose first element to wrap.</param>
-        /// <returns>A new instance initialized with the first element of <paramref name="buffer" />.</returns>
+        /// <param name="buffer">A nonempty span whose first element supplies the initial address.</param>
+        /// <returns>A new instance initialized with the address of the first element of <paramref name="buffer" />.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeAtomicPtr<T> From([MustBePinned] Span<T> buffer) => new(UnsafeHelpers.AsPointer(ref MemoryMarshal.GetReference(buffer)));
 
         /// <summary>
-        ///     Reinterprets the given location as a reference to this.
+        ///     Returns a reference to the underlying atomic pointer.
         /// </summary>
         /// <returns>A reference to the atomic value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

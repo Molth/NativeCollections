@@ -213,7 +213,8 @@ namespace NativeCollections
         ///     Thrown when the property is retrieved and <paramref name="key" /> does not exist in the collection.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required node, label, or value storage size exceeds the maximum native-sized value.
+        ///     Thrown when the required node or value storage size exceeds the maximum native-sized value,
+        ///     or the encoded label size or total label storage size exceeds <see cref="int.MaxValue" /> bytes.
         /// </exception>
         public TValue this[ReadOnlySpan<char> key]
         {
@@ -239,7 +240,8 @@ namespace NativeCollections
         ///     Thrown when an element with the same key already exists in this.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required node, label, or value storage size exceeds the maximum native-sized value.
+        ///     Thrown when the required node or value storage size exceeds the maximum native-sized value,
+        ///     or the encoded label size or total label storage size exceeds <see cref="int.MaxValue" /> bytes.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Add(ReadOnlySpan<char> key, TValue value)
@@ -258,7 +260,8 @@ namespace NativeCollections
         ///     added to this; otherwise, <see langword="false" />.
         /// </returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required node, label, or value storage size exceeds the maximum native-sized value.
+        ///     Thrown when the required node or value storage size exceeds the maximum native-sized value,
+        ///     or the encoded label size or total label storage size exceeds <see cref="int.MaxValue" /> bytes.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryAdd(ReadOnlySpan<char> key, TValue value) => Insert(key, value, false);
@@ -576,7 +579,8 @@ namespace NativeCollections
         private readonly int CopyValue(ref UnsafeStringRadixDictionary<TValue> target, int slot) => slot == 0 ? 0 : target.StoreValue(Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(slot.WrappingSub(1))));
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public readonly void Dispose()
         {
@@ -854,7 +858,8 @@ namespace NativeCollections
         /// <param name="overwrite">Whether an existing value should be replaced.</param>
         /// <returns>Whether a new entry was inserted.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required node, label, index, or value storage size exceeds the maximum native-sized value.
+        ///     Thrown when the required node, index, or value storage size exceeds the maximum native-sized value,
+        ///     or the encoded label size or total label storage size exceeds <see cref="int.MaxValue" /> bytes.
         /// </exception>
         private bool Insert(ReadOnlySpan<char> key, TValue value, bool overwrite)
         {
@@ -908,7 +913,8 @@ namespace NativeCollections
         /// <param name="label">The unmatched key suffix.</param>
         /// <param name="value">The value to store.</param>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required node, label, index, or value storage size exceeds the maximum native-sized value.
+        ///     Thrown when the required node, index, or value storage size exceeds the maximum native-sized value,
+        ///     or the encoded label size or total label storage size exceeds <see cref="int.MaxValue" /> bytes.
         /// </exception>
         private void AddLeaf(int parentIndex, ReadOnlySpan<char> label, TValue value)
         {
@@ -1003,7 +1009,8 @@ namespace NativeCollections
         /// <param name="suffix">The unmatched portion of the new key.</param>
         /// <param name="value">The value to store.</param>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required node, label, index, or value storage size exceeds the maximum native-sized value.
+        ///     Thrown when the required node or value storage size exceeds the maximum native-sized value,
+        ///     or the encoded label size or total label storage size exceeds <see cref="int.MaxValue" /> bytes.
         /// </exception>
         private void SplitEdge(int index, int common, ReadOnlySpan<char> suffix, TValue value)
         {
@@ -1158,7 +1165,7 @@ namespace NativeCollections
         /// <param name="latin1">When this method returns, indicates whether the label was encoded as Latin-1 bytes.</param>
         /// <returns>The byte offset of the label.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the encoded label size or total label storage size exceeds the maximum native-sized value.
+        ///     Thrown when the encoded label size or total label storage size exceeds <see cref="int.MaxValue" /> bytes.
         /// </exception>
         private int AppendLabel(ReadOnlySpan<char> label, out bool latin1)
         {

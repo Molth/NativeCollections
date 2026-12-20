@@ -15,13 +15,14 @@ namespace NativeCollections
         /// <summary>
         ///     The underlying generator implementation.
         /// </summary>
-        [ThreadStatic] private static TRandom _impl;
+        [ThreadStatic]
+        private static TRandom _impl;
 
         /// <summary>
         ///     Ensures the random is initialized, and returns a reference to it.
         /// </summary>
         /// <param name="random">The pseudo-random number generator.</param>
-        /// <returns>The pseudo-random number generator.</returns>
+        /// <returns>A reference to the initialized generator implementation.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static ref TRandom EnsureInitialized(ref TRandom random)
         {

@@ -93,9 +93,10 @@ namespace NativeCollections
         ///     Thrown when a format item in <paramref name="format" /> is invalid.
         /// </exception>
         /// <remarks>
-        ///     An index in a format item is limited to at most seven digits (values below
-        ///     10,000,000); a larger index makes the format item invalid and throws
-        ///     <see cref="FormatException" />.
+        ///     The numeric value of an index must be less than 10,000,000.
+        ///     Leading zeros do not count toward this limit. The alignment magnitude may reach
+        ///     <see cref="int.MaxValue" />. Direct parsing by the builder's text-based
+        ///     AppendFormat overloads requires an alignment magnitude below 10,000,000.
         /// </remarks>
         public static NativeCompositeFormat Parse([StringSyntax(StringSyntaxAttribute.CompositeFormat)] string format)
         {

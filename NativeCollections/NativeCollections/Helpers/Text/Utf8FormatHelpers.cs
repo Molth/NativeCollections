@@ -8,14 +8,14 @@ using System.Text;
 namespace NativeCollections
 {
     /// <summary>
-    ///     Provides a mechanism for retrieving an object to control formatting.
+    ///     Formats values into byte spans as UTF-8.
     /// </summary>
     internal static unsafe class Utf8FormatHelpers
     {
         /// <summary>
-        ///     Formats the specified value into the destination byte span as UTF-8. If the
-        ///     destination is too small to contain the formatted text, no text is written to
-        ///     it. The value is formatted using the specified format string and format provider.
+        ///     Formats the specified value into the destination byte span as UTF-8.
+        ///     If the destination is too small, the method returns <see langword="false" />.
+        ///     The destination may have been partially written.
         /// </summary>
         /// <param name="value">The value to format.</param>
         /// <param name="destination">The buffer to receive the formatted bytes.</param>
@@ -409,7 +409,8 @@ namespace NativeCollections
 
         /// <summary>
         ///     Formats the specified value as UTF-8 using the fallback formatting paths. Formatting
-        ///     is attempted with the UTF-8 span-formattable and span-formattable interfaces, then with
+        ///     is attempted with the UTF-8 span-formattable (.NET 8+ targets) and span-formattable (.NET 6+ targets) interfaces,
+        ///     then with
         ///     <see cref="IFormattable" />, and finally with the string representation of the value.
         /// </summary>
         /// <param name="value">The value to format.</param>
@@ -453,9 +454,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Formats the specified value into the destination byte span as UTF-8. If the
-        ///     destination is too small to contain the formatted text, no text is written.
-        ///     The value is formatted using the specified format string and format provider.
+        ///     Formats the specified value into the destination byte span as UTF-8.
+        ///     If the destination is too small, the method returns <see langword="false" />.
+        ///     The destination may have been partially written.
         /// </summary>
         /// <param name="value">The value to format.</param>
         /// <param name="destination">The buffer to receive the formatted bytes.</param>

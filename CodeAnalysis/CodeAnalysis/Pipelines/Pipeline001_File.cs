@@ -29,14 +29,28 @@ namespace Roslyn
             var changed = 0;
             foreach (var path in EnumerateFiles(rootDirectory))
             {
-                var bytes = File.ReadAllBytes(path);
-                var byteOrderMarkLength = HasByteOrderMark(bytes) ? 3 : 0;
-                var text = new UTF8Encoding(false).GetString(bytes, byteOrderMarkLength, bytes.Length - byteOrderMarkLength);
+                string text;
+                Encoding encoding;
+                using (var stream = File.OpenRead(path))
+                {
+                    var first = stream.ReadByte();
+                    var second = stream.ReadByte();
+                    var third = stream.ReadByte();
+                    var fourth = stream.ReadByte();
+                    stream.Position = 0L;
+                    var fallback = first == 0 && second == 0 && third == 0 && fourth > 0 ? new UTF32Encoding(true, false) : first > 0 && second == 0 && third == 0 && fourth == 0 ? new UTF32Encoding(false, false) : first == 0 && second > 0 ? new UnicodeEncoding(true, false) : first > 0 && second == 0 ? new UnicodeEncoding(false, false) : Encoding.GetEncoding(28591);
+                    using (var reader = new StreamReader(stream, fallback, true))
+                    {
+                        text = reader.ReadToEnd();
+                        encoding = reader.CurrentEncoding;
+                    }
+                }
+
                 var normalized = text.Replace("\r\n", "\n").Replace("\r", "\n").Replace("\n", "\r\n");
                 if (normalized == text)
                     continue;
 
-                File.WriteAllText(path, normalized, new UTF8Encoding(HasByteOrderMark(bytes)));
+                File.WriteAllText(path, normalized, encoding);
                 changed = changed.WrappingAdd(1);
             }
 
@@ -62,14 +76,5 @@ namespace Roslyn
                 }
             }
         }
-
-        /// <summary>
-        ///     Determines whether the bytes begin with the UTF-8 byte order mark.
-        /// </summary>
-        /// <param name="bytes">The bytes of the file.</param>
-        /// <returns>
-        ///     <see langword="true" /> when the bytes begin with the byte order mark; otherwise, <see langword="false" />.
-        /// </returns>
-        private static bool HasByteOrderMark(byte[] bytes) => bytes.Length >= 3 && I32.FromU8Unchecked(bytes[0]) == 0xEF && I32.FromU8Unchecked(bytes[1]) == 0xBB && I32.FromU8Unchecked(bytes[2]) == 0xBF;
     }
 }

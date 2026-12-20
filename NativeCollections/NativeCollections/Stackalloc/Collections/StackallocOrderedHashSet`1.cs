@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 namespace NativeCollections
 {
     /// <summary>
-    ///     Represents a collection of items that are accessible by the item.
+    ///     Represents a collection of unique elements that preserves insertion order.
     /// </summary>
     /// <typeparam name="T">The type of elements in the set.</typeparam>
     [StructLayout(LayoutKind.Sequential)]
@@ -15,12 +15,12 @@ namespace NativeCollections
     public unsafe struct StackallocOrderedHashSet<T> : IIsCreated, IEquatable<StackallocOrderedHashSet<T>>, ICountableIterable<T> where T : unmanaged, IEquatable<T>
     {
         /// <summary>
-        ///     Array of bucket.
+        ///     Array of buckets.
         /// </summary>
         private readonly int* _buckets;
 
         /// <summary>
-        ///     Array of entry.
+        ///     Array of entries.
         /// </summary>
         private readonly Entry* _entries;
 
@@ -35,7 +35,7 @@ namespace NativeCollections
         private readonly int _entriesLength;
 
         /// <summary>
-        ///     Gets the number of elements contained in this.
+        ///     Gets the number of elements.
         /// </summary>
         private int _count;
 
@@ -97,18 +97,18 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Initializes a new instance of this class that uses a caller-provided byte buffer as storage.
+        ///     Creates a new instance of this class that uses a caller-provided byte buffer as storage.
         /// </summary>
         /// <param name="buffer">
         ///     The byte buffer to use as underlying storage. It must be large enough
         ///     to store the specified number of elements with proper alignment.
         /// </param>
         /// <param name="capacity">
-        ///     The maximum number of elements the hash set can hold. Must be non-negative.
+        ///     The requested minimum capacity. Must be non-negative.
         /// </param>
         /// <returns>
         ///     An ordered hash set that uses <paramref name="buffer" /> as its
-        ///     storage and holds up to <paramref name="capacity" /> elements.
+        ///     storage. The actual capacity can exceed the requested minimum.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative or <paramref name="buffer" />
@@ -126,14 +126,14 @@ namespace NativeCollections
         ///     The byte buffer to use as underlying storage.
         /// </param>
         /// <param name="capacity">
-        ///     The maximum number of elements the hash set can hold.
+        ///     The requested minimum capacity.
         /// </param>
         /// <exception cref="OverflowException">
         ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
         /// </exception>
         private StackallocOrderedHashSet([MustBeZeroed] [MustBePinned] Span<byte> buffer, int capacity)
         {
-            ThrowHelpers.ThrowIfLessThan(buffer.Length, GetByteCount(capacity), ExceptionArgument.capacity);
+            ThrowHelpers.ThrowIfLessThan(buffer.Length, GetByteCount(capacity), ExceptionArgument.buffer);
             var size = HashHelpers.GetPrime(capacity);
             var alignment = MathHelpers.Max(UnsafeUtilities.AlignOf<int>(), UnsafeUtilities.AlignOf<Entry>());
             var bucketsByteCount = UnsafeUtilities.AlignUp(Usize.FromI32Unchecked(size) * Usize.FromI32Unchecked(Unsafe.SizeOf<int>()), alignment);
@@ -232,7 +232,7 @@ namespace NativeCollections
         public InsertResult TryAdd(T item) => TryInsertIgnoreInsertion(-1, item);
 
         /// <summary>
-        ///     Removes the first occurrence of a specific object from this.
+        ///     Removes the specified element from this.
         /// </summary>
         /// <param name="item">The object to remove from this.</param>
         /// <returns>
@@ -267,7 +267,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Removes the first occurrence of a specific object and returns the equal value from this.
+        ///     Removes the specified element and returns the equal value from this.
         /// </summary>
         /// <param name="equalValue">The value to search for.</param>
         /// <param name="actualValue">
@@ -436,8 +436,7 @@ namespace NativeCollections
         /// </param>
         /// <returns>A value indicating whether the search was successful.</returns>
         /// <remarks>
-        ///     This can be useful when you want to reuse a previously stored reference instead of a newly constructed
-        ///     one (so that more sharing of references can occur) or to look up a value that has more complete
+        ///     This can be useful when you want to look up a value that has more complete
         ///     data than the value you currently have, although their comparer functions indicate they are equal.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -455,12 +454,12 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Searches the set for a given value and returns the equal value it finds, if any.
+        ///     Searches the set for a given value and returns a reference to the equal value it finds, if any.
         /// </summary>
         /// <param name="equalValue">The value to search for.</param>
         /// <param name="actualValue">
-        ///     The value from the set that the search found, or the default value
-        ///     of <typeparamref name="T" /> when the search yielded no match.
+        ///     A reference to the value from the set that the search found, or a wrapper
+        ///     with a null handle when the search yielded no match.
         /// </param>
         /// <returns>A value indicating whether the search was successful.</returns>
         /// <remarks>
@@ -486,7 +485,7 @@ namespace NativeCollections
         ///     Gets the element at the specified index.
         /// </summary>
         /// <param name="index">The zero-based index of the element to get.</param>
-        /// <returns>The element at the specified index.</returns>
+        /// <returns>A read-only reference to the element at the specified index.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
         /// </exception>
@@ -542,7 +541,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="item">The item to locate in this.</param>
         /// <param name="outHashCode">Receives the hash code of <paramref name="item" />.</param>
-        /// <param name="outCollisionCount">Receives the number of entries probed during the search.</param>
+        /// <param name="outCollisionCount">Receives the number of entries probed if the item was not found.</param>
         /// <returns>The zero-based index of <paramref name="item" /> if found; otherwise, -1.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private readonly int IndexOf(T item, ref uint outHashCode, ref uint outCollisionCount)
@@ -574,13 +573,13 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Inserts an item into the collection at the specified index.
+        ///     Inserts an element into the collection at the specified index.
         /// </summary>
-        /// <param name="index">The zero-based index at which item should be inserted.</param>
-        /// <param name="item">The value to insert.</param>
+        /// <param name="index">The zero-based index at which <paramref name="item" /> should be inserted.</param>
+        /// <param name="item">The element to insert.</param>
         /// <returns>
-        ///     <see cref="InsertResult.Success" /> if the item was inserted;
-        ///     <see cref="InsertResult.AlreadyExists" /> if an equal item is already present;
+        ///     <see cref="InsertResult.Success" /> if the element was inserted;
+        ///     <see cref="InsertResult.AlreadyExists" /> if an equal element is already present;
         ///     <see cref="InsertResult.InsufficientCapacity" /> if this has no available capacity.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
@@ -601,7 +600,10 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
         /// </exception>
-        /// <exception cref="ArgumentException">Thrown when <paramref name="item" /> already exists in this.</exception>
+        /// <exception cref="ArgumentException">Thrown when an equal item exists at a different index.</exception>
+        /// <remarks>
+        ///     If the new item compares equal to the item at this index, the existing item is retained.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void SetAt(int index, T item)
         {
@@ -814,7 +816,8 @@ namespace NativeCollections
 
         /// <summary>
         ///     Copies up to the specified number of elements from this. The actual number of copied elements is
-        ///     limited by the span's length, the specified count, and the current number of elements in this.
+        ///     limited by the number of whole elements that fit in the byte span, the specified count, and the number of available
+        ///     elements.
         /// </summary>
         /// <param name="buffer">The destination span to which elements are copied.</param>
         /// <param name="count">The maximum number of elements to copy. Must be non-negative.</param>
@@ -842,8 +845,8 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Copies all elements from this into a destination span. The span must
-        ///     have a length at least equal to the current number of elements in this.
+        ///     Copies all elements from this into a destination span. The byte span must
+        ///     have enough space for all elements in their entirety.
         /// </summary>
         /// <param name="buffer">The destination span to which all elements are copied.</param>
         /// <exception cref="ArgumentOutOfRangeException">
@@ -881,9 +884,8 @@ namespace NativeCollections
             private int _index;
 
             /// <summary>
-            ///     Gets the element in the collection at the current position of the enumerator.
+            ///     The element in the collection at the current position of the enumerator.
             /// </summary>
-            /// <returns>The element in the collection at the current position of the enumerator.</returns>
             private T _current;
 
             /// <summary>
@@ -915,7 +917,7 @@ namespace NativeCollections
             ///     <see langword="false" /> if the enumerator has passed the end of the collection.
             /// </returns>
             /// <exception cref="InvalidOperationException">
-            ///     Thrown when the collection was modified after the enumerator was created.
+            ///     Thrown when the collection version has changed after the enumerator was created.
             /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public bool MoveNext()

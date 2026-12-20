@@ -160,18 +160,18 @@ namespace NativeCollections
         /// <summary>
         ///     Creates a new instance that references the specified span.
         /// </summary>
-        /// <param name="value">The pinned span to wrap.</param>
+        /// <param name="value">The span to wrap.</param>
         /// <returns>A native array that references the memory of <paramref name="value" />.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeArray<T> From([MustBePinned] Span<T> value) => From(UnsafeHelpers.AsPointer(ref MemoryMarshal.GetReference(value)), value.Length);
 
         /// <summary>
-        ///     Creates an array view over the aligned portion of a pinned byte span.
+        ///     Creates an array view over the aligned portion of a byte span.
         /// </summary>
-        /// <param name="buffer">The pinned byte span to wrap.</param>
+        /// <param name="buffer">The byte span to wrap.</param>
         /// <returns>The aligned array view.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required alignment offset cannot be represented by a <see cref="int" /> span index.
+        ///     Thrown when the required alignment offset cannot be represented by an <see cref="int" /> span index.
         /// </exception>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="buffer" /> is too short to apply the required alignment padding.
@@ -180,16 +180,16 @@ namespace NativeCollections
         public static NativeArray<T> FromBytes([MustBePinned] Span<byte> buffer) => FromBytes(buffer, UnsafeUtilities.AlignOf<T>());
 
         /// <summary>
-        ///     Creates an array view over the aligned portion of a pinned byte span.
+        ///     Creates an array view over the aligned portion of a byte span.
         /// </summary>
-        /// <param name="buffer">The pinned byte span to wrap.</param>
-        /// <param name="alignment">The required alignment.</param>
+        /// <param name="buffer">The byte span to wrap.</param>
+        /// <param name="alignment">The required alignment in bytes.</param>
         /// <returns>The aligned array view.</returns>
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="alignment" /> is not a power of two.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required alignment offset cannot be represented by a <see cref="int" /> span index.
+        ///     Thrown when the required alignment offset cannot be represented by an <see cref="int" /> span index.
         /// </exception>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="buffer" /> is too short to apply the required alignment padding.
@@ -198,17 +198,17 @@ namespace NativeCollections
         public static NativeArray<T> FromBytes([MustBePinned] Span<byte> buffer, nuint alignment) => FromBytes(buffer, alignment, out _);
 
         /// <summary>
-        ///     Creates an array view over the aligned portion of a pinned byte span and returns its byte offset.
+        ///     Creates an array view over the aligned portion of a byte span and returns its byte offset.
         /// </summary>
-        /// <param name="buffer">The pinned byte span to wrap.</param>
-        /// <param name="alignment">The required alignment.</param>
-        /// <param name="byteOffset">Receives the offset to the aligned array.</param>
+        /// <param name="buffer">The byte span to wrap.</param>
+        /// <param name="alignment">The required alignment in bytes.</param>
+        /// <param name="byteOffset">Receives the offset in bytes to the aligned array.</param>
         /// <returns>The aligned array view.</returns>
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="alignment" /> is not a power of two.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required alignment offset cannot be represented by a <see cref="int" /> span index.
+        ///     Thrown when the required alignment offset cannot be represented by an <see cref="int" /> span index.
         /// </exception>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="buffer" /> is too short to apply the required alignment padding.
@@ -344,7 +344,8 @@ namespace NativeCollections
         public static bool operator !=(NativeArray<T> left, NativeArray<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => NativeMemoryAllocator.AlignedFree(_buffer);
 
@@ -363,7 +364,7 @@ namespace NativeCollections
         public void Clear() => AsSpan().Clear();
 
         /// <summary>
-        ///     Casts an instance of one primitive type to another primitive type.
+        ///     Reinterprets the same array storage as <typeparamref name="TTo" /> elements.
         /// </summary>
         /// <typeparam name="TTo">The type of the elements in the returned view.</typeparam>
         /// <returns>

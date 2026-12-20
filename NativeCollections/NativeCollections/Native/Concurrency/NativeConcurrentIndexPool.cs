@@ -39,7 +39,7 @@ namespace NativeCollections
         private readonly Word* _words;
 
         /// <summary>
-        ///     The number of indices.
+        ///     The number of selectable indices.
         /// </summary>
         private readonly nuint _capacity;
 
@@ -69,9 +69,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Creates a pool whose indices are all initially available.
+        ///     Creates a pool with all indices available.
         /// </summary>
-        /// <param name="capacity">The number of indices in the pool.</param>
+        /// <param name="capacity">The number of indices.</param>
         /// <returns>The initialized pool.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
@@ -144,15 +144,15 @@ namespace NativeCollections
         public bool IsCreated => _words != null;
 
         /// <summary>
-        ///     Gets the number of indices in the pool.
+        ///     Gets the number of indices.
         /// </summary>
         public int Capacity => I32.FromUsizeUnchecked(_capacity);
 
         /// <summary>
-        ///     Attempts to rent an index.
+        ///     Attempts to rent an available index.
         /// </summary>
         /// <param name="index">The rented index on success, or zero on failure.</param>
-        /// <returns>Whether an index was claimed.</returns>
+        /// <returns>Whether an index was rented.</returns>
         /// <remarks>
         ///     A failed attempt does not provide an availability snapshot when other operations are in progress.
         ///     An index returned concurrently may become visible to a later attempt.
@@ -450,7 +450,7 @@ namespace NativeCollections
         /// <param name="shift">The base-two logarithm of the word bit count.</param>
         /// <param name="rootIndex">The index of the upper directory word.</param>
         /// <param name="entry">The upper directory word.</param>
-        /// <param name="candidates">The nonzero snapshot of the word.</param>
+        /// <param name="candidates">The non-zero snapshot of the word.</param>
         /// <param name="index">The rented index on success, or zero on failure.</param>
         /// <returns>Whether an index was claimed.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -491,7 +491,7 @@ namespace NativeCollections
         /// <param name="previous">The previously selected leaf word.</param>
         /// <param name="shift">The base-two logarithm of the word bit count.</param>
         /// <param name="summary">The lower directory word for this group.</param>
-        /// <param name="candidates">The nonzero snapshot of the word.</param>
+        /// <param name="candidates">The non-zero snapshot of the word.</param>
         /// <param name="index">The rented index on success, or zero on failure.</param>
         /// <returns>Whether an index was claimed.</returns>
         private bool TryRentGroup(Word* hint, Word* directory, nuint groupCount, nuint group, nuint previous, int shift, Word* summary, nuint candidates, out nuint index)
@@ -684,7 +684,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Publishes an upper directory word that became nonzero.
+        ///     Publishes an upper directory word that became non-zero.
         /// </summary>
         /// <param name="directory">The lower directory.</param>
         /// <param name="groupCount">The number of lower directory words.</param>
@@ -707,7 +707,8 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => NativeMemoryAllocator.AlignedFree(_words);
 

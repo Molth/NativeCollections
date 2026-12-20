@@ -15,12 +15,12 @@ namespace NativeCollections
     public struct UnsafeStopwatch : IEquatable<UnsafeStopwatch>
     {
         /// <summary>
-        ///     Gets the frequency of the timer as the number of ticks per second. This field is read-only.
+        ///     Gets the frequency of the timer as the number of ticks per second. This property is read-only.
         /// </summary>
         public static long Frequency => Stopwatch.Frequency;
 
         /// <summary>
-        ///     Indicates whether the timer is based on a high-resolution performance counter. This field is read-only.
+        ///     Indicates whether the timer is based on a high-resolution performance counter. This property is read-only.
         /// </summary>
         public static bool IsHighResolution => Stopwatch.IsHighResolution;
 
@@ -28,7 +28,7 @@ namespace NativeCollections
         ///     Multiplier used to convert performance counter ticks to <see cref="TimeSpan" /> ticks.
         /// </summary>
         /// <remarks>
-        ///     This value is precomputed as <c>TimeSpan.TicksPerSecond / Stopwatch.Frequency</c>.
+        ///     This value is precomputed as <see cref="TimeSpan.TicksPerSecond" /> / <see cref="Stopwatch.Frequency" />.
         /// </remarks>
         private static readonly double _tickFrequency = F64.FromI64Unchecked(TimeSpan.TicksPerSecond) / F64.FromI64Unchecked(Stopwatch.Frequency);
 
@@ -48,10 +48,10 @@ namespace NativeCollections
         private bool _isRunning;
 
         /// <summary>
-        ///     Gets a value indicating whether the <see cref="Stopwatch" /> timer is running.
+        ///     Gets a value indicating whether the <see cref="UnsafeStopwatch" /> timer is running.
         /// </summary>
         /// <value>
-        ///     <see langword="true" /> if the <see cref="Stopwatch" /> instance is currently running
+        ///     <see langword="true" /> if the <see cref="UnsafeStopwatch" /> instance is currently running
         ///     and measuring elapsed time for an interval; otherwise, <see langword="false" />.
         /// </value>
         public readonly bool IsRunning => _isRunning;
@@ -159,7 +159,7 @@ namespace NativeCollections
         public readonly override int GetHashCode() => NativeHashCode.GetHashCode(this);
 
         /// <summary>
-        ///     Returns the <see cref="Stopwatch.Elapsed" /> time as a string.
+        ///     Returns the <see cref="Elapsed" /> time as a string.
         /// </summary>
         /// <returns>The elapsed time string in the same format used by <see cref="TimeSpan.ToString()" />.</returns>
         public readonly override string ToString() => Elapsed.ToString();
@@ -258,7 +258,7 @@ namespace NativeCollections
         ///     Initializes a new <see cref="UnsafeStopwatch" /> instance, sets the
         ///     elapsed time property to zero, and starts measuring elapsed time.
         /// </summary>
-        /// <returns>A <see cref="UnsafeStopwatch" /> that has just begun measuring elapsed time.</returns>
+        /// <returns>An <see cref="UnsafeStopwatch" /> that has just begun measuring elapsed time.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeStopwatch StartNew()
         {

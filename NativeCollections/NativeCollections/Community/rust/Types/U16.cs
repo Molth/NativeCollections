@@ -5,12 +5,12 @@ using System.Runtime.CompilerServices;
 namespace NativeCollections
 {
     /// <summary>
-    ///     Provides conversions from signed and unsigned integer values to 16-bit unsigned integers.
+    ///     Provides conversions from signed and unsigned integers and characters to 16-bit unsigned integers.
     /// </summary>
     internal static class U16
     {
         /// <summary>
-        ///     Converts an 8-bit unsigned integer to 16-bit unsigned integer using unchecked conversion.
+        ///     Converts an 8-bit unsigned integer to a 16-bit unsigned integer using an unchecked conversion.
         /// </summary>
         /// <param name="value">The value to convert.</param>
         /// <returns>The converted value.</returns>
@@ -18,7 +18,7 @@ namespace NativeCollections
         public static ushort FromU8Unchecked(byte value) => unchecked(value);
 
         /// <summary>
-        ///     Converts a 16-bit signed integer to 16-bit unsigned integer using unchecked conversion.
+        ///     Converts a 16-bit signed integer to a 16-bit unsigned integer using an unchecked conversion.
         /// </summary>
         /// <param name="value">The value to convert.</param>
         /// <returns>The converted value.</returns>
@@ -26,7 +26,7 @@ namespace NativeCollections
         public static ushort FromI16Unchecked(short value) => unchecked((ushort)value);
 
         /// <summary>
-        ///     Converts a 32-bit signed integer to 16-bit unsigned integer using unchecked conversion.
+        ///     Converts a 32-bit signed integer to a 16-bit unsigned integer using an unchecked conversion.
         /// </summary>
         /// <param name="value">The value to convert.</param>
         /// <returns>The converted value.</returns>
@@ -34,7 +34,7 @@ namespace NativeCollections
         public static ushort FromI32Unchecked(int value) => unchecked((ushort)value);
 
         /// <summary>
-        ///     Converts a 32-bit unsigned integer to 16-bit unsigned integer using unchecked conversion.
+        ///     Converts a 32-bit unsigned integer to a 16-bit unsigned integer using an unchecked conversion.
         /// </summary>
         /// <param name="value">The value to convert.</param>
         /// <returns>The converted value.</returns>

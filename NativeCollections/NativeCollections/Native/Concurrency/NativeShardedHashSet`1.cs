@@ -19,7 +19,8 @@ namespace NativeCollections
         ///     Array of shards, each containing a separate hash set and its own reader‑writer lock.
         /// </summary>
         /// <remarks>
-        ///     Segment design is inspired by the algorithm outlined at: https://github.com/xacrimon/dashmap
+        ///     Shard design is inspired by the algorithm outlined at:
+        ///     <see href="https://github.com/xacrimon/dashmap">dashmap</see>
         /// </remarks>
         private readonly NativeArray<Shard> _shards;
 
@@ -70,7 +71,7 @@ namespace NativeCollections
         ///     The estimated number of threads that will update this concurrently, or -1 to use the default concurrency level.
         /// </param>
         /// <param name="capacity">
-        ///     The initial number of elements that each shard can contain.
+        ///     The requested initial capacity of each shard.
         /// </param>
         /// <returns>A new instance.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
@@ -78,11 +79,9 @@ namespace NativeCollections
         ///     or <paramref name="capacity" /> is negative.
         /// </exception>
         /// <remarks>
-        ///     The collection is partitioned into shards whose number is the specified concurrency
-        ///     level rounded up to a power of two, and each shard is created with the specified
-        ///     initial capacity; the total initial capacity is therefore approximately the number of
-        ///     shards multiplied by <paramref name="capacity" />. The exact shard count is an
-        ///     implementation detail.
+        ///     The concurrency level is rounded up to a power of two, capped at 2^30 shards.
+        ///     Each shard may round up the requested capacity independently. A shard can
+        ///     grow even when other shards still have space.
         /// </remarks>
         public static NativeShardedHashSet<T> Create(int concurrencyLevel, int capacity)
         {
@@ -159,7 +158,8 @@ namespace NativeCollections
         public static bool operator !=(NativeShardedHashSet<T> left, NativeShardedHashSet<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose()
         {
@@ -311,6 +311,7 @@ namespace NativeCollections
         /// <remarks>
         ///     The enumerator acquires the read lock of each shard in turn. Do not mutate this
         ///     hash set from the enumerating thread while enumeration is in progress.
+        ///     While holding the read lock, do not reacquire the same shard lock, even for reading.
         /// </remarks>
         public Enumerator GetEnumerator() => Enumerator.From(_shards);
 
@@ -321,6 +322,7 @@ namespace NativeCollections
         ///     At most one shard read lock is held at a time. Mutating the hash set from the
         ///     enumerating thread while enumeration is in progress may deadlock; take a snapshot
         ///     instead.
+        ///     While holding the read lock, do not reacquire the same shard lock, even for reading.
         /// </remarks>
         [StructLayout(LayoutKind.Sequential)]
         public struct Enumerator : IIterator<T>, IDisposable

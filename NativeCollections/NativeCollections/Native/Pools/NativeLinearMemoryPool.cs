@@ -32,12 +32,8 @@ namespace NativeCollections
         /// </summary>
         /// <param name="maxLength">
         ///     The payload budget (in bytes) of each slab. Must be greater than zero.
-        ///     This is not the maximum size of a single allocation: every rental also needs
-        ///     <c>alignment - 1</c> bytes of padding plus a <see cref="nuint" /> header, so the
-        ///     largest single allocation is <c>maxLength - (alignment - 1)</c>. With the default
-        ///     alignment of 8 that is <c>maxLength - 7</c> bytes; with an alignment of 16 it is
-        ///     <c>maxLength - 15</c> bytes. Requesting more makes <see cref="Rent(int, int)" />
-        ///     throw <see cref="ArgumentOutOfRangeException" />.
+        ///     For an effective alignment of <c>a</c> bytes, the pool reserves <c>a - 1</c>
+        ///     bytes for padding. Use <see cref="GetMaxLength(int)" /> to obtain the request limit.
         /// </param>
         /// <param name="maxFreeSlabs">
         ///     The maximum number of free slabs to keep in the free list. Must be non‑negative.
@@ -63,7 +59,7 @@ namespace NativeCollections
         public bool IsCreated => _handle != null;
 
         /// <summary>
-        ///     Gets the total number of slabs currently allocated in the pool.
+        ///     Gets the number of active slabs, excluding those counted by <see cref="FreeSlabs" />.
         /// </summary>
         public int Slabs => _handle->Slabs;
 
@@ -143,14 +139,18 @@ namespace NativeCollections
         public static bool operator !=(NativeLinearMemoryPool left, NativeLinearMemoryPool right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => Box.Drop(_handle);
 
         /// <summary>
         ///     Gets the maximum user data length that can be allocated with the specified alignment.
         /// </summary>
-        /// <param name="alignment">The alignment, in bytes. This must be a power of <c>2</c>.</param>
+        /// <param name="alignment">
+        ///     The requested power-of-two alignment in bytes. Values below the natural alignment of
+        ///     <see cref="nuint" /> are raised to it.
+        /// </param>
         /// <returns>The maximum length in bytes, or 0 if even a zero‑length allocation is not possible.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="alignment" /> is negative.
@@ -170,7 +170,7 @@ namespace NativeCollections
         /// <summary>
         ///     Clears the contents of this.
         /// </summary>
-        /// <param name="capacity">The maximum number of free slabs to retain.</param>
+        /// <param name="capacity">The maximum number of free slabs to retain, subject to the pool limit.</param>
         /// <returns>The number of free slabs retained by this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
@@ -185,7 +185,7 @@ namespace NativeCollections
         ///     The number of bytes to allocate. Must be non‑negative.
         /// </param>
         /// <param name="alignment">
-        ///     The alignment, in bytes, for the allocated block. Must be a power of two.
+        ///     The requested power-of-two alignment in bytes, raised to at least the natural alignment of <see cref="nuint" />.
         /// </param>
         /// <returns>A pointer to the allocated memory block.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
@@ -238,7 +238,7 @@ namespace NativeCollections
         /// <summary>
         ///     Releases all free slabs from this.
         /// </summary>
-        /// <returns>The new capacity of this.</returns>
+        /// <returns>The number of free slabs retained by this.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int TrimExcess() => _handle->TrimExcess();
 
@@ -246,7 +246,7 @@ namespace NativeCollections
         ///     Trims the retained free-slab capacity of this to the specified number of slabs.
         /// </summary>
         /// <param name="capacity">The maximum number of free slabs to retain.</param>
-        /// <returns>The new capacity of this.</returns>
+        /// <returns>The number of free slabs retained by this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>

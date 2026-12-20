@@ -5,12 +5,12 @@ using System.Runtime.CompilerServices;
 namespace NativeCollections
 {
     /// <summary>
-    ///     Provides conversions from signed and unsigned integer values to 8-bit signed integers.
+    ///     Provides conversions from unsigned integer values to 8-bit signed integers.
     /// </summary>
     internal static class I8
     {
         /// <summary>
-        ///     Converts an 8-bit unsigned integer to 8-bit signed integer using unchecked conversion.
+        ///     Converts an 8-bit unsigned integer to an 8-bit signed integer using an unchecked conversion.
         /// </summary>
         /// <param name="value">The value to convert.</param>
         /// <returns>The converted value.</returns>

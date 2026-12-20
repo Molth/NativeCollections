@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
@@ -7,15 +8,13 @@ using Microsoft.CodeAnalysis;
 namespace Roslyn
 {
     /// <summary>
-    ///     Provides the type-name mappings and the helper lookups that
-    ///     the numeric conversion analyzer and the code fix share.
+    ///     Provides numeric type-name mappings and the helper lookups used by the wrapping rewriter.
     /// </summary>
     /// <remarks>
     ///     The library converts numbers through the static <c>From*Unchecked</c> methods of its wrapper
     ///     types and performs wrapping arithmetic through the <c>Wrapping*</c> extension methods of
-    ///     the matching <c>*Extensions</c> type. The helper matrix is partial, so both the analyzer and
-    ///     the code fix ask the compilation whether the helper they intend to emit exists instead of
-    ///     assuming that it does, which keeps the code fix from producing calls that do not compile.
+    ///     the matching <c>*Extensions</c> type. The helper matrix is partial. The rewriter checks
+    ///     for candidate members here and verifies the binding of the generated calls at the use site.
     /// </remarks>
     internal static class NumericFacts
     {
@@ -28,7 +27,7 @@ namespace Roslyn
         ///     gains a wrapper type. <see cref="decimal" /> is deliberately absent, because the library
         ///     has no <c>Decimal</c> wrapper type and no conversion helper can be emitted for it.
         /// </remarks>
-        private static readonly (Microsoft.CodeAnalysis.SpecialType SpecialType, string TypeName)[] WrapperTypes =
+        private static readonly (SpecialType SpecialType, string TypeName)[] WrapperTypes =
         [
             (SpecialType.System_SByte, "I8"),
             (SpecialType.System_Byte, "U8"),
@@ -49,7 +48,7 @@ namespace Roslyn
         ///     Gets the name of the wrapper type that represents the numeric type.
         /// </summary>
         /// <param name="type">The type to map.</param>
-        /// <returns>The wrapper type name, or <see langword="null" /> for a type without a wrapper type.</returns>
+        /// <returns>The wrapper type name, or <see langword="null" /> for an unmapped type.</returns>
         public static string? GetHelperTypeName(ITypeSymbol? type)
         {
             foreach (var wrapper in WrapperTypes)
@@ -83,24 +82,19 @@ namespace Roslyn
         public static bool IsIntegral(ITypeSymbol? type) => type?.SpecialType is SpecialType.System_SByte or SpecialType.System_Byte or SpecialType.System_Int16 or SpecialType.System_UInt16 or SpecialType.System_Char or SpecialType.System_Int32 or SpecialType.System_UInt32 or SpecialType.System_Int64 or SpecialType.System_UInt64 or SpecialType.System_IntPtr or SpecialType.System_UIntPtr;
 
         /// <summary>
-        ///     Determines whether the type is a small integral type
-        ///     whose arithmetic is performed on <see cref="int" />.
+        ///     Determines whether the type is a small integral type.
         /// </summary>
         /// <param name="type">The type to classify.</param>
-        /// <returns>
-        ///     <see langword="true" /> when the type is promoted to
-        ///     <see cref="int" />; otherwise, <see langword="false" />.
-        /// </returns>
+        /// <returns><see langword="true" /> when the type is a small integral type; otherwise, <see langword="false" />.</returns>
         /// <remarks>
-        ///     The small integral types are promoted to <see cref="int" /> when they
-        ///     take part in arithmetic, so the result type of an operation on them is
-        ///     the wrapper type of <see cref="int" /> rather than their own wrapper type.
+        ///     Addition of two small integral operands promotes both to <see cref="int" />.
+        ///     When the other operand has a wider type, the result depends on both operands.
         /// </remarks>
         public static bool IsSmallIntegral(ITypeSymbol? type) => type?.SpecialType is SpecialType.System_SByte or SpecialType.System_Byte or SpecialType.System_Int16 or SpecialType.System_UInt16 or SpecialType.System_Char;
 
         /// <summary>
         ///     Determines whether the conversion of the source type to the target type
-        ///     can lose information and therefore throws when the conversion is checked.
+        ///     can overflow in a checked context.
         /// </summary>
         /// <param name="source">The type of the value that is converted.</param>
         /// <param name="target">The type that receives the value.</param>
@@ -111,8 +105,8 @@ namespace Roslyn
         ///     A narrowing conversion can always lose information. A signed-to-unsigned conversion
         ///     can as well, and so can an unsigned-to-signed conversion whose target is not wider than
         ///     the source. A floating point value can lose information when it converts to an integral
-        ///     type, while the other direction only loses precision and never throws. An unknown native
-        ///     size is treated as potentially overflowing, because the width depends on the platform.
+        ///     type, while the other direction only loses precision and never throws. For a native type,
+        ///     the conversion must fit on both 32-bit and 64-bit targets to rule out overflow.
         /// </remarks>
         public static bool CanOverflow(ITypeSymbol? source, ITypeSymbol? target)
         {
@@ -124,12 +118,59 @@ namespace Roslyn
 
             var sourceBits = GetBitWidth(source.SpecialType);
             var targetBits = GetBitWidth(target.SpecialType);
-            if (sourceBits == 0 || targetBits == 0)
-                return true;
+            if (sourceBits == 0)
+                sourceBits = 64;
+
+            if (targetBits == 0)
+                targetBits = 32;
 
             var sourceIsUnsigned = IsUnsigned(source.SpecialType);
             var targetIsUnsigned = IsUnsigned(target.SpecialType);
             return targetBits < sourceBits || (!sourceIsUnsigned && targetIsUnsigned) || (sourceIsUnsigned && !targetIsUnsigned && targetBits <= sourceBits);
+        }
+
+        /// <summary>
+        ///     Determines whether an intermediate integer conversion preserves every bit needed by the final unchecked conversion.
+        /// </summary>
+        /// <param name="source">The original integer type.</param>
+        /// <param name="intermediate">The intermediate integer type.</param>
+        /// <param name="target">The final integer type.</param>
+        /// <returns>
+        ///     <see langword="true" /> if the intermediate conversion is redundant on both 32-bit and 64-bit targets;
+        ///     otherwise, <see langword="false" />.
+        /// </returns>
+        public static bool IsRedundantIntermediate(ITypeSymbol source, ITypeSymbol intermediate, ITypeSymbol target)
+        {
+            if (!CanOverflow(source, intermediate))
+                return true;
+
+            var middleBits = GetBitWidth(intermediate.SpecialType);
+            var targetBits = GetBitWidth(target.SpecialType);
+            if (middleBits == targetBits)
+                return true;
+
+            return (middleBits == 0 ? 32 : middleBits) >= (targetBits == 0 ? 64 : targetBits);
+        }
+
+        /// <summary>
+        ///     Checks whether a floating-point constant is outside the target range after truncation.
+        /// </summary>
+        /// <param name="value">The operand of the conversion.</param>
+        /// <param name="target">The type that receives the value.</param>
+        /// <returns><see langword="true" /> when folding and runtime conversion may differ; otherwise, <see langword="false" />.</returns>
+        public static bool IsOutOfRangeFloat(object? value, ITypeSymbol? target)
+        {
+            if (value is not (float or double) || !IsIntegral(target))
+                return false;
+
+            var bits = GetBitWidth(target!.SpecialType);
+            if (bits == 0)
+                bits = 32;
+
+            var unsigned = IsUnsigned(target.SpecialType);
+            var limit = Math.Pow(2D, Convert.ToDouble(unsigned ? bits : bits.WrappingSub(1)));
+            var truncated = Math.Truncate(Convert.ToDouble(value));
+            return !(truncated >= (unsigned ? 0D : -limit) && truncated < limit);
         }
 
         /// <summary>
@@ -159,7 +200,7 @@ namespace Roslyn
         };
 
         /// <summary>
-        ///     Determines whether the type is an unsigned integral type.
+        ///     Determines whether the type is an unsigned integral type, including <see cref="char" />.
         /// </summary>
         /// <param name="type">The type to inspect.</param>
         /// <returns><see langword="true" /> when the type is unsigned; otherwise, <see langword="false" />.</returns>
@@ -209,16 +250,24 @@ namespace Roslyn
         private static bool HasWrappingHelper(Compilation compilation, string? wrappingTypeName, string methodName, int parameterCount) => wrappingTypeName != null && GetMembers(compilation, wrappingTypeName + "Extensions", methodName).Any(member => member is IMethodSymbol method && method.IsExtensionMethod && method.Parameters.Length == parameterCount);
 
         /// <summary>
-        ///     Gets the members with the given name of the library type with the given simple name.
+        ///     Gets the named members of the library type, falling back to the analyzer type when the library type is absent.
         /// </summary>
         /// <param name="compilation">The compilation that declares or references the analyzed library.</param>
-        /// <param name="typeName">The simple name of the type in the <c>NativeCollections</c> namespace.</param>
+        /// <param name="typeName">The simple name of the type in the <c>NativeCollections</c> or <c>Roslyn</c> namespace.</param>
         /// <param name="memberName">The name of the members to get.</param>
         /// <returns>The matching members, or an empty list when the type does not exist.</returns>
         private static ImmutableArray<ISymbol> GetMembers(Compilation compilation, string typeName, string memberName)
         {
-            var type = compilation.GetTypeByMetadataName(SR.NATIVE_COLLECTIONS_NAMESPACE + "." + typeName) ?? compilation.GetTypeByMetadataName(SR.CODE_ANALYSIS_NAMESPACE + "." + typeName);
+            var type = GetHelperType(compilation, typeName);
             return type?.GetMembers(memberName) ?? ImmutableArray<ISymbol>.Empty;
         }
+
+        /// <summary>
+        ///     Resolves the helper type whose members are available to the numeric rewrite.
+        /// </summary>
+        /// <param name="compilation">The compilation that declares or references the helpers.</param>
+        /// <param name="typeName">The simple name of the helper type.</param>
+        /// <returns>The library type, or its analyzer counterpart when the library type is absent.</returns>
+        public static INamedTypeSymbol? GetHelperType(Compilation compilation, string typeName) => compilation.GetTypeByMetadataName(SR.NATIVE_COLLECTIONS_NAMESPACE + "." + typeName) ?? compilation.GetTypeByMetadataName(SR.CODE_ANALYSIS_NAMESPACE + "." + typeName);
     }
 }

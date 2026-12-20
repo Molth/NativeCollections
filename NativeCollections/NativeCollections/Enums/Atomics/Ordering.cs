@@ -8,7 +8,7 @@ namespace NativeCollections
     /// <remarks>
     ///     Memory orderings specify the way atomic operations synchronize memory. In its weakest
     ///     <see cref="Relaxed" />, only the memory directly touched by the operation is synchronized.
-    ///     On the other hand, a store-load pair of <see cref="SeqCst" /> operations synchronize other
+    ///     On the other hand, a store-load pair of <see cref="SeqCst" /> operations synchronizes other
     ///     memory while additionally preserving a total order of such operations across all threads.
     ///     <br />
     ///     Memory orderings are

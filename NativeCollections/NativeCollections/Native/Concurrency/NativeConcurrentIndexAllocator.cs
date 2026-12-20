@@ -48,7 +48,7 @@ namespace NativeCollections
         private readonly Level* _levels;
 
         /// <summary>
-        ///     The number of valid index slots.
+        ///     The number of selectable indices.
         /// </summary>
         private readonly nuint _capacity;
 
@@ -85,9 +85,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Creates an allocator whose slots are all initially free.
+        ///     Creates an allocator with all indices available.
         /// </summary>
-        /// <param name="capacity">The number of slots.</param>
+        /// <param name="capacity">The number of indices.</param>
         /// <returns>The initialized allocator.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
@@ -171,15 +171,15 @@ namespace NativeCollections
         public bool IsCreated => _levels != null;
 
         /// <summary>
-        ///     Gets the number of slots.
+        ///     Gets the number of indices.
         /// </summary>
         public int Capacity => I32.FromUsizeUnchecked(_capacity);
 
         /// <summary>
-        ///     Selects a free slot and atomically marks it occupied.
+        ///     Selects an available index and atomically marks it occupied.
         /// </summary>
         /// <param name="index">The selected index on success, or zero on failure.</param>
-        /// <returns>Whether a slot was occupied.</returns>
+        /// <returns>Whether an index was acquired.</returns>
         /// <remarks>
         ///     A failed attempt may miss a free slot when operations overlap.
         ///     The caller can retry.
@@ -193,10 +193,10 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Selects an occupied slot and atomically marks it free.
+        ///     Selects an occupied index and atomically makes it available.
         /// </summary>
         /// <param name="index">The selected index on success, or zero on failure.</param>
-        /// <returns>Whether a slot was vacated.</returns>
+        /// <returns>Whether an index was released.</returns>
         /// <remarks>
         ///     A failed attempt may miss an occupied slot when operations overlap.
         ///     The caller can retry.
@@ -476,7 +476,8 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => NativeMemoryAllocator.AlignedFree(_levels);
 

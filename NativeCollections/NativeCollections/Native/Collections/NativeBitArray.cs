@@ -22,7 +22,7 @@ namespace NativeCollections
         private readonly UnsafeBitArray* _handle;
 
         /// <summary>
-        ///     Initializes an instance from its final handle.
+        ///     Initializes a new instance of this class with the specified handle.
         /// </summary>
         /// <param name="handle">The handle to the underlying object.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -180,7 +180,8 @@ namespace NativeCollections
         public static bool operator !=(NativeBitArray left, NativeBitArray right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => Box.Drop(_handle);
 
@@ -207,7 +208,7 @@ namespace NativeCollections
         /// <param name="index">The zero-based index of the value to get.</param>
         /// <returns>The value of the bit at position <paramref name="index" />.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Length" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Get(int index) => _handle->Get(index);
@@ -218,7 +219,7 @@ namespace NativeCollections
         /// <param name="index">The zero-based index of the value to set.</param>
         /// <param name="value">The bool value to assign to the bit.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Length" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Set(int index, bool value) => _handle->Set(index, value);
@@ -259,6 +260,10 @@ namespace NativeCollections
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="value" /> and the current instance do not have the same number of bits.
         /// </exception>
+        /// <remarks>
+        ///     The operation updates the destination in place. With partially overlapping
+        ///     buffers, earlier writes can affect subsequent reads of <paramref name="value" />.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public NativeBitArray And(UnsafeBitArray value)
         {
@@ -295,6 +300,10 @@ namespace NativeCollections
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="value" /> and the current instance do not have the same number of bits.
         /// </exception>
+        /// <remarks>
+        ///     The operation updates the destination in place. With partially overlapping
+        ///     buffers, earlier writes can affect subsequent reads of <paramref name="value" />.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public NativeBitArray Or(UnsafeBitArray value)
         {
@@ -331,6 +340,10 @@ namespace NativeCollections
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="value" /> and the current instance do not have the same number of bits.
         /// </exception>
+        /// <remarks>
+        ///     The operation updates the destination in place. With partially overlapping
+        ///     buffers, earlier writes can affect subsequent reads of <paramref name="value" />.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public NativeBitArray Xor(UnsafeBitArray value)
         {

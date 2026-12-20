@@ -49,7 +49,7 @@ namespace NativeCollections
         /// <value>The number of elements contained in this.</value>
         /// <remarks>
         ///     The count returned represents a moment-in-time snapshot of the contents of the bag. It does not
-        ///     reflect any updates to the collection after <see cref="ConcurrentBag{T}.GetEnumerator" /> was called.
+        ///     reflect any updates to the collection after Count was accessed.
         /// </remarks>
         public int Count
         {
@@ -65,11 +65,11 @@ namespace NativeCollections
         private NativeConcurrentBag(NativeObject<ConcurrentBag<T>> handle) => _handle = handle;
 
         /// <summary>
-        ///     Initializes a new instance of this class.
+        ///     Creates a new instance of this class.
         /// </summary>
         /// <returns>A new instance.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static NativeConcurrentBag<T> Create() => new(NativeObject<ConcurrentBag<T>>.Create(new ConcurrentBag<T>()));
+        public static NativeConcurrentBag<T> Create() => new(NativeObject<ConcurrentBag<T>>.CreateAndFrom(new ConcurrentBag<T>()));
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -126,7 +126,8 @@ namespace NativeCollections
         public static bool operator !=(NativeConcurrentBag<T> left, NativeConcurrentBag<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => _handle.Dispose();
 

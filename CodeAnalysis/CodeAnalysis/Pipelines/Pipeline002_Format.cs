@@ -1,4 +1,5 @@
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 
 // ReSharper disable ALL
 
@@ -36,8 +37,8 @@ namespace Roslyn
             var result = new Rewriter001_AttributeLineRestorer().Visit(root);
             result = new Rewriter002_BodyCommentRemover().Visit(result);
             result = new Rewriter003_UsingDeclaration().Visit(result);
-            result = new Rewriter004_ExpressionBody().Visit(result);
-            result = new Rewriter005_SingleStatementBrace().Visit(result);
+            result = new Rewriter004_ExpressionBody { PipelineLanguage = ((CSharpParseOptions)root.SyntaxTree.Options).LanguageVersion }.Visit(result);
+            result = new Rewriter005_SingleStatementBrace { InlineExpressions = true }.Visit(result);
             result = new Rewriter006_NestedControlBrace().Visit(result);
             result = new Rewriter007_SingleLine().Visit(result);
             result = new Rewriter008_ExpressionLine().Visit(result);

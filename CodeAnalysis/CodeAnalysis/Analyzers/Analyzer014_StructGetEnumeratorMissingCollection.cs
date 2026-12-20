@@ -25,7 +25,7 @@ namespace Roslyn
     internal sealed class Analyzer014_StructGetEnumeratorMissingCollection : DiagnosticAnalyzer
     {
         /// <summary>
-        ///     The identifier of the rule reported by this analyzer.
+        ///     The id of the rule reported by this analyzer.
         /// </summary>
         public const string DIAGNOSTIC_ID = SR.DIAGNOSTIC_ID_DESIGN + "014";
 
@@ -57,7 +57,7 @@ namespace Roslyn
         {
             context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
             context.EnableConcurrentExecution();
-            context.RegisterSyntaxNodeAction(AnalyzeStruct, SyntaxKind.StructDeclaration);
+            context.RegisterSyntaxNodeAction(AnalyzeStruct, SyntaxKind.StructDeclaration, SyntaxKind.RecordStructDeclaration);
         }
 
         /// <summary>
@@ -68,31 +68,37 @@ namespace Roslyn
         /// <remarks>
         ///     An enumerator that returns an interface type is skipped, because such a method is a forwarding
         ///     member rather than evidence of a newly introduced collection. The expected element type is taken
-        ///     from <c>IIterator&lt;T&gt;</c> when available and from the <c>Current</c> property otherwise.
-        ///     A <c>ref struct</c> is skipped when the language version or target framework does not support
-        ///     ref struct interfaces, because such a type cannot implement the required interface there.
+        ///     from <c>IIterator&lt;T&gt;</c> when available, then from <c>IPtrIterator&lt;T&gt;</c>, and
+        ///     otherwise from the <c>Current</c> property of an enumerator with a <c>MoveNext</c> method. A
+        ///     <c>ref struct</c> is skipped when the language version or target framework does not support ref
+        ///     struct interfaces, because such a type cannot implement the required interface there.
         /// </remarks>
         private static void AnalyzeStruct(SyntaxNodeAnalysisContext context)
         {
-            var structDeclaration = (StructDeclarationSyntax)context.Node;
+            var structDeclaration = (TypeDeclarationSyntax)context.Node;
             if (context.SemanticModel.GetDeclaredSymbol(structDeclaration) is not { } structSymbol)
+                return;
+
+            if (structSymbol.DeclaringSyntaxReferences.Length > 1 && HelperFacts.FirstDeclaration(structSymbol, context.Compilation, context.CancellationToken)?.GetSyntax(context.CancellationToken) != structDeclaration)
                 return;
 
             if (structSymbol.IsRefLikeType && !SupportsRefStructInterfaces(structDeclaration))
                 return;
 
-            var getEnumeratorMethod = structSymbol.GetMembers("GetEnumerator").OfType<IMethodSymbol>().FirstOrDefault(method => !method.IsStatic && method.Parameters.IsEmpty && !method.ReturnsVoid && method.ReturnType.TypeKind != TypeKind.Interface && method.TypeParameters.IsEmpty);
+            var getEnumeratorMethod = structSymbol.GetMembers("GetEnumerator").OfType<IMethodSymbol>().FirstOrDefault(method => method.DeclaredAccessibility == Accessibility.Public && !method.IsStatic && !method.IsVararg && method.Parameters.IsEmpty && !method.ReturnsVoid && method.ReturnType.TypeKind != TypeKind.Interface && method.TypeParameters.IsEmpty);
             if (getEnumeratorMethod == null)
                 return;
 
-            var elementType = InferElementType(getEnumeratorMethod.ReturnType, context.Compilation);
+            var elementType = InferElementType(getEnumeratorMethod.ReturnType, context);
             var iterableType = context.Compilation.GetTypeByMetadataName(SR.NATIVE_COLLECTIONS_NAMESPACE + ".IIterable`1");
-            if (elementType == null || iterableType == null || elementType.TypeKind is TypeKind.Pointer or TypeKind.FunctionPointer)
+            if (elementType == null || iterableType == null || elementType.TypeKind is TypeKind.Pointer or TypeKind.FunctionPointer || ((elementType.IsRefLikeType || elementType is ITypeParameterSymbol { AllowsRefLikeType: true }) && (!SupportsRefStructInterfaces(structDeclaration) || !iterableType.TypeParameters[0].AllowsRefLikeType)))
                 return;
 
-            var expectedInterface = iterableType.Construct(elementType);
-            if (structSymbol.AllInterfaces.Contains(expectedInterface, SymbolEqualityComparer.Default))
-                return;
+            foreach (var item in structSymbol.AllInterfaces)
+            {
+                if (SymbolEqualityComparer.Default.Equals(item.OriginalDefinition, iterableType) && context.Compilation.ClassifyConversion(item.TypeArguments[0], elementType).IsIdentity)
+                    return;
+            }
 
             var elementTypeName = elementType.ToMinimalDisplayString(context.SemanticModel, structDeclaration.SpanStart);
             context.ReportDiagnostic(Diagnostic.Create(Rule, structDeclaration.Identifier.GetLocation(), structDeclaration.Identifier.ValueText, elementTypeName));
@@ -112,14 +118,15 @@ namespace Roslyn
         ///     enables that base list in its <c>NET9_0_OR_GREATER</c> branch; checking the symbol keeps the analyzer
         ///     aligned with the source branch selected for the analyzed target framework.
         /// </remarks>
-        private static bool SupportsRefStructInterfaces(StructDeclarationSyntax structDeclaration) => structDeclaration.SyntaxTree.Options is CSharpParseOptions options && options.LanguageVersion >= LanguageVersion.CSharp13 && options.PreprocessorSymbolNames.Contains("NET9_0_OR_GREATER", StringComparer.Ordinal);
+        private static bool SupportsRefStructInterfaces(TypeDeclarationSyntax structDeclaration) => structDeclaration.SyntaxTree.Options is CSharpParseOptions options && options.LanguageVersion >= LanguageVersion.CSharp13 && options.PreprocessorSymbolNames.Contains("NET9_0_OR_GREATER", StringComparer.Ordinal);
 
         /// <summary>
         ///     Infers the element type produced by the given enumerator type.
         /// </summary>
         /// <param name="enumeratorType">The return type of the <c>GetEnumerator()</c> method.</param>
-        /// <param name="compilation">
-        ///     The compilation used to resolve <c>NativeCollections.IIterator&lt;T&gt;</c>.
+        /// <param name="context">
+        ///     The context used to resolve <c>NativeCollections.IIterator&lt;T&gt;</c> and
+        ///     <c>NativeCollections.IPtrIterator&lt;T&gt;</c>.
         /// </param>
         /// <returns>The inferred element type, or <see langword="null" /> when it cannot be determined.</returns>
         /// <remarks>
@@ -129,8 +136,9 @@ namespace Roslyn
         ///     <c>Current</c> property, which cannot be used as a generic type argument. When neither
         ///     interface is present the type of the <c>Current</c> property is used.
         /// </remarks>
-        private static ITypeSymbol? InferElementType(ITypeSymbol enumeratorType, Compilation compilation)
+        private static ITypeSymbol? InferElementType(ITypeSymbol enumeratorType, SyntaxNodeAnalysisContext context)
         {
+            var compilation = context.Compilation;
             var iteratorType = compilation.GetTypeByMetadataName(SR.NATIVE_COLLECTIONS_NAMESPACE + ".IIterator`1");
             if (iteratorType != null)
             {
@@ -151,8 +159,47 @@ namespace Roslyn
                 }
             }
 
-            var currentProperty = enumeratorType.GetMembers("Current").OfType<IPropertySymbol>().FirstOrDefault(property => !property.IsStatic && property.GetMethod != null);
-            return currentProperty?.Type;
+            IPropertySymbol? current = null;
+            var canAdvance = false;
+            for (var type = enumeratorType; type != null; type = type.BaseType)
+            {
+                if (current == null)
+                {
+                    var properties = type is ITypeParameterSymbol ? context.SemanticModel.LookupSymbols(context.Node.SpanStart, type, "Current") : type.GetMembers("Current");
+                    foreach (var symbol in properties)
+                    {
+                        if (symbol is INamedTypeSymbol { Arity: > 0 } or IMethodSymbol { Arity: > 0 } || (symbol.DeclaredAccessibility != Accessibility.Public && !context.SemanticModel.IsAccessible(context.Node.SpanStart, symbol)))
+                            continue;
+
+                        if (symbol is not IPropertySymbol { IsStatic: false, GetMethod.DeclaredAccessibility: Accessibility.Public } property)
+                            return null;
+
+                        current = property;
+                        break;
+                    }
+                }
+
+                if (!canAdvance)
+                {
+                    var methods = type is ITypeParameterSymbol ? context.SemanticModel.LookupSymbols(context.Node.SpanStart, type, "MoveNext") : type.GetMembers("MoveNext");
+                    foreach (var symbol in methods)
+                    {
+                        if (symbol is INamedTypeSymbol { Arity: > 0 } or IMethodSymbol { Arity: > 0 } or IMethodSymbol { IsVararg: true } or IMethodSymbol { Parameters.Length: > 0 } || (symbol.DeclaredAccessibility != Accessibility.Public && !context.SemanticModel.IsAccessible(context.Node.SpanStart, symbol)))
+                            continue;
+
+                        if (symbol is not IMethodSymbol { DeclaredAccessibility: Accessibility.Public, IsStatic: false, ReturnType.SpecialType: SpecialType.System_Boolean })
+                            return null;
+
+                        canAdvance = true;
+                        break;
+                    }
+                }
+
+                if (current != null && canAdvance)
+                    return current.Type;
+            }
+
+            return null;
         }
     }
 }

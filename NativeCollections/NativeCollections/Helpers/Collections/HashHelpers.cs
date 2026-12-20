@@ -89,10 +89,13 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Returns a prime number that is greater than or equal to the specified minimum value.
+        ///     Selects a hash table capacity at least as large as the specified minimum.
         /// </summary>
         /// <param name="min">The minimum value that the returned prime must be at least.</param>
-        /// <returns>A prime number that is greater than or equal to <paramref name="min" />.</returns>
+        /// <returns>
+        ///     A prime at least as large as <paramref name="min" />, or <paramref name="min" />
+        ///     itself if the search reaches <see cref="int.MaxValue" /> without finding a suitable prime.
+        /// </returns>
         /// <exception cref="InvalidOperationException">Thrown when <paramref name="min" /> is negative.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int GetPrime(int min)

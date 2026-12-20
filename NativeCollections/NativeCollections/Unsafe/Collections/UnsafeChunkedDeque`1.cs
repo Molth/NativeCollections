@@ -30,7 +30,7 @@ namespace NativeCollections
         private MemoryChunk* _freeList;
 
         /// <summary>
-        ///     Gets the number of chunks currently in use by the deque, excluding free chunks.
+        ///     Gets the number of active chunks, excluding free chunks.
         /// </summary>
         private int _chunks;
 
@@ -60,7 +60,7 @@ namespace NativeCollections
         private int _writeOffset;
 
         /// <summary>
-        ///     Gets the number of elements contained in this.
+        ///     Gets the number of elements.
         /// </summary>
         private int _count;
 
@@ -105,9 +105,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="size">The number of elements each chunk can hold. Must be greater than zero.</param>
         /// <param name="maxFreeChunks">The maximum number of free chunks to retain. Must be non-negative.</param>
-        /// <returns>A new chunked deque.</returns>
+        /// <returns>A newly allocated chunked deque.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="size" /> is not positive or <paramref name="maxFreeChunks" /> is negative.
+        ///     Thrown when <paramref name="size" /> is less than or equal
+        ///     to zero or <paramref name="maxFreeChunks" /> is negative.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeChunkedDeque<T> Create(int size, int maxFreeChunks)
@@ -129,7 +130,7 @@ namespace NativeCollections
         public readonly bool IsEmpty => _count == 0;
 
         /// <summary>
-        ///     Gets the number of chunks currently in use by the deque, excluding free chunks.
+        ///     Gets the number of active chunks, excluding free chunks.
         /// </summary>
         public readonly int Chunks => _chunks;
 
@@ -208,7 +209,8 @@ namespace NativeCollections
         public static bool operator !=(UnsafeChunkedDeque<T> left, UnsafeChunkedDeque<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose()
         {
@@ -328,11 +330,11 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Removes the object at the beginning of this, and copies it to the <paramref name="result" /> parameter.
+        ///     Removes the item at the beginning of this, and copies it to the <paramref name="result" /> parameter.
         /// </summary>
-        /// <param name="result">The removed object.</param>
+        /// <param name="result">The removed item.</param>
         /// <returns>
-        ///     <see langword="true" /> if the object is successfully
+        ///     <see langword="true" /> if the item is successfully
         ///     removed; <see langword="false" /> if this is empty.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -377,11 +379,11 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Removes the object at the end of this, and copies it to the <paramref name="result" /> parameter.
+        ///     Removes the item at the end of this, and copies it to the <paramref name="result" /> parameter.
         /// </summary>
-        /// <param name="result">The removed object.</param>
+        /// <param name="result">The removed item.</param>
         /// <returns>
-        ///     <see langword="true" /> if the object is successfully
+        ///     <see langword="true" /> if the item is successfully
         ///     removed; <see langword="false" /> if this is empty.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -419,15 +421,15 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Returns a value that indicates whether there is an object at the beginning of this, and if one is
-        ///     present, copies it to the <paramref name="result" /> parameter. The object is not removed from this.
+        ///     Returns a value that indicates whether there is an item at the beginning of this, and if one is
+        ///     present, copies it to the <paramref name="result" /> parameter. The item is not removed from this.
         /// </summary>
         /// <param name="result">
-        ///     If present, the object at the beginning of this;
+        ///     If present, the item at the beginning of this;
         ///     otherwise, the default value of <typeparamref name="T" />.
         /// </param>
         /// <returns>
-        ///     <see langword="true" /> if there is an object at the
+        ///     <see langword="true" /> if there is an item at the
         ///     beginning of this; <see langword="false" /> if this is empty.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -444,14 +446,14 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Returns a value that indicates whether there is an object at the end of this, and if one is
-        ///     present, copies it to the <paramref name="result" /> parameter. The object is not removed from this.
+        ///     Returns a value that indicates whether there is an item at the end of this, and if one is
+        ///     present, copies it to the <paramref name="result" /> parameter. The item is not removed from this.
         /// </summary>
         /// <param name="result">
-        ///     If present, the object at the end of this; otherwise, the default value of <typeparamref name="T" />.
+        ///     If present, the item at the end of this; otherwise, the default value of <typeparamref name="T" />.
         /// </param>
         /// <returns>
-        ///     <see langword="true" /> if there is an object at the
+        ///     <see langword="true" /> if there is an item at the
         ///     end of this; <see langword="false" /> if this is empty.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -468,11 +470,10 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Ensures that at least the specified number of free chunks are available for
-        ///     reuse. The value is capped by the maximum number of free chunks retained by this.
+        ///     Ensures that this retains at least the specified number of free chunks, up to the configured maximum.
         /// </summary>
         /// <param name="capacity">The minimum number of free chunks to retain.</param>
-        /// <returns>The number of free chunks retained.</returns>
+        /// <returns>The number of free chunks retained by this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
@@ -493,7 +494,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Frees all chunks that are currently unused.
+        ///     Releases all free chunks from this.
         /// </summary>
         /// <returns>The number of free chunks retained.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -513,9 +514,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Trims the pool of free chunks to the specified number of free chunks.
+        ///     Trims the retained free-chunk capacity of this to the specified number of chunks.
         /// </summary>
-        /// <param name="capacity">The number of free chunks to retain.</param>
+        /// <param name="capacity">The maximum number of free chunks to retain.</param>
         /// <returns>The number of free chunks retained.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
@@ -586,7 +587,8 @@ namespace NativeCollections
 
         /// <summary>
         ///     Copies up to the specified number of elements from this. The actual number of copied elements is
-        ///     limited by the span's length, the specified count, and the current number of elements in this.
+        ///     limited by the number of whole elements that fit in the byte span, the specified count, and the number of available
+        ///     elements.
         /// </summary>
         /// <param name="buffer">The destination span to which elements are copied.</param>
         /// <param name="count">The maximum number of elements to copy. Must be non-negative.</param>
@@ -641,8 +643,8 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Copies all elements from this into a destination span. The span must
-        ///     have a length at least equal to the current number of elements in this.
+        ///     Copies all elements from this into a destination span. The byte span must
+        ///     have enough space for all elements in their entirety.
         /// </summary>
         /// <param name="buffer">The destination span to which all elements are copied.</param>
         /// <exception cref="ArgumentOutOfRangeException">
@@ -719,19 +721,18 @@ namespace NativeCollections
             private MemoryChunk* _currentChunk;
 
             /// <summary>
-            ///     Current read position offset within the head chunk.
+            ///     Read position offset within the current chunk.
             /// </summary>
             private int _readOffset;
 
             /// <summary>
-            ///     Gets the number of elements contained in this.
+            ///     The number of elements remaining to be enumerated.
             /// </summary>
             private int _count;
 
             /// <summary>
-            ///     Gets the element in the collection at the current position of the enumerator.
+            ///     The element in the collection at the current position of the enumerator.
             /// </summary>
-            /// <returns>The element in the collection at the current position of the enumerator.</returns>
             private T _current;
 
             /// <summary>
@@ -765,7 +766,7 @@ namespace NativeCollections
             ///     <see langword="false" /> if the enumerator has passed the end of the collection.
             /// </returns>
             /// <exception cref="InvalidOperationException">
-            ///     Thrown when the collection was modified after the enumerator was created.
+            ///     Thrown when the collection version has changed after the enumerator was created.
             /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public bool MoveNext()

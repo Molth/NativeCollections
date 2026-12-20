@@ -32,6 +32,21 @@ namespace NativeCollections
         public T Value;
 
         /// <summary>
+        ///     Initializes a new instance of this class with the specified value.
+        /// </summary>
+        /// <param name="value">The initial value.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private UnsafeBitwise(T value) => Value = value;
+
+        /// <summary>
+        ///     Creates a new instance.
+        /// </summary>
+        /// <param name="value">The initial value.</param>
+        /// <returns>A new instance initialized to <paramref name="value" />.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static UnsafeBitwise<T> Create(T value) => new(value);
+
+        /// <summary>
         ///     Indicates whether the current object is equal to another object.
         /// </summary>
         /// <param name="other">The value to compare with this instance.</param>
@@ -177,7 +192,7 @@ namespace NativeCollections
         ///     Returns the hash code for this instance.
         /// </summary>
         /// <returns>The hash code for this instance.</returns>
-        public readonly override int GetHashCode() => NativeHashCode.GetHashCode(AsReadOnlySpan());
+        public readonly override int GetHashCode() => NativeHashCode.GetHashCode(this);
 
         /// <summary>
         ///     Returns the string representation of this instance.

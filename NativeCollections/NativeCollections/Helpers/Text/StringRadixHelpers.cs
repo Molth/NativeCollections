@@ -280,8 +280,15 @@ namespace NativeCollections
                     ref var current = ref Unsafe.Add(ref key, Isize.FromI32Unchecked(index));
                     var first = Unsafe.ReadUnaligned<Vector<ushort>>(ref Unsafe.As<char, byte>(ref current));
                     var second = Unsafe.ReadUnaligned<Vector<ushort>>(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref current, Isize.FromI32Unchecked(half))));
-                    if (!Vector.EqualsAll(low, first) || !Vector.EqualsAll(high, second))
+                    if (width == 16)
+                    {
+                        if (((low ^ first) | (high ^ second)) != Vector<ushort>.Zero)
+                            break;
+                    }
+                    else if (!Vector.EqualsAll(low, first) || !Vector.EqualsAll(high, second))
+                    {
                         break;
+                    }
 
                     index = index.WrappingAdd(width);
                 }
@@ -611,11 +618,11 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Checks an 8- to 15-code-unit label with up to two overlapping SSE2 comparisons.
+        ///     Checks a short Latin-1 label with up to two overlapping SSE2 comparisons.
         /// </summary>
         /// <param name="stored">The first stored byte.</param>
         /// <param name="key">The first input code unit.</param>
-        /// <param name="length">The number of code units to compare.</param>
+        /// <param name="length">The number of code units, from eight to fifteen.</param>
         /// <returns>The number of equal leading code units.</returns>
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static int CommonPrefixLatin1Sse2(ref byte stored, ref char key, int length)

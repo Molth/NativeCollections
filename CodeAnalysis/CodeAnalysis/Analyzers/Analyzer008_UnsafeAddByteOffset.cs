@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Immutable;
+using System.Runtime.CompilerServices;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -9,10 +11,13 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Roslyn
 {
     /// <summary>
-    ///     Requires byte references passed to <c>Unsafe.Add</c> to use <c>Unsafe.AddByteOffset</c>.
+    ///     Requires byte references passed to
+    ///     <see cref="Unsafe.Add{T}(ref T, IntPtr)" /> to use
+    ///     <see cref="Unsafe.AddByteOffset{T}(ref T, IntPtr)" />.
     /// </summary>
     /// <remarks>
-    ///     <c>Unsafe.Add</c> expresses an element offset, while a byte reference has one-byte elements.
+    ///     <see cref="Unsafe.Add{T}(ref T, IntPtr)" /> expresses an element offset,
+    ///     while a byte reference has one-byte elements.
     ///     The byte-offset helper makes that intent explicit and keeps the operation independent of the
     ///     element-size scaling used by the ordinary overload. The <c>UnsafeHelpers</c> wrapper of the
     ///     analyzed library forwards to the same BCL overload, so it is reported by the same rule.
@@ -21,7 +26,7 @@ namespace Roslyn
     internal sealed class Analyzer008_UnsafeAddByteOffset : DiagnosticAnalyzer
     {
         /// <summary>
-        ///     The identifier of the rule reported by this analyzer.
+        ///     The id of the rule reported by this analyzer.
         /// </summary>
         public const string DIAGNOSTIC_ID = SR.DIAGNOSTIC_ID_PTR + "008";
 
@@ -36,7 +41,9 @@ namespace Roslyn
         private static readonly LocalizableString MessageFormat = "Use {0}.AddByteOffset when {0}.Add operates on byte";
 
         /// <summary>
-        ///     Flags an <c>Unsafe.Add&lt;byte&gt;</c> invocation.
+        ///     Flags a two-parameter <c>Unsafe.Add</c> or <c>UnsafeHelpers.Add</c> invocation with
+        ///     <see cref="byte" /> as the type argument, including the
+        ///     <see cref="Unsafe.Add{T}(ref T, IntPtr)" /> overload.
         /// </summary>
         private static readonly DiagnosticDescriptor Rule = new(DIAGNOSTIC_ID, Title, MessageFormat, SR.CATEGORY_SAFETY, DiagnosticSeverity.Error, true);
 
@@ -57,12 +64,17 @@ namespace Roslyn
         }
 
         /// <summary>
-        ///     Reports a resolved <c>Unsafe.Add&lt;byte&gt;</c> invocation.
+        ///     Reports a two-parameter <c>Unsafe.Add</c> or <c>UnsafeHelpers.Add</c> invocation with
+        ///     <see cref="byte" /> as the type argument, including the
+        ///     <see cref="Unsafe.Add{T}(ref T, IntPtr)" /> overload.
         /// </summary>
         /// <param name="context">The syntax context of the invocation.</param>
         /// <remarks>
-        ///     The check runs on the resolved method symbol, so a local type named <c>Unsafe</c>, an
-        ///     unrelated <c>Add</c> method, and an <c>Unsafe.Add</c> instantiated with another type are
+        ///     The check runs on the resolved method symbol, so a local type named
+        ///     <see cref="Unsafe" />, an
+        ///     unrelated <c>Add</c> method, and an
+        ///     <see cref="Unsafe.Add{T}(ref T, IntPtr)" /> instantiated with another type
+        ///     are
         ///     ignored. <c>UnsafeHelpers.Add</c> of the analyzed library forwards to the same BCL overload,
         ///     so its element-offset helpers are reported as well.
         /// </remarks>
@@ -73,7 +85,7 @@ namespace Roslyn
                 return;
 
             var containingType = method.ContainingType.ToDisplayString();
-            if ((containingType != SR.UNSAFE_TYPE_NAME && containingType != SR.UNSAFE_HELPERS_TYPE_NAME) || method.TypeArguments.Length != 1 || method.TypeArguments[0].SpecialType != SpecialType.System_Byte)
+            if ((!HelperFacts.IsFrameworkType(method.ContainingType, SR.UNSAFE_TYPE_NAME) && containingType != SR.UNSAFE_HELPERS_TYPE_NAME) || method.TypeArguments.Length != 1 || method.TypeArguments[0].SpecialType != SpecialType.System_Byte)
                 return;
 
             var location = invocation.Expression is MemberAccessExpressionSyntax memberAccess ? memberAccess.Name.GetLocation() : invocation.GetLocation();

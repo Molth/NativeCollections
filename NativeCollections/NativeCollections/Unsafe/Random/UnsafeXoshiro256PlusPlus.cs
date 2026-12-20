@@ -64,7 +64,7 @@ namespace NativeCollections
         /// <summary>
         ///     Creates a new instance seeded from a non-deterministic system random source.
         /// </summary>
-        /// <returns>A new instance whose sequence cannot be reproduced.</returns>
+        /// <returns>A new instance seeded from a non-deterministic system random source.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [SkipLocalsInit]
         public static UnsafeXoshiro256PlusPlus Create()
@@ -172,7 +172,7 @@ namespace NativeCollections
         ///     Performs an in-place shuffle of a buffer.
         /// </summary>
         /// <param name="buffer">The buffer to shuffle.</param>
-        /// <typeparam name="T">The type of buffer.</typeparam>
+        /// <typeparam name="T">The type of elements in the buffer.</typeparam>
         /// <remarks>
         ///     This method uses <see cref="NextI32(int, int)" /> to choose
         ///     values for shuffling. This method is an O(n) operation.
@@ -183,9 +183,12 @@ namespace NativeCollections
         /// <summary>
         ///     Fills the elements of a specified buffer with items chosen at random from the provided set of choices.
         /// </summary>
-        /// <param name="source">The items to use to populate the buffer.</param>
+        /// <param name="source">
+        ///     The items to sample. If the spans overlap, earlier writes can change the choices available to
+        ///     later draws.
+        /// </param>
         /// <param name="destination">The buffer to be filled with items.</param>
-        /// <typeparam name="T">The type of buffer.</typeparam>
+        /// <typeparam name="T">The type of elements in the buffer.</typeparam>
         /// <exception cref="ArgumentException">Thrown when <paramref name="source" /> is empty.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void GetItems<T>(ReadOnlySpan<T> source, Span<T> destination) => _state.GetItems(source, destination);
@@ -211,23 +214,28 @@ namespace NativeCollections
         public ref readonly T ChooseReadOnly<T>(ReadOnlySpan<T> buffer) => ref _state.ChooseReadOnly(buffer);
 
         /// <summary>
-        ///     Returns a random 64-bit double-precision floating point number that is less than the specified maximum.
+        ///     Returns a random floating-point number between zero and <paramref name="maxValue" />.
         /// </summary>
         /// <param name="maxValue">
-        ///     The exclusive upper bound of the random number returned.
+        ///     The non-zero endpoint of the range, or zero for a result of zero.
         /// </param>
         /// <returns>
         ///     A 64-bit double-precision floating point number in the range [0,
         ///     <paramref name="maxValue" />) if <paramref name="maxValue" /> is positive,
         ///     or (<paramref name="maxValue" />, 0] if <paramref name="maxValue" /> is
         ///     negative. However, if <paramref name="maxValue" /> equals 0, 0 is returned.
+        ///     If <paramref name="maxValue" /> is infinite, the result is <paramref name="maxValue" /> or NaN.
         /// </returns>
         /// <seealso cref="NextF64()" />
+        /// <remarks>
+        ///     Due to floating-point rounding, the returned value may equal
+        ///     <paramref name="maxValue" /> even though the range is nominally exclusive.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public double LerpF64(double maxValue) => _state.LerpF64(maxValue);
 
         /// <summary>
-        ///     Returns a random 64-bit double-precision floating point number that is within a specified range.
+        ///     Returns a random floating-point number that is within a specified range.
         /// </summary>
         /// <param name="minValue">The inclusive lower bound of the random number returned.</param>
         /// <param name="maxValue">
@@ -237,35 +245,44 @@ namespace NativeCollections
         /// <returns>
         ///     A 64-bit double-precision floating point number greater than or equal to <paramref name="minValue" />,
         ///     and less than <paramref name="maxValue" />; that is, the range of return values
-        ///     includes <paramref name="minValue" /> but not <paramref name="maxValue" />. However, if
-        ///     <paramref name="minValue" /> equals <paramref name="maxValue" />, <paramref name="minValue" /> is returned.
+        ///     includes <paramref name="minValue" /> but not <paramref name="maxValue" />. If the bounds are equal,
+        ///     the result is <paramref name="minValue" /> for finite bounds and NaN for infinite bounds.
+        ///     If the bounds differ and <paramref name="minValue" /> is negative infinity, the result is NaN.
+        ///     If only <paramref name="maxValue" /> is infinite, the result is positive infinity or NaN.
         /// </returns>
         /// <seealso cref="NextF64()" />
         /// <remarks>
         ///     Due to floating-point rounding, the returned value may equal
         ///     <paramref name="maxValue" /> even though the range is nominally exclusive.
+        ///     If the difference between the bounds overflows, interpolation can
+        ///     return positive infinity or NaN even when both bounds are finite.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public double LerpF64(double minValue, double maxValue) => _state.LerpF64(minValue, maxValue);
 
         /// <summary>
-        ///     Returns a random 32-bit single-precision floating point number that is less than the specified maximum.
+        ///     Returns a random floating-point number between zero and <paramref name="maxValue" />.
         /// </summary>
         /// <param name="maxValue">
-        ///     The exclusive upper bound of the random number returned.
+        ///     The non-zero endpoint of the range, or zero for a result of zero.
         /// </param>
         /// <returns>
         ///     A 32-bit single-precision floating point number in the range [0,
         ///     <paramref name="maxValue" />) if <paramref name="maxValue" /> is positive,
         ///     or (<paramref name="maxValue" />, 0] if <paramref name="maxValue" /> is
         ///     negative. However, if <paramref name="maxValue" /> equals 0, 0 is returned.
+        ///     If <paramref name="maxValue" /> is infinite, the result is <paramref name="maxValue" /> or NaN.
         /// </returns>
         /// <seealso cref="NextF32()" />
+        /// <remarks>
+        ///     Due to floating-point rounding, the returned value may equal
+        ///     <paramref name="maxValue" /> even though the range is nominally exclusive.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public float LerpF32(float maxValue) => _state.LerpF32(maxValue);
 
         /// <summary>
-        ///     Returns a random 32-bit single-precision floating point number that is within a specified range.
+        ///     Returns a random floating-point number that is within a specified range.
         /// </summary>
         /// <param name="minValue">The inclusive lower bound of the random number returned.</param>
         /// <param name="maxValue">
@@ -275,13 +292,17 @@ namespace NativeCollections
         /// <returns>
         ///     A 32-bit single-precision floating point number greater than or equal to <paramref name="minValue" />,
         ///     and less than <paramref name="maxValue" />; that is, the range of return values
-        ///     includes <paramref name="minValue" /> but not <paramref name="maxValue" />. However, if
-        ///     <paramref name="minValue" /> equals <paramref name="maxValue" />, <paramref name="minValue" /> is returned.
+        ///     includes <paramref name="minValue" /> but not <paramref name="maxValue" />. If the bounds are equal,
+        ///     the result is <paramref name="minValue" /> for finite bounds and NaN for infinite bounds.
+        ///     If the bounds differ and <paramref name="minValue" /> is negative infinity, the result is NaN.
+        ///     If only <paramref name="maxValue" /> is infinite, the result is positive infinity or NaN.
         /// </returns>
         /// <seealso cref="NextF32()" />
         /// <remarks>
         ///     Due to floating-point rounding, the returned value may equal
         ///     <paramref name="maxValue" /> even though the range is nominally exclusive.
+        ///     If the difference between the bounds overflows, interpolation can
+        ///     return positive infinity or NaN even when both bounds are finite.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public float LerpF32(float minValue, float maxValue) => _state.LerpF32(minValue, maxValue);
@@ -394,7 +415,7 @@ namespace NativeCollections
         public int NextI32(int maxValue) => _state.NextI32(maxValue);
 
         /// <summary>
-        ///     Returns a non-negative random integer that is within a specified range.
+        ///     Returns a random integer that is within a specified range.
         /// </summary>
         /// <param name="minValue">The inclusive lower bound of the random number returned.</param>
         /// <param name="maxValue">
@@ -435,7 +456,7 @@ namespace NativeCollections
         public long NextI64(long maxValue) => _state.NextI64(maxValue);
 
         /// <summary>
-        ///     Returns a non-negative random integer that is within a specified range.
+        ///     Returns a random integer that is within a specified range.
         /// </summary>
         /// <param name="minValue">The inclusive lower bound of the random number returned.</param>
         /// <param name="maxValue">
@@ -452,8 +473,7 @@ namespace NativeCollections
         public long NextI64(long minValue, long maxValue) => _state.NextI64(minValue, maxValue);
 
         /// <summary>
-        ///     Returns a non-negative random 64-bit double-precision floating point
-        ///     number that is greater than or equal to 0.0, and less than 1.0.
+        ///     Returns a random floating-point number that is greater than or equal to 0.0, and less than 1.0.
         /// </summary>
         /// <returns>
         ///     A 64-bit double-precision floating point number that is greater than or equal to 0.0, and less than 1.0.
@@ -462,8 +482,7 @@ namespace NativeCollections
         public double NextF64() => _state.NextF64();
 
         /// <summary>
-        ///     Returns a non-negative random 32-bit single-precision floating point
-        ///     number that is greater than or equal to 0.0, and less than 1.0.
+        ///     Returns a random floating-point number that is greater than or equal to 0.0, and less than 1.0.
         /// </summary>
         /// <returns>
         ///     A 32-bit single-precision floating point number that is greater than or equal to 0.0, and less than 1.0.
@@ -489,7 +508,7 @@ namespace NativeCollections
         /// <summary>
         ///     Fills a specified memory block with random bytes.
         /// </summary>
-        /// <param name="startAddress">A pointer to the memory location where the random bytes will be written.</param>
+        /// <param name="startAddress">A reference to the first byte of the memory location where the random bytes will be written.</param>
         /// <param name="byteCount">The number of bytes to fill with random numbers.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void NextBytes(ref byte startAddress, nuint byteCount) => _state.NextBytes(ref startAddress, byteCount);
@@ -584,7 +603,7 @@ namespace NativeCollections
             /// <param name="s3">The value of the fourth state word.</param>
             /// <returns>A newly created state.</returns>
             /// <exception cref="ArgumentNullException">
-            ///     Thrown when the deserialized state represents an uninitialized (all‑zero) state.
+            ///     Thrown when the specified state is an uninitialized (all-zero) state.
             /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public static State Create(ulong s0, ulong s1, ulong s2, ulong s3)
@@ -595,7 +614,7 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Initializes a new instance of this class from bytes.
+            ///     Creates a new instance of this class from bytes.
             /// </summary>
             /// <param name="buffer">The byte span containing the serialized state data.</param>
             /// <returns>A newly created state.</returns>

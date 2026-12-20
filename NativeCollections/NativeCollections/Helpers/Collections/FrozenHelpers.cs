@@ -31,15 +31,11 @@ namespace NativeCollections
         {
             return typeof(T) == typeof(bool) || typeof(T) == typeof(sbyte) || typeof(T) == typeof(byte) || typeof(T) == typeof(char) || typeof(T) == typeof(short) || typeof(T) == typeof(ushort) || typeof(T) == typeof(int) || typeof(T) == typeof(uint) || typeof(T) == typeof(long) || typeof(T) == typeof(ulong) || typeof(T) == typeof(decimal) || typeof(T) == typeof(float) || typeof(T) == typeof(double) || typeof(T) == typeof(decimal) || typeof(T) == typeof(TimeSpan) || typeof(T) == typeof(DateTime) || typeof(T) == typeof(DateTimeOffset) || typeof(T) == typeof(Guid) ||
 #if NET5_0_OR_GREATER
-                   typeof(T) == typeof(Rune) ||
-                   typeof(T) == typeof(Half) ||
+                   typeof(T) == typeof(Rune) || typeof(T) == typeof(Half) ||
 #if NET6_0_OR_GREATER
-                   typeof(T) == typeof(DateOnly) ||
-                   typeof(T) == typeof(TimeOnly) ||
-
+                   typeof(T) == typeof(DateOnly) || typeof(T) == typeof(TimeOnly) ||
 #if NET7_0_OR_GREATER
-                   typeof(T) == typeof(Int128) ||
-                   typeof(T) == typeof(UInt128) ||
+                   typeof(T) == typeof(Int128) || typeof(T) == typeof(UInt128) ||
 #endif
 #endif
 #endif
@@ -159,19 +155,16 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Locates the range of entries in the hash table that match the given hash code.
+            ///     Locates the candidate range in the bucket selected by the given hash code.
             /// </summary>
             /// <param name="hashCode">The hash code to look up.</param>
             /// <param name="startIndex">
-            ///     When this method returns, contains the starting index of matching entries.
+            ///     When this method returns, contains the starting index of the candidate range.
             /// </param>
-            /// <param name="endIndex">When this method returns, contains the ending index of matching entries.</param>
+            /// <param name="endIndex">When this method returns, contains the ending index of the candidate range.</param>
             /// <remarks>
-            ///     The matching entries are stored contiguously in the <see cref="HashCodes" /> array
-            ///     between <paramref name="startIndex" /> and <paramref name="endIndex" /> (inclusive).
-            ///     An empty bucket returns <c>(0, 0)</c>, which does not identify matching entries;
-            ///     callers must compare <c>HashCodes[startIndex]</c> with <paramref name="hashCode" />
-            ///     to determine whether a match exists.
+            ///     The inclusive range contains bucket candidates. Compare each candidate's hash code
+            ///     with <paramref name="hashCode" />. An empty bucket returns <c>(0, 0)</c>.
             /// </remarks>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public void FindMatchingEntries(int hashCode, out int startIndex, out int endIndex)
@@ -277,7 +270,7 @@ namespace NativeCollections
                         if (numCollisions < bestNumCollisions)
                         {
                             num3 = numBuckets;
-                            if (F64.FromI32Unchecked(numCollisions) / F64.FromI32Unchecked(min) > 0.05)
+                            if (F64.FromI32Unchecked(numCollisions) / F64.FromI32Unchecked(min) > 0.05D)
                                 bestNumCollisions = numCollisions;
                             else
                                 break;

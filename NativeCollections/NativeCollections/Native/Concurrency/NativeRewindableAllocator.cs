@@ -119,7 +119,7 @@ namespace NativeCollections
         private const uint SHARD_COUNT = 64U;
 
         /// <summary>
-        ///     The mask selecting a slot index within either bank from a managed thread ID.
+        ///     The mask selecting a slot index within either bank from a managed thread id.
         /// </summary>
         private const uint SHARD_MASK = SHARD_COUNT - 1U;
 
@@ -265,9 +265,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Allocates and clears aligned storage for unmanaged elements.
+        ///     Allocates aligned storage for unmanaged elements and clears the requested bytes.
         /// </summary>
-        /// <param name="elementCount">The number of elements. A zero count still reserves storage.</param>
+        /// <param name="elementCount">The number of elements. Zero reserves storage and performs no writes.</param>
         /// <typeparam name="T">The unmanaged element type.</typeparam>
         /// <returns>A non-null pointer aligned to <see cref="UnsafeUtilities.AlignOf{T}" />.</returns>
         /// <exception cref="OverflowException">
@@ -278,9 +278,8 @@ namespace NativeCollections
         ///     Thrown when the request requires a new page or dedicated segment but the corresponding limit is reached.
         /// </exception>
         /// <remarks>
-        ///     Concurrent calls are supported on a live allocator.
-        ///     Only the requested element bytes are cleared. A zero-element request reserves space and performs no writes.
-        ///     See <see cref="AlignedAlloc(nuint, nuint)" /> for allocation limits.
+        ///     Concurrent calls are supported on a live allocator. See
+        ///     <see cref="AlignedAlloc(nuint, nuint)" /> for allocation limits.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T* AlignedAllocZeroed<T>(nuint elementCount) where T : unmanaged
@@ -293,7 +292,7 @@ namespace NativeCollections
         ///     Allocates aligned unmanaged memory.
         /// </summary>
         /// <param name="byteCount">The requested byte count. A zero count still reserves storage.</param>
-        /// <param name="alignment">The required nonzero power-of-two alignment, in bytes.</param>
+        /// <param name="alignment">The required non-zero power-of-two alignment in bytes.</param>
         /// <returns>A non-null pointer aligned to <paramref name="alignment" />.</returns>
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="alignment" /> is zero or is not a power of two.
@@ -365,10 +364,10 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Allocates and clears aligned unmanaged memory.
+        ///     Allocates aligned unmanaged storage and clears the requested bytes.
         /// </summary>
-        /// <param name="byteCount">The requested byte count. A zero count still reserves storage.</param>
-        /// <param name="alignment">The required nonzero power-of-two alignment, in bytes.</param>
+        /// <param name="byteCount">The requested byte count. Zero reserves storage and performs no writes.</param>
+        /// <param name="alignment">The required non-zero power-of-two alignment in bytes.</param>
         /// <returns>A non-null pointer aligned to <paramref name="alignment" />.</returns>
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="alignment" /> is zero or is not a power of two.
@@ -381,9 +380,8 @@ namespace NativeCollections
         ///     Thrown when the request requires a new page or dedicated segment but the corresponding limit is reached.
         /// </exception>
         /// <remarks>
-        ///     Concurrent calls are supported on a live allocator.
-        ///     Only the requested bytes are cleared. A zero-byte request reserves space and performs no writes.
-        ///     See <see cref="AlignedAlloc(nuint, nuint)" /> for allocation limits.
+        ///     Concurrent calls are supported on a live allocator. See
+        ///     <see cref="AlignedAlloc(nuint, nuint)" /> for allocation limits.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void* AlignedAllocZeroed(nuint byteCount, nuint alignment)
@@ -432,7 +430,8 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose()
         {
@@ -528,7 +527,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="state">The allocator state.</param>
         /// <param name="shard">The primary slot selected by the current thread.</param>
-        /// <param name="threadId">The current thread's managed ID.</param>
+        /// <param name="threadId">The current thread's managed id.</param>
         /// <param name="byteCount">The positive byte count.</param>
         /// <param name="mask">The requested alignment minus one.</param>
         /// <returns>The aligned allocation.</returns>
@@ -996,7 +995,7 @@ namespace NativeCollections
         private struct Shard
         {
             /// <summary>
-            ///     The owning managed thread ID, or zero until a thread reserves a chunk.
+            ///     The owning managed thread id, or zero until a thread reserves a chunk.
             /// </summary>
             public UnsafeAtomicU32 Owner;
 

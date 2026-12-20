@@ -12,9 +12,10 @@ namespace Roslyn
     ///     Requires a loop with a trailing condition to be written as an unconditional loop with an explicit exit.
     /// </summary>
     /// <remarks>
-    ///     A <c>do</c>-<c>while</c> statement keeps its condition at the bottom, away from the loop header that the
+    ///     A <see langword="do" />-<see langword="while" /> statement keeps its condition at the bottom, away from the loop
+    ///     header that the
     ///     reader checks first, and the single-pass guarantee is easy to miss. A <c>while (true)</c> loop states
-    ///     at the top that the loop runs until a branch leaves it, so every exit is written as a <c>break</c> next
+    ///     at the top that the loop runs until a branch leaves it, so every exit is written as a <see langword="break" /> next
     ///     to the branch that reaches it.
     /// </remarks>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
@@ -36,7 +37,7 @@ namespace Roslyn
         private static readonly LocalizableString MessageFormat001 = "Replace the do-while loop with a while (true) loop";
 
         /// <summary>
-        ///     Flags a <c>do</c>-<c>while</c> statement.
+        ///     Flags a <see langword="do" />-<see langword="while" /> statement.
         /// </summary>
         private static readonly DiagnosticDescriptor Rule001 = new(DIAGNOSTIC_ID + "_1", Title001, MessageFormat001, SR.CATEGORY_SAFETY, DiagnosticSeverity.Error, true);
 
@@ -57,7 +58,7 @@ namespace Roslyn
         }
 
         /// <summary>
-        ///     Reports a <c>do</c>-<c>while</c> statement at its keyword.
+        ///     Reports a <see langword="do" />-<see langword="while" /> statement at its keyword.
         /// </summary>
         /// <param name="context">The syntax context of the loop statement.</param>
         private static void AnalyzeDoStatement(SyntaxNodeAnalysisContext context)

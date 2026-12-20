@@ -90,7 +90,7 @@ namespace NativeCollections
         public bool IsCreated => _handle != null;
 
         /// <summary>
-        ///     Gets the total number of slabs currently allocated in the pool.
+        ///     Gets the number of active slabs, excluding those counted by <see cref="FreeSlabs" />.
         /// </summary>
         public int Slabs => _handle->Slabs;
 
@@ -179,7 +179,8 @@ namespace NativeCollections
         public static bool operator !=(NativeMemoryPool<T> left, NativeMemoryPool<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => Box.Drop(_handle);
 
@@ -192,7 +193,7 @@ namespace NativeCollections
         /// <summary>
         ///     Clears the contents of this.
         /// </summary>
-        /// <param name="capacity">The minimum number of free slabs to retain.</param>
+        /// <param name="capacity">The maximum number of free slabs to retain, subject to the pool limit.</param>
         /// <returns>The number of free slabs retained by this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
@@ -228,7 +229,7 @@ namespace NativeCollections
         /// <summary>
         ///     Releases all free slabs from this.
         /// </summary>
-        /// <returns>The new capacity of this.</returns>
+        /// <returns>The number of free slabs retained by this.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int TrimExcess() => _handle->TrimExcess();
 
@@ -236,7 +237,7 @@ namespace NativeCollections
         ///     Trims the retained free-slab capacity of this to the specified number of slabs.
         /// </summary>
         /// <param name="capacity">The maximum number of free slabs to retain.</param>
-        /// <returns>The new capacity of this.</returns>
+        /// <returns>The number of free slabs retained by this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>

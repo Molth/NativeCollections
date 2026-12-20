@@ -29,30 +29,30 @@ namespace NativeCollections
         public ref T* AsRef() => ref _data.AsRef();
 
         /// <summary>
-        ///     Returns a pointer, loaded as an atomic operation.
+        ///     Returns a value, loaded as an atomic operation.
         /// </summary>
         /// <param name="order">The memory ordering constraint applied to the load operation.</param>
-        /// <returns>The loaded pointer.</returns>
+        /// <returns>The loaded value.</returns>
         /// <exception cref="NotSupportedException">Thrown when <paramref name="order" /> is not supported.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T* Load(Ordering order) => _data.Load(order);
 
         /// <summary>
-        ///     Sets a pointer to a specified value and returns the original pointer, as an atomic operation.
+        ///     Sets a variable to a specified value and returns the original value, as an atomic operation.
         /// </summary>
-        /// <param name="value">The pointer to store.</param>
-        /// <returns>The original pointer.</returns>
+        /// <param name="value">The value to store.</param>
+        /// <returns>The original value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T* Exchange(T* value) => _data.Exchange(value);
 
         /// <summary>
-        ///     Compares two values for equality and, if they are equal, replaces the first value.
+        ///     Compares two values for equality and, if they are equal, replaces the first value, as an atomic operation.
         /// </summary>
         /// <param name="value">
         ///     The value that replaces the destination value if the comparison results in equality.
         /// </param>
         /// <param name="comparand">The value that is compared to the value at the destination.</param>
-        /// <returns>The original pointer.</returns>
+        /// <returns>The original value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T* CompareExchange(T* value, T* comparand) => _data.CompareExchange(value, comparand);
     }

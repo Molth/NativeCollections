@@ -63,7 +63,7 @@ namespace NativeCollections
         ///     Thrown when <paramref name="array" /> is <see langword="null" /> on .NET 5 and later.
         /// </exception>
         /// <remarks>
-        ///     This method does not perform array variance checks. The caller must manually perform
+        ///     On .NET 5 and later, this method does not perform array variance checks. The caller must manually perform
         ///     any array variance checks if the caller wishes to write to the returned reference.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

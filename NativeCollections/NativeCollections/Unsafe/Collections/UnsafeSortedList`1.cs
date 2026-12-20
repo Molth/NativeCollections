@@ -147,7 +147,8 @@ namespace NativeCollections
         public static bool operator !=(UnsafeSortedList<T> left, UnsafeSortedList<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public readonly void Dispose() => NativeMemoryAllocator.AlignedFree(_items);
 
@@ -204,8 +205,8 @@ namespace NativeCollections
         /// </summary>
         /// <param name="item">The object to add.</param>
         /// <returns>
-        ///     <see langword="true" /> if the item was successfully added to the list;
-        ///     <see langword="false" /> if the item already exists in the list.
+        ///     <see langword="true" /> if the object was successfully added to the list;
+        ///     <see langword="false" /> if the object already exists in the list.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryAdd(T item)
@@ -360,10 +361,10 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Gets the item at the specified index.
+        ///     Gets the element at the specified index.
         /// </summary>
-        /// <param name="index">The zero-based starting index.</param>
-        /// <returns>The item at <paramref name="index" />.</returns>
+        /// <param name="index">The zero-based index of the element to get.</param>
+        /// <returns>A read-only reference to the element at the specified index.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
         /// </exception>
@@ -376,11 +377,11 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Determines whether this contains the specified item.
+        ///     Determines whether this contains the specified element.
         /// </summary>
-        /// <param name="item">The item to locate in this.</param>
+        /// <param name="item">The element to locate in this.</param>
         /// <returns>
-        ///     <see langword="true" /> if this contains the specified item; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if this contains the specified element; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly bool Contains(T item) => IndexOf(item) >= 0;
@@ -441,7 +442,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int TrimExcess()
         {
-            var threshold = I32.FromF64Unchecked(F64.FromI32Unchecked(_capacity) * 0.9);
+            var threshold = I32.FromF64Unchecked(F64.FromI32Unchecked(_capacity) * 0.9D);
             if (_count < threshold)
                 SetCapacity(_count);
 
@@ -456,6 +457,10 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
+        /// <remarks>
+        ///     If <paramref name="capacity" /> is less than <see cref="Count" /> or is greater than or equal to
+        ///     the current capacity, the capacity is left unchanged.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int TrimExcess(int capacity)
         {
@@ -499,7 +504,7 @@ namespace NativeCollections
 
         /// <summary>
         ///     Inserts the given object into this list at the specified index. The size of the list is
-        ///     increased by one. If required, the capacity of the list is doubled before adding the new element.
+        ///     increased by one. If required, the capacity of the list is grown before adding the new element.
         /// </summary>
         /// <param name="index">The zero-based index at which the item is inserted.</param>
         /// <param name="item">The item to insert.</param>
@@ -536,9 +541,8 @@ namespace NativeCollections
             private readonly UnsafeSortedList<T>* _handle;
 
             /// <summary>
-            ///     Gets the element in the collection at the current position of the enumerator.
+            ///     The element in the collection at the current position of the enumerator.
             /// </summary>
-            /// <returns>The element in the collection at the current position of the enumerator.</returns>
             private T _current;
 
             /// <summary>
@@ -580,7 +584,7 @@ namespace NativeCollections
             ///     <see langword="false" /> if the enumerator has passed the end of the collection.
             /// </returns>
             /// <exception cref="InvalidOperationException">
-            ///     Thrown when the collection was modified after the enumerator was created.
+            ///     Thrown when the collection version has changed after the enumerator was created.
             /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public bool MoveNext()

@@ -3,7 +3,7 @@
 namespace NativeCollections
 {
     /// <summary>
-    ///     Represents resource identifiers for localized exception message templates.
+    ///     Represents resource ids for localized exception message templates.
     /// </summary>
     internal enum ExceptionResource
     {

@@ -62,7 +62,7 @@ namespace NativeCollections
         ///     Creates a concurrent memory pool with the specified block size and alignment.
         /// </summary>
         /// <param name="length">The number of usable bytes in each block. Must be positive.</param>
-        /// <param name="alignment">The required nonzero power-of-two alignment in bytes.</param>
+        /// <param name="alignment">The required non-zero power-of-two alignment in bytes.</param>
         /// <returns>A newly allocated concurrent memory pool.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="length" /> is zero or negative, or
@@ -359,7 +359,8 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose()
         {

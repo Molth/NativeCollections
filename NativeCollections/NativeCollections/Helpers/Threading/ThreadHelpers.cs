@@ -9,7 +9,7 @@ namespace NativeCollections
     internal static class ThreadHelpers
     {
         /// <summary>
-        ///     Gets the optimal maximum number of spin waits per spin iteration. This value is used to control
+        ///     Gets the maximum number of spin waits per spin iteration. This value is used to control
         ///     the spinning behavior in spinlock implementations, balancing CPU consumption and responsiveness.
         /// </summary>
         /// <remarks>

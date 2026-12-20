@@ -73,7 +73,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeConcurrentHashSet<T> Create()
         {
-            var handle = NativeObject<ConcurrentDictionary<T, bool>>.Create(new ConcurrentDictionary<T, bool>());
+            var handle = NativeObject<ConcurrentDictionary<T, bool>>.CreateAndFrom(new ConcurrentDictionary<T, bool>());
             return new NativeConcurrentHashSet<T>(handle);
         }
 
@@ -96,7 +96,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeConcurrentHashSet<T> Create(int concurrencyLevel, int capacity)
         {
-            var handle = NativeObject<ConcurrentDictionary<T, bool>>.Create(new ConcurrentDictionary<T, bool>(concurrencyLevel, capacity));
+            var handle = NativeObject<ConcurrentDictionary<T, bool>>.CreateAndFrom(new ConcurrentDictionary<T, bool>(concurrencyLevel, capacity));
             return new NativeConcurrentHashSet<T>(handle);
         }
 
@@ -155,7 +155,8 @@ namespace NativeCollections
         public static bool operator !=(NativeConcurrentHashSet<T> left, NativeConcurrentHashSet<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => _handle.Dispose();
 
@@ -207,10 +208,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="handle">The hash set to enumerate.</param>
         /// <returns>A native object that holds an enumerator for the hash set.</returns>
-        private static NativeObject<IEnumerator<KeyValuePair<T, bool>>> AllocEnumerator(ConcurrentDictionary<T, bool> handle) => NativeObject<IEnumerator<KeyValuePair<T, bool>>>.Create(BoxEnumerator(handle));
+        private static NativeObject<IEnumerator<KeyValuePair<T, bool>>> AllocEnumerator(ConcurrentDictionary<T, bool> handle) => NativeObject<IEnumerator<KeyValuePair<T, bool>>>.CreateAndFrom(BoxEnumerator(handle));
 
         /// <summary>
-        ///     Returns an enumerator for the hash set, boxing the value‑type enumerator.
+        ///     Returns an enumerator for the hash set.
         /// </summary>
         /// <param name="handle">The hash set to enumerate.</param>
         /// <returns>An enumerator for the hash set.</returns>

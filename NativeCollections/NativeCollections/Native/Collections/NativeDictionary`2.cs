@@ -23,7 +23,7 @@ namespace NativeCollections
         private readonly UnsafeDictionary<TKey, TValue>* _handle;
 
         /// <summary>
-        ///     Initializes an instance from its final handle.
+        ///     Initializes a new instance of this class with the specified handle.
         /// </summary>
         /// <param name="handle">The handle to the underlying object.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -35,7 +35,7 @@ namespace NativeCollections
         /// <param name="capacity">
         ///     The initial number of elements that the instance can hold. Must be non-negative.
         /// </param>
-        /// <returns>A native dictionary with the specified initial capacity.</returns>
+        /// <returns>A newly allocated dictionary.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
@@ -153,7 +153,8 @@ namespace NativeCollections
         public static bool operator !=(NativeDictionary<TKey, TValue> left, NativeDictionary<TKey, TValue> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => Box.Drop(_handle);
 
@@ -367,7 +368,8 @@ namespace NativeCollections
 
         /// <summary>
         ///     Copies up to the specified number of elements from this. The actual number of copied elements is
-        ///     limited by the span's length, the specified count, and the current number of elements in this.
+        ///     limited by the number of whole elements that fit in the byte span, the specified count, and the number of available
+        ///     elements.
         /// </summary>
         /// <param name="buffer">The destination span to which elements are copied.</param>
         /// <param name="count">The maximum number of elements to copy. Must be non-negative.</param>
@@ -388,8 +390,8 @@ namespace NativeCollections
         public void CopyTo([MustNotSelfAlias] Span<KeyValuePair<TKey, TValue>> buffer) => _handle->CopyTo(buffer);
 
         /// <summary>
-        ///     Copies all elements from this into a destination span. The span must
-        ///     have a length at least equal to the current number of elements in this.
+        ///     Copies all elements from this into a destination span. The byte span must
+        ///     have enough space for all elements in their entirety.
         /// </summary>
         /// <param name="buffer">The destination span to which all elements are copied.</param>
         /// <exception cref="ArgumentOutOfRangeException">

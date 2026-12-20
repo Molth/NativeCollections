@@ -7,11 +7,11 @@ using System.Runtime.InteropServices;
 namespace NativeCollections
 {
     /// <summary>
-    ///     Represents a table of interned ordinal UTF-16 strings accessible by text or ID.
+    ///     Represents a table of interned ordinal UTF-16 strings accessible by text or id.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         IDs start at one, follow insertion order, and are never reused. Text, IDs, and spans remain valid
+    ///         Ids start at one, follow insertion order, and are never reused. Text, ids, and spans remain valid
     ///         across insertion and growth for the lifetime of the table.
     ///     </para>
     ///     <para>Implementation by OpenAI Codex.</para>
@@ -142,9 +142,10 @@ namespace NativeCollections
         ///     Interns the specified text, copying it into this if it is new.
         /// </summary>
         /// <param name="text">The UTF-16 code units to intern.</param>
-        /// <returns>The ID of the interned text.</returns>
+        /// <returns>The id of the interned text.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the table reaches its maximum entry count or the required text, entry, or index storage
+        ///     Thrown when the byte length of <paramref name="text" /> exceeds <see cref="int.MaxValue" />,
+        ///     adding a new entry would exceed the maximum entry count or the required text, entry, or index storage
         ///     size exceeds the maximum native-sized value.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -158,11 +159,11 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Gets the ID associated with the specified text.
+        ///     Gets the id associated with the specified text.
         /// </summary>
         /// <param name="text">The text to locate in this.</param>
         /// <param name="id">
-        ///     When this method returns, contains the ID associated with the specified text, if the text is found;
+        ///     When this method returns, contains the id associated with the specified text, if the text is found;
         ///     otherwise, the default value for the type of the <paramref name="id" /> parameter.
         /// </param>
         /// <returns>
@@ -187,15 +188,15 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Gets the text associated with the specified ID.
+        ///     Gets the text associated with the specified id.
         /// </summary>
-        /// <param name="id">The ID of the text to get.</param>
+        /// <param name="id">The id of the text to get.</param>
         /// <param name="text">
-        ///     When this method returns, contains the text associated with the specified ID, if the ID is found;
+        ///     When this method returns, contains the text associated with the specified id, if the id is found;
         ///     otherwise, an empty span.
         /// </param>
         /// <returns>
-        ///     <see langword="true" /> if this contains the specified ID; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if this contains the specified id; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryGetText(int id, out ReadOnlySpan<char> text)
@@ -215,7 +216,8 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Dispose() => Box.Drop(_state);
@@ -444,7 +446,7 @@ namespace NativeCollections
         /// <param name="bucket">The vacant bucket returned by the lookup.</param>
         /// <returns>The new one-based entry number.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the table reaches its maximum entry count or the required text, entry, or index storage
+        ///     Thrown when adding a new entry would exceed the maximum entry count or the required text, entry, or index storage
         ///     size exceeds the maximum native-sized value.
         /// </exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -551,7 +553,7 @@ namespace NativeCollections
         /// <param name="state">The table state.</param>
         /// <param name="text">The query.</param>
         /// <param name="hashCode">The text hash code.</param>
-        /// <returns>The matching ID, or the complement of an empty bucket.</returns>
+        /// <returns>The matching id, or the complement of an empty bucket.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static int Find(State* state, ReadOnlySpan<char> text, uint hashCode)
         {
@@ -590,7 +592,7 @@ namespace NativeCollections
         /// <param name="hashCode">The text hash code.</param>
         /// <param name="position">The first bucket in the probe sequence.</param>
         /// <typeparam name="TSlot">The bucket's native representation.</typeparam>
-        /// <returns>The matching ID, or the complement of an empty bucket.</returns>
+        /// <returns>The matching id, or the complement of an empty bucket.</returns>
         /// <remarks>
         ///     Fingerprint filtering follows the control-byte layout in the
         ///     <see href="https://abseil.io/about/design/swisstables">Swiss Tables design notes</see>.
@@ -602,7 +604,7 @@ namespace NativeCollections
             ref var controls = ref Unsafe.AsRef<byte>(index.Controls);
             var highBits = Usize.FromU64Unchecked(CONTROL_HIGH_BITS);
             var ones = highBits >> 7;
-            var pattern = Usize.FromU32Unchecked(U32.FromU8Unchecked(Fingerprint(hashCode))).WrappingMul(ones);
+            var pattern = Usize.FromU8Unchecked(Fingerprint(hashCode)).WrappingMul(ones);
             var laneMask = ~Usize.FromI32Unchecked(0xFF);
             var step = 0;
             while (true)
@@ -682,7 +684,7 @@ namespace NativeCollections
         ///     Compares a candidate's full hash and ordinal text.
         /// </summary>
         /// <param name="state">The table state.</param>
-        /// <param name="id">The candidate ID.</param>
+        /// <param name="id">The candidate id.</param>
         /// <param name="text">The query.</param>
         /// <param name="hashCode">The query hash code.</param>
         /// <returns><see langword="true" /> if the query matches the entry; otherwise, <see langword="false" />.</returns>
@@ -881,7 +883,8 @@ namespace NativeCollections
             public int RecentLength;
 
             /// <summary>
-            ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+            ///     Performs application-defined tasks associated with
+            ///     freeing, releasing, or resetting unmanaged resources.
             /// </summary>
             [MethodImpl(MethodImplOptions.NoInlining)]
             public readonly void Dispose()

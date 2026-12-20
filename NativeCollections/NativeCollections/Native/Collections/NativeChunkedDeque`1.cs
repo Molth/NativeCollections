@@ -28,15 +28,12 @@ namespace NativeCollections
         private NativeChunkedDeque(UnsafeChunkedDeque<T>* handle) => _handle = handle;
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified
-        ///     chunk size and maximum number of free chunks to retain.
+        ///     Creates a chunked deque with the specified chunk size and free-list limit.
         /// </summary>
         /// <param name="size">
         ///     The number of elements each chunk can hold. Must be greater than zero.
         /// </param>
-        /// <param name="maxFreeChunks">
-        ///     The maximum number of free chunks to keep in the free list. Must be non-negative.
-        /// </param>
+        /// <param name="maxFreeChunks">The maximum number of free chunks to retain. Must be non-negative.</param>
         /// <returns>A newly allocated chunked deque.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="size" /> is less than or equal
@@ -60,7 +57,7 @@ namespace NativeCollections
         public bool IsEmpty => _handle->Count == 0;
 
         /// <summary>
-        ///     Gets the total number of chunks currently allocated in the deque.
+        ///     Gets the number of active chunks, excluding free chunks.
         /// </summary>
         public int Chunks => _handle->Chunks;
 
@@ -139,7 +136,8 @@ namespace NativeCollections
         public static bool operator !=(NativeChunkedDeque<T> left, NativeChunkedDeque<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => Box.Drop(_handle);
 
@@ -164,62 +162,61 @@ namespace NativeCollections
         public void EnqueueTail(T item) => _handle->EnqueueTail(item);
 
         /// <summary>
-        ///     Removes the object at the beginning of this, and copies it to the <paramref name="result" /> parameter.
+        ///     Removes the item at the beginning of this, and copies it to the <paramref name="result" /> parameter.
         /// </summary>
-        /// <param name="result">The removed object.</param>
+        /// <param name="result">The removed item.</param>
         /// <returns>
-        ///     <see langword="true" /> if the object is successfully
+        ///     <see langword="true" /> if the item is successfully
         ///     removed; <see langword="false" /> if this is empty.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryDequeueHead(out T result) => _handle->TryDequeueHead(out result);
 
         /// <summary>
-        ///     Removes the object at the end of this, and copies it to the <paramref name="result" /> parameter.
+        ///     Removes the item at the end of this, and copies it to the <paramref name="result" /> parameter.
         /// </summary>
-        /// <param name="result">The removed object.</param>
+        /// <param name="result">The removed item.</param>
         /// <returns>
-        ///     <see langword="true" /> if the object is successfully
+        ///     <see langword="true" /> if the item is successfully
         ///     removed; <see langword="false" /> if this is empty.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryDequeueTail(out T result) => _handle->TryDequeueTail(out result);
 
         /// <summary>
-        ///     Returns a value that indicates whether there is an object at the beginning of this, and if one is
-        ///     present, copies it to the <paramref name="result" /> parameter. The object is not removed from this.
+        ///     Returns a value that indicates whether there is an item at the beginning of this, and if one is
+        ///     present, copies it to the <paramref name="result" /> parameter. The item is not removed from this.
         /// </summary>
         /// <param name="result">
-        ///     If present, the object at the beginning of this;
+        ///     If present, the item at the beginning of this;
         ///     otherwise, the default value of <typeparamref name="T" />.
         /// </param>
         /// <returns>
-        ///     <see langword="true" /> if there is an object at the
+        ///     <see langword="true" /> if there is an item at the
         ///     beginning of this; <see langword="false" /> if this is empty.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryPeekHead(out T result) => _handle->TryPeekHead(out result);
 
         /// <summary>
-        ///     Returns a value that indicates whether there is an object at the end of this, and if one is
-        ///     present, copies it to the <paramref name="result" /> parameter. The object is not removed from this.
+        ///     Returns a value that indicates whether there is an item at the end of this, and if one is
+        ///     present, copies it to the <paramref name="result" /> parameter. The item is not removed from this.
         /// </summary>
         /// <param name="result">
-        ///     If present, the object at the end of this; otherwise, the default value of <typeparamref name="T" />.
+        ///     If present, the item at the end of this; otherwise, the default value of <typeparamref name="T" />.
         /// </param>
         /// <returns>
-        ///     <see langword="true" /> if there is an object at the
+        ///     <see langword="true" /> if there is an item at the
         ///     end of this; <see langword="false" /> if this is empty.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryPeekTail(out T result) => _handle->TryPeekTail(out result);
 
         /// <summary>
-        ///     Ensures that at least the specified number of free chunks are available for
-        ///     reuse. The value is capped by the maximum number of free chunks retained by this.
+        ///     Ensures that this retains at least the specified number of free chunks, up to the configured maximum.
         /// </summary>
         /// <param name="capacity">The minimum number of free chunks to retain.</param>
-        /// <returns>The number of free chunks retained.</returns>
+        /// <returns>The number of free chunks retained by this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
@@ -227,16 +224,16 @@ namespace NativeCollections
         public int EnsureCapacity(int capacity) => _handle->EnsureCapacity(capacity);
 
         /// <summary>
-        ///     Frees all chunks that are currently unused.
+        ///     Releases all free chunks from this.
         /// </summary>
         /// <returns>The number of free chunks retained.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int TrimExcess() => _handle->TrimExcess();
 
         /// <summary>
-        ///     Trims the pool of free chunks to the specified number of free chunks.
+        ///     Trims the retained free-chunk capacity of this to the specified number of chunks.
         /// </summary>
-        /// <param name="capacity">The number of free chunks to retain.</param>
+        /// <param name="capacity">The maximum number of free chunks to retain.</param>
         /// <returns>The number of free chunks retained.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
@@ -257,7 +254,8 @@ namespace NativeCollections
 
         /// <summary>
         ///     Copies up to the specified number of elements from this. The actual number of copied elements is
-        ///     limited by the span's length, the specified count, and the current number of elements in this.
+        ///     limited by the number of whole elements that fit in the byte span, the specified count, and the number of available
+        ///     elements.
         /// </summary>
         /// <param name="buffer">The destination span to which elements are copied.</param>
         /// <param name="count">The maximum number of elements to copy. Must be non-negative.</param>
@@ -278,8 +276,8 @@ namespace NativeCollections
         public void CopyTo([MustNotSelfAlias] Span<T> buffer) => _handle->CopyTo(buffer);
 
         /// <summary>
-        ///     Copies all elements from this into a destination span. The span must
-        ///     have a length at least equal to the current number of elements in this.
+        ///     Copies all elements from this into a destination span. The byte span must
+        ///     have enough space for all elements in their entirety.
         /// </summary>
         /// <param name="buffer">The destination span to which all elements are copied.</param>
         /// <exception cref="ArgumentOutOfRangeException">

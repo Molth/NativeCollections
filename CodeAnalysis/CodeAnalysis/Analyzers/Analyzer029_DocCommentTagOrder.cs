@@ -9,23 +9,22 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Roslyn
 {
     /// <summary>
-    ///     Requires the top-level tags of a documentation comment to start with <c>&lt;summary&gt;</c>
-    ///     and to end with <c>&lt;seealso /&gt;</c> directly above <c>&lt;remarks&gt;</c>, with
-    ///     <c>&lt;remarks&gt;</c> last.
+    ///     Requires <c>&lt;summary&gt;</c> to come first, <c>&lt;remarks&gt;</c> to come last, and
+    ///     <c>&lt;seealso /&gt;</c> links to precede only <c>&lt;remarks&gt;</c> when these elements are
+    ///     present.
     /// </summary>
     /// <remarks>
-    ///     The library reads a documentation comment from the required description down to the
-    ///     optional detail: <c>&lt;summary&gt;</c> opens the comment, <c>&lt;remarks&gt;</c> closes it,
-    ///     and <c>&lt;seealso /&gt;</c> links sit directly above it. A comment without
-    ///     <c>&lt;remarks&gt;</c> ends with <c>&lt;seealso /&gt;</c>. A tag placed before the summary
-    ///     or below either of the two closing tags breaks that reading order, so the analyzer reports
-    ///     the misplaced element.
+    ///     The library reads a documentation comment from the required description down to the optional
+    ///     detail: <c>&lt;summary&gt;</c> opens the comment, <c>&lt;remarks&gt;</c> closes it, and
+    ///     <c>&lt;seealso /&gt;</c> links sit directly above it. Without <c>&lt;remarks&gt;</c>, any
+    ///     <c>&lt;seealso /&gt;</c> links come last. A tag placed before the summary or below either of the
+    ///     two closing tags breaks that reading order, so the analyzer reports the misplaced element.
     /// </remarks>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     internal sealed class Analyzer029_DocCommentTagOrder : DiagnosticAnalyzer
     {
         /// <summary>
-        ///     The prefix shared by the two rules of this analyzer.
+        ///     The prefix shared by the three rules of this analyzer.
         /// </summary>
         public const string DIAGNOSTIC_ID = SR.DIAGNOSTIC_ID_DESIGN + "029";
 
@@ -102,23 +101,25 @@ namespace Roslyn
         /// </remarks>
         private static void AnalyzeDocumentationComment(SyntaxTreeAnalysisContext context)
         {
-            foreach (var trivia in context.Tree.GetRoot().DescendantTrivia())
+            SyntaxToken previous = default;
+            foreach (var trivia in context.Tree.GetRoot(context.CancellationToken).DescendantTrivia())
             {
-                if (trivia.GetStructure() is not DocumentationCommentTriviaSyntax documentation)
+                if (trivia.Token == previous || trivia.GetStructure() is not DocumentationCommentTriviaSyntax)
                     continue;
 
+                previous = trivia.Token;
                 var names = new List<string>();
                 var elements = new List<XmlNodeSyntax>();
-                foreach (var node in documentation.Content)
+                foreach (var node in SyntaxHelpers.DocumentationContent(previous))
                 {
                     if (node is XmlElementSyntax element)
                     {
-                        names.Add(element.StartTag.Name.LocalName.ValueText);
+                        names.Add(element.StartTag.Name.Prefix == null ? element.StartTag.Name.LocalName.ValueText : string.Empty);
                         elements.Add(element);
                     }
                     else if (node is XmlEmptyElementSyntax empty)
                     {
-                        names.Add(empty.Name.LocalName.ValueText);
+                        names.Add(empty.Name.Prefix == null ? empty.Name.LocalName.ValueText : string.Empty);
                         elements.Add(empty);
                     }
                 }
@@ -126,7 +127,7 @@ namespace Roslyn
                 if (names.Count == 0)
                     continue;
 
-                var summaryIndex = names.IndexOf("summary");
+                var summaryIndex = names.IndexOf("summary", 1);
                 if (summaryIndex > 0)
                     context.ReportDiagnostic(Diagnostic.Create(Rule003, elements[summaryIndex].GetLocation()));
 

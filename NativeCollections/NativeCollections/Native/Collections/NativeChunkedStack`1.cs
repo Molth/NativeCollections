@@ -28,15 +28,12 @@ namespace NativeCollections
         private NativeChunkedStack(UnsafeChunkedStack<T>* handle) => _handle = handle;
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified
-        ///     chunk size and maximum number of free chunks to retain.
+        ///     Creates a chunked stack with the specified chunk size and free-list limit.
         /// </summary>
         /// <param name="size">
         ///     The number of elements each chunk can hold. Must be greater than zero.
         /// </param>
-        /// <param name="maxFreeChunks">
-        ///     The maximum number of free chunks to keep in the free list. Must be non-negative.
-        /// </param>
+        /// <param name="maxFreeChunks">The maximum number of free chunks to retain. Must be non-negative.</param>
         /// <returns>A newly allocated chunked stack.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="size" /> is less than or equal
@@ -60,7 +57,7 @@ namespace NativeCollections
         public bool IsEmpty => _handle->IsEmpty;
 
         /// <summary>
-        ///     Gets the total number of chunks currently allocated in the stack.
+        ///     Gets the number of active chunks, excluding free chunks.
         /// </summary>
         public int Chunks => _handle->Chunks;
 
@@ -139,7 +136,8 @@ namespace NativeCollections
         public static bool operator !=(NativeChunkedStack<T> left, NativeChunkedStack<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => Box.Drop(_handle);
 
@@ -150,9 +148,11 @@ namespace NativeCollections
         public void Clear() => _handle->Clear();
 
         /// <summary>
-        ///     Pushes an item to the top of the stack.
+        ///     Inserts an object at the top of this.
         /// </summary>
-        /// <param name="item">The item to add to the top of the stack.</param>
+        /// <param name="item">
+        ///     The object to push onto this.
+        /// </param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Push(T item) => _handle->Push(item);
 
@@ -182,11 +182,10 @@ namespace NativeCollections
         public bool TryPeek(out T result) => _handle->TryPeek(out result);
 
         /// <summary>
-        ///     Ensures that at least the specified number of free chunks are available for
-        ///     reuse. The value is capped by the maximum number of free chunks retained by this.
+        ///     Ensures that this retains at least the specified number of free chunks, up to the configured maximum.
         /// </summary>
         /// <param name="capacity">The minimum number of free chunks to retain.</param>
-        /// <returns>The number of free chunks retained.</returns>
+        /// <returns>The number of free chunks retained by this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
@@ -194,16 +193,16 @@ namespace NativeCollections
         public int EnsureCapacity(int capacity) => _handle->EnsureCapacity(capacity);
 
         /// <summary>
-        ///     Frees all chunks that are currently unused.
+        ///     Releases all free chunks from this.
         /// </summary>
         /// <returns>The number of free chunks retained.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int TrimExcess() => _handle->TrimExcess();
 
         /// <summary>
-        ///     Trims the pool of free chunks to the specified number of free chunks.
+        ///     Trims the retained free-chunk capacity of this to the specified number of chunks.
         /// </summary>
-        /// <param name="capacity">The number of free chunks to retain.</param>
+        /// <param name="capacity">The maximum number of free chunks to retain.</param>
         /// <returns>The number of free chunks retained.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
@@ -212,8 +211,10 @@ namespace NativeCollections
         public int TrimExcess(int capacity) => _handle->TrimExcess(capacity);
 
         /// <summary>
-        ///     Copies up to the specified number of elements from this. The actual number of copied elements is
-        ///     limited by the span's length, the specified count, and the current number of elements in this.
+        ///     Copies up to the specified number of elements from this, starting at the top of the stack and
+        ///     proceeding in LIFO order, so the first element of the destination span is the current top of the
+        ///     stack. The actual number of copied elements is limited by the span's length, the specified count,
+        ///     and the current number of elements in this.
         /// </summary>
         /// <param name="buffer">The destination span to which elements are copied.</param>
         /// <param name="count">The maximum number of elements to copy. Must be non-negative.</param>
@@ -223,10 +224,12 @@ namespace NativeCollections
         public int CopyTo([MustNotSelfAlias] Span<T> buffer, int count) => _handle->CopyTo(buffer, count);
 
         /// <summary>
-        ///     Copies up to the specified number of elements from this. The actual number of copied elements is
-        ///     limited by the span's length, the specified count, and the current number of elements in this.
+        ///     Copies up to the specified number of elements from this, starting at the top of the stack and
+        ///     proceeding in LIFO order, so the first element of the destination span is the current top of the
+        ///     stack. The number of copied elements is limited by the byte length of the span divided by the
+        ///     byte size of an element, the specified count, and the current number of elements in this.
         /// </summary>
-        /// <param name="buffer">The destination span to which elements are copied.</param>
+        /// <param name="buffer">The destination byte span to which elements are copied.</param>
         /// <param name="count">The maximum number of elements to copy. Must be non-negative.</param>
         /// <returns>The actual number of elements copied from this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="count" /> is negative.</exception>
@@ -234,8 +237,9 @@ namespace NativeCollections
         public int CopyTo([MustNotSelfAlias] Span<byte> buffer, int count) => _handle->CopyTo(buffer, count);
 
         /// <summary>
-        ///     Copies all elements from this into a destination span. The span must
-        ///     have a length at least equal to the current number of elements in this.
+        ///     Copies all elements from this into a destination span in LIFO order, starting at the top of the
+        ///     stack, so the first element of the destination span is the current top of the stack. The span
+        ///     must have a length at least equal to the current number of elements in this.
         /// </summary>
         /// <param name="buffer">The destination span to which all elements are copied.</param>
         /// <exception cref="ArgumentOutOfRangeException">
@@ -245,12 +249,14 @@ namespace NativeCollections
         public void CopyTo([MustNotSelfAlias] Span<T> buffer) => _handle->CopyTo(buffer);
 
         /// <summary>
-        ///     Copies all elements from this into a destination span. The span must
-        ///     have a length at least equal to the current number of elements in this.
+        ///     Copies all elements from this into a destination byte span in LIFO order, starting at the top of
+        ///     the stack, so the first element of the destination span is the current top of the stack. The span
+        ///     must have a byte length at least equal to the current number of elements in this multiplied by
+        ///     the byte size of an element.
         /// </summary>
-        /// <param name="buffer">The destination span to which all elements are copied.</param>
+        /// <param name="buffer">The destination byte span to which all elements are copied.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
+        ///     Thrown when <paramref name="buffer" /> has insufficient byte length to hold all the elements of this.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void CopyTo([MustNotSelfAlias] Span<byte> buffer) => _handle->CopyTo(buffer);

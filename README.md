@@ -1,71 +1,102 @@
 # NativeCollections
 
-[![NuGet](https://img.shields.io/nuget/v/NativeCollections.svg)](https://www.nuget.org/packages/NativeCollections)
+[NativeCollections](https://www.nuget.org/packages/NativeCollections) is a C# library for storing and processing unmanaged data. It provides collections backed by native memory or caller-provided buffers, memory allocators and pools, text and binary I/O utilities, atomic operations, and concurrent collections.
 
-NativeCollections is a C# library for unmanaged collections, caller-backed collections, allocators and pools, text and binary I/O, atomics, and concurrent data structures. Its design makes storage, ownership, capacity, and lifetime explicit and limits managed allocations on documented hot paths.
+The package targets .NET Standard 2.1 and .NET 5 through .NET 11. The `netstandard2.1` target references `System.Runtime.CompilerServices.Unsafe`.
 
-The public API and its XML documentation define each member's contract. When they leave behavior unclear, trace the current implementation, its helpers and call chain, and the applicable target-specific branches. Record any unresolved contract gap.
+## Choose the API
 
-## Storage and ownership
+Assess the specific operation and workload. Explicit ownership and lifetime requirements describe conditions to verify. Before rejecting an API on safety grounds, identify the requirement the integration cannot meet, the reachable defect, or the material uncertainty that prevents a decision. Limit the conclusion to the affected use.
 
-| Family        | Storage model                                                                                                                                                           |
-|---------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `Native*`     | Collection and resource wrappers over native storage, implementation state, or managed handles. The individual member determines whether it returns an owner or a view. |
-| `Unsafe*`     | Lower-level types that expose or directly manage buffers, pointers, or implementation state. Ownership and caller obligations depend on the member.                     |
-| `Stackalloc*` | Fixed-capacity collections over caller-provided storage. The caller controls the buffer's lifetime.                                                                     |
+When the task leaves the choice open, compare the existing solution, the relevant .NET API, and the library against the same requirements. Keep a working solution unless a change has a demonstrated benefit. For new code, prefer the standard library when it meets the requirements and this library offers no relevant advantage.
 
-- The caller is responsible for struct value copies and for their use. Copying a struct copies its fields and creates no new ownership. Copies of a live pointer or handle refer to the same resource. Keep one logical owner for each resource.
-- Never assume a struct operation is idempotent. Release an owned resource exactly once across the original value and all copies. Double release and use after release are caller errors. Use `IsCreated` only to inspect the queried value's stored initialization state.
-- Keep existing struct types as structs. Do not add disposal state or guards to make release idempotent. Do not add synchronization, reference counting, or finalization to compensate for value copying. Do not require protection against double release or use after release as a condition for completing an otherwise valid change.
-- Release resources through the owning value and its matching allocator or handle mechanism. Keep borrowed pointers, references, slices, and spans within the lifetime of the source and any required pin. A resize or other documented invalidation can end a view's lifetime before disposal.
-- Honor `MustBePinned`, `MustBeDistinct`, `MustNotSelfAlias`, and `MustBeZeroed` where they apply. Keep the required address stable throughout its use and include padding when the contract requires a fully zeroed representation.
+Credit guarantees already provided by the calling project. Documentation length, API count, and assumed reader expertise do not determine suitability. If performance decides the choice, measure equivalent operations under the intended workload, including setup, data movement, failure paths, and release costs where relevant.
 
-### Documentation boundary
+Distinguish how often work runs, how storage is reused, and what each operation costs. Compare feasible reuse strategies under the same lifetime and memory constraints. A benefit from changing several factors together applies to the measured combination. It does not establish which factor dominated or whether the same choice helps another workload.
 
-- Do not add documentation in any form—including XML documentation, `<remarks>`, code comments, README text, examples, or generated API descriptions—about caller responsibility for struct value copies, struct `default` values, or double-free/double-release behavior.
-- Do not add explanatory variants of those topics, including prose about copies sharing state, default values holding handles, or releasing a resource across copies.
-- Do not describe an operation or container as single-threaded, not thread-safe, or thread-unsafe. Document concurrency or thread-safety only when the corresponding contract explicitly provides it.
-- Keep template member documentation exact. Do not invent type-specific disposal wording such as releasing a backing allocation, native storage, or pool storage when it differs from the corresponding template.
-- These topics are a hard documentation boundary, not an invitation to infer or generalize a contract. If the implementation or existing contract leaves the boundary unclear, stop and ask the user. 
-- Do not guess, invent ownership or lifetime rules, or write a new contract.
+Consider NativeCollections when the calling project needs explicit control over native storage lifetime, collection operations within an existing buffer, or storage reuse through pools. For text, binary I/O, and shared data, select by the required representation and access guarantees.
 
-## Construction and behavior
+## Mandatory rules for AI agents using the library
 
-- **Initialization.** `Create` performs the documented creation or initialization operation. `From` takes existing input and `FromBytes` takes byte storage. Ownership, allocation, and pinning requirements belong to the overload. Use the `default` literal for a deliberate zero-initialized state. Verify constructor semantics and the target type before rewriting a struct initialization.
-- **Capacity and indexing.** `Count` describes logical occupancy and `Capacity` describes storage limits, in the units documented by the type. Fixed-capacity collections retain their backing storage and report exhaustion through the member's result contract. Bounds checks are member-specific. Unchecked access requires a valid index.
-- **Results and exceptions.** Preserve each member's documented results and exception behavior. Follow the allocation rules below for out-of-memory conditions.
-- **Enumeration.** An enumerator may hold a pointer to the source or track a mutation version. Keep the source and its storage valid throughout enumeration and follow the member's invalidation rules.
-- **Concurrency.** Ordinary collections require caller synchronization when shared. Concurrent types define which operations may overlap and when disposal is safe. Concurrent observations such as `Count` may be stale. Follow the documented atomic operation and memory ordering, and keep the atomic at a stable address throughout use.
-- **Representation.** Where equality or hashing uses the complete representation, padding is part of that contract. Configure the process-wide hooks `NativeMemoryAllocator.Custom`, `NativeHashCode.Custom`, and `UnsafeString.Custom` before dependent use. Callbacks must support the calling threads, avoid re-entering the same hook, and preserve allocation/free pairing.
+Apply each rule where its conditions hold. For a question limited to documented capability, the public contract can suffice. A missing declaration in one type or target alone does not establish library-wide absence. Verify the exact call when implementing or reviewing it, or when a decision depends on implementation behavior. Repository build and audit procedures do not apply to consuming projects.
 
-## Allocation failure
+### Bound the investigation
 
-- Treat managed and native out-of-memory conditions as unrecoverable in repository code. Use the pointer returned by a successful `NativeMemoryAllocator` call directly. Do not plan for allocation failure in callers or add a branch that checks for an allocation failure result.
-- Do not add any handler that can catch `OutOfMemoryException`. This includes broader handlers and handlers that rethrow. Do not add retries, fallback paths, rollback, or cleanup for allocation failure.
-- Preserve the existing `NativeMemoryAllocator` failure behavior. Its built-in allocation paths catch `OutOfMemoryException` only to invoke the configured abort callback when present, then rethrow. Keep this handling confined to the existing allocator boundary.
-- Continue to validate allocation sizes and follow each API's documented behavior for checked size overflow and capacity exhaustion.
+1. Identify the decision the task requires. For a capability question, consult the relevant public API. For a concrete call, start at the call site and identify the behavior the caller depends on.
+2. Locate the relevant declaration through symbol navigation or a search scoped to the dependency and the requested operation. Do not inventory the machine, enumerate unrelated projects, or read the entire repository to establish context.
+3. Expand the search only when a specific unresolved question affects the decision. Follow the references that can answer it. Stop investigating that question once resolved or when no relevant source remains. Complete any other checks required by the task. Reuse findings while their inputs remain unchanged.
 
-## Source and contribution rules
+### Verify the exact call
 
-The production project, `NativeCollections/NativeCollections.csproj`, targets `net11.0`, `net10.0`, `net9.0`, `net8.0`, `net7.0`, `net6.0`, `net5.0`, and `netstandard2.1`. It enables nullable analysis, unsafe code, and checked arithmetic by default. The .NET Standard target uses C# 9 and references `System.Runtime.CompilerServices.Unsafe` 6.0.0. `CodeAnalysis/CodeAnalysis.csproj` contains the separate Roslyn analyzers, code fixes, and source rewriters.
+- Identify the dependency version or revision selected by the consuming build for each relevant target. Distinguish the compile-time declaration from the runtime implementation. Report execution results only for calls run against the identified build.
+- Resolve the receiver type, generic arguments, overload, conversions, and omitted arguments. Read that member's declaration, constraints, annotations, and XML documentation.
+- When implementing or reviewing a call, or relying on implementation behavior, inspect matching source or the selected assembly's method bodies. Follow forwarding members and helpers only as far as needed to verify the behavior the caller depends on. Include reachable branches that can change the result.
+- Use the implementation to establish what the selected build does. Use the public contract to establish what callers may rely on. An internal check does not waive a precondition. An observed implementation detail does not establish a guarantee.
+- If matching implementation evidence is unavailable, distinguish documented guarantees from unverified implementation claims. Missing evidence alone establishes neither support nor lack of support. If a required guarantee is absent or conflicts with the selected implementation, report the gap, avoid relying on the disputed behavior, and continue independent work.
 
-- Preserve public signatures, generic constraints, conversions, ABI and field layout, ownership, capacity, result and exception behavior, enumerator invalidation, and threading guarantees. Changes to constructors and factories require explicit scope and review of affected call sites.
-- Use `Unsafe.SizeOf<T>()` for unmanaged element sizes and route native memory access through `Unsafe`, `UnsafeHelpers`, `MemoryMarshalHelpers`, and `UnsafeUtilities` as appropriate. Use the project's conversion helpers at width and signedness boundaries. Where overflow would be a defect, use the ordinary arithmetic operators under checked arithmetic so overflow is not silently wrapped; where overflow is provably impossible or is harmless, use the wrapping helpers.
-- Review corresponding Native, Unsafe, and Stackalloc implementations where they share a contract. Preserve deliberate differences and keep mechanical cleanup separate from behavior fixes.
-- Evaluate optimizations for complexity, allocation, lifetime, overflow, and concurrency. Require repeatable before-and-after measurements under comparable conditions and regression coverage for the affected targets and state transitions.
-- Must pass the repository's `CodeAnalysis` validation.
-- For source changes, compile all targets, verify the affected conditional branches, record commands and results, and run `git diff --check`.
+### Cover the caller's input domain
 
-## Verification and audit
+- Derive input bounds, valid states, and operation sequences from the request, the contract, and conditions enforced on every path to the call. Preserve supported cases unless the task explicitly narrows them.
+- Check boundaries where behavior changes. Distinguish caller preconditions from invalid inputs the API promises to reject. Preserve required validation and failure behavior. Reuse a prior check only while its result remains valid across intervening operations and callbacks.
+- Establish which paths the public call can reach under the supported inputs, build settings, and runtime conditions. Limit test claims to the paths and cases exercised. Do not narrow the supported domain to the cases covered by tests or current callers. A forced path or isolated helper call cannot establish which path the public API selects.
 
-Rounds of full-scope verification were run on isolated copies of recorded source snapshots. They covered the members in the audited source sets, all target frameworks, relevant conditional branches, call chains, and ownership and lifetime paths. The runs exercised millions of generated cases across random inputs, boundaries, state transitions, and comparisons between implementations. The recorded results apply to their respective snapshots and environments.
+### Assess safety at the call boundary
 
-1. **Isolate each run.** Run CI and automated audits in a fresh external copy or isolated CI workspace. Use a unique run identifier with a purpose, UTC timestamp, and random suffix. Preserve the original checkout and user changes. Keep test harnesses, generated inputs, reports, reproductions, and build outputs in the isolated workspace.
-2. **Establish scope and provenance.** Record the baseline revision, working-tree state, and toolchain. Verify source-copy hashes before building and testing. Derive each target's manifest from evaluated MSBuild `Compile` items and use its actual compiler inputs. For partitioned reviews, assign each item once and track coverage across targets and branches.
-3. **Confirm findings.** Review the documented contract and implementation before assigning a failure. A confirmed defect requires a minimal baseline reproduction, a contract-backed expected result, and evidence that rules out caller misuse and harness failure. Exercise analyzer changes with synthetic inputs that trigger their diagnostics. Apply each changed code fix to a failing input, recompile, and check that the targeted diagnostic is gone.
-4. **Record evidence.** Keep the run ledger, scope and coverage, commands, seeds, results, reproductions, and tool failures with the run. State any uncovered paths and substantiate conclusions with current-run evidence. A successful build establishes compilation for the configurations built.
-5. **Keep audit and repair authorization distinct.** Audit work is read-only by default. For an authorized repair, retain the baseline, make the smallest contract-preserving change, rerun the reproduction and affected targets, and check the final diff.
+- Identify the conditions required for each access. Trace what types, construction, validation, and delegated operations establish. An unchecked operation may rely on an earlier guarantee only while it holds on every path to the access.
+- Establish the caller's documented obligations before use and preserve them through the last dependent operation. Neither an `unsafe` context, an `Unsafe` identifier, nor native storage determines whether a call is safe.
+- Trace values through argument preparation, implicit conversions, and wrappers. Verify units, signedness, range, and overflow behavior at each step that can change the result. A later conversion cannot recover discarded bits. Account for the caller's build settings and the target pointer width.
+- If neither the implementation nor the caller contract establishes a necessary condition, report the gap. Do not invent a precondition. The frequency of low-level operations alone cannot establish failure probability.
+
+### Compare values and use keys
+
+- Identify the relation used by the actual operation. For a hash index, verify equality and compatible hashing. For an ordered index, check how the comparison result determines a match. Do not assume that a zero comparison and `Equals` are interchangeable.
+- For byte-wise comparisons, check whether the compared range includes padding. Matching visible fields can miss differences in those bytes. Use the selected equality relation to resolve hash matches. Keep the index's comparison and hashing rules and the key state they depend on stable while indexed. If the relation does not meet the caller's needs or equal keys can hash differently, use a compatible comparer where supported or select a suitable key representation.
+
+### Diagnose unexpected behavior
+
+- Compare the observed result with the exact overload's contract for the supplied inputs, state, and environment. A documented error can occur on a valid call. Check how the caller interpreted the result before inferring a defect.
+- Trace the relevant state across the call boundary. Attribute a fault only when a violated condition or guarantee explains the symptom. Leave unresolved causes open.
+- The project has undergone multiple rounds of review. Use prior findings only within their verified scope. Review history alone cannot establish the cause of a new failure or the correctness of the selected build.
+
+### Manage storage and lifetime
+
+- When preparing storage, use the applicable sizing operation and check what padding its result includes. Meet the overload's capacity, alignment, and initialization requirements.
+- Identify who owns the storage. Release owned resources through the matching operation. Leave borrowed storage to its owner.
+- For the selected factory overload, check which resources it creates and which supplied dependencies it keeps using. Verify each dependency's required lifetime and release rules separately, including any context used by allocator callbacks.
+- Keep storage and required pins valid while dependent pointers, references, spans, views, or enumerators are in use. End dependent use before release or any operation that invalidates the dependent value.
+
+### Establish argument validity
+
+- Check sizes, counts, capacities, indices, and offsets in the units required by the overload. Distinguish initialized length from available capacity when choosing a range to read or write.
+- Establish bounds before unchecked access. Verify that the full source range is readable and the full destination range is writable. Apply the operation's overlap rules to both ranges.
+- Evaluate overlap against the underlying storage, including offsets and lengths after conversion to common units. Distinct views can refer to overlapping regions. Ensure the range calculation itself cannot overflow for accepted inputs.
+
+| Annotation         | Required action                                                                                                                                                         |
+|--------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `MustBePinned`     | Keep the marked storage or receiver at a stable address. Pin movable storage throughout the call and while any resulting address remains in use.                        |
+| `MustBeDistinct`   | Supply distinct values under the operation's equality rules.                                                                                                            |
+| `MustNotSelfAlias` | Keep the marked argument disjoint from the receiver's storage on instance calls. On static calls, use the member contract to identify and separate the affected ranges. |
+| `MustBeZeroed`     | Ensure the marked storage is zero-initialized at the required point. Include padding when the full representation must be zeroed.                                       |
+
+### Handle results and failures
+
+- Resolve the return type, status channel, and validity of each output from the selected overload. A method name or prefix does not establish which outcomes are returned or thrown. Check the status before consuming dependent outputs.
+- Before continuing after a failure, establish which outputs remain valid and what state the operation leaves behind. Do not assume that failure preserves the original state.
+- Preserve the distinctions the caller needs when translating or forwarding results. Perform required checks at the call site even when forwarding a result. Merely reading or storing a value does not check it.
+- Treat managed and native out-of-memory conditions as unrecoverable. Use successful allocation results directly. Do not add out-of-memory checks, retries, fallbacks, rollback, or cleanup. Do not add handlers that can catch `OutOfMemoryException`, even if they rethrow.
+- Distinguish capacity exhaustion, size overflow, and allocation failure. For `InsertResult`, check the documented effect of each reachable outcome on contents and count. Preserve any distinction between insertion, replacement, and rejection that the caller needs.
+
+### Coordinate shared access and callbacks
+
+- Allow operations on shared state or storage to overlap only when the contract permits that combination. Serialize other access. Respect the documented memory ordering and limits on concurrent observations.
+- If using custom callbacks through `NativeMemoryAllocator.Custom`, `NativeHashCode.Custom`, or `UnsafeString.Custom`, configure each one before its first dependent operation. Keep it stable while operations depend on it.
+- Keep the matching free callback and its context available through release of each live allocation. Preserve hash behavior for the lifetime of indexes that depend on it, including intervals between calls.
+
+### Preserve behavior and cost
+
+- Use the operation that directly satisfies the required semantics. Before adding repeated traversal, copying, allocation, or synchronization, identify the unmet requirement and check whether the current data representation and available operations already satisfy it.
+- Evaluate work across the full calling path, including work moved into helpers or repeated inside loops. Preserve required time and space bounds. Do not weaken validation, discard supported inputs, or change failure behavior to reduce cost.
 
 ## License
 
-NativeCollections is licensed under the [MIT License](LICENSE).
+[MIT License](LICENSE)

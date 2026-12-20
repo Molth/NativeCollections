@@ -62,7 +62,8 @@ namespace NativeCollections
         internal static NativeEpochCollectorRefScope From(NativeRef<RawEpochCollector> handle, uint epoch) => new(handle, epoch);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose()
         {
@@ -79,7 +80,7 @@ namespace NativeCollections
         /// <param name="data">The pointer to be freed.</param>
         /// <remarks>
         ///     The pointer will be deallocated using <see cref="NativeMemoryAllocator.AlignedFree" />.
-        ///     This method is thread-safe and does not block the caller.
+        ///     This method is thread-safe. Enqueuing can wait for another thread to finish linking a segment.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Retire(void* data) => _handle.AsRef().Retire(_epoch, data);
@@ -95,8 +96,10 @@ namespace NativeCollections
         ///     Thrown when <paramref name="call" /> is <see langword="null" />.
         /// </exception>
         /// <remarks>
-        ///     This method is thread-safe and does not block the caller. The deallocation
-        ///     callback will be invoked exactly once after the epoch advances.
+        ///     This method is thread-safe. Enqueuing can wait for another thread to finish linking a segment.
+        ///     The callback must not throw. It is invoked once when the retired item is reclaimed. Disposing the
+        ///     collector instead invokes all pending callbacks immediately on the disposing
+        ///     thread, without advancing the epoch and regardless of pin counts.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Retire(void* data, delegate* managed<void*, void> call) => _handle.AsRef().Retire(_epoch, data, call);

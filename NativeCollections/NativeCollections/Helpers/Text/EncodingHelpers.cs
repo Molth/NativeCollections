@@ -7,7 +7,7 @@ using System.Text;
 namespace NativeCollections
 {
     /// <summary>
-    ///     Represents a character encoding.
+    ///     Encodes characters into a span of bytes.
     /// </summary>
     internal static class EncodingHelpers
     {

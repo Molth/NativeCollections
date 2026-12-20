@@ -41,11 +41,12 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to store.</param>
         /// <param name="order">The memory ordering constraint applied to the store operation.</param>
+        /// <exception cref="NotSupportedException">Thrown when <paramref name="order" /> is not supported.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Store(nuint value, Ordering order) => _data.Store(value, order);
 
         /// <summary>
-        ///     Compares two values for equality and, if they are equal, replaces the first value.
+        ///     Compares two values for equality and, if they are equal, replaces the first value, as an atomic operation.
         /// </summary>
         /// <param name="value">
         ///     The value that replaces the destination value if the comparison results in equality.

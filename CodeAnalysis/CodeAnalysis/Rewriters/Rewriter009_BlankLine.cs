@@ -61,7 +61,7 @@ namespace Roslyn
         }
 
         /// <summary>
-        ///     Selects the first statement of every switch section after a non-empty preceding section.
+        ///     Selects the first label of each non-empty switch section after a non-empty preceding section.
         /// </summary>
         /// <param name="root">The root to inspect.</param>
         /// <param name="source">The source text of the root.</param>
@@ -100,7 +100,7 @@ namespace Roslyn
         }
 
         /// <summary>
-        ///     Selects the statement immediately before the final exit of every <c>while (true)</c> block.
+        ///     Selects the final exit of a <c>while (true)</c> block when another statement precedes it.
         /// </summary>
         /// <param name="root">The root to inspect.</param>
         /// <param name="source">The source text of the root.</param>
@@ -119,7 +119,8 @@ namespace Roslyn
         }
 
         /// <summary>
-        ///     Adds a target when the boundary has no blank line and is not immediately preceded by a directive.
+        ///     Adds the position of the statement to the target set when it starts on a later line and is not
+        ///     immediately preceded by a blank line or a directive.
         /// </summary>
         /// <param name="next">The statement before which the blank line is inserted.</param>
         /// <param name="previous">The statement on the preceding side of the boundary.</param>
@@ -128,7 +129,8 @@ namespace Roslyn
         private static void AddTarget(StatementSyntax next, StatementSyntax previous, SourceText source, ISet<int> targets) => AddTarget(next.GetFirstToken(), previous.GetLastToken(), source, targets);
 
         /// <summary>
-        ///     Adds a token to the target set when its line follows the preceding token without an existing blank line.
+        ///     Adds the position of the token to the target set when it starts on a later line and is not
+        ///     immediately preceded by a blank line or a directive.
         /// </summary>
         /// <param name="nextToken">The token before which the blank line is inserted.</param>
         /// <param name="previousToken">The token on the preceding side of the boundary.</param>
@@ -138,6 +140,15 @@ namespace Roslyn
         {
             var previousLine = source.Lines.GetLineFromPosition(Math.Min(previousToken.Span.End, source.Length));
             var nextLine = source.Lines.GetLineFromPosition(Math.Min(nextToken.SpanStart, source.Length));
+            foreach (var trivia in nextToken.LeadingTrivia.Reverse())
+            {
+                if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
+                    break;
+
+                if (trivia.Kind() is SyntaxKind.MultiLineCommentTrivia or SyntaxKind.SingleLineDocumentationCommentTrivia or SyntaxKind.MultiLineDocumentationCommentTrivia && trivia.FullSpan.Start < nextLine.Start)
+                    nextLine = source.Lines.GetLineFromPosition(trivia.FullSpan.Start);
+            }
+
             if (nextLine.LineNumber <= previousLine.LineNumber || nextLine.LineNumber == 0)
                 return;
 
@@ -200,7 +211,13 @@ namespace Roslyn
         /// <returns>
         ///     <see langword="true" /> when the statement is structural; otherwise, <see langword="false" />.
         /// </returns>
-        private static bool IsControlFlowStatement(StatementSyntax statement) => statement is IfStatementSyntax or SwitchStatementSyntax or ForStatementSyntax or ForEachStatementSyntax or WhileStatementSyntax or DoStatementSyntax or UsingStatementSyntax or FixedStatementSyntax or LockStatementSyntax or TryStatementSyntax or CheckedStatementSyntax or UnsafeStatementSyntax;
+        private static bool IsControlFlowStatement(StatementSyntax statement)
+        {
+            while (statement is LabeledStatementSyntax labeled)
+                statement = labeled.Statement;
+
+            return statement is IfStatementSyntax or SwitchStatementSyntax or ForStatementSyntax or ForEachStatementSyntax or ForEachVariableStatementSyntax or WhileStatementSyntax or DoStatementSyntax or UsingStatementSyntax or FixedStatementSyntax or LockStatementSyntax or TryStatementSyntax or CheckedStatementSyntax or UnsafeStatementSyntax;
+        }
 
         /// <summary>
         ///     Determines whether an expression is the literal <see langword="true" />.
@@ -231,11 +248,11 @@ namespace Roslyn
                     case BreakStatementSyntax or ReturnStatementSyntax or ThrowStatementSyntax:
                         continue;
 
-                    case IfStatementSyntax { Else: null } ifOnly:
-                        pending.Push(ifOnly.Statement);
+                    case BlockSyntax { Statements.Count: > 0 } block:
+                        pending.Push(block.Statements[block.Statements.Count.WrappingSub(1)]);
                         continue;
 
-                    case IfStatementSyntax ifElse:
+                    case IfStatementSyntax { Else: not null } ifElse:
                         pending.Push(ifElse.Statement);
                         pending.Push(ifElse.Else!.Statement);
                         continue;

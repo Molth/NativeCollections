@@ -21,7 +21,7 @@ namespace NativeCollections
         private Node<T>* _root;
 
         /// <summary>
-        ///     Gets the number of elements contained in this.
+        ///     Gets the number of elements.
         /// </summary>
         private int _count;
 
@@ -173,7 +173,8 @@ namespace NativeCollections
         public static bool operator !=(UnsafeSortedSet<T> left, UnsafeSortedSet<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => _nodePool.Dispose();
 
@@ -284,7 +285,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Removes the first occurrence of a specific object from this.
+        ///     Removes the specified element from this.
         /// </summary>
         /// <param name="item">The object to remove from this.</param>
         /// <returns>
@@ -377,7 +378,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Removes the first occurrence of a specific object and returns the equal value from this.
+        ///     Removes the specified element and returns the equal value from this.
         /// </summary>
         /// <param name="equalValue">The value to search for.</param>
         /// <param name="actualValue">
@@ -501,8 +502,7 @@ namespace NativeCollections
         /// </param>
         /// <returns>A value indicating whether the search was successful.</returns>
         /// <remarks>
-        ///     This can be useful when you want to reuse a previously stored reference instead of a newly constructed
-        ///     one (so that more sharing of references can occur) or to look up a value that has more complete
+        ///     This can be useful when you want to look up a value that has more complete
         ///     data than the value you currently have, although their comparer functions indicate they are equal.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -524,8 +524,8 @@ namespace NativeCollections
         /// </summary>
         /// <param name="equalValue">The value to search for.</param>
         /// <param name="actualValue">
-        ///     A reference to the value from the set that the search found, or the default value
-        ///     of <typeparamref name="T" /> when the search yielded no match.
+        ///     A reference to the value from the set that the search found, or a wrapper
+        ///     with a null handle when the search yielded no match.
         /// </param>
         /// <returns>A value indicating whether the search was successful.</returns>
         /// <remarks>
@@ -548,9 +548,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Restores red‑black tree balance after insertion by performing rotations and recoloring.
+        ///     Restores red‑black tree balance during insertion by performing rotations and recoloring.
         /// </summary>
-        /// <param name="current">The newly inserted red node.</param>
+        /// <param name="current">The red node.</param>
         /// <param name="parent">The parent of <paramref name="current" />.</param>
         /// <param name="grandParent">The grandparent of <paramref name="current" />.</param>
         /// <param name="greatGrandParent">
@@ -686,7 +686,8 @@ namespace NativeCollections
 
         /// <summary>
         ///     Copies up to the specified number of elements from this. The actual number of copied elements is
-        ///     limited by the span's length, the specified count, and the current number of elements in this.
+        ///     limited by the number of whole elements that fit in the byte span, the specified count, and the number of available
+        ///     elements.
         /// </summary>
         /// <param name="buffer">The destination span to which elements are copied.</param>
         /// <param name="count">The maximum number of elements to copy. Must be non-negative.</param>
@@ -727,8 +728,8 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Copies all elements from this into a destination span. The span must
-        ///     have a length at least equal to the current number of elements in this.
+        ///     Copies all elements from this into a destination span. The byte span must
+        ///     have enough space for all elements in their entirety.
         /// </summary>
         /// <param name="buffer">The destination span to which all elements are copied.</param>
         /// <exception cref="ArgumentOutOfRangeException">
@@ -741,6 +742,10 @@ namespace NativeCollections
         ///     Returns an enumerator that iterates through the collection.
         /// </summary>
         /// <returns>An enumerator that iterates through the collection.</returns>
+        /// <remarks>
+        ///     The returned enumerator allocates native memory that must be released by calling
+        ///     <see cref="Enumerator.Dispose" />.
+        /// </remarks>
         [MustBePinned(SR.parameter_this)]
         public Enumerator GetEnumerator() => Enumerator.From(UnsafeHelpers.AsPointer(ref this));
 
@@ -811,7 +816,7 @@ namespace NativeCollections
             ///     <see langword="false" /> if the enumerator has passed the end of the collection.
             /// </returns>
             /// <exception cref="InvalidOperationException">
-            ///     Thrown when the collection was modified after the enumerator was created.
+            ///     Thrown when the collection version has changed after the enumerator was created.
             /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public bool MoveNext()

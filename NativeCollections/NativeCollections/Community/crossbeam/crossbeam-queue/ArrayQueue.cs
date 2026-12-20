@@ -81,7 +81,6 @@ namespace NativeCollections
         ///             </description>
         ///         </item>
         ///     </list>
-        ///     The preallocated buffer makes this queue somewhat faster than <see cref="SegQueue" />.
         /// </remarks>
         [StructLayout(LayoutKind.Sequential, Size = 3 * CACHE_LINE_SIZE)]
         [InternalCollection(FromType.Community | FromType.Rust)]
@@ -196,7 +195,7 @@ namespace NativeCollections
             ///     Creates a new bounded queue with the given capacity.
             /// </summary>
             /// <param name="capacity">The requested queue capacity.</param>
-            /// <returns>A newly allocated bounded queue.</returns>
+            /// <returns>A new bounded queue with a capacity of <paramref name="capacity" />.</returns>
             public static RawArrayQueue<T> Create(nuint capacity)
             {
                 CachePaddedAtomicUsize head = default;
@@ -210,12 +209,12 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Attempts to add an element to the end of the queue.
+            ///     Attempts to add an object to the end of this.
             /// </summary>
-            /// <param name="value">The element to add to the queue.</param>
+            /// <param name="value">The object to add to the end of this.</param>
             /// <returns>
-            ///     <see langword="true" /> if the element was enqueued;
-            ///     otherwise, <see langword="false" /> if the queue is full.
+            ///     <see langword="true" /> if the object was successfully added to this;
+            ///     <see langword="false" /> if this is already full and the object could not be added.
             /// </returns>
             public bool TryEnqueue(T value)
             {
@@ -265,21 +264,17 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Attempts to add an element using exclusive mutable access to the queue.
+            ///     Attempts to add an object using exclusive mutable access to the queue.
             /// </summary>
-            /// <param name="value">The element to add to the queue.</param>
+            /// <param name="value">The object to add to the queue.</param>
             /// <param name="overwritten">
             ///     When this method returns, contains the default value
-            ///     because this operation does not overwrite an element.
+            ///     because this operation does not overwrite an object.
             /// </param>
             /// <returns>
-            ///     <see cref="InsertResult.Success" /> if the element was inserted; otherwise,
+            ///     <see cref="InsertResult.Success" /> if the object was inserted; otherwise,
             ///     <see cref="InsertResult.InsufficientCapacity" /> if the queue is full.
             /// </returns>
-            /// <remarks>
-            ///     Atomic operations are omitted. The capacity check is retained, but the
-            ///     caller must ensure that no other thread accesses the queue concurrently.
-            /// </remarks>
             public InsertResult EnqueueMut(T value, out T overwritten)
             {
                 var tail = _tail.AsRef();
@@ -307,16 +302,16 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Adds an element to the end of the queue, replacing the oldest element if necessary.
+            ///     Adds an object to the end of the queue, replacing the oldest object if necessary.
             /// </summary>
-            /// <param name="value">The element to add to the queue.</param>
+            /// <param name="value">The object to add to the queue.</param>
             /// <param name="overwritten">
-            ///     When this method returns <see cref="InsertResult.Overwritten" />, contains
-            ///     the element that was replaced; otherwise, contains the default value.
+            ///     When this method returns, contains the object that was overwritten if the
+            ///     buffer was full; otherwise, the default value of <typeparamref name="T" />.
             /// </param>
             /// <returns>
-            ///     <see cref="InsertResult.Success" /> if no element was replaced; otherwise,
-            ///     <see cref="InsertResult.Overwritten" /> if the oldest element was replaced.
+            ///     <see cref="InsertResult.Success" /> if no object was replaced; otherwise,
+            ///     <see cref="InsertResult.Overwritten" /> if the oldest object was replaced.
             /// </returns>
             public InsertResult Enqueue(T value, out T overwritten)
             {
@@ -379,15 +374,15 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Attempts to remove an element from the beginning of the queue.
+            ///     Removes the object at the beginning of this, and copies it to the <paramref name="result" /> parameter.
             /// </summary>
             /// <param name="result">
             ///     When this method returns <see langword="true" />, contains the removed
-            ///     element; otherwise, contains the default value of <typeparamref name="T" />.
+            ///     object; otherwise, contains the default value of <typeparamref name="T" />.
             /// </param>
             /// <returns>
-            ///     <see langword="true" /> if an element was removed;
-            ///     otherwise, <see langword="false" /> if the queue is empty.
+            ///     <see langword="true" /> if the object is successfully
+            ///     removed; <see langword="false" /> if this is empty.
             /// </returns>
             public bool TryDequeue(out T result)
             {
@@ -440,20 +435,16 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Attempts to remove an element using exclusive mutable access to the queue.
+            ///     Attempts to remove an object from the beginning of the queue using exclusive mutable access.
             /// </summary>
             /// <param name="result">
             ///     When this method returns <see langword="true" />, contains the removed
-            ///     element; otherwise, contains the default value of <typeparamref name="T" />.
+            ///     object; otherwise, contains the default value of <typeparamref name="T" />.
             /// </param>
             /// <returns>
-            ///     <see langword="true" /> if an element was removed;
+            ///     <see langword="true" /> if an object was removed;
             ///     otherwise, <see langword="false" /> if the queue is empty.
             /// </returns>
-            /// <remarks>
-            ///     Atomic operations are omitted. The empty check is retained, but the
-            ///     caller must ensure that no other thread accesses the queue concurrently.
-            /// </remarks>
             public bool TryDequeueMut(out T result)
             {
                 var head = _head.AsRef();
@@ -551,7 +542,8 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+            ///     Performs application-defined tasks associated with
+            ///     freeing, releasing, or resetting unmanaged resources.
             /// </summary>
             public readonly void Dispose() => _buffer.Dispose();
         }

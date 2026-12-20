@@ -80,7 +80,7 @@ namespace NativeCollections
         public const uint BLOCK_SIZE_MIN = 12U;
 
         /// <summary>
-        ///     The maximum block size supported by the allocator.
+        ///     The exclusive upper bound on the block size, in bytes.
         /// </summary>
         public const uint BLOCK_SIZE_MAX = 1U << FL_INDEX_MAX;
 
@@ -176,7 +176,7 @@ namespace NativeCollections
         ///     Returns the free-state flag of a block.
         /// </summary>
         /// <param name="block">The block to inspect.</param>
-        /// <returns>The free-state flag, which is zero when the block is used and nonzero when it is free.</returns>
+        /// <returns>The free-state flag, which is zero when the block is used and non-zero when it is free.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int BlockIsFree(BlockHeader* block) => I32.FromU32Unchecked(block->Size & BLOCK_HEADER_FREE_BIT);
 
@@ -199,7 +199,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="block">The block to inspect.</param>
         /// <returns>
-        ///     The previous-free flag, which is zero when the previous block is used and nonzero when it is free.
+        ///     The previous-free flag, which is zero when the previous block is used and non-zero when it is free.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int BlockIsPrevFree(BlockHeader* block) => I32.FromU32Unchecked(block->Size & BLOCK_HEADER_PREV_FREE_BIT);
@@ -737,9 +737,9 @@ namespace NativeCollections
         public static uint TlsfBlockSizeMin() => BLOCK_SIZE_MIN;
 
         /// <summary>
-        ///     Returns the maximum supported block size.
+        ///     Returns the exclusive upper bound on the block size.
         /// </summary>
-        /// <returns>The maximum block size, in bytes.</returns>
+        /// <returns>The exclusive upper bound on the block size, in bytes.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static uint TlsfBlockSizeMax() => BLOCK_SIZE_MAX;
 
@@ -767,14 +767,9 @@ namespace NativeCollections
         ///     The start of the added pool, or <see langword="null" />
         ///     when the memory is invalid or the pool size is unsupported.
         /// </returns>
-        /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when the aligned pool size equals <see cref="BLOCK_SIZE_MAX" />.
-        /// </exception>
         /// <remarks>
-        ///     A region whose aligned size equals <see cref="BLOCK_SIZE_MAX" /> (1 GiB) is not
-        ///     representable by the free-list index; this method throws
-        ///     <see cref="ArgumentOutOfRangeException" /> for that exact size instead of returning
-        ///     <see langword="null" /> (the upstream TLSF implementation performs an out-of-bounds write).
+        ///     The aligned pool size must be strictly less than <see cref="BLOCK_SIZE_MAX" />
+        ///     to fit in the free-list index.
         /// </remarks>
         public static void* TlsfAddPool(void* tlsf, void* mem, uint bytes)
         {
@@ -785,7 +780,7 @@ namespace NativeCollections
             if (Usize.FromPtrUnchecked(mem) % Usize.FromI32Unchecked(ALIGN_SIZE) != Usize.FromI32Unchecked(0))
                 return null;
 
-            if (poolBytes < BLOCK_SIZE_MIN || poolBytes > BLOCK_SIZE_MAX)
+            if (poolBytes < BLOCK_SIZE_MIN || poolBytes >= BLOCK_SIZE_MAX)
                 return null;
 
             block = OffsetToBlock(mem, BLOCK_HEADER_OVERHEAD.WrappingNeg());
@@ -940,7 +935,8 @@ namespace NativeCollections
         /// <param name="ptr">The payload pointer to resize.</param>
         /// <param name="size">The requested allocation size, in bytes.</param>
         /// <returns>
-        ///     The resized payload pointer, or <see langword="null" /> when the allocation cannot be created.
+        ///     The resized payload pointer, or <see langword="null" /> when the allocation cannot be created or
+        ///     a non-null <paramref name="ptr" /> is freed because <paramref name="size" /> is zero.
         /// </returns>
         public static void* TlsfRealloc(void* tlsf, void* ptr, uint size)
         {

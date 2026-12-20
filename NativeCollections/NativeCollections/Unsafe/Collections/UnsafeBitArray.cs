@@ -41,7 +41,7 @@ namespace NativeCollections
         ///     Creates a bit array with the specified number of bits, initially cleared.
         /// </summary>
         /// <param name="length">The number of bits to store. Must be non-negative.</param>
-        /// <returns>A cleared bit array with <paramref name="length" /> bits.</returns>
+        /// <returns>A bit array with <paramref name="length" /> bits.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="length" /> is negative.
         /// </exception>
@@ -87,18 +87,16 @@ namespace NativeCollections
         /// <summary>
         ///     Creates an unsafe bit array over an external integer buffer.
         /// </summary>
-        /// <param name="buffer">The pinned integer buffer to wrap.</param>
+        /// <param name="buffer">The integer buffer to wrap.</param>
         /// <param name="length">The number of bits to store.</param>
         /// <returns>An unsafe bit array that wraps <paramref name="buffer" />.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="length" /> is negative or the buffer is too small.
         /// </exception>
         /// <remarks>
-        ///     The returned bit array references <paramref name="buffer" /> and does not take ownership of
-        ///     it; <paramref name="buffer" /> must remain pinned and valid for the lifetime of the returned
-        ///     bit array. Do not call <see cref="Dispose" /> on the returned bit array, and avoid resizing
-        ///     it (for example, through <see cref="SetLength" />): both <see cref="Dispose" /> and
-        ///     reallocation release the buffer with <see cref="NativeMemoryAllocator.AlignedFree" />.
+        ///     The returned bit array does not take ownership of <paramref name="buffer" />.
+        ///     Do not call <see cref="Dispose" /> on the returned bit array or resize it
+        ///     in a way that reallocates its storage.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeBitArray From([MustBePinned] Span<int> buffer, int length)
@@ -112,7 +110,7 @@ namespace NativeCollections
         /// <summary>
         ///     Creates an unsafe bit array over an external integer buffer with an initial value.
         /// </summary>
-        /// <param name="buffer">The pinned integer buffer to wrap.</param>
+        /// <param name="buffer">The integer buffer to wrap.</param>
         /// <param name="length">The number of bits to store.</param>
         /// <param name="defaultValue">The initial value for all bits.</param>
         /// <returns>An unsafe bit array that wraps <paramref name="buffer" />.</returns>
@@ -126,11 +124,9 @@ namespace NativeCollections
         ///     <paramref name="defaultValue" />. Any additional whole integers in <paramref name="buffer" />
         ///     beyond the number required for <paramref name="length" /> are also set to
         ///     <paramref name="defaultValue" />.
-        ///     The returned bit array references <paramref name="buffer" /> and does not take ownership of
-        ///     it; <paramref name="buffer" /> must remain pinned and valid for the lifetime of the returned
-        ///     bit array. Do not call <see cref="Dispose" /> on the returned bit array, and avoid resizing
-        ///     it (for example, through <see cref="SetLength" />): both <see cref="Dispose" /> and
-        ///     reallocation release the buffer with <see cref="NativeMemoryAllocator.AlignedFree" />.
+        ///     The returned bit array does not take ownership of <paramref name="buffer" />.
+        ///     Do not call <see cref="Dispose" /> on the returned bit array or resize it
+        ///     in a way that reallocates its storage.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeBitArray From([MustBePinned] Span<int> buffer, int length, bool defaultValue)
@@ -186,10 +182,9 @@ namespace NativeCollections
         public readonly int Count => Length;
 
         /// <summary>
-        ///     Gets or sets the value of the bit at a specific position in this.
+        ///     Gets or sets the bit at the specified index.
         /// </summary>
-        /// <param name="index">The zero-based index of the value to get or set.</param>
-        /// <value>The value of the bit at position <paramref name="index" />.</value>
+        /// <param name="index">The zero-based index of the bit to get or set.</param>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Length" />.
         /// </exception>
@@ -269,7 +264,8 @@ namespace NativeCollections
         public static bool operator !=(UnsafeBitArray left, UnsafeBitArray right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public readonly void Dispose() => _buffer.Dispose();
 
@@ -290,10 +286,8 @@ namespace NativeCollections
         /// <remarks>
         ///     This instance is reallocated, and the previous buffer is released, only when the required
         ///     number of integers exceeds the current buffer length or is more than 256 integers smaller
-        ///     than it. Otherwise, the existing buffer is modified in place. If this instance was created
-        ///     from a caller-supplied span via the <c>From</c> overloads, that span remains owned by the
-        ///     caller and must remain pinned; avoid triggering reallocation, because it releases the
-        ///     span's memory with <see cref="NativeMemoryAllocator.AlignedFree" />.
+        ///     than it. Otherwise, the existing buffer is modified in place. Avoid reallocation
+        ///     if this instance was created from a caller-supplied span using <c>From</c>.
         /// </remarks>
         public void SetLength(int length)
         {
@@ -335,7 +329,7 @@ namespace NativeCollections
         /// <param name="index">The zero-based index of the value to get.</param>
         /// <returns>The value of the bit at position <paramref name="index" />.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Length" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly bool Get(int index)
@@ -350,7 +344,7 @@ namespace NativeCollections
         /// <param name="index">The zero-based index of the value to set.</param>
         /// <param name="value">The bool value to assign to the bit.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Length" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Set(int index, bool value)
@@ -392,6 +386,10 @@ namespace NativeCollections
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="value" /> and the current instance do not have the same number of bits.
         /// </exception>
+        /// <remarks>
+        ///     The operation updates the destination in place. With partially overlapping
+        ///     buffers, earlier writes can affect subsequent reads of <paramref name="value" />.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly void And(NativeBitArray value)
         {
@@ -407,6 +405,10 @@ namespace NativeCollections
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="value" /> and the current instance do not have the same number of bits.
         /// </exception>
+        /// <remarks>
+        ///     The operation updates the destination in place. With partially overlapping
+        ///     buffers, earlier writes can affect subsequent reads of <paramref name="value" />.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly void And(UnsafeBitArray value)
         {
@@ -428,6 +430,10 @@ namespace NativeCollections
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="value" /> and the current instance do not have the same number of bits.
         /// </exception>
+        /// <remarks>
+        ///     The operation updates the destination in place. With partially overlapping
+        ///     buffers, earlier writes can affect subsequent reads of <paramref name="value" />.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly void Or(NativeBitArray value)
         {
@@ -443,6 +449,10 @@ namespace NativeCollections
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="value" /> and the current instance do not have the same number of bits.
         /// </exception>
+        /// <remarks>
+        ///     The operation updates the destination in place. With partially overlapping
+        ///     buffers, earlier writes can affect subsequent reads of <paramref name="value" />.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly void Or(UnsafeBitArray value)
         {
@@ -464,6 +474,10 @@ namespace NativeCollections
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="value" /> and the current instance do not have the same number of bits.
         /// </exception>
+        /// <remarks>
+        ///     The operation updates the destination in place. With partially overlapping
+        ///     buffers, earlier writes can affect subsequent reads of <paramref name="value" />.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly void Xor(NativeBitArray value)
         {
@@ -479,6 +493,10 @@ namespace NativeCollections
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="value" /> and the current instance do not have the same number of bits.
         /// </exception>
+        /// <remarks>
+        ///     The operation updates the destination in place. With partially overlapping
+        ///     buffers, earlier writes can affect subsequent reads of <paramref name="value" />.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly void Xor(UnsafeBitArray value)
         {

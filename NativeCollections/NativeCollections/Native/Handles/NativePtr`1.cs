@@ -10,6 +10,11 @@ namespace NativeCollections
     ///     Represents a typed pointer to unmanaged memory.
     /// </summary>
     /// <typeparam name="T">The unmanaged type pointed to.</typeparam>
+    /// <remarks>
+    ///     Wrapping an address does not transfer ownership. Keep borrowed storage alive and pinned
+    ///     while its address is in use. Call <see cref="Dispose" /> only for an owned allocation
+    ///     compatible with <see cref="NativeMemoryAllocator.AlignedFree" />.
+    /// </remarks>
     [StructLayout(LayoutKind.Sequential)]
     [NativeCollection(FromType.None)]
     public readonly unsafe struct NativePtr<T> : IIsCreated, IDisposable, IEquatable<NativePtr<T>> where T : unmanaged
@@ -61,7 +66,7 @@ namespace NativeCollections
         ///     Creates a pointer wrapper from a native integer pointer value.
         /// </summary>
         /// <param name="handle">The native integer pointer value.</param>
-        /// <returns>A pointer wrapper that references the address specified by <paramref name="handle" />.</returns>
+        /// <returns>A pointer wrapper that references the address represented by <paramref name="handle" />.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativePtr<T> From(nuint handle) => From((T*)handle);
 
@@ -76,9 +81,10 @@ namespace NativeCollections
         /// <summary>
         ///     Creates a new instance.
         /// </summary>
-        /// <param name="buffer">The span whose first element address is used as the pointer.</param>
+        /// <param name="buffer">The span whose starting address is used as the pointer.</param>
         /// <returns>
-        ///     A pointer wrapper that references the address of the first element of <paramref name="buffer" />.
+        ///     A pointer wrapper that references the start of <paramref name="buffer" />.
+        ///     An empty span supplies no element to access, even if the address is non-zero.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativePtr<T> From([MustBePinned] Span<T> buffer) => new(UnsafeHelpers.AsPointer(ref MemoryMarshal.GetReference(buffer)));
@@ -123,10 +129,12 @@ namespace NativeCollections
         public ref T AsRef() => ref Unsafe.AsRef<T>(_handle);
 
         /// <summary>
-        ///     Casts an instance of one primitive type to another primitive type.
+        ///     Reinterprets the same address as a pointer to <typeparamref name="TTo" />.
         /// </summary>
-        /// <typeparam name="TTo">The type to reinterpret the pointer as.</typeparam>
-        /// <returns>A pointer wrapper to the same address, typed as <typeparamref name="TTo" />.</returns>
+        /// <typeparam name="TTo">The unmanaged type to reinterpret the pointer as.</typeparam>
+        /// <returns>
+        ///     A pointer wrapper that references the same address, reinterpreted as <typeparamref name="TTo" />.
+        /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public NativePtr<TTo> Cast<TTo>() where TTo : unmanaged => NativePtr<TTo>.From((TTo*)_handle);
 
@@ -167,7 +175,8 @@ namespace NativeCollections
         public static bool operator !=(NativePtr<T> left, NativePtr<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => NativeMemoryAllocator.AlignedFree(_handle);
     }

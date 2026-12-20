@@ -10,27 +10,10 @@ namespace NativeCollections
     internal static class PaddingHelpers
     {
         /// <summary>
-        ///     Cache lines are assumed to be N bytes long, depending on the architecture.
+        ///     Cache lines are assumed to be 128 bytes long.
         /// </summary>
         /// <remarks>
-        ///     <list type="bullet">
-        ///         <item>
-        ///             <description>On x86-64, aarch64, and powerpc64, N = 128.</description>
-        ///         </item>
-        ///         <item>
-        ///             <description>On arm, mips, mips64, sparc, and hexagon, N = 32.</description>
-        ///         </item>
-        ///         <item>
-        ///             <description>On m68k, N = 16.</description>
-        ///         </item>
-        ///         <item>
-        ///             <description>On s390x, N = 256.</description>
-        ///         </item>
-        ///         <item>
-        ///             <description>On all others, N = 64.</description>
-        ///         </item>
-        ///     </list>
-        ///     N is a reasonable guess and is not guaranteed to match the actual cache line length
+        ///     This is a reasonable guess and is not guaranteed to match the actual cache line length
         ///     of the machine on which the program is running. On modern Intel architectures,
         ///     the spatial prefetcher pulls pairs of 64-byte cache lines at a time, so this
         ///     implementation pessimistically assumes that cache lines are 128 bytes long.

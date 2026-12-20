@@ -21,7 +21,7 @@ namespace NativeCollections
         private readonly UnsafeStack<T>* _handle;
 
         /// <summary>
-        ///     Initializes an instance from its final handle.
+        ///     Initializes a new instance of this class with the specified handle.
         /// </summary>
         /// <param name="handle">The handle to the underlying object.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -30,8 +30,10 @@ namespace NativeCollections
         /// <summary>
         ///     Creates a new instance of the class with the specified initial capacity.
         /// </summary>
-        /// <param name="capacity">The initial capacity. Must be non-negative.</param>
-        /// <returns>A native stack with the specified initial capacity.</returns>
+        /// <param name="capacity">
+        ///     The initial number of elements that the instance can hold. Must be non-negative.
+        /// </param>
+        /// <returns>A newly allocated stack.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
@@ -136,7 +138,8 @@ namespace NativeCollections
         public static bool operator !=(NativeStack<T> left, NativeStack<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => Box.Drop(_handle);
 
@@ -147,19 +150,21 @@ namespace NativeCollections
         public void Clear() => _handle->Clear();
 
         /// <summary>
-        ///     Pushes an item to the top of the stack.
+        ///     Inserts an object at the top of this.
         /// </summary>
-        /// <param name="item">The item to add to the top of the stack.</param>
+        /// <param name="item">
+        ///     The object to push onto this.
+        /// </param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Push(T item) => _handle->Push(item);
 
         /// <summary>
-        ///     Attempts to push an item to the top of the stack.
+        ///     Attempts to push an object onto this.
         /// </summary>
-        /// <param name="item">The item to push.</param>
+        /// <param name="item">The object to push onto this.</param>
         /// <returns>
-        ///     <see langword="true" /> if the item was successfully pushed to the stack;
-        ///     <see langword="false" /> if the stack is already full and the item could not be pushed.
+        ///     <see langword="true" /> if the object was successfully pushed onto this;
+        ///     <see langword="false" /> if this is already full and the object could not be pushed.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryPush(T item) => _handle->TryPush(item);
@@ -233,6 +238,10 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
+        /// <remarks>
+        ///     If <paramref name="capacity" /> is less than <see cref="Count" /> or is greater than or equal to
+        ///     the current capacity, the capacity is left unchanged.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int TrimExcess(int capacity) => _handle->TrimExcess(capacity);
 

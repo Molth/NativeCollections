@@ -30,7 +30,7 @@ namespace NativeCollections
         private MemoryChunk* _freeList;
 
         /// <summary>
-        ///     Gets the total number of chunks currently allocated in the stream.
+        ///     Gets the number of active chunks, excluding free chunks.
         /// </summary>
         private int _chunks;
 
@@ -75,7 +75,7 @@ namespace NativeCollections
         /// <param name="head">Pointer to the first chunk.</param>
         /// <param name="tail">Pointer to the last chunk.</param>
         /// <param name="freeList">Head of the free list of chunks available for reuse.</param>
-        /// <param name="chunks">The total number of chunks currently allocated in the stream.</param>
+        /// <param name="chunks">The number of active chunks, excluding the free list.</param>
         /// <param name="freeChunks">The number of chunks that are currently free and available for reuse.</param>
         /// <param name="maxFreeChunks">
         ///     The maximum number of free chunks that can be retained before excess chunks are freed.
@@ -105,9 +105,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="size">The number of bytes each chunk can hold. Must be greater than zero.</param>
         /// <param name="maxFreeChunks">The maximum number of free chunks to retain. Must be non-negative.</param>
-        /// <returns>A new chunked stream.</returns>
+        /// <returns>A newly allocated chunked stream.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="size" /> is not positive or <paramref name="maxFreeChunks" /> is negative.
+        ///     Thrown when <paramref name="size" /> is less than or equal
+        ///     to zero or <paramref name="maxFreeChunks" /> is negative.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeChunkedStream Create(int size, int maxFreeChunks)
@@ -129,8 +130,12 @@ namespace NativeCollections
         public readonly bool IsEmpty => _length == 0;
 
         /// <summary>
-        ///     Gets the total number of chunks currently allocated in the stream.
+        ///     Gets the number of active chunks, excluding free chunks.
         /// </summary>
+        /// <remarks>
+        ///     A read ending at a chunk boundary can leave the consumed head chunk
+        ///     in the active chain until a later read advances past it.
+        /// </remarks>
         public readonly int Chunks => _chunks;
 
         /// <summary>
@@ -208,7 +213,8 @@ namespace NativeCollections
         public static bool operator !=(UnsafeChunkedStream left, UnsafeChunkedStream right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose()
         {
@@ -232,8 +238,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Reads a sequence of bytes from the current memory stream, and advances
-        ///     the position within the memory stream by the number of bytes read.
+        ///     Reads and removes bytes from the beginning of the stream.
         /// </summary>
         /// <param name="buffer">A pointer to the buffer that receives the bytes read from the stream.</param>
         /// <param name="length">The maximum number of bytes to read.</param>
@@ -249,13 +254,15 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Writes the sequence of bytes into the current memory stream, and advances the
-        ///     current position within this memory stream by the number of bytes written.
+        ///     Appends the specified bytes to the stream.
         /// </summary>
         /// <param name="buffer">A pointer to the buffer containing the bytes to write to the stream.</param>
         /// <param name="length">The number of bytes to write.</param>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="length" /> is negative.
+        /// </exception>
+        /// <exception cref="IOException">
+        ///     Thrown when the resulting stream length exceeds <see cref="int.MaxValue" /> bytes.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Write([MustNotSelfAlias] byte* buffer, int length)
@@ -265,8 +272,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Reads a sequence of bytes from the current memory stream, and advances
-        ///     the position within the memory stream by the number of bytes read.
+        ///     Reads and removes bytes from the beginning of the stream.
         /// </summary>
         /// <param name="buffer">The buffer that receives the bytes read from the stream.</param>
         /// <returns>The number of bytes read.</returns>
@@ -285,12 +291,12 @@ namespace NativeCollections
                 var byteCount = size.WrappingSub(_readOffset);
                 if (byteCount >= length)
                 {
-                    UnsafeUtilities.Copy(ref reference, ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_head->Buffer), new IntPtr(_readOffset)), Usize.FromI32Unchecked(length));
+                    UnsafeUtilities.Copy(ref reference, ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_head->Buffer), Isize.FromI32Unchecked(_readOffset)), Usize.FromI32Unchecked(length));
                 }
                 else
                 {
                     if (byteCount != 0)
-                        UnsafeUtilities.Copy(ref reference, ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_head->Buffer), new IntPtr(_readOffset)), Usize.FromI32Unchecked(byteCount));
+                        UnsafeUtilities.Copy(ref reference, ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_head->Buffer), Isize.FromI32Unchecked(_readOffset)), Usize.FromI32Unchecked(byteCount));
 
                     MemoryChunk* chunk;
                     var count = length.WrappingSub(byteCount);
@@ -311,7 +317,7 @@ namespace NativeCollections
                         }
 
                         _chunks = _chunks.WrappingSub(1);
-                        UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref reference, new IntPtr(byteCount)), ref Unsafe.AsRef<byte>(_head->Buffer), Usize.FromI32Unchecked(size));
+                        UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref reference, Isize.FromI32Unchecked(byteCount)), ref Unsafe.AsRef<byte>(_head->Buffer), Usize.FromI32Unchecked(size));
                         byteCount = byteCount.WrappingAdd(size);
                     }
 
@@ -331,7 +337,7 @@ namespace NativeCollections
                         }
 
                         _chunks = _chunks.WrappingSub(1);
-                        UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref reference, new IntPtr(byteCount)), ref Unsafe.AsRef<byte>(_head->Buffer), Usize.FromI32Unchecked(remaining));
+                        UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref reference, Isize.FromI32Unchecked(byteCount)), ref Unsafe.AsRef<byte>(_head->Buffer), Usize.FromI32Unchecked(remaining));
                     }
                 }
 
@@ -349,13 +355,13 @@ namespace NativeCollections
                 var byteCount = size.WrappingSub(_readOffset);
                 if (byteCount >= length)
                 {
-                    UnsafeUtilities.Copy(ref reference, ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_head->Buffer), new IntPtr(_readOffset)), Usize.FromI32Unchecked(length));
+                    UnsafeUtilities.Copy(ref reference, ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_head->Buffer), Isize.FromI32Unchecked(_readOffset)), Usize.FromI32Unchecked(length));
                     _readOffset = _readOffset.WrappingAdd(length);
                 }
                 else
                 {
                     if (byteCount != 0)
-                        UnsafeUtilities.Copy(ref reference, ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_head->Buffer), new IntPtr(_readOffset)), Usize.FromI32Unchecked(byteCount));
+                        UnsafeUtilities.Copy(ref reference, ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_head->Buffer), Isize.FromI32Unchecked(_readOffset)), Usize.FromI32Unchecked(byteCount));
 
                     MemoryChunk* chunk;
                     var count = length.WrappingSub(byteCount);
@@ -376,7 +382,7 @@ namespace NativeCollections
                         }
 
                         _chunks = _chunks.WrappingSub(1);
-                        UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref reference, new IntPtr(byteCount)), ref Unsafe.AsRef<byte>(_head->Buffer), Usize.FromI32Unchecked(size));
+                        UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref reference, Isize.FromI32Unchecked(byteCount)), ref Unsafe.AsRef<byte>(_head->Buffer), Usize.FromI32Unchecked(size));
                         byteCount = byteCount.WrappingAdd(size);
                     }
 
@@ -396,7 +402,7 @@ namespace NativeCollections
                         }
 
                         _chunks = _chunks.WrappingSub(1);
-                        UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref reference, new IntPtr(byteCount)), ref Unsafe.AsRef<byte>(_head->Buffer), Usize.FromI32Unchecked(remaining));
+                        UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref reference, Isize.FromI32Unchecked(byteCount)), ref Unsafe.AsRef<byte>(_head->Buffer), Usize.FromI32Unchecked(remaining));
                     }
 
                     _readOffset = remaining == 0 ? _size : remaining;
@@ -409,8 +415,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Writes the sequence of bytes into the current memory stream, and advances the
-        ///     current position within this memory stream by the number of bytes written.
+        ///     Appends the specified bytes to the stream.
         /// </summary>
         /// <param name="buffer">The buffer containing the bytes to write to the stream.</param>
         /// <exception cref="IOException">
@@ -431,13 +436,13 @@ namespace NativeCollections
             var byteCount = size.WrappingSub(_writeOffset);
             if (byteCount >= length)
             {
-                UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_tail->Buffer), new IntPtr(_writeOffset)), ref reference, Usize.FromI32Unchecked(length));
+                UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_tail->Buffer), Isize.FromI32Unchecked(_writeOffset)), ref reference, Usize.FromI32Unchecked(length));
                 _writeOffset = _writeOffset.WrappingAdd(length);
             }
             else
             {
                 if (byteCount != 0)
-                    UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_tail->Buffer), new IntPtr(_writeOffset)), ref reference, Usize.FromI32Unchecked(byteCount));
+                    UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_tail->Buffer), Isize.FromI32Unchecked(_writeOffset)), ref reference, Usize.FromI32Unchecked(byteCount));
 
                 MemoryChunk* chunk;
                 var count = length.WrappingSub(byteCount);
@@ -458,7 +463,7 @@ namespace NativeCollections
                     _tail->Next = chunk;
                     _tail = chunk;
                     _chunks = _chunks.WrappingAdd(1);
-                    UnsafeUtilities.Copy(ref Unsafe.AsRef<byte>(_tail->Buffer), ref Unsafe.AddByteOffset(ref reference, new IntPtr(byteCount)), Usize.FromI32Unchecked(size));
+                    UnsafeUtilities.Copy(ref Unsafe.AsRef<byte>(_tail->Buffer), ref Unsafe.AddByteOffset(ref reference, Isize.FromI32Unchecked(byteCount)), Usize.FromI32Unchecked(size));
                     byteCount = byteCount.WrappingAdd(size);
                 }
 
@@ -478,7 +483,7 @@ namespace NativeCollections
                     _tail->Next = chunk;
                     _tail = chunk;
                     _chunks = _chunks.WrappingAdd(1);
-                    UnsafeUtilities.Copy(ref Unsafe.AsRef<byte>(_tail->Buffer), ref Unsafe.AddByteOffset(ref reference, new IntPtr(byteCount)), Usize.FromI32Unchecked(remaining));
+                    UnsafeUtilities.Copy(ref Unsafe.AsRef<byte>(_tail->Buffer), ref Unsafe.AddByteOffset(ref reference, Isize.FromI32Unchecked(byteCount)), Usize.FromI32Unchecked(remaining));
                 }
 
                 _writeOffset = remaining == 0 ? _size : remaining;
@@ -500,8 +505,7 @@ namespace NativeCollections
         ///     Thrown when <paramref name="length" /> is negative.
         /// </exception>
         /// <remarks>
-        ///     The chunks that become empty are returned to the free list, or released immediately
-        ///     when the free list is full.
+        ///     Removed chunks are cached or freed. An empty stream retains one active chunk.
         /// </remarks>
         public int Read(int length)
         {
@@ -626,9 +630,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Advances the current position within this memory stream by the number of bytes written.
+        ///     Increases the length of this stream by the specified number of bytes without writing any data.
         /// </summary>
-        /// <param name="length">The number of bytes by which to advance the position.</param>
+        /// <param name="length">The number of bytes to add to the stream length.</param>
         /// <exception cref="IOException">
         ///     Thrown when the resulting stream length exceeds <see cref="int.MaxValue" /> bytes.
         /// </exception>
@@ -636,9 +640,7 @@ namespace NativeCollections
         ///     Thrown when <paramref name="length" /> is negative.
         /// </exception>
         /// <remarks>
-        ///     This method advances the current position without writing any data. The newly exposed
-        ///     range is left untouched, so it may contain data previously written to recycled chunks
-        ///     instead of zero bytes.
+        ///     The newly exposed bytes are not guaranteed to be zero.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Write(int length)
@@ -713,7 +715,7 @@ namespace NativeCollections
         public Span<byte> GetBuffer()
         {
             var byteCount = Math.Min(_size.WrappingSub(_readOffset), _length);
-            return MemoryMarshal.CreateSpan(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_head->Buffer), new IntPtr(_readOffset)), byteCount);
+            return MemoryMarshal.CreateSpan(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_head->Buffer), Isize.FromI32Unchecked(_readOffset)), byteCount);
         }
 
         /// <summary>
@@ -763,7 +765,7 @@ namespace NativeCollections
         /// <summary>
         ///     Trims the retained free-chunk capacity of this to the specified number of chunks.
         /// </summary>
-        /// <param name="capacity">The number of free chunks to retain.</param>
+        /// <param name="capacity">The maximum number of free chunks to retain.</param>
         /// <returns>The number of free chunks retained.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
@@ -805,7 +807,7 @@ namespace NativeCollections
             var elementCount = Math.Min(_size.WrappingSub(_readOffset), count);
             if (elementCount > 0)
             {
-                UnsafeUtilities.Copy(ref reference, ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(node->Buffer), new IntPtr(_readOffset)), Usize.FromI32Unchecked(elementCount));
+                UnsafeUtilities.Copy(ref reference, ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(node->Buffer), Isize.FromI32Unchecked(_readOffset)), Usize.FromI32Unchecked(elementCount));
                 count = count.WrappingSub(elementCount);
             }
 
@@ -852,7 +854,7 @@ namespace NativeCollections
             var elementCount = Math.Min(_size.WrappingSub(_readOffset), count);
             if (elementCount > 0)
             {
-                UnsafeUtilities.Copy(ref reference, ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(node->Buffer), new IntPtr(_readOffset)), Usize.FromI32Unchecked(elementCount));
+                UnsafeUtilities.Copy(ref reference, ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(node->Buffer), Isize.FromI32Unchecked(_readOffset)), Usize.FromI32Unchecked(elementCount));
                 count = count.WrappingSub(elementCount);
             }
 
@@ -915,8 +917,7 @@ namespace NativeCollections
         ///     Supports a simple iteration over a generic collection.
         /// </summary>
         /// <remarks>
-        ///     The enumerator can yield segments whose length is 0, for example when the
-        ///     first chunk of the stream has no bytes written yet.
+        ///     The first segment can be empty when a read ends at a chunk boundary.
         /// </remarks>
         [StructLayout(LayoutKind.Sequential)]
         public struct Enumerator : IIterator<NativeArray<byte>>
@@ -982,7 +983,7 @@ namespace NativeCollections
             ///     <see langword="false" /> if the enumerator has passed the end of the collection.
             /// </returns>
             /// <exception cref="InvalidOperationException">
-            ///     Thrown when the collection was modified after the enumerator was created.
+            ///     Thrown when the collection version has changed after the enumerator was created.
             /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public bool MoveNext()

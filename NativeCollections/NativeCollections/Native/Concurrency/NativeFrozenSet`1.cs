@@ -69,6 +69,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="source">The set from which to create this.</param>
         /// <returns>A new instance initialized from <paramref name="source" />.</returns>
+        /// <remarks>
+        ///     The source comparer is not retained. Elements must remain distinct under
+        ///     the equality rules of the frozen collection.
+        /// </remarks>
         public static NativeFrozenSet<T> Create(HashSet<T> source)
         {
             using (var items = NativeArray<T>.Create(source.Count))
@@ -124,9 +128,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Initializes a new instance of this class.
+        ///     Creates a new instance.
         /// </summary>
-        /// <param name="source">The span of items to initialize from.</param>
+        /// <param name="source">The items from which to create this.</param>
         /// <returns>A new instance initialized from <paramref name="source" />.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeFrozenSet<T> Create([MustBeDistinct] ReadOnlySpan<T> source) => new(Initialize(source));
@@ -233,7 +237,8 @@ namespace NativeCollections
         public static bool operator !=(NativeFrozenSet<T> left, NativeFrozenSet<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose()
         {
@@ -269,8 +274,7 @@ namespace NativeCollections
         /// </param>
         /// <returns>A value indicating whether the search was successful.</returns>
         /// <remarks>
-        ///     This can be useful when you want to reuse a previously stored reference instead of a newly constructed
-        ///     one (so that more sharing of references can occur) or to look up a value that has more complete
+        ///     This can be useful when you want to look up a value that has more complete
         ///     data than the value you currently have, although their comparer functions indicate they are equal.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -293,14 +297,15 @@ namespace NativeCollections
         /// </summary>
         /// <param name="equalValue">The value to search for.</param>
         /// <param name="actualValue">
-        ///     A reference to the value from the set that the search found, or the default value
-        ///     of <typeparamref name="T" /> when the search yielded no match.
+        ///     A reference to the value from the set that the search found, or a wrapper
+        ///     with a null handle when the search yielded no match.
         /// </param>
         /// <returns>A value indicating whether the search was successful.</returns>
         /// <remarks>
         ///     This can be useful when you want to reuse a previously stored reference instead of a newly constructed
         ///     one (so that more sharing of references can occur) or to look up a value that has more complete
         ///     data than the value you currently have, although their comparer functions indicate they are equal.
+        ///     The returned pointer borrows storage from this set. Use it only for reading while the set is alive.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryGetValueReference(T equalValue, out NativePtr<T> actualValue)

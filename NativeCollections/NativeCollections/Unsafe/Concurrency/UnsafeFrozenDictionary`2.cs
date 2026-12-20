@@ -110,6 +110,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="source">The dictionary from which to create this.</param>
         /// <returns>A new instance initialized from <paramref name="source" />.</returns>
+        /// <remarks>
+        ///     The source comparer is not retained. Keys must remain distinct under
+        ///     the equality rules of the frozen collection.
+        /// </remarks>
         public static UnsafeFrozenDictionary<TKey, TValue> Create(Dictionary<TKey, TValue> source)
         {
             using (var keyValuePairs = NativeArray<KeyValuePair<TKey, TValue>>.Create(source.Count))
@@ -229,7 +233,7 @@ namespace NativeCollections
         /// <summary>
         ///     Initializes a new instance of this class.
         /// </summary>
-        /// <param name="source">The key/value pairs to store in the frozen dictionary.</param>
+        /// <param name="source">The span of key/value pairs to initialize from.</param>
         /// <returns>A handle to the frozen dictionary that represents <paramref name="source" />.</returns>
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static UnsafeFrozenDictionaryHandle<TKey, TValue> Initialize(ReadOnlySpan<KeyValuePair<TKey, TValue>> source)
@@ -270,7 +274,8 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose()
         {
@@ -324,8 +329,7 @@ namespace NativeCollections
         /// <param name="key">The key used for lookup.</param>
         /// <returns>A reference to the value if the key is found; otherwise, a null reference.</returns>
         /// <remarks>
-        ///     Items should not be added or removed from this while the ref <typeparamref name="TValue" />
-        ///     is in use. The ref null can be detected using <see cref="Unsafe.IsNullRef" />.
+        ///     The ref null can be detected using <see cref="Unsafe.IsNullRef" />.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ref readonly TValue GetValueRefOrNullRef(TKey key)
@@ -342,8 +346,7 @@ namespace NativeCollections
         /// <param name="exists">Whether or not the given key already existed in this.</param>
         /// <returns>A reference to the value if the key is found; otherwise, a null reference.</returns>
         /// <remarks>
-        ///     Items should not be added or removed from this while the ref <typeparamref name="TValue" />
-        ///     is in use. The ref null can be detected using <see cref="Unsafe.IsNullRef" />.
+        ///     The ref null can be detected using <see cref="Unsafe.IsNullRef" />.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ref readonly TValue GetValueRefOrNullRef(TKey key, out bool exists)

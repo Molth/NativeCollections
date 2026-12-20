@@ -46,14 +46,14 @@ namespace Roslyn
             for (var index = 0; index < lists.Length; index = index.WrappingAdd(1))
             {
                 var current = lists[index];
-                if (index + 1 < lists.Length && current.CloseBracketToken.GetLocation().GetLineSpan().EndLinePosition.Line == lists[index + 1].OpenBracketToken.GetLocation().GetLineSpan().StartLinePosition.Line)
-                    current = current.WithCloseBracketToken(current.CloseBracketToken.WithTrailingTrivia(lineBreak));
+                if (index.WrappingAdd(1) < lists.Length && current.CloseBracketToken.GetLocation().GetLineSpan().EndLinePosition.Line == lists[index.WrappingAdd(1)].OpenBracketToken.GetLocation().GetLineSpan().StartLinePosition.Line)
+                    current = current.WithCloseBracketToken(current.CloseBracketToken.WithTrailingTrivia(current.CloseBracketToken.TrailingTrivia.Any(static item => !item.IsKind(SyntaxKind.WhitespaceTrivia)) ? current.CloseBracketToken.TrailingTrivia.AddRange(lineBreak) : lineBreak));
 
                 if (index == lists.Length - 1)
                 {
                     var next = current.CloseBracketToken.GetNextToken();
                     if (next.RawKind != 0 && current.CloseBracketToken.GetLocation().GetLineSpan().EndLinePosition.Line == next.GetLocation().GetLineSpan().StartLinePosition.Line)
-                        current = current.WithCloseBracketToken(current.CloseBracketToken.WithTrailingTrivia(lineBreak));
+                        current = current.WithCloseBracketToken(current.CloseBracketToken.WithTrailingTrivia(current.CloseBracketToken.TrailingTrivia.Any(static item => !item.IsKind(SyntaxKind.WhitespaceTrivia)) ? current.CloseBracketToken.TrailingTrivia.AddRange(lineBreak) : lineBreak));
                 }
 
                 replacements[lists[index].SpanStart] = current;

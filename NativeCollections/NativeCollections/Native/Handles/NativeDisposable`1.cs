@@ -111,7 +111,8 @@ namespace NativeCollections
         public static bool operator !=(NativeDisposable<T> left, NativeDisposable<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose()
         {

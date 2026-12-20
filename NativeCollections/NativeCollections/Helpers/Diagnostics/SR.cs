@@ -12,7 +12,7 @@ namespace NativeCollections
     internal static class SR
     {
         /// <summary>
-        ///     The message used when an obsolete parameter validation path is reached.
+        ///     The message used by obsolete members that always throw an exception.
         /// </summary>
         public const string parameter_obsolete = "Call this method will always throw an exception.";
 
@@ -24,7 +24,7 @@ namespace NativeCollections
         /// <summary>
         ///     The parameter name used for a seek origin.
         /// </summary>
-        public const string parameter_origin = "origin";
+        public const string parameter_loc = "loc";
 
         /// <summary>
         ///     The format string for an error indicating that a duplicate key is being added.
@@ -122,7 +122,8 @@ namespace NativeCollections
         public const string Format_IndexOutOfRange = "IndexOutOfRange";
 
         /// <summary>
-        ///     The format string for an error indicating that a string offset is invalid.
+        ///     The format string for an error indicating that the string format is invalid at a specific
+        ///     offset.
         /// </summary>
         public const string Format_InvalidStringWithOffsetAndReason = "InvalidStringWithOffset: {0}{1}";
 
@@ -192,7 +193,7 @@ namespace NativeCollections
         /// <summary>
         ///     Returns the result of processing a composite format string, which
         ///     contains zero or more format items. Each format item is replaced by the
-        ///     string representation of a corresponding argument in a parameter span.
+        ///     string representation of a corresponding argument.
         /// </summary>
         /// <param name="format">The composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
@@ -215,7 +216,7 @@ namespace NativeCollections
         /// <summary>
         ///     Returns the result of processing a composite format string, which
         ///     contains zero or more format items. Each format item is replaced by the
-        ///     string representation of a corresponding argument in a parameter span.
+        ///     string representation of a corresponding argument.
         /// </summary>
         /// <param name="format">The composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
@@ -240,7 +241,7 @@ namespace NativeCollections
         /// <summary>
         ///     Returns the result of processing a composite format string, which
         ///     contains zero or more format items. Each format item is replaced by the
-        ///     string representation of a corresponding argument in a parameter span.
+        ///     string representation of a corresponding argument.
         /// </summary>
         /// <param name="format">The composite format string.</param>
         /// <param name="arg0">The argument to format.</param>
@@ -267,7 +268,7 @@ namespace NativeCollections
         /// <summary>
         ///     Returns the result of processing a composite format string, which
         ///     contains zero or more format items. Each format item is replaced by the
-        ///     string representation of a corresponding argument in a parameter span.
+        ///     string representation of a corresponding argument.
         /// </summary>
         /// <param name="format">The composite format string.</param>
         /// <param name="arg0">The argument to format.</param>

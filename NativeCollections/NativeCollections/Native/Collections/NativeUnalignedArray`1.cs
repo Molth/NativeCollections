@@ -26,7 +26,7 @@ namespace NativeCollections
         private readonly int _length;
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified number of elements, using the natural
+        ///     Creates a new instance of this class with the specified number of elements, using the natural
         ///     alignment of <typeparamref name="T" /> and without zero-initializing the allocated memory.
         /// </summary>
         /// <param name="length">The number of elements to allocate.</param>
@@ -42,7 +42,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified number of elements, using the
+        ///     Creates a new instance of this class with the specified number of elements, using the
         ///     natural alignment of <typeparamref name="T" /> and optionally zero-initializing the memory.
         /// </summary>
         /// <param name="length">The number of elements to allocate.</param>
@@ -62,7 +62,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified number of
+        ///     Creates a new instance of this class with the specified number of
         ///     elements and alignment, without zero-initializing the allocated memory.
         /// </summary>
         /// <param name="length">The number of elements to allocate.</param>
@@ -86,7 +86,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified
+        ///     Creates a new instance of this class with the specified
         ///     number of elements, alignment, and zero-initialization option.
         /// </summary>
         /// <param name="length">The number of elements to allocate.</param>
@@ -147,7 +147,7 @@ namespace NativeCollections
         /// <summary>
         ///     Creates a new instance that references the specified span.
         /// </summary>
-        /// <param name="value">The pinned span to wrap.</param>
+        /// <param name="value">The span to wrap.</param>
         /// <returns>An unaligned array view that references the memory of <paramref name="value" />.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeUnalignedArray<T> From([MustBePinned] Span<T> value) => From(UnsafeHelpers.AsPointer(ref MemoryMarshal.GetReference(value)), value.Length);
@@ -261,7 +261,8 @@ namespace NativeCollections
         public static bool operator !=(NativeUnalignedArray<T> left, NativeUnalignedArray<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => NativeMemoryAllocator.AlignedFree(_buffer);
 
@@ -280,7 +281,7 @@ namespace NativeCollections
         public void Clear() => AsSpan().Clear();
 
         /// <summary>
-        ///     Casts an instance of one primitive type to another primitive type.
+        ///     Reinterprets the same array storage as <typeparamref name="TTo" /> elements.
         /// </summary>
         /// <typeparam name="TTo">The type of the elements in the returned view.</typeparam>
         /// <returns>

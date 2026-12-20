@@ -5,7 +5,7 @@
 namespace NativeCollections
 {
     /// <summary>
-    ///     Represents a bool (<see langword="true" /> or <see langword="false" />) value.
+    ///     Converts between <see cref="bool" /> and <see cref="byte" /> values.
     /// </summary>
     internal static class BoolHelpers
     {
@@ -22,11 +22,11 @@ namespace NativeCollections
 
         /// <summary>
         ///     Converts a <see cref="byte" /> value to a <see cref="bool" />
-        ///     value, where any non‑zero value becomes <see langword="true" />.
+        ///     value, where any non-zero value becomes <see langword="true" />.
         /// </summary>
         /// <param name="value">The byte value to convert.</param>
         /// <returns>
-        ///     <see langword="true" /> if <paramref name="value" /> is non‑zero; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if <paramref name="value" /> is non-zero; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool FromU8(byte value) => I32.FromU8Unchecked(value) != 0;

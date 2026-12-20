@@ -40,7 +40,7 @@ namespace NativeCollections
         public static UnsafeAtomicI8 Create(sbyte value) => new(UnsafeAtomicU8.Create(U8.FromI8Unchecked(value)));
 
         /// <summary>
-        ///     Reinterprets the given location as a reference to this.
+        ///     Returns a reference to the underlying atomic value.
         /// </summary>
         /// <returns>A reference to the atomic value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

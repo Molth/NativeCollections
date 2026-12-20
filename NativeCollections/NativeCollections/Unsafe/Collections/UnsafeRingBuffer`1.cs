@@ -8,8 +8,7 @@ namespace NativeCollections
 {
     /// <summary>
     ///     Represents a fixed-size circular buffer that supports insertion and
-    ///     removal from both ends. When full, enqueuing at the tail overwrites the
-    ///     oldest element and enqueuing at the head overwrites the newest element.
+    ///     removal from both ends. When full, enqueuing at either end overwrites the element at the opposite end.
     /// </summary>
     /// <typeparam name="T">The type of elements in the ring buffer.</typeparam>
     [StructLayout(LayoutKind.Sequential)]
@@ -69,8 +68,10 @@ namespace NativeCollections
         /// <summary>
         ///     Creates a new instance of the class with the specified initial capacity.
         /// </summary>
-        /// <param name="capacity">The initial capacity. Must be non-negative.</param>
-        /// <returns>An unsafe ring buffer with the specified initial capacity.</returns>
+        /// <param name="capacity">
+        ///     The initial number of elements that the instance can hold. Must be non-negative.
+        /// </param>
+        /// <returns>A newly allocated ring buffer.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
@@ -117,7 +118,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">
         ///     The zero-based index of the element to access, where index <c>0</c> refers
-        ///     to the head element, which is the oldest element in the ring buffer.
+        ///     to the head element.
         /// </param>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
@@ -187,7 +188,8 @@ namespace NativeCollections
         public static bool operator !=(UnsafeRingBuffer<T> left, UnsafeRingBuffer<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public readonly void Dispose() => NativeMemoryAllocator.AlignedFree(_buffer);
 
@@ -205,7 +207,7 @@ namespace NativeCollections
 
         /// <summary>
         ///     Adds an item to the head of the ring buffer. If the buffer
-        ///     is full, the newest element at the tail end is overwritten.
+        ///     is full, the element at the tail end is overwritten.
         /// </summary>
         /// <param name="item">The item to add.</param>
         /// <returns>
@@ -213,11 +215,6 @@ namespace NativeCollections
         ///     added as <see cref="InsertResult.Success" />, or <see cref="InsertResult.Overwritten" />
         ///     if an existing element was overwritten.
         /// </returns>
-        /// <remarks>
-        ///     When the buffer is full, the new item takes the slot immediately before
-        ///     the current head. The head and tail indices both move back one slot, so
-        ///     the previously newest element at the tail end is discarded.
-        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public InsertResult EnqueueHead(T item)
         {
@@ -244,7 +241,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Adds an item to the head of the ring buffer. If the buffer is full, the newest
+        ///     Adds an item to the head of the ring buffer. If the buffer is full, the
         ///     element at the tail end is overwritten and returned via <paramref name="overwritten" />.
         /// </summary>
         /// <param name="item">The item to add.</param>
@@ -257,12 +254,6 @@ namespace NativeCollections
         ///     added as <see cref="InsertResult.Success" />, or <see cref="InsertResult.Overwritten" />
         ///     if an existing element was overwritten.
         /// </returns>
-        /// <remarks>
-        ///     When the buffer is full, the new item takes the slot immediately before
-        ///     the current head. The head and tail indices both move back one slot, so
-        ///     the previously newest element at the tail end is returned through
-        ///     <paramref name="overwritten" />.
-        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public InsertResult EnqueueHead(T item, out T overwritten)
         {
@@ -315,7 +306,7 @@ namespace NativeCollections
 
         /// <summary>
         ///     Adds an item to the tail of the ring buffer. If the buffer
-        ///     is full, the oldest element at the head is overwritten.
+        ///     is full, the element at the head is overwritten.
         /// </summary>
         /// <param name="item">The item to add.</param>
         /// <returns>
@@ -349,7 +340,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Adds an item to the tail of the ring buffer. If the buffer is full, the oldest
+        ///     Adds an item to the tail of the ring buffer. If the buffer is full, the
         ///     element at the head is overwritten and returned via <paramref name="overwritten" />.
         /// </summary>
         /// <param name="item">The item to add.</param>
@@ -413,11 +404,11 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Removes the object at the beginning of this, and copies it to the <paramref name="result" /> parameter.
+        ///     Removes the item at the beginning of this, and copies it to the <paramref name="result" /> parameter.
         /// </summary>
-        /// <param name="result">The removed object.</param>
+        /// <param name="result">The removed item.</param>
         /// <returns>
-        ///     <see langword="true" /> if the object is successfully
+        ///     <see langword="true" /> if the item is successfully
         ///     removed; <see langword="false" /> if this is empty.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -439,11 +430,11 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Removes the object at the end of this, and copies it to the <paramref name="result" /> parameter.
+        ///     Removes the item at the end of this, and copies it to the <paramref name="result" /> parameter.
         /// </summary>
-        /// <param name="result">The removed object.</param>
+        /// <param name="result">The removed item.</param>
         /// <returns>
-        ///     <see langword="true" /> if the object is successfully
+        ///     <see langword="true" /> if the item is successfully
         ///     removed; <see langword="false" /> if this is empty.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -465,15 +456,15 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Returns a value that indicates whether there is an object at the beginning of this, and if one is
-        ///     present, copies it to the <paramref name="result" /> parameter. The object is not removed from this.
+        ///     Returns a value that indicates whether there is an item at the beginning of this, and if one is
+        ///     present, copies it to the <paramref name="result" /> parameter. The item is not removed from this.
         /// </summary>
         /// <param name="result">
-        ///     If present, the object at the beginning of this;
+        ///     If present, the item at the beginning of this;
         ///     otherwise, the default value of <typeparamref name="T" />.
         /// </param>
         /// <returns>
-        ///     <see langword="true" /> if there is an object at the
+        ///     <see langword="true" /> if there is an item at the
         ///     beginning of this; <see langword="false" /> if this is empty.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -490,14 +481,14 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Returns a value that indicates whether there is an object at the end of this, and if one is
-        ///     present, copies it to the <paramref name="result" /> parameter. The object is not removed from this.
+        ///     Returns a value that indicates whether there is an item at the end of this, and if one is
+        ///     present, copies it to the <paramref name="result" /> parameter. The item is not removed from this.
         /// </summary>
         /// <param name="result">
-        ///     If present, the object at the end of this; otherwise, the default value of <typeparamref name="T" />.
+        ///     If present, the item at the end of this; otherwise, the default value of <typeparamref name="T" />.
         /// </param>
         /// <returns>
-        ///     <see langword="true" /> if there is an object at the
+        ///     <see langword="true" /> if there is an item at the
         ///     end of this; <see langword="false" /> if this is empty.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -536,12 +527,11 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Copies up to the specified number of elements from this into a destination byte span. The span's
-        ///     length is measured in bytes, and each element occupies the byte size of <typeparamref name="T" />;
-        ///     the actual number of copied elements is limited by the number of elements that fit in the span,
-        ///     the specified count, and the current number of elements in this.
+        ///     Copies up to the specified number of elements from this. The actual number of copied elements is
+        ///     limited by the number of whole elements that fit in the byte span, the specified count, and the number of available
+        ///     elements.
         /// </summary>
-        /// <param name="buffer">The destination byte span to which elements are copied.</param>
+        /// <param name="buffer">The destination span to which elements are copied.</param>
         /// <param name="count">The maximum number of elements to copy. Must be non-negative.</param>
         /// <returns>The actual number of elements copied from this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="count" /> is negative.</exception>
@@ -565,12 +555,12 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Copies all elements from this into a destination byte span. The span's length is measured in bytes
-        ///     and must be at least the byte size of all elements in this.
+        ///     Copies all elements from this into a destination span. The byte span must
+        ///     have enough space for all elements in their entirety.
         /// </summary>
-        /// <param name="buffer">The destination byte span to which all elements are copied.</param>
+        /// <param name="buffer">The destination span to which all elements are copied.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="buffer" /> has insufficient byte length to hold all the elements of this.
+        ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly void CopyTo([MustNotSelfAlias] Span<byte> buffer) => CopyTo(MemoryMarshal.Cast<byte, T>(buffer));
@@ -604,9 +594,8 @@ namespace NativeCollections
             private int _index;
 
             /// <summary>
-            ///     Gets the element in the collection at the current position of the enumerator.
+            ///     The element in the collection at the current position of the enumerator.
             /// </summary>
-            /// <returns>The element in the collection at the current position of the enumerator.</returns>
             private T _currentElement;
 
             /// <summary>
@@ -638,7 +627,7 @@ namespace NativeCollections
             ///     <see langword="false" /> if the enumerator has passed the end of the collection.
             /// </returns>
             /// <exception cref="InvalidOperationException">
-            ///     Thrown when the collection was modified after the enumerator was created.
+            ///     Thrown when the collection version has changed after the enumerator was created.
             /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public bool MoveNext()

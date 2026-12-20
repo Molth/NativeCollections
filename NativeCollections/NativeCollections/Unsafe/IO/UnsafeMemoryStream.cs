@@ -66,7 +66,8 @@ namespace NativeCollections
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 Writing past the current length grows the buffer and zero-initializes the bytes in between.
+        ///                 Writing past the current length grows the buffer if necessary and zero-initializes the bytes in
+        ///                 between.
         ///             </description>
         ///         </item>
         ///     </list>
@@ -110,7 +111,7 @@ namespace NativeCollections
             get
             {
                 ThrowHelpers.ThrowIfGreaterThanOrEqual(U32.FromI32Unchecked(index), U32.FromI32Unchecked(_capacity), ExceptionArgument.index);
-                return ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), new IntPtr(index));
+                return ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), Isize.FromI32Unchecked(index));
             }
         }
 
@@ -120,7 +121,7 @@ namespace NativeCollections
         /// <param name="buffer">The buffer that backs the stream.</param>
         /// <param name="position">The current position within the stream.</param>
         /// <param name="length">The number of bytes written to the stream.</param>
-        /// <param name="capacity">The total number of elements the internal data structure can hold.</param>
+        /// <param name="capacity">The total number of bytes the internal data structure can hold.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private UnsafeMemoryStream(byte* buffer, int position, int length, int capacity)
         {
@@ -207,7 +208,8 @@ namespace NativeCollections
         public static bool operator !=(UnsafeMemoryStream left, UnsafeMemoryStream right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public readonly void Dispose() => NativeMemoryAllocator.AlignedFree(_buffer);
 
@@ -243,12 +245,12 @@ namespace NativeCollections
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 Any non-negative offset is accepted, including offsets beyond <see cref="Capacity" />.
+        ///                 Any non-negative position is accepted, including positions beyond <see cref="Capacity" />.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 A subsequent write grows the buffer and zero-initializes the gap.
+        ///                 A subsequent write grows the buffer if necessary and zero-initializes the gap.
         ///             </description>
         ///         </item>
         ///         <item>
@@ -309,7 +311,7 @@ namespace NativeCollections
             ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
             EnsureCapacity(length);
             if (length > _length)
-                UnsafeUtilities.Set(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), new IntPtr(_length)), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(length.WrappingSub(_length)));
+                UnsafeUtilities.Set(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), Isize.FromI32Unchecked(_length)), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(length.WrappingSub(_length)));
 
             _length = length;
             _position = Math.Min(_position, length);
@@ -346,7 +348,7 @@ namespace NativeCollections
             if (n <= 0)
                 return 0;
 
-            UnsafeUtilities.Copy(ref MemoryMarshal.GetReference(buffer), ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), new IntPtr(_position)), Usize.FromI32Unchecked(n));
+            UnsafeUtilities.Copy(ref MemoryMarshal.GetReference(buffer), ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), Isize.FromI32Unchecked(_position)), Usize.FromI32Unchecked(n));
             _position = _position.WrappingAdd(n);
             return n;
         }
@@ -356,7 +358,7 @@ namespace NativeCollections
         /// </summary>
         /// <returns>The next byte from the stream, or -1 if the end of the stream has been reached.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public int ReadByte() => _position >= _length ? -1 : I32.FromU8Unchecked(Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), new IntPtr((_position = _position.WrappingAdd(1)).WrappingSub(1))));
+        public int ReadByte() => _position >= _length ? -1 : I32.FromU8Unchecked(Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), Isize.FromI32Unchecked((_position = _position.WrappingAdd(1)).WrappingSub(1))));
 
         /// <summary>
         ///     Writes the sequence of bytes into the current memory stream, and advances the
@@ -366,6 +368,9 @@ namespace NativeCollections
         /// <param name="length">The number of bytes to write.</param>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="length" /> is negative.
+        /// </exception>
+        /// <exception cref="IOException">
+        ///     Thrown when the resulting position would exceed <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Write([MustNotSelfAlias] byte* buffer, int length)
@@ -380,8 +385,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="buffer">The buffer containing the bytes to write to the stream.</param>
         /// <exception cref="IOException">
-        ///     Thrown when the resulting position overflows the 32-bit range and wraps below zero,
-        ///     that is when the write would advance the position beyond <see cref="int.MaxValue" />.
+        ///     Thrown when the resulting position would exceed <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Write([MustNotSelfAlias] ReadOnlySpan<byte> buffer)
@@ -395,12 +399,12 @@ namespace NativeCollections
                     EnsureCapacity(i);
 
                 if (mustZero)
-                    UnsafeUtilities.Set(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), new IntPtr(_length)), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(i.WrappingSub(_length)));
+                    UnsafeUtilities.Set(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), Isize.FromI32Unchecked(_length)), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(i.WrappingSub(_length)));
 
                 _length = i;
             }
 
-            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), new IntPtr(_position)), ref MemoryMarshal.GetReference(buffer), Usize.FromI32Unchecked(buffer.Length));
+            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), Isize.FromI32Unchecked(_position)), ref MemoryMarshal.GetReference(buffer), Usize.FromI32Unchecked(buffer.Length));
             _position = i;
         }
 
@@ -425,12 +429,12 @@ namespace NativeCollections
                     EnsureCapacity(newLength);
 
                 if (mustZero)
-                    UnsafeUtilities.Set(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), new IntPtr(_length)), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(_position.WrappingSub(_length)));
+                    UnsafeUtilities.Set(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), Isize.FromI32Unchecked(_length)), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(_position.WrappingSub(_length)));
 
                 _length = newLength;
             }
 
-            Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), new IntPtr((_position = _position.WrappingAdd(1)).WrappingSub(1))) = value;
+            Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), Isize.FromI32Unchecked((_position = _position.WrappingAdd(1)).WrappingSub(1))) = value;
         }
 
         /// <summary>

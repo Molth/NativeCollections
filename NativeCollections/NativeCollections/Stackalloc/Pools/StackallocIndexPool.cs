@@ -185,10 +185,10 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Returns a rented index to the pool.
+        ///     Attempts to return an index rented from this pool.
         /// </summary>
-        /// <param name="index">The rented index.</param>
-        /// <returns>Whether an occupied index became available.</returns>
+        /// <param name="index">The index to return.</param>
+        /// <returns>Whether the index transitioned from rented to available.</returns>
         /// <remarks>Out-of-range and already available indices are rejected.</remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryReturn(int index)

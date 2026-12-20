@@ -82,11 +82,15 @@ namespace NativeCollections
         ///     A writer over <paramref name="value" /> whose total size
         ///     is the span length and whose current position is zero.
         /// </returns>
+        /// <remarks>
+        ///     Do not call <see cref="Dispose" /> on the returned writer if the storage is borrowed.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeMemoryWriter From([MustBePinned] Span<byte> value) => new(UnsafeHelpers.AsPointer(ref MemoryMarshal.GetReference(value)), value.Length);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public readonly void Dispose() => NativeMemoryAllocator.AlignedFree(Buffer);
 
@@ -260,7 +264,7 @@ namespace NativeCollections
         public void Write<T>([MustNotSelfAlias] T* obj) where T : unmanaged
         {
             ThrowHelpers.ThrowIfGreaterThan(I64.FromI32Unchecked(_position).WrappingAdd(I64.FromI32Unchecked(Unsafe.SizeOf<T>())), I64.FromI32Unchecked(Length), ExceptionArgument.obj);
-            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), ref Unsafe.AsRef<byte>(obj), Usize.FromI32Unchecked(Unsafe.SizeOf<T>()));
+            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), Isize.FromI32Unchecked(_position)), ref Unsafe.AsRef<byte>(obj), Usize.FromI32Unchecked(Unsafe.SizeOf<T>()));
             _position = _position.WrappingAdd(Unsafe.SizeOf<T>());
         }
 
@@ -279,7 +283,7 @@ namespace NativeCollections
             if (I64.FromI32Unchecked(_position).WrappingAdd(I64.FromI32Unchecked(Unsafe.SizeOf<T>())) > I64.FromI32Unchecked(Length))
                 return false;
 
-            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), ref Unsafe.AsRef<byte>(obj), Usize.FromI32Unchecked(Unsafe.SizeOf<T>()));
+            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), Isize.FromI32Unchecked(_position)), ref Unsafe.AsRef<byte>(obj), Usize.FromI32Unchecked(Unsafe.SizeOf<T>()));
             _position = _position.WrappingAdd(Unsafe.SizeOf<T>());
             return true;
         }
@@ -335,7 +339,7 @@ namespace NativeCollections
         {
             var count = I64.FromI32Unchecked(buffer.Length).WrappingMul(I64.FromI32Unchecked(Unsafe.SizeOf<T>()));
             ThrowHelpers.ThrowIfGreaterThan(I64.FromI32Unchecked(_position).WrappingAdd(count), I64.FromI32Unchecked(Length), ExceptionArgument.buffer);
-            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), ref Unsafe.As<T, byte>(ref MemoryMarshal.GetReference(buffer)), Usize.FromI64Unchecked(count));
+            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), Isize.FromI32Unchecked(_position)), ref Unsafe.As<T, byte>(ref MemoryMarshal.GetReference(buffer)), Usize.FromI64Unchecked(count));
             _position = _position.WrappingAdd(I32.FromI64Unchecked(count));
         }
 
@@ -355,7 +359,7 @@ namespace NativeCollections
             if (I64.FromI32Unchecked(_position).WrappingAdd(count) > I64.FromI32Unchecked(Length))
                 return false;
 
-            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), ref Unsafe.As<T, byte>(ref MemoryMarshal.GetReference(buffer)), Usize.FromI64Unchecked(count));
+            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), Isize.FromI32Unchecked(_position)), ref Unsafe.As<T, byte>(ref MemoryMarshal.GetReference(buffer)), Usize.FromI64Unchecked(count));
             _position = _position.WrappingAdd(I32.FromI64Unchecked(count));
             return true;
         }
@@ -372,7 +376,7 @@ namespace NativeCollections
         public void Write<T>(T obj) where T : unmanaged
         {
             ThrowHelpers.ThrowIfGreaterThan(I64.FromI32Unchecked(_position).WrappingAdd(I64.FromI32Unchecked(Unsafe.SizeOf<T>())), I64.FromI32Unchecked(Length), ExceptionArgument.obj);
-            Unsafe.WriteUnaligned(UnsafeHelpers.AddByteOffset(Buffer, new IntPtr(_position)), obj);
+            Unsafe.WriteUnaligned(UnsafeHelpers.AddByteOffset(Buffer, Isize.FromI32Unchecked(_position)), obj);
             _position = _position.WrappingAdd(Unsafe.SizeOf<T>());
         }
 
@@ -391,7 +395,7 @@ namespace NativeCollections
             if (I64.FromI32Unchecked(_position).WrappingAdd(I64.FromI32Unchecked(Unsafe.SizeOf<T>())) > I64.FromI32Unchecked(Length))
                 return false;
 
-            Unsafe.WriteUnaligned(UnsafeHelpers.AddByteOffset(Buffer, new IntPtr(_position)), obj);
+            Unsafe.WriteUnaligned(UnsafeHelpers.AddByteOffset(Buffer, Isize.FromI32Unchecked(_position)), obj);
             _position = _position.WrappingAdd(Unsafe.SizeOf<T>());
             return true;
         }
@@ -411,7 +415,7 @@ namespace NativeCollections
         {
             ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
             ThrowHelpers.ThrowIfGreaterThan(I64.FromI32Unchecked(_position).WrappingAdd(I64.FromI32Unchecked(length)), I64.FromI32Unchecked(Length), ExceptionArgument.length);
-            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), ref Unsafe.AsRef<byte>(buffer), Usize.FromI32Unchecked(length));
+            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), Isize.FromI32Unchecked(_position)), ref Unsafe.AsRef<byte>(buffer), Usize.FromI32Unchecked(length));
             _position = _position.WrappingAdd(length);
         }
 
@@ -421,8 +425,8 @@ namespace NativeCollections
         /// <param name="buffer">The source buffer containing the bytes to write.</param>
         /// <param name="length">The number of bytes to write.</param>
         /// <returns>
-        ///     <see langword="true" /> if the requested bytes were
-        ///     written successfully; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the requested bytes were written successfully; otherwise,
+        ///     <see langword="false" /> if the remaining space is insufficient.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="length" /> is negative.
@@ -434,7 +438,7 @@ namespace NativeCollections
             if (I64.FromI32Unchecked(_position).WrappingAdd(I64.FromI32Unchecked(length)) > I64.FromI32Unchecked(Length))
                 return false;
 
-            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), ref Unsafe.AsRef<byte>(buffer), Usize.FromI32Unchecked(length));
+            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), Isize.FromI32Unchecked(_position)), ref Unsafe.AsRef<byte>(buffer), Usize.FromI32Unchecked(length));
             _position = _position.WrappingAdd(length);
             return true;
         }
@@ -450,7 +454,7 @@ namespace NativeCollections
         public void WriteBytes([MustNotSelfAlias] ReadOnlySpan<byte> buffer)
         {
             ThrowHelpers.ThrowIfGreaterThan(I64.FromI32Unchecked(_position).WrappingAdd(I64.FromI32Unchecked(buffer.Length)), I64.FromI32Unchecked(Length), ExceptionArgument.buffer);
-            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), ref MemoryMarshal.GetReference(buffer), Usize.FromI32Unchecked(buffer.Length));
+            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), Isize.FromI32Unchecked(_position)), ref MemoryMarshal.GetReference(buffer), Usize.FromI32Unchecked(buffer.Length));
             _position = _position.WrappingAdd(buffer.Length);
         }
 
@@ -459,8 +463,8 @@ namespace NativeCollections
         /// </summary>
         /// <param name="buffer">The source buffer containing the bytes to write.</param>
         /// <returns>
-        ///     <see langword="true" /> if the requested bytes were
-        ///     written successfully; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the requested bytes were written successfully; otherwise,
+        ///     <see langword="false" /> if the remaining space is insufficient.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryWriteBytes([MustNotSelfAlias] ReadOnlySpan<byte> buffer)
@@ -468,7 +472,7 @@ namespace NativeCollections
             if (I64.FromI32Unchecked(_position).WrappingAdd(I64.FromI32Unchecked(buffer.Length)) > I64.FromI32Unchecked(Length))
                 return false;
 
-            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), new IntPtr(_position)), ref MemoryMarshal.GetReference(buffer), Usize.FromI32Unchecked(buffer.Length));
+            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(Buffer), Isize.FromI32Unchecked(_position)), ref MemoryMarshal.GetReference(buffer), Usize.FromI32Unchecked(buffer.Length));
             _position = _position.WrappingAdd(buffer.Length);
             return true;
         }

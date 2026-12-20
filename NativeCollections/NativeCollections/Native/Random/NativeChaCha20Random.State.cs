@@ -54,7 +54,7 @@ namespace NativeCollections
             private readonly ulong _key0, _key1, _key2, _key3;
 
             /// <summary>
-            ///     The 64-bit stream identifier.
+            ///     The 64-bit stream id.
             /// </summary>
             private readonly ulong _stream;
 
@@ -79,13 +79,13 @@ namespace NativeCollections
             private Block _block;
 
             /// <summary>
-            ///     Initializes a new state from prepared key words and a stream identifier.
+            ///     Initializes a new state from prepared key words and a stream id.
             /// </summary>
             /// <param name="key0">The first key word.</param>
             /// <param name="key1">The second key word.</param>
             /// <param name="key2">The third key word.</param>
             /// <param name="key3">The fourth key word.</param>
-            /// <param name="stream">The stream identifier.</param>
+            /// <param name="stream">The 64-bit stream id.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             private State(ulong key0, ulong key1, ulong key2, ulong key3, ulong stream)
             {
@@ -101,7 +101,7 @@ namespace NativeCollections
             ///     Creates the initial state for the specified seed and stream.
             /// </summary>
             /// <param name="seed">Exactly 32 bytes of secret key material.</param>
-            /// <param name="stream">The 64-bit stream identifier.</param>
+            /// <param name="stream">The 64-bit stream id.</param>
             /// <returns>The state at the start of the specified stream.</returns>
             /// <exception cref="ArgumentOutOfRangeException">Thrown when the seed length is not 32 bytes.</exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -166,15 +166,14 @@ namespace NativeCollections
 
                 var result = BinaryNumberHelpers.IsOddInteger(BufferedStart(ref _block, offset));
                 _cacheOffset = offset.WrappingAdd(1);
-                return result;
 #else
                 if (_cacheOffset == 0)
                     Refill();
 
                 var result = BinaryNumberHelpers.IsOddInteger(BufferedStart(ref _block, _cacheOffset));
                 _cacheOffset = _cacheOffset.WrappingAdd(1);
-                return result;
 #endif
+                return result;
             }
 
             /// <summary>
@@ -222,18 +221,28 @@ namespace NativeCollections
                 ref var destination = ref MemoryMarshal.GetReference(buffer);
                 var offset = 0;
 
-#if NET7_0_OR_GREATER
-                var wideVectors = Vector256.IsHardwareAccelerated;
-
-#if NET9_0_OR_GREATER
-                var vectorPairs = wideVectors || Vector128.IsHardwareAccelerated;
-#else
-                var vectorPairs = wideVectors;
+#if NET8_0_OR_GREATER
+                if (BitConverter.IsLittleEndian && Vector512.IsHardwareAccelerated)
+                {
+                    const ulong maxEightBlockCounter = ulong.MaxValue - 7UL;
+                    var lastEightBlocks = buffer.Length.WrappingSub(BLOCK_SIZE * 8);
+                    while (offset <= lastEightBlocks && _counter <= maxEightBlockCounter)
+                    {
+                        var counter = ReserveCounters(8UL);
+                        GenerateEightVectorBlocks(ref Unsafe.AddByteOffset(ref destination, Isize.FromI32Unchecked(offset)), counter);
+                        offset = offset.WrappingAdd(BLOCK_SIZE * 8);
+                    }
+                }
 #endif
 
-                if (BitConverter.IsLittleEndian && vectorPairs)
+#if NET7_0_OR_GREATER
+                if (BitConverter.IsLittleEndian && (Vector256.IsHardwareAccelerated
+#if NET9_0_OR_GREATER
+                                                    || IsHardwareAccelerated128
+#endif
+                    ))
                 {
-                    if (wideVectors)
+                    if (Vector256.IsHardwareAccelerated)
                     {
                         const ulong maxFourBlockCounter = ulong.MaxValue - 3UL;
                         var lastFourBlocks = buffer.Length.WrappingSub(BLOCK_SIZE * 4);
@@ -251,7 +260,7 @@ namespace NativeCollections
                         var counter = ReserveCounters(2UL);
                         ref var start = ref Unsafe.AddByteOffset(ref destination, Isize.FromI32Unchecked(offset));
 #if NET9_0_OR_GREATER
-                        if (!wideVectors)
+                        if (!Vector256.IsHardwareAccelerated)
                             GenerateNarrowVectorPair(ref start, counter);
                         else
 #endif
@@ -274,10 +283,10 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Loads a 32-bit value when the current block has too few bytes left.
+            ///     Returns a non-negative random integer when the current block has too few bytes left.
             /// </summary>
             /// <param name="offset">The cached byte offset relative to the end of the block.</param>
-            /// <returns>The next four bytes interpreted as a little-endian integer.</returns>
+            /// <returns>A 32-bit unsigned integer formed from the next four bytes in little-endian order.</returns>
             [MethodImpl(MethodImplOptions.NoInlining)]
             private uint Next32FromNewBlock(int offset)
             {
@@ -295,10 +304,10 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Loads a 64-bit value when the current block has too few bytes left.
+            ///     Returns a non-negative random integer when the current block has too few bytes left.
             /// </summary>
             /// <param name="offset">The cached byte offset relative to the end of the block.</param>
-            /// <returns>The next eight bytes interpreted as a little-endian integer.</returns>
+            /// <returns>A 64-bit unsigned integer formed from the next eight bytes in little-endian order.</returns>
             [MethodImpl(MethodImplOptions.NoInlining)]
             private ulong Next64FromNewBlock(int offset)
             {
@@ -316,11 +325,11 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Returns the first unconsumed byte of the current block.
+            ///     Returns a reference to the byte at the specified offset in the cached block.
             /// </summary>
             /// <param name="block">The cached block.</param>
-            /// <param name="offset">The next byte offset relative to the end of the cached block.</param>
-            /// <returns>A reference to the first unconsumed byte.</returns>
+            /// <param name="offset">The byte offset relative to the end of the cached block.</param>
+            /// <returns>A reference to the byte at the specified offset.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             private static ref byte BufferedStart(ref Block block, int offset) => ref Unsafe.AddByteOffset(ref Unsafe.As<Block, byte>(ref block),
 #if NET7_0_OR_GREATER
@@ -334,7 +343,7 @@ namespace NativeCollections
             /// </summary>
             /// <param name="destination">The destination span.</param>
             /// <param name="count">The number of buffered bytes to consume.</param>
-            /// <param name="useShortCopy">Whether to use short fixed-width copies.</param>
+            /// <param name="useShortCopy">Whether to use short copies for three, five, six, or seven bytes.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             private void CopyBuffered(Span<byte> destination, int count, bool useShortCopy)
             {
@@ -394,6 +403,22 @@ namespace NativeCollections
                 _cacheOffset = -BLOCK_SIZE;
             }
 
+#if NET5_0_OR_GREATER
+            /// <summary>
+            ///     Gets whether the 128-bit block generator has hardware support.
+            /// </summary>
+            private static bool IsHardwareAccelerated128
+            {
+                [MethodImpl(MethodImplOptions.AggressiveInlining)]
+                get =>
+#if NET7_0_OR_GREATER
+                    Vector128.IsHardwareAccelerated;
+#else
+                    Sse2.IsSupported || AdvSimd.IsSupported;
+#endif
+            }
+#endif
+
             /// <summary>
             ///     Generates the next complete block and advances the counter.
             /// </summary>
@@ -404,13 +429,7 @@ namespace NativeCollections
                 var counter = ReserveCounters(1UL);
 
 #if NET5_0_OR_GREATER
-#if NET7_0_OR_GREATER
-                var vector = Vector128.IsHardwareAccelerated;
-#else
-                var vector = Sse2.IsSupported || AdvSimd.IsSupported;
-#endif
-
-                if (BitConverter.IsLittleEndian && vector)
+                if (BitConverter.IsLittleEndian && IsHardwareAccelerated128)
                 {
                     GenerateVectorBlock(ref destination, counter);
                     return;
@@ -539,6 +558,19 @@ namespace NativeCollections
 
 #if NET7_0_OR_GREATER
             /// <summary>
+            ///     Gets whether the 128-bit byte shuffle has hardware support.
+            /// </summary>
+            private static bool IsByteShuffleAccelerated
+            {
+                [MethodImpl(MethodImplOptions.AggressiveInlining)]
+                get => Ssse3.IsSupported || AdvSimd.Arm64.IsSupported
+#if NET8_0_OR_GREATER
+                                         || PackedSimd.IsSupported
+#endif
+                ;
+            }
+
+            /// <summary>
             ///     Executes four independent quarter rounds in parallel.
             /// </summary>
             /// <param name="a">The first row.</param>
@@ -548,28 +580,22 @@ namespace NativeCollections
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             private static void QuarterRound(ref Vector128<uint> a, ref Vector128<uint> b, ref Vector128<uint> c, ref Vector128<uint> d)
             {
-                var byteShuffle = Ssse3.IsSupported || AdvSimd.Arm64.IsSupported;
-
-#if NET8_0_OR_GREATER
-                byteShuffle |= PackedSimd.IsSupported;
-#endif
-
                 a += b;
                 d ^= a;
-                d = byteShuffle ? Vector128.Shuffle(d.AsByte(), Vector128.Create(0x01000302U, 0x05040706U, 0x09080B0AU, 0x0D0C0F0EU).AsByte()).AsUInt32() : Vector128.ShiftLeft(d, 16) | Vector128.ShiftRightLogical(d, 16);
+                d = IsByteShuffleAccelerated ? Vector128.Shuffle(d.AsByte(), Vector128.Create(0x01000302U, 0x05040706U, 0x09080B0AU, 0x0D0C0F0EU).AsByte()).AsUInt32() : Vector128.ShiftLeft(d, 16) | Vector128.ShiftRightLogical(d, 16);
                 c += d;
                 b ^= c;
                 b = Vector128.ShiftLeft(b, 12) | Vector128.ShiftRightLogical(b, 20);
                 a += b;
                 d ^= a;
-                d = byteShuffle ? Vector128.Shuffle(d.AsByte(), Vector128.Create(0x02010003U, 0x06050407U, 0x0A09080BU, 0x0E0D0C0FU).AsByte()).AsUInt32() : Vector128.ShiftLeft(d, 8) | Vector128.ShiftRightLogical(d, 24);
+                d = IsByteShuffleAccelerated ? Vector128.Shuffle(d.AsByte(), Vector128.Create(0x02010003U, 0x06050407U, 0x0A09080BU, 0x0E0D0C0FU).AsByte()).AsUInt32() : Vector128.ShiftLeft(d, 8) | Vector128.ShiftRightLogical(d, 24);
                 c += d;
                 b ^= c;
                 b = Vector128.ShiftLeft(b, 7) | Vector128.ShiftRightLogical(b, 25);
             }
 
             /// <summary>
-            ///     Rotates the three working rows within a 128-bit block.
+            ///     Rotates three vector rows within a 128-bit block.
             /// </summary>
             /// <param name="first">The row to rotate by one word.</param>
             /// <param name="second">The row to rotate by two words.</param>
@@ -668,7 +694,7 @@ namespace NativeCollections
             ///     Generates two little-endian blocks using 128-bit SIMD.
             /// </summary>
             /// <param name="destination">The first byte of a writable 128-byte region.</param>
-            /// <param name="counter">The counter of the first block.</param>
+            /// <param name="counter">The counter for the first block.</param>
             [MethodImpl(MethodImplOptions.NoInlining)]
             private readonly void GenerateNarrowVectorPair(ref byte destination, ulong counter)
             {
@@ -718,10 +744,11 @@ namespace NativeCollections
                 a += b;
                 d ^= a;
 
+                d =
 #if NET10_0_OR_GREATER
-                d = Vector256.Shuffle(d.AsByte(), Vector256.Create(0x01000302U, 0x05040706U, 0x09080B0AU, 0x0D0C0F0EU, 0x11101312U, 0x15141716U, 0x19181B1AU, 0x1D1C1F1EU).AsByte()).AsUInt32();
+                    Vector256.Shuffle(d.AsByte(), Vector256.Create(0x01000302U, 0x05040706U, 0x09080B0AU, 0x0D0C0F0EU, 0x11101312U, 0x15141716U, 0x19181B1AU, 0x1D1C1F1EU).AsByte()).AsUInt32();
 #else
-                d = Vector256.ShiftLeft(d, 16) | Vector256.ShiftRightLogical(d, 16);
+                    Vector256.ShiftLeft(d, 16) | Vector256.ShiftRightLogical(d, 16);
 #endif
 
                 c += d;
@@ -730,10 +757,11 @@ namespace NativeCollections
                 a += b;
                 d ^= a;
 
+                d =
 #if NET10_0_OR_GREATER
-                d = Vector256.Shuffle(d.AsByte(), Vector256.Create(0x02010003U, 0x06050407U, 0x0A09080BU, 0x0E0D0C0FU, 0x12111013U, 0x16151417U, 0x1A19181BU, 0x1E1D1C1FU).AsByte()).AsUInt32();
+                    Vector256.Shuffle(d.AsByte(), Vector256.Create(0x02010003U, 0x06050407U, 0x0A09080BU, 0x0E0D0C0FU, 0x12111013U, 0x16151417U, 0x1A19181BU, 0x1E1D1C1FU).AsByte()).AsUInt32();
 #else
-                d = Vector256.ShiftLeft(d, 8) | Vector256.ShiftRightLogical(d, 24);
+                    Vector256.ShiftLeft(d, 8) | Vector256.ShiftRightLogical(d, 24);
 #endif
 
                 c += d;
@@ -852,6 +880,115 @@ namespace NativeCollections
                 Unsafe.WriteUnaligned(ref Unsafe.AddByteOffset(ref destination, Isize.FromI32Unchecked(80)), b.GetUpper());
                 Unsafe.WriteUnaligned(ref Unsafe.AddByteOffset(ref destination, Isize.FromI32Unchecked(96)), c.GetUpper());
                 Unsafe.WriteUnaligned(ref Unsafe.AddByteOffset(ref destination, Isize.FromI32Unchecked(112)), d.GetUpper());
+            }
+#endif
+
+#if NET8_0_OR_GREATER
+            /// <summary>
+            ///     Generates eight consecutive little-endian blocks in parallel.
+            /// </summary>
+            /// <param name="destination">The first byte of a writable 512-byte region.</param>
+            /// <param name="counter">The counter for the first block.</param>
+            [MethodImpl(MethodImplOptions.NoInlining)]
+            private readonly void GenerateEightVectorBlocks(ref byte destination, ulong counter)
+            {
+                var constants = Vector128.Create(SIGMA0, SIGMA1, SIGMA2, SIGMA3);
+                var key0 = Vector128.Create(_key0, _key1).AsUInt32();
+                var key1 = Vector128.Create(_key2, _key3).AsUInt32();
+                var constantsPair = Vector256.Create(constants, constants);
+                var key0Pair = Vector256.Create(key0, key0);
+                var key1Pair = Vector256.Create(key1, key1);
+                var row0 = Vector512.Create(constantsPair, constantsPair);
+                var row1 = Vector512.Create(key0Pair, key0Pair);
+                var row2 = Vector512.Create(key1Pair, key1Pair);
+                var firstCounters = CreateQuadCounters(counter, _stream);
+                var secondCounters = CreateQuadCounters(counter.WrappingAdd(4UL), _stream);
+                var a = row0;
+                var b = row1;
+                var c = row2;
+                var d = firstCounters;
+                var e = row0;
+                var f = row1;
+                var g = row2;
+                var h = secondCounters;
+
+                for (var round = 0; round < 10; round = round.WrappingAdd(1))
+                {
+                    QuarterRound(ref a, ref b, ref c, ref d);
+                    QuarterRound(ref e, ref f, ref g, ref h);
+                    PermuteQuadRows(ref b, ref c, ref d);
+                    PermuteQuadRows(ref f, ref g, ref h);
+
+                    QuarterRound(ref a, ref b, ref c, ref d);
+                    QuarterRound(ref e, ref f, ref g, ref h);
+                    PermuteQuadRows(ref d, ref c, ref b);
+                    PermuteQuadRows(ref h, ref g, ref f);
+                }
+
+                WriteVectorQuad(ref destination, a + row0, b + row1, c + row2, d + firstCounters);
+                WriteVectorQuad(ref Unsafe.AddByteOffset(ref destination, Isize.FromI32Unchecked(BLOCK_SIZE * 4)), e + row0, f + row1, g + row2, h + secondCounters);
+            }
+
+            /// <summary>
+            ///     Creates the counter and stream rows for four consecutive blocks.
+            /// </summary>
+            /// <param name="counter">The counter for the first block.</param>
+            /// <param name="stream">The stream identifier shared by all four blocks.</param>
+            /// <returns>The counter and stream rows in block order.</returns>
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            private static Vector512<uint> CreateQuadCounters(ulong counter, ulong stream) => Vector512.Create(counter, stream, counter.WrappingAdd(1UL), stream, counter.WrappingAdd(2UL), stream, counter.WrappingAdd(3UL), stream).AsUInt32();
+
+            /// <summary>
+            ///     Executes corresponding quarter rounds in four blocks in parallel.
+            /// </summary>
+            /// <param name="a">The first rows.</param>
+            /// <param name="b">The second rows.</param>
+            /// <param name="c">The third rows.</param>
+            /// <param name="d">The fourth rows.</param>
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            private static void QuarterRound(ref Vector512<uint> a, ref Vector512<uint> b, ref Vector512<uint> c, ref Vector512<uint> d)
+            {
+                a += b;
+                d ^= a;
+                d = Vector512.ShiftLeft(d, 16) | Vector512.ShiftRightLogical(d, 16);
+                c += d;
+                b ^= c;
+                b = Vector512.ShiftLeft(b, 12) | Vector512.ShiftRightLogical(b, 20);
+                a += b;
+                d ^= a;
+                d = Vector512.ShiftLeft(d, 8) | Vector512.ShiftRightLogical(d, 24);
+                c += d;
+                b ^= c;
+                b = Vector512.ShiftLeft(b, 7) | Vector512.ShiftRightLogical(b, 25);
+            }
+
+            /// <summary>
+            ///     Rotates three vector rows within each 128-bit block.
+            /// </summary>
+            /// <param name="first">The row to rotate by one word.</param>
+            /// <param name="second">The row to rotate by two words.</param>
+            /// <param name="third">The row to rotate by three words.</param>
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            private static void PermuteQuadRows(ref Vector512<uint> first, ref Vector512<uint> second, ref Vector512<uint> third)
+            {
+                first = Vector512.Shuffle(first, Vector512.Create(1U, 2U, 3U, 0U, 5U, 6U, 7U, 4U, 9U, 10U, 11U, 8U, 13U, 14U, 15U, 12U));
+                second = Vector512.Shuffle(second, Vector512.Create(2U, 3U, 0U, 1U, 6U, 7U, 4U, 5U, 10U, 11U, 8U, 9U, 14U, 15U, 12U, 13U));
+                third = Vector512.Shuffle(third, Vector512.Create(3U, 0U, 1U, 2U, 7U, 4U, 5U, 6U, 11U, 8U, 9U, 10U, 15U, 12U, 13U, 14U));
+            }
+
+            /// <summary>
+            ///     Writes four blocks in stream order.
+            /// </summary>
+            /// <param name="destination">The first byte of a writable 256-byte region.</param>
+            /// <param name="a">The first rows of the four blocks.</param>
+            /// <param name="b">The second rows of the four blocks.</param>
+            /// <param name="c">The third rows of the four blocks.</param>
+            /// <param name="d">The fourth rows of the four blocks.</param>
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            private static void WriteVectorQuad(ref byte destination, Vector512<uint> a, Vector512<uint> b, Vector512<uint> c, Vector512<uint> d)
+            {
+                WriteVectorPair(ref destination, a.GetLower(), b.GetLower(), c.GetLower(), d.GetLower());
+                WriteVectorPair(ref Unsafe.AddByteOffset(ref destination, Isize.FromI32Unchecked(BLOCK_SIZE * 2)), a.GetUpper(), b.GetUpper(), c.GetUpper(), d.GetUpper());
             }
 #endif
 

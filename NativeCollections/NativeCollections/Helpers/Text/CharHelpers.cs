@@ -5,7 +5,7 @@
 namespace NativeCollections
 {
     /// <summary>
-    ///     Represents a character as a UTF-16 code unit.
+    ///     Tests whether a character falls within a range.
     /// </summary>
     internal static class CharHelpers
     {

@@ -40,7 +40,7 @@ namespace NativeCollections
         public static UnsafeAtomicF32 Create(float value) => new(UnsafeAtomicI32.Create(BitConverter.SingleToInt32Bits(value)));
 
         /// <summary>
-        ///     Reinterprets the given location as a reference to this.
+        ///     Returns a reference to the underlying atomic value.
         /// </summary>
         /// <returns>A reference to the atomic value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

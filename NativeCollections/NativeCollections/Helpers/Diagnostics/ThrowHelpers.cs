@@ -189,7 +189,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ThrowIfProbabilityOutOfRange(double value, ExceptionArgument paramName)
         {
-            if (!(value >= 0.0 && value <= 1.0))
+            if (!(value >= 0.0D && value <= 1.0D))
                 throw new ArgumentOutOfRangeException(GetArgumentName(paramName), value, SR.ArgumentOutOfRange_MustBeBetweenZeroAndOne);
         }
 
@@ -256,9 +256,9 @@ namespace NativeCollections
         ///     Throws an <see cref="InvalidOperationException" /> if
         ///     <paramref name="value" /> does not equal <paramref name="other" />.
         /// </summary>
-        /// <param name="value">The current enum version to validate.</param>
-        /// <param name="other">The expected enum version to compare with.</param>
-        /// <typeparam name="T">The type of the enum version values.</typeparam>
+        /// <param name="value">The collection version captured by the enumerator.</param>
+        /// <param name="other">The current collection version.</param>
+        /// <typeparam name="T">The type of the collection version values.</typeparam>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ThrowIfEnumFailedVersion<T>(T value, T other) where T : unmanaged, IEquatable<T>
         {
@@ -414,7 +414,7 @@ namespace NativeCollections
         /// </summary>
         [DoesNotReturn]
         [MethodImpl(MethodImplOptions.NoInlining)]
-        public static void ThrowInvalidSeekOriginException() => throw new ArgumentException(SR.Argument_InvalidSeekOrigin, SR.parameter_origin);
+        public static void ThrowInvalidSeekOriginException() => throw new ArgumentException(SR.Argument_InvalidSeekOrigin, SR.parameter_loc);
 
         /// <summary>
         ///     Throws an <see cref="IOException" /> indicating that the
@@ -512,7 +512,7 @@ namespace NativeCollections
         public static void ThrowFormatIndexOutOfRange() => throw new FormatException(SR.Format_IndexOutOfRange);
 
         /// <summary>
-        ///     Throws a <see cref="InvalidOperationException" />.
+        ///     Throws an <see cref="InvalidOperationException" />.
         /// </summary>
         [DoesNotReturn]
         [MethodImpl(MethodImplOptions.NoInlining)]

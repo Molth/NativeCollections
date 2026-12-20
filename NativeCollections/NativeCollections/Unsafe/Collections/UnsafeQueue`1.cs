@@ -70,7 +70,7 @@ namespace NativeCollections
         /// <param name="capacity">
         ///     The initial number of elements that the instance can hold. Must be non-negative.
         /// </param>
-        /// <returns>An unsafe queue with the specified initial capacity.</returns>
+        /// <returns>A newly allocated queue.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
@@ -180,7 +180,8 @@ namespace NativeCollections
         public static bool operator !=(UnsafeQueue<T> left, UnsafeQueue<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public readonly void Dispose() => NativeMemoryAllocator.AlignedFree(_buffer);
 
@@ -197,9 +198,11 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Adds an item to the tail of the queue.
+        ///     Adds an object to the end of this.
         /// </summary>
-        /// <param name="item">The item to add to the tail of the queue.</param>
+        /// <param name="item">
+        ///     The object to add to the end of this.
+        /// </param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Enqueue(T item)
         {
@@ -213,12 +216,12 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Attempts to add an item to the tail of the queue.
+        ///     Attempts to add an object to the end of this.
         /// </summary>
-        /// <param name="item">The item to add.</param>
+        /// <param name="item">The object to add to the end of this.</param>
         /// <returns>
-        ///     <see langword="true" /> if the item was successfully added to the queue;
-        ///     <see langword="false" /> if the queue is already full and the item could not be enqueued.
+        ///     <see langword="true" /> if the object was successfully added to this;
+        ///     <see langword="false" /> if this is already full and the object could not be added.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryEnqueue(T item)
@@ -339,7 +342,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int TrimExcess()
         {
-            var threshold = I32.FromF64Unchecked(F64.FromI32Unchecked(_capacity) * 0.9);
+            var threshold = I32.FromF64Unchecked(F64.FromI32Unchecked(_capacity) * 0.9D);
             if (_count < threshold)
                 SetCapacity(_count);
 
@@ -354,6 +357,10 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
+        /// <remarks>
+        ///     If <paramref name="capacity" /> is less than <see cref="Count" /> or is greater than or equal to
+        ///     the current capacity, the capacity is left unchanged.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int TrimExcess(int capacity)
         {
@@ -384,7 +391,7 @@ namespace NativeCollections
         /// <summary>
         ///     Increases the capacity of this to a new size that is at least the specified minimum capacity.
         /// </summary>
-        /// <param name="capacity">The new capacity.</param>
+        /// <param name="capacity">The minimum capacity to ensure.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void Grow(int capacity)
         {
@@ -426,12 +433,11 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Copies up to the specified number of elements from this into a destination byte span. The span's
-        ///     length is measured in bytes, and each element occupies the byte size of <typeparamref name="T" />;
-        ///     the actual number of copied elements is limited by the number of elements that fit in the span,
-        ///     the specified count, and the current number of elements in this.
+        ///     Copies up to the specified number of elements from this. The actual number of copied elements is
+        ///     limited by the number of whole elements that fit in the byte span, the specified count, and the number of available
+        ///     elements.
         /// </summary>
-        /// <param name="buffer">The destination byte span to which elements are copied.</param>
+        /// <param name="buffer">The destination span to which elements are copied.</param>
         /// <param name="count">The maximum number of elements to copy. Must be non-negative.</param>
         /// <returns>The actual number of elements copied from this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="count" /> is negative.</exception>
@@ -455,12 +461,12 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Copies all elements from this into a destination byte span. The span's length is measured in bytes
-        ///     and must be at least the byte size of all elements in this.
+        ///     Copies all elements from this into a destination span. The byte span must
+        ///     have enough space for all elements in their entirety.
         /// </summary>
-        /// <param name="buffer">The destination byte span to which all elements are copied.</param>
+        /// <param name="buffer">The destination span to which all elements are copied.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="buffer" /> has insufficient byte length to hold all the elements of this.
+        ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly void CopyTo([MustNotSelfAlias] Span<byte> buffer) => CopyTo(MemoryMarshal.Cast<byte, T>(buffer));
@@ -494,9 +500,8 @@ namespace NativeCollections
             private int _index;
 
             /// <summary>
-            ///     Gets the element in the collection at the current position of the enumerator.
+            ///     The element in the collection at the current position of the enumerator.
             /// </summary>
-            /// <returns>The element in the collection at the current position of the enumerator.</returns>
             private T _currentElement;
 
             /// <summary>
@@ -528,7 +533,7 @@ namespace NativeCollections
             ///     <see langword="false" /> if the enumerator has passed the end of the collection.
             /// </returns>
             /// <exception cref="InvalidOperationException">
-            ///     Thrown when the collection was modified after the enumerator was created.
+            ///     Thrown when the collection version has changed after the enumerator was created.
             /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public bool MoveNext()

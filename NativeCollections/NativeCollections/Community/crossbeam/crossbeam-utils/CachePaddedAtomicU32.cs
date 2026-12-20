@@ -19,19 +19,18 @@ namespace NativeCollections
         private UnsafeAtomicU32 _data;
 
         /// <summary>
-        ///     Adds the specified value to the current value and returns the new value, as an atomic operation.
+        ///     Adds two values and replaces the first integer with the sum, as an atomic operation.
         /// </summary>
         /// <param name="value">The value to add to the current value.</param>
-        /// <returns>The new value.</returns>
+        /// <returns>The new value stored.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public uint Add(uint value) => _data.Add(value);
 
         /// <summary>
-        ///     Subtracts the specified value from the current value
-        ///     and returns the new value, as an atomic operation.
+        ///     Subtracts two values and replaces the first integer with the difference, as an atomic operation.
         /// </summary>
         /// <param name="value">The value to subtract from the current value.</param>
-        /// <returns>The new value.</returns>
+        /// <returns>The new value stored.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public uint Sub(uint value) => _data.Sub(value);
 
@@ -45,7 +44,7 @@ namespace NativeCollections
         public uint Load(Ordering order) => _data.Load(order);
 
         /// <summary>
-        ///     Compares two values for equality and, if they are equal, replaces the first value.
+        ///     Compares two values for equality and, if they are equal, replaces the first value, as an atomic operation.
         /// </summary>
         /// <param name="value">
         ///     The value that replaces the destination value if the comparison results in equality.

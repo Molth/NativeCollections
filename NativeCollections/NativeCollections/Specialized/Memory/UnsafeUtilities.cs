@@ -252,16 +252,12 @@ namespace NativeCollections
         /// </summary>
         /// <typeparam name="T">The unmanaged type whose alignment is to be determined.</typeparam>
         /// <returns>The alignment, in bytes, of type <typeparamref name="T" />.</returns>
-        /// <remarks>
-        ///     If <typeparamref name="T" /> is not naturally aligned, as determined by
-        ///     <see cref="IsAligned{T}()" />, this method may return an incorrect value.
-        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static nuint AlignOf<T>() where T : unmanaged
 #if NET9_0_OR_GREATER
             , allows ref struct
 #endif
-            => Usize.FromI32Unchecked(Unsafe.SizeOf<AlignOfHelper<T>>().WrappingSub(Unsafe.SizeOf<T>()));
+            => Usize.FromI32Unchecked(Unsafe.SizeOf<AlignOfHelper1<T>>().WrappingSub(Unsafe.SizeOf<AlignOfHelper2<T>>()));
 
         /// <summary>
         ///     Determines whether the specified unmanaged type <typeparamref name="T" /> is
@@ -273,16 +269,11 @@ namespace NativeCollections
         ///     a multiple of its alignment; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        [SkipLocalsInit]
         public static bool IsAligned<T>() where T : unmanaged
 #if NET9_0_OR_GREATER
             , allows ref struct
 #endif
-        {
-            Unsafe.SkipInit(out AlignOfHelper<T> helper);
-            var alignment = Usize.FromIsizeUnchecked(Unsafe.ByteOffset(ref Unsafe.AsRef(in helper.Dummy), ref Unsafe.As<T, byte>(ref Unsafe.AsRef(in helper.Data))));
-            return (Usize.FromI32Unchecked(Unsafe.SizeOf<T>()) & alignment.WrappingSub(Usize.FromI32Unchecked(1))) == Usize.FromI32Unchecked(0);
-        }
+            => (Usize.FromI32Unchecked(Unsafe.SizeOf<T>()) & AlignOf<T>().WrappingSub(Usize.FromI32Unchecked(1))) == Usize.FromI32Unchecked(0);
 
         /// <summary>
         ///     Determines whether the specified memory pointer is aligned to the given alignment boundary.
@@ -325,7 +316,7 @@ namespace NativeCollections
 #if NET9_0_OR_GREATER
             ref
 #endif
-            struct AlignOfHelper<T> where T : unmanaged
+            struct AlignOfHelper1<T> where T : unmanaged
 #if NET9_0_OR_GREATER
             , allows ref struct
 #endif
@@ -333,12 +324,32 @@ namespace NativeCollections
             /// <summary>
             ///     Padding byte used for alignment calculation.
             /// </summary>
-            public readonly byte Dummy;
+            private readonly byte _dummy;
 
             /// <summary>
             ///     The typed data used for alignment measurement.
             /// </summary>
-            public readonly T Data;
+            private readonly T _data;
+        }
+
+        /// <summary>
+        ///     Helper structure for calculating the padded size of a type.
+        /// </summary>
+        /// <typeparam name="T">The unmanaged type being measured.</typeparam>
+        [StructLayout(LayoutKind.Sequential)]
+        private readonly
+#if NET9_0_OR_GREATER
+            ref
+#endif
+            struct AlignOfHelper2<T> where T : unmanaged
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
+        {
+            /// <summary>
+            ///     The typed data used for padded size measurement.
+            /// </summary>
+            private readonly T _data;
         }
     }
 }

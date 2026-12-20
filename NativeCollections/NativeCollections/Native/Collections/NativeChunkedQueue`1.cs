@@ -28,15 +28,12 @@ namespace NativeCollections
         private NativeChunkedQueue(UnsafeChunkedQueue<T>* handle) => _handle = handle;
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified
-        ///     chunk size and maximum number of free chunks to retain.
+        ///     Creates a chunked queue with the specified chunk size and free-list limit.
         /// </summary>
         /// <param name="size">
         ///     The number of elements each chunk can hold. Must be greater than zero.
         /// </param>
-        /// <param name="maxFreeChunks">
-        ///     The maximum number of free chunks to keep in the free list. Must be non-negative.
-        /// </param>
+        /// <param name="maxFreeChunks">The maximum number of free chunks to retain. Must be non-negative.</param>
         /// <returns>A newly allocated chunked queue.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="size" /> is less than or equal
@@ -60,7 +57,7 @@ namespace NativeCollections
         public bool IsEmpty => _handle->Count == 0;
 
         /// <summary>
-        ///     Gets the total number of chunks currently allocated in the queue.
+        ///     Gets the number of active chunks, excluding free chunks.
         /// </summary>
         public int Chunks => _handle->Chunks;
 
@@ -139,7 +136,8 @@ namespace NativeCollections
         public static bool operator !=(NativeChunkedQueue<T> left, NativeChunkedQueue<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => Box.Drop(_handle);
 
@@ -150,9 +148,11 @@ namespace NativeCollections
         public void Clear() => _handle->Clear();
 
         /// <summary>
-        ///     Adds an item to the tail of the queue.
+        ///     Adds an object to the end of this.
         /// </summary>
-        /// <param name="item">The item to add to the tail of the queue.</param>
+        /// <param name="item">
+        ///     The object to add to the end of this.
+        /// </param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Enqueue(T item) => _handle->Enqueue(item);
 
@@ -183,11 +183,10 @@ namespace NativeCollections
         public bool TryPeek(out T result) => _handle->TryPeek(out result);
 
         /// <summary>
-        ///     Ensures that at least the specified number of free chunks are available for
-        ///     reuse. The value is capped by the maximum number of free chunks retained by this.
+        ///     Ensures that this retains at least the specified number of free chunks, up to the configured maximum.
         /// </summary>
         /// <param name="capacity">The minimum number of free chunks to retain.</param>
-        /// <returns>The number of free chunks retained.</returns>
+        /// <returns>The number of free chunks retained by this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
@@ -195,16 +194,16 @@ namespace NativeCollections
         public int EnsureCapacity(int capacity) => _handle->EnsureCapacity(capacity);
 
         /// <summary>
-        ///     Frees all chunks that are currently unused.
+        ///     Releases all free chunks from this.
         /// </summary>
         /// <returns>The number of free chunks retained.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int TrimExcess() => _handle->TrimExcess();
 
         /// <summary>
-        ///     Trims the pool of free chunks to the specified number of free chunks.
+        ///     Trims the retained free-chunk capacity of this to the specified number of chunks.
         /// </summary>
-        /// <param name="capacity">The number of free chunks to retain.</param>
+        /// <param name="capacity">The maximum number of free chunks to retain.</param>
         /// <returns>The number of free chunks retained.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
@@ -225,7 +224,8 @@ namespace NativeCollections
 
         /// <summary>
         ///     Copies up to the specified number of elements from this. The actual number of copied elements is
-        ///     limited by the span's length, the specified count, and the current number of elements in this.
+        ///     limited by the number of whole elements that fit in the byte span, the specified count, and the number of available
+        ///     elements.
         /// </summary>
         /// <param name="buffer">The destination span to which elements are copied.</param>
         /// <param name="count">The maximum number of elements to copy. Must be non-negative.</param>
@@ -246,8 +246,8 @@ namespace NativeCollections
         public void CopyTo([MustNotSelfAlias] Span<T> buffer) => _handle->CopyTo(buffer);
 
         /// <summary>
-        ///     Copies all elements from this into a destination span. The span must
-        ///     have a length at least equal to the current number of elements in this.
+        ///     Copies all elements from this into a destination span. The byte span must
+        ///     have enough space for all elements in their entirety.
         /// </summary>
         /// <param name="buffer">The destination span to which all elements are copied.</param>
         /// <exception cref="ArgumentOutOfRangeException">

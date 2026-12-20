@@ -22,7 +22,7 @@ namespace NativeCollections
         private readonly UnsafeStringRadixDictionary<TValue>* _handle;
 
         /// <summary>
-        ///     Initializes an instance from its final handle.
+        ///     Initializes a new instance of this class with the specified handle.
         /// </summary>
         /// <param name="handle">The handle to the underlying object.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -78,7 +78,8 @@ namespace NativeCollections
         ///     Thrown when the property is retrieved and <paramref name="key" /> does not exist in the collection.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required node, label, or value storage size exceeds the maximum native-sized value.
+        ///     Thrown when the required node or value storage size exceeds the maximum native-sized value,
+        ///     or the encoded label size or total label storage size exceeds <see cref="int.MaxValue" /> bytes.
         /// </exception>
         public TValue this[ReadOnlySpan<char> key]
         {
@@ -97,7 +98,8 @@ namespace NativeCollections
         ///     Thrown when an element with the same key already exists in this.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required node, label, or value storage size exceeds the maximum native-sized value.
+        ///     Thrown when the required node or value storage size exceeds the maximum native-sized value,
+        ///     or the encoded label size or total label storage size exceeds <see cref="int.MaxValue" /> bytes.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Add(ReadOnlySpan<char> key, TValue value) => _handle->Add(key, value);
@@ -112,7 +114,8 @@ namespace NativeCollections
         ///     added to this; otherwise, <see langword="false" />.
         /// </returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required node, label, or value storage size exceeds the maximum native-sized value.
+        ///     Thrown when the required node or value storage size exceeds the maximum native-sized value,
+        ///     or the encoded label size or total label storage size exceeds <see cref="int.MaxValue" /> bytes.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryAdd(ReadOnlySpan<char> key, TValue value) => _handle->TryAdd(key, value);
@@ -231,7 +234,8 @@ namespace NativeCollections
         public static bool operator !=(NativeStringRadixDictionary<TValue> left, NativeStringRadixDictionary<TValue> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => Box.Drop(_handle);
     }

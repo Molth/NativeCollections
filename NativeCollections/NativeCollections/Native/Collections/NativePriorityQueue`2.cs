@@ -143,7 +143,8 @@ namespace NativeCollections
         public static bool operator !=(NativePriorityQueue<TElement, TPriority> left, NativePriorityQueue<TElement, TPriority> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => Box.Drop(_handle);
 
@@ -158,7 +159,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">The zero-based index of the item to remove.</param>
         /// <returns>
-        ///     <see langword="true" /> if the item was successfully removed; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the item is successfully removed; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool RemoveAt(int index) => _handle->RemoveAt(index);
@@ -170,7 +171,7 @@ namespace NativeCollections
         /// <param name="element">The actual element that got removed from the queue.</param>
         /// <param name="priority">The priority value associated with the removed element.</param>
         /// <returns>
-        ///     <see langword="true" /> if the item was successfully removed; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the item is successfully removed; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool RemoveAt(int index, out TElement element, out TPriority priority) => _handle->RemoveAt(index, out element, out priority);
@@ -189,8 +190,8 @@ namespace NativeCollections
         /// <param name="element">The element to add to this.</param>
         /// <param name="priority">The priority with which to associate the new element.</param>
         /// <returns>
-        ///     <see langword="true" /> if the item was successfully added to this;
-        ///     <see langword="false" /> if this is already full and the item could not be added.
+        ///     <see langword="true" /> if the element was successfully added to this;
+        ///     <see langword="false" /> if this is already full and the element could not be added.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryEnqueue(TElement element, TPriority priority) => _handle->TryEnqueue(element, priority);
@@ -225,9 +226,9 @@ namespace NativeCollections
         public bool TryEnqueueDequeue(TElement element, TPriority priority, out TElement result) => _handle->TryEnqueueDequeue(element, priority, out result);
 
         /// <summary>
-        ///     Removes and returns the object at the beginning of this.
+        ///     Removes and returns the minimal element from this.
         /// </summary>
-        /// <returns>The object that is removed from the beginning of this.</returns>
+        /// <returns>The minimal element that is removed from this.</returns>
         /// <exception cref="InvalidOperationException">Thrown when this is empty.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public TElement Dequeue() => _handle->Dequeue();
@@ -235,7 +236,10 @@ namespace NativeCollections
         /// <summary>
         ///     Removes the minimal element from this and copies it to the <paramref name="element" />.
         /// </summary>
-        /// <param name="element">When this method returns, contains the removed element.</param>
+        /// <param name="element">
+        ///     When this method returns <see langword="true" />, contains the removed element;
+        ///     otherwise, the default value of <typeparamref name="TElement" />.
+        /// </param>
         /// <returns>
         ///     <see langword="true" /> if the element is successfully
         ///     removed; <see langword="false" /> if this is empty.
@@ -247,9 +251,13 @@ namespace NativeCollections
         ///     Removes the minimal element from this, and copies it and its associated priority
         ///     to the <paramref name="element" /> and <paramref name="priority" /> arguments.
         /// </summary>
-        /// <param name="element">When this method returns, contains the removed element.</param>
+        /// <param name="element">
+        ///     When this method returns <see langword="true" />, contains the removed element;
+        ///     otherwise, the default value of <typeparamref name="TElement" />.
+        /// </param>
         /// <param name="priority">
-        ///     When this method returns, contains the priority associated with the removed element.
+        ///     When this method returns <see langword="true" />, contains the priority associated with the removed element;
+        ///     otherwise, the default value of <typeparamref name="TPriority" />.
         /// </param>
         /// <returns>
         ///     <see langword="true" /> if the element is successfully
@@ -276,9 +284,9 @@ namespace NativeCollections
         /// <param name="element">The element to add to this.</param>
         /// <param name="priority">The priority with which to associate the new element.</param>
         /// <param name="result">
-        ///     When this method returns, the minimal element removed before the specified
-        ///     element is added; otherwise, the default value for the type of the
-        ///     <paramref name="result" /> parameter. This parameter is passed uninitialized.
+        ///     When this method returns, the minimal element removed before inserting the specified element if
+        ///     the method returned <see langword="true" />; otherwise, the default value of the element type if
+        ///     the queue was empty.
         /// </param>
         /// <returns>
         ///     <see langword="true" /> if the minimal element was removed and the specified element was added
@@ -288,9 +296,9 @@ namespace NativeCollections
         public bool TryDequeueEnqueue(TElement element, TPriority priority, out TElement result) => _handle->TryDequeueEnqueue(element, priority, out result);
 
         /// <summary>
-        ///     Returns the object at the beginning of this without removing it.
+        ///     Returns the minimal element from this without removing it.
         /// </summary>
-        /// <returns>The object at the beginning of this.</returns>
+        /// <returns>The minimal element in this.</returns>
         /// <exception cref="InvalidOperationException">Thrown when this is empty.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public TElement Peek() => _handle->Peek();
@@ -300,9 +308,13 @@ namespace NativeCollections
         ///     is present, copies it and its associated priority to the <paramref name="element" />
         ///     and <paramref name="priority" /> arguments. The element is not removed from this.
         /// </summary>
-        /// <param name="element">When this method returns, contains the minimal element in the queue.</param>
+        /// <param name="element">
+        ///     When this method returns <see langword="true" />, contains the minimal element;
+        ///     otherwise, the default value of <typeparamref name="TElement" />.
+        /// </param>
         /// <param name="priority">
-        ///     When this method returns, contains the priority associated with the minimal element.
+        ///     When this method returns <see langword="true" />, contains the priority associated with the minimal element;
+        ///     otherwise, the default value of <typeparamref name="TPriority" />.
         /// </param>
         /// <returns>
         ///     <see langword="true" /> if there is a minimal element; <see langword="false" /> if this is empty.
@@ -338,6 +350,10 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
+        /// <remarks>
+        ///     If <paramref name="capacity" /> is less than <see cref="Count" /> or is greater than or equal to
+        ///     the current capacity, the capacity is left unchanged.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int TrimExcess(int capacity) => _handle->TrimExcess(capacity);
 

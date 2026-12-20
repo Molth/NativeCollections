@@ -66,7 +66,7 @@ namespace NativeCollections
         /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
         [Obsolete(SR.parameter_obsolete)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public readonly override bool Equals(object? obj)
+        public override bool Equals(object? obj)
         {
             ThrowHelpers.ThrowCannotCallEqualsException();
             return default;
@@ -79,7 +79,7 @@ namespace NativeCollections
         /// <exception cref="NotSupportedException">Always thrown by this method.</exception>
         [Obsolete(SR.parameter_obsolete)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public readonly override int GetHashCode()
+        public override int GetHashCode()
         {
             ThrowHelpers.ThrowCannotCallGetHashCodeException();
             return default;
@@ -94,7 +94,10 @@ namespace NativeCollections
         /// <summary>
         ///     Reinterprets the given location as a reference to a value of type <typeparamref name="T" />.
         /// </summary>
-        /// <returns>A reference to the value wrapped by this.</returns>
+        /// <returns>
+        ///     A reference to the start of the span. For an empty span this reference may be
+        ///     non-null but must not be dereferenced.
+        /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ref T AsRef() => ref MemoryMarshal.GetReference(_handle);
     }

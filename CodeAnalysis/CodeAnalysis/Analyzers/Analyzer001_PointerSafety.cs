@@ -28,7 +28,7 @@ namespace Roslyn
         public const string DIAGNOSTIC_ID = SR.DIAGNOSTIC_ID_PTR + "001";
 
         /// <summary>
-        ///     The title of <c>PTR001_1</c>, which flags a plain pointer dereference.
+        ///     The title of <c>PTR001_1</c>.
         /// </summary>
         private static readonly LocalizableString Title001 = "Pointer dereference detected";
 
@@ -43,7 +43,7 @@ namespace Roslyn
         private static readonly DiagnosticDescriptor Rule001 = new(DIAGNOSTIC_ID + "_1", Title001, MessageFormat001, SR.CATEGORY_SAFETY, DiagnosticSeverity.Error, true);
 
         /// <summary>
-        ///     The title of <c>PTR001_2</c>, which flags a pointer arithmetic assignment.
+        ///     The title of <c>PTR001_2</c>.
         /// </summary>
         private static readonly LocalizableString Title002 = "Pointer arithmetic assignment is prohibited";
 
@@ -58,7 +58,7 @@ namespace Roslyn
         private static readonly DiagnosticDescriptor Rule002 = new(DIAGNOSTIC_ID + "_2", Title002, MessageFormat002, SR.CATEGORY_SAFETY, DiagnosticSeverity.Error, true);
 
         /// <summary>
-        ///     The title of <c>PTR001_3</c>, which flags pointer indexing and pointer-arithmetic dereferences.
+        ///     The title of <c>PTR001_3</c>.
         /// </summary>
         private static readonly LocalizableString Title003 = "Convert pointer arithmetic to unsafe methods";
 
@@ -73,7 +73,7 @@ namespace Roslyn
         private static readonly DiagnosticDescriptor Rule003 = new(DIAGNOSTIC_ID + "_3", Title003, MessageFormat003, SR.CATEGORY_SAFETY, DiagnosticSeverity.Error, true);
 
         /// <summary>
-        ///     The title of <c>PTR001_4</c>, which flags any other operator applied to a pointer operand.
+        ///     The title of <c>PTR001_4</c>.
         /// </summary>
         private static readonly LocalizableString Title004 = "Pointer arithmetic or indexing is prohibited";
 
@@ -83,7 +83,7 @@ namespace Roslyn
         private static readonly LocalizableString MessageFormat004 = "Pointer type cannot be used with operators or indexing";
 
         /// <summary>
-        ///     Flags binary operators with at least one pointer operand, except the forms handled by the other rules.
+        ///     Flags pointer arithmetic not handled by the other rules.
         /// </summary>
         private static readonly DiagnosticDescriptor Rule004 = new(DIAGNOSTIC_ID + "_4", Title004, MessageFormat004, SR.CATEGORY_SAFETY, DiagnosticSeverity.Error, true);
 
@@ -105,6 +105,7 @@ namespace Roslyn
             context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.Analyze | GeneratedCodeAnalysisFlags.ReportDiagnostics);
             context.EnableConcurrentExecution();
             context.RegisterSyntaxNodeAction(AnalyzeDereference, SyntaxKind.PointerIndirectionExpression);
+            context.RegisterSyntaxNodeAction(AnalyzeIncrementOrDecrement, SyntaxKind.PreIncrementExpression, SyntaxKind.PreDecrementExpression, SyntaxKind.PostIncrementExpression, SyntaxKind.PostDecrementExpression);
             context.RegisterSyntaxNodeAction(AnalyzeBinaryExpression, SyntaxKind.AddExpression, SyntaxKind.SubtractExpression, SyntaxKind.MultiplyExpression);
             context.RegisterSyntaxNodeAction(AnalyzeElementAccess, SyntaxKind.ElementAccessExpression);
             context.RegisterSyntaxNodeAction(AnalyzeIndexer, SyntaxKind.IndexerDeclaration);
@@ -125,7 +126,7 @@ namespace Roslyn
             if (!dereference.OperatorToken.IsKind(SyntaxKind.AsteriskToken) || context.SemanticModel.GetTypeInfo(dereference.Operand).Type is not IPointerTypeSymbol)
                 return;
 
-            if (dereference.Operand is ParenthesizedExpressionSyntax { Expression: BinaryExpressionSyntax })
+            if (SyntaxHelpers.UnwrapContext(dereference.Operand) is BinaryExpressionSyntax)
             {
                 context.ReportDiagnostic(Diagnostic.Create(Rule003, dereference.GetLocation()));
                 return;
@@ -135,20 +136,35 @@ namespace Roslyn
         }
 
         /// <summary>
-        ///     Reports a binary operator that has a pointer operand.
+        ///     Reports a prefix or postfix increment or decrement of a pointer.
+        /// </summary>
+        /// <param name="context">The syntax context of the unary expression.</param>
+        private static void AnalyzeIncrementOrDecrement(SyntaxNodeAnalysisContext context)
+        {
+            var operand = context.Node is PrefixUnaryExpressionSyntax prefix ? prefix.Operand : ((PostfixUnaryExpressionSyntax)context.Node).Operand;
+            if (context.SemanticModel.GetTypeInfo(operand, context.CancellationToken).Type is IPointerTypeSymbol)
+                context.ReportDiagnostic(Diagnostic.Create(Rule004, context.Node.GetLocation()));
+        }
+
+        /// <summary>
+        ///     Reports a binary arithmetic operator that has a pointer operand.
         /// </summary>
         /// <param name="context">The syntax context of the binary expression.</param>
         /// <remarks>
-        ///     Dereference expressions and the right side of a simple assignment are skipped, because they are already
+        ///     Dereference expressions and pointer arithmetic self-assignments are skipped, because they are already
         ///     reported by <see cref="AnalyzeDereference" /> and <see cref="AnalyzeAssignment" /> respectively.
         /// </remarks>
         private static void AnalyzeBinaryExpression(SyntaxNodeAnalysisContext context)
         {
             var binaryExpression = (BinaryExpressionSyntax)context.Node;
-            if (binaryExpression.Parent is ParenthesizedExpressionSyntax { Parent: PrefixUnaryExpressionSyntax dereference } && dereference.IsKind(SyntaxKind.PointerIndirectionExpression))
+            var parent = binaryExpression.Parent;
+            while (parent is ParenthesizedExpressionSyntax or CheckedExpressionSyntax)
+                parent = parent.Parent;
+
+            if (parent is PrefixUnaryExpressionSyntax dereference && dereference.IsKind(SyntaxKind.PointerIndirectionExpression))
                 return;
 
-            if (binaryExpression.Parent is AssignmentExpressionSyntax assignment && IsPointerArithmeticAssignment(context, assignment))
+            if (parent is AssignmentExpressionSyntax assignment && IsPointerArithmeticAssignment(context, assignment))
                 return;
 
             var leftType = context.SemanticModel.GetTypeInfo(binaryExpression.Left).Type;
@@ -179,7 +195,7 @@ namespace Roslyn
         private static void AnalyzeIndexer(SyntaxNodeAnalysisContext context)
         {
             var indexer = (IndexerDeclarationSyntax)context.Node;
-            if (indexer.ParameterList.Parameters.Any(parameter => parameter.Type is PointerTypeSyntax))
+            if (indexer.ParameterList.Parameters.Any(parameter => parameter.Type != null && context.SemanticModel.GetTypeInfo(parameter.Type).Type is IPointerTypeSymbol))
                 context.ReportDiagnostic(Diagnostic.Create(Rule003, indexer.GetLocation()));
         }
 
@@ -215,21 +231,17 @@ namespace Roslyn
         /// <param name="assignment">The assignment to inspect.</param>
         /// <returns><see langword="true" /> when the assignment is pointer arithmetic; otherwise, <see langword="false" />.</returns>
         /// <remarks>
-        ///     The left side may be a field or another member access, not only an identifier. Symbol comparison keeps
+        ///     The left side may be a field or another member access, not only an id. Symbol comparison keeps
         ///     the rule precise for forms such as <c>this.Pointer = this.Pointer + offset</c>.
         /// </remarks>
         private static bool IsPointerArithmeticAssignment(SyntaxNodeAnalysisContext context, AssignmentExpressionSyntax assignment)
         {
-            if (!assignment.IsKind(SyntaxKind.SimpleAssignmentExpression) || assignment.Right is not BinaryExpressionSyntax binary || (!binary.IsKind(SyntaxKind.AddExpression) && !binary.IsKind(SyntaxKind.SubtractExpression)))
+            if (!assignment.IsKind(SyntaxKind.SimpleAssignmentExpression) || SyntaxHelpers.UnwrapContext(assignment.Right) is not BinaryExpressionSyntax binary || (!binary.IsKind(SyntaxKind.AddExpression) && !binary.IsKind(SyntaxKind.SubtractExpression)))
                 return false;
 
-            var leftSymbol = context.SemanticModel.GetSymbolInfo(assignment.Left).Symbol;
-            if (leftSymbol == null)
-                return false;
-
-            var binaryLeftSymbol = context.SemanticModel.GetSymbolInfo(binary.Left).Symbol;
-            var binaryRightSymbol = context.SemanticModel.GetSymbolInfo(binary.Right).Symbol;
-            return SymbolEqualityComparer.Default.Equals(leftSymbol, binaryLeftSymbol) || SymbolEqualityComparer.Default.Equals(leftSymbol, binaryRightSymbol);
+            var model = context.SemanticModel;
+            var left = model.GetOperation(SyntaxHelpers.UnwrapContext(assignment.Left));
+            return left?.Type is IPointerTypeSymbol && (HelperFacts.SameReference(left, model.GetOperation(SyntaxHelpers.UnwrapContext(binary.Left)), true) || HelperFacts.SameReference(left, model.GetOperation(SyntaxHelpers.UnwrapContext(binary.Right)), true));
         }
 
         /// <summary>

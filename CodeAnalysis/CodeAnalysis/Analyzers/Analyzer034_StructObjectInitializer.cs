@@ -38,12 +38,12 @@ namespace Roslyn
         private static readonly LocalizableString Title001 = "Struct is initialized with an object initializer";
 
         /// <summary>
-        ///     The message of <c>DESIGN034_1</c>, formatted with the type name.
+        ///     The message of <c>DESIGN034_1</c>; the placeholder is the type name.
         /// </summary>
         private static readonly LocalizableString MessageFormat001 = "Use a constructor and a static factory to initialize struct '{0}'";
 
         /// <summary>
-        ///     Flags a struct creation that assigns its members with an object or collection initializer.
+        ///     Flags a struct creation with an object or collection initializer.
         /// </summary>
         private static readonly DiagnosticDescriptor Rule001 = new(DIAGNOSTIC_ID + "_1", Title001, MessageFormat001, SR.CATEGORY_SAFETY, DiagnosticSeverity.Error, true);
 
@@ -68,9 +68,8 @@ namespace Roslyn
         /// </summary>
         /// <param name="context">The syntax context of the object creation.</param>
         /// <remarks>
-        ///     Only a creation with an initializer is reported, so a creation that passes its arguments to a
-        ///     constructor already follows the rule. The created type is read from the semantic model, so a
-        ///     target-typed <c>new()</c> creation is classified the same way as an explicit one.
+        ///     Only a creation with an initializer is reported. The created type is read from the semantic
+        ///     model, so a target-typed <c>new()</c> creation is classified the same way as an explicit one.
         /// </remarks>
         private static void AnalyzeObjectInitializer(SyntaxNodeAnalysisContext context)
         {
@@ -78,7 +77,7 @@ namespace Roslyn
             if (creation.Initializer == null)
                 return;
 
-            if (context.SemanticModel.GetTypeInfo(creation, context.CancellationToken).Type is not INamedTypeSymbol { TypeKind: TypeKind.Struct } type)
+            if (context.SemanticModel.GetTypeInfo(creation, context.CancellationToken).Type is not { } type || type is not (INamedTypeSymbol { TypeKind: TypeKind.Struct } or ITypeParameterSymbol { IsValueType: true }))
                 return;
 
             context.ReportDiagnostic(Diagnostic.Create(Rule001, creation.GetLocation(), type.ToDisplayString(TypeNameFormat)));

@@ -1,3 +1,6 @@
+#pragma warning disable CS8019
+using System.Runtime.CompilerServices;
+
 // ReSharper disable ALL
 
 namespace Roslyn
@@ -27,12 +30,13 @@ namespace Roslyn
         /// </summary>
         /// <remarks>
         ///     Matching is done on the resolved symbol, never on syntax, so a
-        ///     user-declared type named <c>Unsafe</c> is not mistaken for the BCL helper.
+        ///     user-declared type named <see cref="Unsafe" /> is not mistaken for the BCL helper.
         /// </remarks>
         public const string UNSAFE_TYPE_NAME = "System.Runtime.CompilerServices.Unsafe";
 
         /// <summary>
-        ///     The metadata name of the <c>UnsafeHelpers</c> wrapper that forwards to <c>Unsafe</c>.
+        ///     The metadata name of the <c>UnsafeHelpers</c> wrapper that forwards to
+        ///     <see cref="Unsafe" />.
         /// </summary>
         /// <remarks>
         ///     The wrapper forwards the element-offset helpers to the BCL type, so the rules that
@@ -60,8 +64,7 @@ namespace Roslyn
         ///     The root namespace of the analyzed library.
         /// </summary>
         /// <remarks>
-        ///     Helper exemptions are restricted to this namespace so that
-        ///     the same method names in other assemblies are still analyzed.
+        ///     Numeric helper exemptions also cover the analyzer's copies in <c>Roslyn</c>.
         /// </remarks>
         public const string NATIVE_COLLECTIONS_NAMESPACE = "NativeCollections";
 
@@ -76,7 +79,7 @@ namespace Roslyn
         public const string UNSAFE_UTILITIES_TYPE_NAME = NATIVE_COLLECTIONS_NAMESPACE + ".UnsafeUtilities";
 
         /// <summary>
-        ///     The name of the wrapper type of <see cref="int" />, which is the type of every integral literal.
+        ///     The name of the wrapper type of <see cref="int" />, used for the unit step of an increment or decrement.
         /// </summary>
         public const string INT32_TYPE_NAME = "I32";
 

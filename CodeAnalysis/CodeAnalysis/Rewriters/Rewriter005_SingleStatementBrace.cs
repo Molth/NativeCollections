@@ -13,10 +13,8 @@ namespace Roslyn
     ///     Normalizes the braces around a single statement body.
     /// </summary>
     /// <remarks>
-    ///     A block that does not declare a scope is unwrapped when its only statement occupies a single line and is
-    ///     not a control statement. A nested control statement always keeps or receives braces, because its own body
-    ///     sits one level deeper and the braces make the owner of that body explicit. A body that spans several lines
-    ///     also keeps its braces, because removing them would change the grouping of the statements. The
+    ///     A block can be removed when its single statement fits on one line and is valid as an embedded
+    ///     statement. Directives and nested control flow keep the enclosing braces. The
     ///     <see langword="using" />, <see langword="do" />, and <see langword="fixed" /> statements are deliberately
     ///     not handled here: <see cref="Rewriter006_NestedControlBrace" /> adds braces to them later in the pipeline,
     ///     so removing braces from them would only make the two rewriters undo each other's work.
@@ -24,21 +22,30 @@ namespace Roslyn
     internal sealed class Rewriter005_SingleStatementBrace : CSharpSyntaxRewriter
     {
         /// <summary>
+        ///     Gets or sets whether the subsequent pipeline steps flatten expressions.
+        /// </summary>
+        public bool InlineExpressions { get; set; }
+
+        /// <summary>
         ///     Removes the braces from the branches of an if statement when neither branch needs a block.
         /// </summary>
         /// <param name="node">The if statement to rewrite.</param>
-        /// <returns>The if statement with the removable braces removed or with the required braces added.</returns>
+        /// <returns>The if statement with the removable braces removed or the required braces added.</returns>
         /// <remarks>
         ///     When any branch contains a multi-line statement or a nested control statement, the whole
         ///     chain keeps or receives braces, so an <c>else if</c> chain is always formatted consistently.
         /// </remarks>
         public override SyntaxNode VisitIfStatement(IfStatementSyntax node)
         {
-            var chainNeedsBraces = ChainNeedsBraces(node);
+            var head = node;
+            while (head.Parent is ElseClauseSyntax { Parent: IfStatementSyntax parent })
+                head = parent;
+
+            var chainNeedsBraces = ChainNeedsBraces(head);
             var ownerIndent = GetChainIndentation(node);
             var result = (IfStatementSyntax)base.VisitIfStatement(node)!;
             if (chainNeedsBraces)
-                return EnsureChainBraces(result, ownerIndent);
+                return head == node ? EnsureChainBraces(result, ownerIndent) : result;
 
             if (result.Statement is BlockSyntax statementBlock && CanUnbrace(statementBlock))
                 result = result.WithStatement(Unbrace(statementBlock));
@@ -98,7 +105,7 @@ namespace Roslyn
         ///     A control statement receives braces, so the statement that owns its nested body is explicit
         ///     even when the body occupies a single line.
         /// </remarks>
-        private static T NormalizeBody<T>(T node, Func<T, StatementSyntax> get, Func<T, StatementSyntax, T> set) where T : StatementSyntax
+        private T NormalizeBody<T>(T node, Func<T, StatementSyntax> get, Func<T, StatementSyntax, T> set) where T : StatementSyntax
         {
             var statement = get(node);
             if (statement is BlockSyntax block)
@@ -112,10 +119,10 @@ namespace Roslyn
         /// </summary>
         /// <param name="block">The block to inspect.</param>
         /// <returns>
-        ///     <see langword="true" /> when the block contains a single
-        ///     line statement; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> when the block can be replaced by its embedded statement; otherwise,
+        ///     <see langword="false" />.
         /// </returns>
-        private static bool CanUnbrace(BlockSyntax block) => !BlockNeedsBraces(block);
+        private bool CanUnbrace(BlockSyntax block) => !BlockNeedsBraces(block);
 
         /// <summary>
         ///     Determines whether the block has to keep its braces.
@@ -125,23 +132,16 @@ namespace Roslyn
         ///     <see langword="true" /> when the braces are required; otherwise, <see langword="false" />.
         /// </returns>
         /// <remarks>
-        ///     A block with anything other than one statement cannot be unwrapped. A single
-        ///     control statement keeps the block even when it occupies one line, because its own
-        ///     body is written one level deeper. A single statement that spans more than one line
-        ///     also keeps the block, because an unbraced multi-line body would attach only its first
-        ///     line to the owner.
+        ///     A declaration, local function or label cannot serve as an embedded statement.
+        ///     Nested control flow, directives and multi-line bodies also retain their braces.
         /// </remarks>
-        private static bool BlockNeedsBraces(BlockSyntax block)
+        private bool BlockNeedsBraces(BlockSyntax block)
         {
             if (block.Statements.Count != 1 || block.DescendantTrivia(descendIntoTrivia: true).Any(static trivia => trivia.IsDirective))
                 return true;
 
             var statement = block.Statements[0];
-            if (IsNestedControl(statement))
-                return true;
-
-            var lineSpan = statement.GetLocation().GetLineSpan();
-            return lineSpan.StartLinePosition.Line != lineSpan.EndLinePosition.Line;
+            return statement is LocalDeclarationStatementSyntax or LocalFunctionStatementSyntax or LabeledStatementSyntax or BlockSyntax || IsNestedControl(statement) || !TriviaHelpers.IsSingleLine(statement, InlineExpressions);
         }
 
         /// <summary>
@@ -157,9 +157,10 @@ namespace Roslyn
         private static StatementSyntax Unbrace(BlockSyntax block)
         {
             var statement = block.Statements[0];
-            var leading = statement.GetLeadingTrivia();
-            if (!block.OpenBraceToken.GetPreviousToken().TrailingTrivia.Any(static trivia => trivia.IsKind(SyntaxKind.EndOfLineTrivia)))
-                leading = block.OpenBraceToken.TrailingTrivia.AddRange(leading);
+            var previous = block.OpenBraceToken.GetPreviousToken();
+            var leading = block.GetLeadingTrivia().AddRange(block.OpenBraceToken.TrailingTrivia).AddRange(statement.GetLeadingTrivia());
+            if (leading.Count == 0 && previous.IsKind(SyntaxKind.ElseKeyword) && !previous.HasTrailingTrivia)
+                leading = SyntaxFactory.TriviaList(SyntaxFactory.Space);
 
             leading = TriviaHelpers.CollapseBlankLines(leading);
             var trailing = TriviaHelpers.CollapseBlankLines(statement.GetTrailingTrivia().AddRange(block.CloseBraceToken.LeadingTrivia).AddRange(block.CloseBraceToken.TrailingTrivia));
@@ -177,7 +178,7 @@ namespace Roslyn
         ///     The else branch of every <c>else if</c> chain is inspected, so a multi-line or nested
         ///     control branch anywhere in the chain keeps the whole chain braced.
         /// </remarks>
-        private static bool ChainNeedsBraces(IfStatementSyntax node)
+        private bool ChainNeedsBraces(IfStatementSyntax node)
         {
             while (true)
             {
@@ -204,14 +205,14 @@ namespace Roslyn
         /// </summary>
         /// <param name="statement">The branch to inspect.</param>
         /// <returns>
-        ///     <see langword="true" /> when the branch is a block that has to keep its braces,
-        ///     or an unbraced control statement; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> when the branch is a block that has to keep its braces, an unbraced
+        ///     control statement or an unbraced multi-line statement; otherwise, <see langword="false" />.
         /// </returns>
         /// <remarks>
         ///     An unbraced control statement needs braces because its own body is written one level
         ///     deeper, so the branch would otherwise hide the statement that owns the nested body.
         /// </remarks>
-        private static bool BranchNeedsBraces(StatementSyntax statement) => statement is BlockSyntax block ? BlockNeedsBraces(block) : IsNestedControl(statement);
+        private bool BranchNeedsBraces(StatementSyntax statement) => statement is BlockSyntax block ? BlockNeedsBraces(block) : IsNestedControl(statement) || !TriviaHelpers.IsSingleLine(statement, InlineExpressions);
 
         /// <summary>
         ///     Determines whether the statement is a control statement that embeds another statement.

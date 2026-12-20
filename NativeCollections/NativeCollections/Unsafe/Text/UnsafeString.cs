@@ -106,8 +106,8 @@ namespace NativeCollections
         ///     Thrown when <paramref name="index" /> is outside the bounds of the underlying buffer.
         /// </exception>
         /// <remarks>
-        ///     The index is validated against <see cref="Capacity" /> by the underlying <see cref="Span{T}" /> indexer
-        ///     rather than against <see cref="Length" />; characters beyond the current text are therefore accessible.
+        ///     The index is validated against <see cref="Capacity" /> by the underlying
+        ///     <see cref="Span{T}" /> indexer rather than against <see cref="Count" />.
         /// </remarks>
         public readonly ref char this[int index]
         {
@@ -148,12 +148,12 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Converts the specified span to an <see cref="UnsafeString" />.
+        ///     Creates a string view over the specified span with the full span length in use.
         /// </summary>
-        /// <param name="value">The span to wrap; its full length is considered in use.</param>
-        /// <returns>A string that wraps <paramref name="value" />.</returns>
+        /// <param name="value">The underlying span to use as storage.</param>
+        /// <returns>A string that wraps <paramref name="value" /> with the full span length considered in use.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static UnsafeString From(Span<char> value) => new(value);
+        public static UnsafeString From([MustBePinned] Span<char> value) => new(value);
 
         /// <summary>
         ///     Creates a string view over the specified span with the given initial length.
@@ -164,6 +164,10 @@ namespace NativeCollections
         ///     A string that wraps <paramref name="buffer" /> with
         ///     <paramref name="length" /> characters considered in use.
         /// </returns>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="length" /> is negative or greater than the length of
+        ///     <paramref name="buffer" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeString From([MustBePinned] Span<char> buffer, int length) => new(buffer, length);
 
@@ -200,7 +204,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the specified character span followed by the default line terminator to this instance.
+        ///     Appends the specified read-only character span followed by the default line terminator to this instance.
         /// </summary>
         /// <param name="buffer">The characters to append before the line terminator.</param>
         /// <returns><see langword="true" /> if the operation succeeded; otherwise, <see langword="false" />.</returns>
@@ -240,7 +244,7 @@ namespace NativeCollections
         ///     Searches for the first index of any of the specified values similar to calling
         ///     IndexOf several times with the logical OR operator. If not found, returns -1.
         /// </summary>
-        /// <param name="buffer">The sequence to search for.</param>
+        /// <param name="buffer">The values to search for.</param>
         /// <returns>
         ///     The zero-based index of the first occurrence of any of the specified values; otherwise, -1.
         /// </returns>
@@ -251,7 +255,7 @@ namespace NativeCollections
         ///     Searches for the last index of any of the specified values similar to calling
         ///     LastIndexOf several times with the logical OR operator. If not found, returns -1.
         /// </summary>
-        /// <param name="buffer">The sequence to search for.</param>
+        /// <param name="buffer">The values to search for.</param>
         /// <returns>
         ///     The zero-based index of the last occurrence of any of the specified values; otherwise, -1.
         /// </returns>
@@ -385,7 +389,7 @@ namespace NativeCollections
         /// <param name="indices">The starting indices of the occurrences to replace.</param>
         /// <param name="dst">
         ///     When this method returns, contains the newly allocated array that holds the
-        ///     result, or the default value if the result exceeds <see cref="Capacity" />.
+        ///     result if the operation succeeds.
         /// </param>
         /// <returns>
         ///     <see langword="true" /> if the result fits in <see cref="Capacity" /> and
@@ -449,7 +453,7 @@ namespace NativeCollections
         ///     Determines the relative order of the sequences being compared
         ///     by comparing the elements using IComparable{T}.CompareTo(T).
         /// </summary>
-        /// <param name="buffer">The sequence to compare with this instance.</param>
+        /// <param name="buffer">The sequence to compare with this.</param>
         /// <returns>A value that indicates the relative order of the sequences.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly int Compare(ReadOnlySpan<char> buffer) => Text.SequenceCompareTo(buffer);
@@ -729,7 +733,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Removes all leading occurrences of a specified element from this instance.
+        ///     Removes all leading occurrences of the specified character from this instance.
         /// </summary>
         /// <param name="value">The character to trim.</param>
         public void TrimStart(char value)
@@ -773,7 +777,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Removes all leading and trailing occurrences of a specified element from this instance.
+        ///     Removes all leading and trailing occurrences of the specified character from this instance.
         /// </summary>
         /// <param name="value">The character to trim.</param>
         public void Trim(char value)
@@ -804,7 +808,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Removes all leading occurrences of a set of elements specified in a readonly span from this instance.
+        ///     Removes all leading occurrences of a set of characters specified in a readonly span from this instance.
         /// </summary>
         /// <param name="buffer">The characters to trim.</param>
         public void TrimStart(ReadOnlySpan<char> buffer)
@@ -830,7 +834,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Removes all trailing occurrences of a set of elements specified in a readonly span from this instance.
+        ///     Removes all trailing occurrences of a set of characters specified in a readonly span from this instance.
         /// </summary>
         /// <param name="buffer">The characters to trim.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -902,7 +906,7 @@ namespace NativeCollections
         /// <param name="start">The zero-based starting character index of the slice.</param>
         /// <param name="length">The length of the slice.</param>
         /// <returns>
-        ///     A slice of this beginning at <paramref name="start" /> with <paramref name="length" /> elements.
+        ///     A slice of this beginning at <paramref name="start" /> with <paramref name="length" /> characters.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="start" /> or <paramref name="length" /> is negative, or when
@@ -926,7 +930,8 @@ namespace NativeCollections
         ///     Clears the contents of this.
         /// </summary>
         /// <param name="clear">
-        ///     <see langword="true" /> to clear the backing buffer; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> to clear the buffer before resetting
+        ///     the length; otherwise, <see langword="false" />.
         /// </param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Clear(bool clear)
@@ -977,7 +982,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Casts an instance of one primitive type to another primitive type.
+        ///     Reinterprets the characters as a span of <typeparamref name="TTo" /> elements.
         /// </summary>
         /// <typeparam name="TTo">The type to reinterpret the characters as.</typeparam>
         /// <returns>A span over the characters currently considered part of this.</returns>
@@ -985,23 +990,31 @@ namespace NativeCollections
         public readonly Span<TTo> Cast<TTo>() where TTo : unmanaged => MemoryMarshal.Cast<char, TTo>(AsSpan());
 
         /// <summary>
-        ///     Casts an instance of one primitive type to another primitive type.
+        ///     Reinterprets the characters starting at <paramref name="start" /> as a span of <typeparamref name="TTo" />
+        ///     elements.
         /// </summary>
-        /// <param name="start">The starting element index.</param>
+        /// <param name="start">The starting character index.</param>
         /// <typeparam name="TTo">The type to reinterpret the characters as.</typeparam>
         /// <returns>
         ///     A span over the characters currently considered part of this, starting at <paramref name="start" />.
         /// </returns>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="start" /> is negative or greater than <see cref="Length" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly Span<TTo> Cast<TTo>(int start) where TTo : unmanaged => MemoryMarshal.Cast<char, TTo>(AsSpan().Slice(start));
 
         /// <summary>
-        ///     Casts an instance of one primitive type to another primitive type.
+        ///     Reinterprets the specified range of characters as a span of <typeparamref name="TTo" /> elements.
         /// </summary>
-        /// <param name="start">The starting element index.</param>
-        /// <param name="length">The number of elements to include in the span.</param>
+        /// <param name="start">The starting character index.</param>
+        /// <param name="length">The number of characters to include in the span.</param>
         /// <typeparam name="TTo">The type to reinterpret the characters as.</typeparam>
         /// <returns>A span over the specified portion of the characters currently considered part of this.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="start" /> or <paramref name="length" /> is negative, or when
+        ///     <paramref name="start" /> plus <paramref name="length" /> exceeds <see cref="Length" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly Span<TTo> Cast<TTo>(int start, int length) where TTo : unmanaged => MemoryMarshal.Cast<char, TTo>(AsSpan().Slice(start, length));
 
@@ -1069,9 +1082,7 @@ namespace NativeCollections
         public readonly void CopyTo([MustNotSelfAlias] Span<char> buffer) => Text.CopyTo(buffer);
 
         /// <summary>
-        ///     Copies the contents of this string into the destination span. If the source
-        ///     and destination overlap, this method behaves as if the original characters
-        ///     were copied to a temporary location before the destination is overwritten.
+        ///     Attempts to copy the contents to <paramref name="buffer" />.
         /// </summary>
         /// <param name="buffer">The destination span to which all characters are copied.</param>
         /// <returns>
@@ -1212,8 +1223,8 @@ namespace NativeCollections
         ///     The total length of the padded instance.
         /// </param>
         /// <returns>
-        ///     <see langword="true" /> if the instance was padded or already
-        ///     had the requested length; otherwise, <see langword="false" />.
+        ///     <see langword="false" /> if <paramref name="totalWidth" /> is negative or exceeds capacity;
+        ///     otherwise, <see langword="true" />. A width at or below the current length leaves the text unchanged.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool PadLeft(int totalWidth) => PadLeft(totalWidth, ' ');
@@ -1226,8 +1237,8 @@ namespace NativeCollections
         /// </param>
         /// <param name="paddingChar">The character with which to pad the instance.</param>
         /// <returns>
-        ///     <see langword="true" /> if the instance was padded or already
-        ///     had the requested length; otherwise, <see langword="false" />.
+        ///     <see langword="false" /> if <paramref name="totalWidth" /> is negative or exceeds capacity;
+        ///     otherwise, <see langword="true" />. A width at or below the current length leaves the text unchanged.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool PadLeft(int totalWidth, char paddingChar)
@@ -1252,8 +1263,8 @@ namespace NativeCollections
         ///     The total length of the padded instance.
         /// </param>
         /// <returns>
-        ///     <see langword="true" /> if the instance was padded or already
-        ///     had the requested length; otherwise, <see langword="false" />.
+        ///     <see langword="false" /> if <paramref name="totalWidth" /> is negative or exceeds capacity;
+        ///     otherwise, <see langword="true" />. A width at or below the current length leaves the text unchanged.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool PadRight(int totalWidth) => PadRight(totalWidth, ' ');
@@ -1266,8 +1277,8 @@ namespace NativeCollections
         /// </param>
         /// <param name="paddingChar">The character with which to pad the instance.</param>
         /// <returns>
-        ///     <see langword="true" /> if the instance was padded or already
-        ///     had the requested length; otherwise, <see langword="false" />.
+        ///     <see langword="false" /> if <paramref name="totalWidth" /> is negative or exceeds capacity;
+        ///     otherwise, <see langword="true" />. A width at or below the current length leaves the text unchanged.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool PadRight(int totalWidth, char paddingChar)
@@ -1321,7 +1332,7 @@ namespace NativeCollections
         ///     Splits the source span using a single element as the delimiter.
         /// </summary>
         /// <param name="separator">The single element to use as the delimiter.</param>
-        /// <returns>An enumerator that enumerates the split segments as <see cref="ReadOnlySpan{T}" />.</returns>
+        /// <returns>An enumerable that yields the split segments as <see cref="ReadOnlySpan{T}" /> values.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly NativeSplit<char> Split(char separator) => NativeSplit<char>.From(ref MemoryMarshal.GetReference(Text), Text.Length, separator);
 
@@ -1329,27 +1340,26 @@ namespace NativeCollections
         ///     Splits the source span using a sequence of elements as the delimiter.
         /// </summary>
         /// <param name="separator">The element sequence to use as the delimiter.</param>
-        /// <returns>An enumerator that enumerates the split segments as <see cref="ReadOnlySpan{T}" />.</returns>
+        /// <returns>An enumerable that yields the split segments as <see cref="ReadOnlySpan{T}" /> values.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly NativeSplit<char> Split(ReadOnlySpan<char> separator) => NativeSplit<char>.From(ref MemoryMarshal.GetReference(Text), Text.Length, ref MemoryMarshal.GetReference(separator), separator.Length);
 
         /// <summary>
         ///     Splits the source span using any of the specified single elements as delimiters.
         ///     The first occurrence of any element in the <paramref name="separator" /> set causes
-        ///     a split. The resulting enumerator yields <see cref="ReadOnlySpan{T}" /> segments.
+        ///     a split.
         /// </summary>
         /// <param name="separator">A set of single elements, any of which can act as a delimiter.</param>
-        /// <returns>An enumerator that enumerates the split segments as <see cref="ReadOnlySpan{T}" />.</returns>
+        /// <returns>An enumerable that yields the split segments as <see cref="ReadOnlySpan{T}" /> values.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly NativeSplitAny<char> SplitAny(ReadOnlySpan<char> separator) => NativeSplitAny<char>.From(ref MemoryMarshal.GetReference(Text), Text.Length, ref MemoryMarshal.GetReference(separator), separator.Length);
 
         /// <summary>
-        ///     Splits the source span using a single element as the delimiter, but returns the positional ranges
-        ///     (<see cref="Range" />) of each segment instead of the segment slices themselves. This is more
-        ///     lightweight when only positions are needed, allowing deferred slicing via <c>Text[range]</c>.
+        ///     Splits the source span using a single element as the delimiter, but returns the positional
+        ///     ranges (<see cref="Range" />) of each segment instead of the segment slices themselves.
         /// </summary>
         /// <param name="separator">The single element to use as the delimiter.</param>
-        /// <returns>An enumerator that enumerates the <see cref="Range" /> of each segment.</returns>
+        /// <returns>An enumerable that yields the <see cref="Range" /> of each segment.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly NativeSplitRange<char> SplitRange(char separator) => NativeSplitRange<char>.From(ref MemoryMarshal.GetReference(Text), Text.Length, separator);
 
@@ -1359,7 +1369,7 @@ namespace NativeCollections
         ///     segment slices themselves. The entire sequence must match for a split to occur.
         /// </summary>
         /// <param name="separator">The element sequence to use as the delimiter.</param>
-        /// <returns>An enumerator that enumerates the <see cref="Range" /> of each segment.</returns>
+        /// <returns>An enumerable that yields the <see cref="Range" /> of each segment.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly NativeSplitRange<char> SplitRange(ReadOnlySpan<char> separator) => NativeSplitRange<char>.From(ref MemoryMarshal.GetReference(Text), Text.Length, ref MemoryMarshal.GetReference(separator), separator.Length);
 
@@ -1369,7 +1379,7 @@ namespace NativeCollections
         ///     The first occurrence of any element in the <paramref name="separator" /> set causes a split.
         /// </summary>
         /// <param name="separator">A set of single elements, any of which can act as a delimiter.</param>
-        /// <returns>An enumerator that enumerates the <see cref="Range" /> of each segment.</returns>
+        /// <returns>An enumerable that yields the <see cref="Range" /> of each segment.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly NativeSplitAnyRange<char> SplitAnyRange(ReadOnlySpan<char> separator) => NativeSplitAnyRange<char>.From(ref MemoryMarshal.GetReference(Text), Text.Length, ref MemoryMarshal.GetReference(separator), separator.Length);
 
@@ -1471,12 +1481,12 @@ namespace NativeCollections
         private static readonly byte[] _NewLineUtf8 = Encoding.UTF8.GetBytes(Environment.NewLine);
 
         /// <summary>
-        ///     Gets all the newline chars defined for this environment.
+        ///     Gets the set of newline characters.
         /// </summary>
         private static readonly char[] _NewLineChars = "\r\f\u0085\u2028\u2029\n".ToCharArray();
 
         /// <summary>
-        ///     Gets all the white space chars defined for this environment.
+        ///     Gets the set of white space characters.
         /// </summary>
         private static readonly char[] _WhiteSpaceChars = "\t\n\v\f\r\u0020\u0085\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000".ToCharArray();
 
@@ -1491,12 +1501,12 @@ namespace NativeCollections
         public static ReadOnlySpan<byte> NewLineUtf8 => _NewLineUtf8;
 
         /// <summary>
-        ///     Gets all the newline chars defined for this environment.
+        ///     Gets the set of newline characters.
         /// </summary>
         public static ReadOnlySpan<char> NewLineChars => _NewLineChars;
 
         /// <summary>
-        ///     Gets all the white space chars defined for this environment.
+        ///     Gets the set of white space characters.
         /// </summary>
         public static ReadOnlySpan<char> WhiteSpaceChars => _WhiteSpaceChars;
 
@@ -1508,7 +1518,7 @@ namespace NativeCollections
         public static void Custom(delegate* managed<ReadOnlySpan<char>, int> getHashCode) => _getHashCode = getHashCode;
 
         /// <summary>
-        ///     Diffuses the hash code returned by the specified chars.
+        ///     Computes the hash code for the specified characters.
         /// </summary>
         /// <param name="buffer">The characters to hash.</param>
         /// <returns>The hash code for the specified characters.</returns>
@@ -1524,7 +1534,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Diffuses the hash code returned by the specified chars.
+        ///     Computes the hash code for the specified characters.
         /// </summary>
         /// <param name="ptr">A pointer to the characters to hash.</param>
         /// <param name="charCount">The number of characters to hash.</param>
@@ -1546,11 +1556,10 @@ namespace NativeCollections
         public readonly Span<char>.Enumerator GetEnumerator() => Text.GetEnumerator();
 
         /// <summary>
-        ///     Appends the string representation of <paramref name="obj" />, formatted using
-        ///     the specified <paramref name="format" /> and <paramref name="provider" />, to this instance.
+        ///     Appends the string representation of <paramref name="obj" /> using the specified format and provider.
         /// </summary>
         /// <param name="obj">The value to format.</param>
-        /// <param name="format">The format specifier used to format <paramref name="obj" />.</param>
+        /// <param name="format">The format specifier for the value.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <typeparam name="T">The type of the value to format.</typeparam>
         /// <returns>
@@ -1561,11 +1570,10 @@ namespace NativeCollections
         public bool AppendFormat<T>(T? obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null) where T : struct => !obj.HasValue || AppendFormat(obj.GetValueOrDefault(), format, provider);
 
         /// <summary>
-        ///     Appends the string representation of <paramref name="obj" />, formatted using
-        ///     the specified <paramref name="format" /> and <paramref name="provider" />, to this instance.
+        ///     Appends the string representation of <paramref name="obj" /> using the specified format and provider.
         /// </summary>
         /// <param name="obj">The value to format.</param>
-        /// <param name="format">The format specifier used to format <paramref name="obj" />.</param>
+        /// <param name="format">The format specifier for the value.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <typeparam name="T">The type of the value to format.</typeparam>
         /// <returns>
@@ -1612,7 +1620,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="handler">The interpolated string handler to append.</param>
         /// <param name="clear">
-        ///     <see langword="true" /> to clear the handler after appending; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> to clear the handler; otherwise, <see langword="false" />.
         /// </param>
         /// <returns>
         ///     <see langword="true" /> if the formatted value was appended; otherwise, <see langword="false" />.
@@ -1638,7 +1646,7 @@ namespace NativeCollections
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="handler">The interpolated string handler to append.</param>
         /// <param name="clear">
-        ///     <see langword="true" /> to clear the handler after appending; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> to clear the handler; otherwise, <see langword="false" />.
         /// </param>
         /// <returns>
         ///     <see langword="true" /> if the formatted value was appended; otherwise, <see langword="false" />.

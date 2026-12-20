@@ -11,19 +11,17 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Roslyn
 {
     /// <summary>
-    ///     Requires every top-level public struct to override <c>Equals(object?)</c>.
+    ///     Requires every top-level public struct to override <see cref="object.Equals(object)" />.
     /// </summary>
     /// <remarks>
-    ///     A struct that does not override <c>Equals(object?)</c> falls back to
-    ///     <see cref="ValueType.Equals(object)" />, which boxes both operands and uses
-    ///     reflection, so it is both allocating and slow. Overriding the method also keeps
-    ///     the equality semantics identical to the strongly typed <c>Equals(T)</c> overload.
+    ///     The inherited <see cref="ValueType.Equals(object)" /> implementation may use reflection.
+    ///     An override can share the equality logic of <see cref="IEquatable{T}.Equals(T)" />.
     /// </remarks>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     internal sealed class Analyzer009_PublicStructEquals : DiagnosticAnalyzer
     {
         /// <summary>
-        ///     The identifier of the rule reported by this analyzer.
+        ///     The id of the rule reported by this analyzer.
         /// </summary>
         public const string DIAGNOSTIC_ID = SR.DIAGNOSTIC_ID_DESIGN + "009";
 
@@ -38,7 +36,7 @@ namespace Roslyn
         private static readonly LocalizableString MessageFormat = "Public struct '{0}' does not override Equals(object?)";
 
         /// <summary>
-        ///     Flags a public top-level struct without an <c>Equals(object?)</c> override.
+        ///     Flags a public top-level struct without an <see cref="object.Equals(object)" /> override.
         /// </summary>
         private static readonly DiagnosticDescriptor Rule = new(DIAGNOSTIC_ID, Title, MessageFormat, SR.CATEGORY_SAFETY, DiagnosticSeverity.Error, true);
 
@@ -65,13 +63,16 @@ namespace Roslyn
         /// <remarks>
         ///     Nested structs are skipped because a nested type is only reachable
         ///     through its containing type. The override is matched semantically and
-        ///     requires an annotated nullable <c>object?</c> parameter; an unannotated
-        ///     <c>object</c> parameter is deliberately not accepted.
+        ///     requires an annotated nullable <see cref="object" /> parameter; an unannotated
+        ///     <see cref="object" /> parameter is deliberately not accepted.
         /// </remarks>
         private static void AnalyzeStruct(SyntaxNodeAnalysisContext context)
         {
             var structDeclaration = (StructDeclarationSyntax)context.Node;
             if (structDeclaration.Parent is TypeDeclarationSyntax || context.SemanticModel.GetDeclaredSymbol(structDeclaration) is not INamedTypeSymbol structSymbol || structSymbol.DeclaredAccessibility != Accessibility.Public)
+                return;
+
+            if (structSymbol.DeclaringSyntaxReferences.Length > 1 && HelperFacts.FirstDeclaration(structSymbol, context.Compilation, context.CancellationToken)?.GetSyntax(context.CancellationToken) != structDeclaration)
                 return;
 
             var hasEqualsOverride = structSymbol.GetMembers("Equals").OfType<IMethodSymbol>().Any(static method => method.MethodKind == MethodKind.Ordinary && method.IsOverride && method.DeclaredAccessibility == Accessibility.Public && method.ReturnType.SpecialType == SpecialType.System_Boolean && method.Parameters.Length == 1 && method.Parameters[0].Type.SpecialType == SpecialType.System_Object && method.Parameters[0].NullableAnnotation == NullableAnnotation.Annotated);

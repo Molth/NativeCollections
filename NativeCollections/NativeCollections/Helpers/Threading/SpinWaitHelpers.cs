@@ -46,11 +46,6 @@ namespace NativeCollections
         ///         purposes where spin waiting is required, however, the <see cref="SpinWait" />
         ///         type should be preferred over the <see cref="Thread.SpinWait" /> method.
         ///     </para>
-        ///     <para>
-        ///         While <see cref="SpinWait" /> is designed to be used in concurrent applications, it is
-        ///         not designed to be used from multiple threads concurrently. SpinWait's members are not
-        ///         thread-safe. If multiple threads must spin, each should use its own instance of SpinWait.
-        ///     </para>
         /// </remarks>
         [StructLayout(LayoutKind.Sequential)]
         public struct SpinWait
@@ -66,12 +61,10 @@ namespace NativeCollections
             public readonly int Count => _count;
 
             /// <summary>
-            ///     Gets whether the next call to <see cref="SpinOnce()" /> will
-            ///     yield the processor, triggering a forced context switch.
+            ///     Gets whether the spin wait has reached the phase in which it may yield.
             /// </summary>
             /// <value>
-            ///     Whether the next call to <see cref="SpinOnce()" /> will
-            ///     yield the processor, triggering a forced context switch.
+            ///     Whether the spin wait has reached the phase in which it may yield.
             /// </value>
             /// <remarks>
             ///     On a single-CPU machine, <see cref="SpinOnce()" /> always yields the processor. On machines
@@ -104,8 +97,8 @@ namespace NativeCollections
             ///     Performs a single spin.
             /// </summary>
             /// <param name="sleep1Threshold">
-            ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be used. A value
-            ///     of <code>-1</code> may be used to disable the use of <code>Thread.Sleep(1)</code>.
+            ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be
+            ///     used. A value of -1 disables the use of <code>Thread.Sleep(1)</code>.
             /// </param>
             /// <exception cref="ArgumentOutOfRangeException">
             ///     Thrown when <paramref name="sleep1Threshold" /> is less than -1.
@@ -128,8 +121,8 @@ namespace NativeCollections
             ///     Performs a single spin.
             /// </summary>
             /// <param name="sleep1Threshold">
-            ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be used. A value
-            ///     of <code>-1</code> may be used to disable the use of <code>Thread.Sleep(1)</code>.
+            ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be
+            ///     used. A value of -1 disables the use of <code>Thread.Sleep(1)</code>.
             /// </param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             private void SpinOnceCore(int sleep1Threshold)

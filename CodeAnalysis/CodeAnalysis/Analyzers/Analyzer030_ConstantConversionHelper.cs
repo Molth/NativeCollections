@@ -9,19 +9,17 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Roslyn
 {
     /// <summary>
-    ///     Requires a constant that a <c>FromI32Unchecked</c> helper converts to be written as a suffixed literal.
+    ///     Requires a suffixed literal when it can replace a <c>FromI32Unchecked</c> call on a numeric literal.
     /// </summary>
     /// <remarks>
-    ///     The helper exists to state the checked or unchecked conversion of a value whose type is not visible
-    ///     at the call site. A numeric literal already has the type that its suffix spells, so the call only
-    ///     restates the type of the constant. Writing the literal with the suffix of the target type removes the
-    ///     call without changing the value or the type of the expression.
+    ///     The suffix must preserve the type and value, and the resulting constant must be valid
+    ///     in the enclosing expression without selecting a different overload.
     /// </remarks>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     internal sealed class Analyzer030_ConstantConversionHelper : DiagnosticAnalyzer
     {
         /// <summary>
-        ///     The identifier of the rule reported by this analyzer.
+        ///     The id of the rule reported by this analyzer.
         /// </summary>
         public const string DIAGNOSTIC_ID = SR.DIAGNOSTIC_ID_DESIGN + "030";
 
@@ -36,7 +34,7 @@ namespace Roslyn
         private static readonly LocalizableString MessageFormat = "Replace the constant conversion helper with a suffixed literal";
 
         /// <summary>
-        ///     Flags a constant conversion helper call whose argument is a numeric literal.
+        ///     Flags a <c>FromI32Unchecked</c> call that can be replaced by a suffixed literal.
         /// </summary>
         private static readonly DiagnosticDescriptor Rule = new(DIAGNOSTIC_ID, Title, MessageFormat, SR.CATEGORY_SAFETY, DiagnosticSeverity.Error, true);
 

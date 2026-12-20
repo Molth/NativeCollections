@@ -1,3 +1,4 @@
+#pragma warning disable CS8019
 using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
 using Microsoft.CodeAnalysis;
@@ -10,19 +11,21 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Roslyn
 {
     /// <summary>
-    ///     Requires the pointer arguments of <c>Unsafe.CopyBlockUnaligned</c>
+    ///     Requires the pointer arguments of
+    ///     <see cref="Unsafe.CopyBlockUnaligned(void*, void*, uint)" />
     ///     to be converted to <c>ref Unsafe.AsRef&lt;byte&gt;</c> references.
     /// </summary>
     /// <remarks>
     ///     The <see langword="ref" /> overload keeps the byte count independent of the element type and makes
     ///     the copy explicitly a byte-wise operation. Passing raw pointers selects the pointer overload, which
-    ///     is easy to confuse with the element-wise overloads of the other <see cref="Unsafe" /> copy helpers.
+    ///     is easy to confuse with the element-wise overloads of the other
+    ///     <see cref="Unsafe" /> copy helpers.
     /// </remarks>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     internal sealed class Analyzer003_UnsafeCopyBlockUnaligned : DiagnosticAnalyzer
     {
         /// <summary>
-        ///     The identifier of the rule reported by this analyzer.
+        ///     The id of the rule reported by this analyzer.
         /// </summary>
         public const string DIAGNOSTIC_ID = SR.DIAGNOSTIC_ID_PTR + "003";
 
@@ -37,7 +40,8 @@ namespace Roslyn
         private static readonly LocalizableString MessageFormat = "Convert pointer parameters in Unsafe.CopyBlockUnaligned to ref Unsafe.AsRef<byte>";
 
         /// <summary>
-        ///     Flags the pointer overload of <c>Unsafe.CopyBlockUnaligned</c>.
+        ///     Flags the pointer overload of
+        ///     <see cref="Unsafe.CopyBlockUnaligned(void*, void*, uint)" />.
         /// </summary>
         private static readonly DiagnosticDescriptor Rule = new(DIAGNOSTIC_ID, Title, MessageFormat, SR.CATEGORY_SAFETY, DiagnosticSeverity.Error, true);
 
@@ -62,14 +66,13 @@ namespace Roslyn
         /// </summary>
         /// <param name="context">The syntax context of the invocation.</param>
         /// <remarks>
-        ///     The overload is identified by its resolved signature rather than by the
-        ///     argument syntax, so an argument that happens to be a pointer but binds to the
-        ///     <see langword="ref" /> overload through an implicit conversion is not reported.
+        ///     The resolved pointer parameters distinguish this overload from the one that
+        ///     takes byte references by <see langword="ref" />.
         /// </remarks>
         private static void AnalyzeInvocation(SyntaxNodeAnalysisContext context)
         {
             var invocation = (InvocationExpressionSyntax)context.Node;
-            if (context.SemanticModel.GetSymbolInfo(invocation).Symbol is not IMethodSymbol { Name: "CopyBlockUnaligned", Parameters.Length: 3 } method || method.ContainingType.ToDisplayString() != SR.UNSAFE_TYPE_NAME)
+            if (context.SemanticModel.GetSymbolInfo(invocation).Symbol is not IMethodSymbol { Name: "CopyBlockUnaligned", Parameters.Length: 3 } method || !HelperFacts.IsFrameworkType(method.ContainingType, SR.UNSAFE_TYPE_NAME))
                 return;
 
             var destination = method.Parameters[0].Type;

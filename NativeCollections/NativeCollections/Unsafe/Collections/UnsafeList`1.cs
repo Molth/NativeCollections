@@ -8,7 +8,7 @@ namespace NativeCollections
 {
     /// <summary>
     ///     Represents a strongly typed list of objects that can be accessed
-    ///     by index. Provides methods to search, sort, and manipulate lists.
+    ///     by index. Provides methods to search and manipulate lists.
     /// </summary>
     /// <typeparam name="T">The type of elements in the list.</typeparam>
     [StructLayout(LayoutKind.Sequential)]
@@ -21,7 +21,7 @@ namespace NativeCollections
         private T* _buffer;
 
         /// <summary>
-        ///     Gets the total number of elements the internal data structure can hold.
+        ///     Gets or sets the total number of elements the internal data structure can hold.
         /// </summary>
         private int _capacity;
 
@@ -57,7 +57,7 @@ namespace NativeCollections
         /// <param name="capacity">
         ///     The initial number of elements that the instance can hold. Must be non-negative.
         /// </param>
-        /// <returns>An unsafe list with the specified initial capacity.</returns>
+        /// <returns>A newly allocated list.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
@@ -106,8 +106,11 @@ namespace NativeCollections
         public readonly int Count => _count;
 
         /// <summary>
-        ///     Gets the total number of elements the internal data structure can hold.
+        ///     Gets or sets the total number of elements the internal data structure can hold.
         /// </summary>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the value is less than <see cref="Count" />.
+        /// </exception>
         public int Capacity
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -171,7 +174,8 @@ namespace NativeCollections
         public static bool operator !=(UnsafeList<T> left, UnsafeList<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public readonly void Dispose() => NativeMemoryAllocator.AlignedFree(_buffer);
 
@@ -186,8 +190,8 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Adds the given object to the end of this list. The size of this is increased by
-        ///     one. If required, the capacity of this is doubled before adding the new element.
+        ///     Adds the given object to the end of this list. The size of the list is increased by
+        ///     one. The capacity grows if necessary to accommodate the new element.
         /// </summary>
         /// <param name="item">The object to add.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -209,12 +213,12 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Attempts to add an object to the end of this.
+        ///     Attempts to add an object to the end of the list.
         /// </summary>
         /// <param name="item">The object to add.</param>
         /// <returns>
-        ///     <see langword="true" /> if the item was successfully added to this;
-        ///     <see langword="false" /> if this is already full and the item could not be added.
+        ///     <see langword="true" /> if the object was successfully added to the list;
+        ///     <see langword="false" /> if the list is already full and the object could not be added.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryAdd(T item)
@@ -258,7 +262,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="buffer">The collection whose elements should be added to the end of this.</param>
         /// <returns>
-        ///     <see langword="true" /> if the items were successfully added to this;
+        ///     <see langword="true" /> if the items were successfully added to the list;
         ///     <see langword="false" /> if the remaining capacity is less than the number of items
         ///     and the items could not be added.
         /// </returns>
@@ -280,7 +284,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Inserts an element into this at the specified index.
+        ///     Inserts an object into this at the specified index.
         /// </summary>
         /// <param name="index">The zero-based index at which <paramref name="item" /> should be inserted.</param>
         /// <param name="item">The object to insert.</param>
@@ -303,13 +307,13 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Attempts to insert an element into this at the specified index.
+        ///     Attempts to insert an object into this at the specified index.
         /// </summary>
         /// <param name="index">The zero-based index at which <paramref name="item" /> should be inserted.</param>
         /// <param name="item">The object to insert.</param>
         /// <returns>
-        ///     <see langword="true" /> if the item was successfully added to this;
-        ///     <see langword="false" /> if this is already full and the item could not be added.
+        ///     <see langword="true" /> if the object was successfully added to the list;
+        ///     <see langword="false" /> if the list is already full and the object could not be added.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="index" /> is negative or greater than <see cref="Count" />.
@@ -366,7 +370,7 @@ namespace NativeCollections
         /// <param name="index">The zero-based index at which the new elements should be inserted.</param>
         /// <param name="buffer">The collection whose elements should be inserted into this.</param>
         /// <returns>
-        ///     <see langword="true" /> if the items were successfully added to this;
+        ///     <see langword="true" /> if the items were successfully added to the list;
         ///     <see langword="false" /> if the remaining capacity is less than the number of items
         ///     and the items could not be added.
         /// </returns>
@@ -525,8 +529,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">The zero-based starting index.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> or the end index
-        ///     is not in range (&lt;0 or &gt;<see cref="Count" />).
+        ///     Thrown when <paramref name="index" /> is negative or greater than <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Reverse(int index)
@@ -565,7 +568,7 @@ namespace NativeCollections
         /// <summary>
         ///     Sets the count of this to the specified value.
         /// </summary>
-        /// <param name="count">The value to set the count of this to.</param>
+        /// <param name="count">The value to set the list's count to.</param>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="count" /> is negative.</exception>
         /// <remarks>
         ///     When increasing the count, uninitialized data is being exposed.
@@ -608,7 +611,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int TrimExcess()
         {
-            var threshold = I32.FromF64Unchecked(F64.FromI32Unchecked(_capacity) * 0.9);
+            var threshold = I32.FromF64Unchecked(F64.FromI32Unchecked(_capacity) * 0.9D);
             if (_count < threshold)
                 SetCapacity(_count);
 
@@ -652,7 +655,7 @@ namespace NativeCollections
         /// <summary>
         ///     Increases the capacity of this to a new size that is at least the specified minimum capacity.
         /// </summary>
-        /// <param name="capacity">The new capacity.</param>
+        /// <param name="capacity">The minimum capacity to ensure.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void Grow(int capacity)
         {
@@ -675,8 +678,7 @@ namespace NativeCollections
         /// <param name="index">The zero-based starting index of the search.</param>
         /// <returns>The index of <paramref name="item" /> if found; otherwise, -1.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> or the end index
-        ///     is not in range (&lt;0 or &gt;<see cref="Count" />).
+        ///     Thrown when <paramref name="index" /> is negative or greater than <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly int IndexOf(T item, int index)
@@ -818,9 +820,8 @@ namespace NativeCollections
             private int _index;
 
             /// <summary>
-            ///     Gets the element in the collection at the current position of the enumerator.
+            ///     The element in the collection at the current position of the enumerator.
             /// </summary>
-            /// <returns>The element in the collection at the current position of the enumerator.</returns>
             private T _current;
 
             /// <summary>
@@ -852,7 +853,7 @@ namespace NativeCollections
             ///     <see langword="false" /> if the enumerator has passed the end of the collection.
             /// </returns>
             /// <exception cref="InvalidOperationException">
-            ///     Thrown when the collection was modified after the enumerator was created.
+            ///     Thrown when the collection version has changed after the enumerator was created.
             /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public bool MoveNext()

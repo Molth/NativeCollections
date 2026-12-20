@@ -86,7 +86,7 @@ namespace NativeCollections
         private readonly bool _hasCustomFormatter;
 
         /// <summary>
-        ///     Creates a handler used to append an interpolated string into a <see cref="UnsafeStringBuilder{T}" />.
+        ///     Creates a handler used to append an interpolated string into an <see cref="UnsafeStringBuilder{T}" />.
         /// </summary>
         /// <param name="literalLength">
         ///     The number of constant characters outside of interpolation expressions in the interpolated string.
@@ -106,7 +106,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Creates a handler used to append an interpolated string into a <see cref="UnsafeStringBuilder{T}" />.
+        ///     Creates a handler used to append an interpolated string into an <see cref="UnsafeStringBuilder{T}" />.
         /// </summary>
         /// <param name="literalLength">
         ///     The number of constant characters outside of interpolation expressions in the interpolated string.
@@ -186,7 +186,12 @@ namespace NativeCollections
         public void AppendFormatted<T>(T? value) where T : struct
         {
             if (!value.HasValue)
+            {
+                if (_hasCustomFormatter)
+                    AppendFormatted<T?>(value);
+
                 return;
+            }
 
             AppendFormatted(value.GetValueOrDefault());
         }
@@ -202,10 +207,11 @@ namespace NativeCollections
             if (_hasCustomFormatter)
             {
                 var formatter = (ICustomFormatter?)_provider!.GetFormat(typeof(ICustomFormatter));
-                if (formatter != null)
-                    sbRef.Append(formatter.Format(null, value, _provider));
-
-                return;
+                if (formatter?.Format(null, value, _provider) is string formatted)
+                {
+                    sbRef.Append(formatted);
+                    return;
+                }
             }
 
             sbRef.AppendFormat(value, default, _provider);
@@ -220,7 +226,12 @@ namespace NativeCollections
         public void AppendFormatted<T>(T? value, string? format) where T : struct
         {
             if (!value.HasValue)
+            {
+                if (_hasCustomFormatter)
+                    AppendFormatted<T?>(value, format);
+
                 return;
+            }
 
             AppendFormatted(value.GetValueOrDefault(), format);
         }
@@ -237,10 +248,11 @@ namespace NativeCollections
             if (_hasCustomFormatter)
             {
                 var formatter = (ICustomFormatter?)_provider!.GetFormat(typeof(ICustomFormatter));
-                if (formatter != null)
-                    sbRef.Append(formatter.Format(format, value, _provider));
-
-                return;
+                if (formatter?.Format(format, value, _provider) is string formatted)
+                {
+                    sbRef.Append(formatted);
+                    return;
+                }
             }
 
             sbRef.AppendFormat(value, format, _provider);
@@ -258,7 +270,14 @@ namespace NativeCollections
         public void AppendFormatted<T>(T? value, int alignment) where T : struct
         {
             if (!value.HasValue)
+            {
+                if (_hasCustomFormatter)
+                    AppendFormatted<T?>(value, alignment);
+                else
+                    AppendFormatted(ReadOnlySpan<char>.Empty, alignment);
+
                 return;
+            }
 
             AppendFormatted(value.GetValueOrDefault(), alignment);
         }
@@ -287,7 +306,14 @@ namespace NativeCollections
         public void AppendFormatted<T>(T? value, int alignment, string? format) where T : struct
         {
             if (!value.HasValue)
+            {
+                if (_hasCustomFormatter)
+                    AppendFormatted<T?>(value, alignment, format);
+                else
+                    AppendFormatted(ReadOnlySpan<char>.Empty, alignment);
+
                 return;
+            }
 
             AppendFormatted(value.GetValueOrDefault(), alignment, format);
         }
@@ -315,7 +341,7 @@ namespace NativeCollections
                 AppendFormatted(value, format);
                 var bytesWritten = sbRef.Length.WrappingSub(start);
                 var charsWritten = Encoding.UTF8.GetCharCount(sbRef.Text.Slice(sbRef.Text.Length.WrappingSub(bytesWritten), bytesWritten));
-                var paddingRequired = alignment.WrappingNeg().WrappingSub(charsWritten);
+                var paddingRequired = charsWritten.WrappingNeg() - alignment;
                 if (paddingRequired > 0)
                     sbRef.Append(' ', paddingRequired);
             }
@@ -341,10 +367,9 @@ namespace NativeCollections
             if (_hasCustomFormatter)
             {
                 var formatter = (ICustomFormatter?)_provider!.GetFormat(typeof(ICustomFormatter));
-                if (formatter != null)
+                if (formatter?.Format(format, value, _provider) is string formatted)
                 {
-                    var formatted = formatter.Format(format, value, _provider);
-                    AppendFormatted(formatted is null ? ReadOnlySpan<char>.Empty : formatted.AsSpan(), alignment);
+                    AppendFormatted(formatted.AsSpan(), alignment);
                     return;
                 }
             }
@@ -385,14 +410,8 @@ namespace NativeCollections
             }
             else
             {
-                var leftAlign = false;
-                if (alignment < 0)
-                {
-                    leftAlign = true;
-                    alignment = alignment.WrappingNeg();
-                }
-
-                var paddingRequired = alignment.WrappingSub(value.Length);
+                var leftAlign = alignment < 0;
+                var paddingRequired = leftAlign ? -value.Length - alignment : alignment - value.Length;
                 if (paddingRequired <= 0)
                 {
                     sbRef.Append(value);

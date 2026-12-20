@@ -10,31 +10,30 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Roslyn
 {
     /// <summary>
-    ///     Requires the cast of a negated value to an unsigned type to
-    ///     be written inside an <see langword="unchecked" /> context.
+    ///     Flags conversions of negated values to unsigned integers outside an <see langword="unchecked" />
+    ///     context.
     /// </summary>
     /// <remarks>
-    ///     The analyzed library compiles with <c>CheckForOverflowUnderflow</c>, so a negated signed value that
-    ///     is cast to an unsigned type throws an <see cref="OverflowException" /> at run time. The cast is only
-    ///     safe when the wraparound is intended, and that intent must be stated with <see langword="unchecked" />.
+    ///     A checked conversion can throw an <see cref="OverflowException" /> if the result is out of range.
+    ///     Select a conversion helper that preserves the required overflow behavior.
     /// </remarks>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     internal sealed class Analyzer022_NegativeToUnsignedCast : DiagnosticAnalyzer
     {
         /// <summary>
-        ///     The identifier of the rule reported by this analyzer.
+        ///     The id of the rule reported by this analyzer.
         /// </summary>
         public const string DIAGNOSTIC_ID = SR.DIAGNOSTIC_ID_DESIGN + "022";
 
         /// <summary>
         ///     The title of the rule.
         /// </summary>
-        private static readonly LocalizableString Title = "Cast of negated value to unsigned type should be unchecked";
+        private static readonly LocalizableString Title = "Unsigned cast of a negated value";
 
         /// <summary>
         ///     The message of the rule.
         /// </summary>
-        private static readonly LocalizableString MessageFormat = "Wrap the conversion in 'unchecked' to avoid overflow exception";
+        private static readonly LocalizableString MessageFormat = "Use a conversion helper that preserves the required overflow behavior for the negated value";
 
         /// <summary>
         ///     Flags an unsigned cast of a unary minus expression outside an <see langword="unchecked" /> context.
@@ -71,7 +70,7 @@ namespace Roslyn
         {
             var unaryMinus = (PrefixUnaryExpressionSyntax)context.Node;
             var parent = unaryMinus.Parent;
-            while (parent is ParenthesizedExpressionSyntax)
+            while (parent is ParenthesizedExpressionSyntax or CheckedExpressionSyntax)
                 parent = parent.Parent;
 
             if (parent is not CastExpressionSyntax cast || context.SemanticModel.GetTypeInfo(cast.Type).Type is not { } targetType || !IsUnsignedInteger(targetType) || SyntaxHelpers.IsInsideUncheckedContext(cast))
@@ -81,7 +80,7 @@ namespace Roslyn
         }
 
         /// <summary>
-        ///     Determines whether the type is one of the unsigned integral types.
+        ///     Determines whether the type is an unsigned integral type other than <see cref="char" />.
         /// </summary>
         /// <param name="type">The type to inspect.</param>
         /// <returns><see langword="true" /> when the type is unsigned; otherwise, <see langword="false" />.</returns>

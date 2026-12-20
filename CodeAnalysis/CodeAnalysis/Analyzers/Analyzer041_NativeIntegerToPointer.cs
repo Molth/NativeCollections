@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
@@ -12,16 +13,16 @@ namespace Roslyn
     /// </summary>
     /// <remarks>
     ///     Raw addresses are represented by the native-sized unsigned type in the analyzed library. A direct
-    ///     conversion from <c>IntPtr</c> or a call to <c>IntPtr.ToPointer()</c> bypasses that
+    ///     conversion from <see cref="IntPtr" /> or a call to <see cref="IntPtr.ToPointer()" /> bypasses that
     ///     representation and makes signed address storage easy to reintroduce. Code that receives a legacy
-    ///     <c>IntPtr</c> from a framework boundary must first preserve its bits in <c>nuint</c> and
+    ///     <see cref="IntPtr" /> from a framework boundary must first preserve its bits in <see cref="nuint" /> and
     ///     then convert that unsigned address to a pointer.
     /// </remarks>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     internal sealed class Analyzer041_NativeIntegerToPointer : DiagnosticAnalyzer
     {
         /// <summary>
-        ///     The identifier of the rule reported by this analyzer.
+        ///     The id of the rule reported by this analyzer.
         /// </summary>
         public const string DIAGNOSTIC_ID = SR.DIAGNOSTIC_ID_PTR + "009";
 
@@ -36,7 +37,8 @@ namespace Roslyn
         private static readonly LocalizableString MessageFormat = "Convert the address through 'nuint'/'UIntPtr' before converting it to a pointer";
 
         /// <summary>
-        ///     The diagnostic rule.
+        ///     Flags direct conversions from <see cref="IntPtr" /> to a pointer or function pointer and calls
+        ///     to <see cref="IntPtr.ToPointer()" />.
         /// </summary>
         private static readonly DiagnosticDescriptor Rule = new(DIAGNOSTIC_ID, Title, MessageFormat, SR.CATEGORY_SAFETY, DiagnosticSeverity.Error, true);
 
@@ -46,7 +48,7 @@ namespace Roslyn
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule];
 
         /// <summary>
-        ///     Registers conversion and invocation callbacks.
+        ///     Registers the conversion and invocation callbacks.
         /// </summary>
         /// <param name="context">The analysis context of the compilation.</param>
         public override void Initialize(AnalysisContext context)

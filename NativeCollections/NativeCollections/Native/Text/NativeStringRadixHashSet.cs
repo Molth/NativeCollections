@@ -20,7 +20,7 @@ namespace NativeCollections
         private readonly UnsafeStringRadixHashSet* _handle;
 
         /// <summary>
-        ///     Initializes an instance from its final handle.
+        ///     Initializes a new instance of this class with the specified handle.
         /// </summary>
         /// <param name="handle">The handle to the underlying object.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -70,7 +70,8 @@ namespace NativeCollections
         /// <param name="key">The key to add.</param>
         /// <returns><see langword="true" /> if the key was added; otherwise, <see langword="false" />.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required node, label, or index storage size exceeds the maximum native-sized value.
+        ///     Thrown when the required node or index storage size exceeds the maximum native-sized value,
+        ///     or the encoded label size or total label storage size exceeds <see cref="int.MaxValue" /> bytes.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Add(ReadOnlySpan<char> key) => _handle->Add(key);
@@ -105,7 +106,7 @@ namespace NativeCollections
         /// </summary>
         /// <remarks>
         ///     Adjacent labels along a path are merged when they use the same encoding and the intermediate
-        ///     node represents no key or other surviving children.
+        ///     node represents no key and has no other surviving children.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void TrimExcess() => _handle->TrimExcess();
@@ -165,7 +166,8 @@ namespace NativeCollections
         public static bool operator !=(NativeStringRadixHashSet left, NativeStringRadixHashSet right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => Box.Drop(_handle);
     }

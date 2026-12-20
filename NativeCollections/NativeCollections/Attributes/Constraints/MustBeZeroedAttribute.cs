@@ -5,7 +5,7 @@
 namespace NativeCollections
 {
     /// <summary>
-    ///     Indicates that the decorated constructor or parameter must be zero-initialized.
+    ///     Indicates that the supplied storage must be zero-initialized.
     /// </summary>
     [AttributeUsage(AttributeTargets.Constructor | AttributeTargets.Parameter)]
     internal sealed class MustBeZeroedAttribute : Attribute

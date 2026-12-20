@@ -23,7 +23,7 @@ namespace NativeCollections
         private Node<TKey, TValue>* _root;
 
         /// <summary>
-        ///     Gets the number of elements contained in this.
+        ///     Gets the number of elements.
         /// </summary>
         private int _count;
 
@@ -119,7 +119,7 @@ namespace NativeCollections
         public static int GetByteCount(int capacity) => StackallocFixedSizeMemoryPool<Node<TKey, TValue>>.GetByteCount(capacity);
 
         /// <summary>
-        ///     Initializes a new instance of this class that uses a caller-provided byte buffer as storage.
+        ///     Creates a new instance of this class that uses a caller-provided byte buffer as storage.
         /// </summary>
         /// <param name="buffer">
         ///     The byte buffer to use as underlying storage. It must be large enough
@@ -236,7 +236,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Adds the specified key and value to this.
+        ///     Attempts to add the specified key and value to this.
         /// </summary>
         /// <param name="key">The key of the element to add.</param>
         /// <param name="value">The value of the element to add.</param>
@@ -572,11 +572,11 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Gets the value associated with the specified key.
+        ///     Gets a reference to the value associated with the specified key.
         /// </summary>
         /// <param name="key">The key of the value to get.</param>
         /// <param name="value">
-        ///     When this method returns, contains the value associated with the specified
+        ///     When this method returns, contains a reference to the value associated with the specified
         ///     key, if the key is found; otherwise, the default value for the type of the
         ///     <paramref name="value" /> parameter. This parameter is passed uninitialized.
         /// </param>
@@ -838,9 +838,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Restores red‑black tree balance after insertion by performing rotations and recoloring.
+        ///     Restores red‑black tree balance during insertion by performing rotations and recoloring.
         /// </summary>
-        /// <param name="current">The newly inserted red node.</param>
+        /// <param name="current">The red node.</param>
         /// <param name="parent">The parent of <paramref name="current" />.</param>
         /// <param name="grandParent">The grandparent of <paramref name="current" />.</param>
         /// <param name="greatGrandParent">
@@ -983,7 +983,8 @@ namespace NativeCollections
 
         /// <summary>
         ///     Copies up to the specified number of elements from this. The actual number of copied elements is
-        ///     limited by the span's length, the specified count, and the current number of elements in this.
+        ///     limited by the number of whole elements that fit in the byte span, the specified count, and the number of available
+        ///     elements.
         /// </summary>
         /// <param name="buffer">The destination span to which elements are copied.</param>
         /// <param name="count">The maximum number of elements to copy. Must be non-negative.</param>
@@ -991,6 +992,11 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="count" /> is negative.
         /// </exception>
+        /// <remarks>
+        ///     This method temporarily allocates native memory to hold the traversal stack and frees it
+        ///     before returning. The allocation is observable for the duration of the call, which is a
+        ///     deviation from the no-allocation contract of the Stackalloc flavor.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly int CopyTo([MustNotSelfAlias] Span<byte> buffer, int count) => CopyTo(MemoryMarshal.Cast<byte, KeyValuePair<TKey, TValue>>(buffer), count);
 
@@ -1031,13 +1037,18 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Copies all elements from this into a destination span. The span must
-        ///     have a length at least equal to the current number of elements in this.
+        ///     Copies all elements from this into a destination span. The byte span must
+        ///     have enough space for all elements in their entirety.
         /// </summary>
         /// <param name="buffer">The destination span to which all elements are copied.</param>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
         /// </exception>
+        /// <remarks>
+        ///     This method temporarily allocates native memory to hold the traversal stack and frees it
+        ///     before returning. The allocation is observable for the duration of the call, which is a
+        ///     deviation from the no-allocation contract of the Stackalloc flavor.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly void CopyTo([MustNotSelfAlias] Span<byte> buffer) => CopyTo(MemoryMarshal.Cast<byte, KeyValuePair<TKey, TValue>>(buffer));
 
@@ -1080,15 +1091,13 @@ namespace NativeCollections
             private readonly NativeStack<NativePtr<Node<TKey, TValue>>> _nodeStack;
 
             /// <summary>
-            ///     Gets the element in the collection at the current position of the enumerator.
+            ///     The node at the current position of the enumerator.
             /// </summary>
-            /// <returns>The element in the collection at the current position of the enumerator.</returns>
             private Node<TKey, TValue>* _currentNode;
 
             /// <summary>
-            ///     Gets the element in the collection at the current position of the enumerator.
+            ///     The element in the collection at the current position of the enumerator.
             /// </summary>
-            /// <returns>The element in the collection at the current position of the enumerator.</returns>
             private KeyValuePair<TKey, TValue> _current;
 
             /// <summary>
@@ -1127,7 +1136,7 @@ namespace NativeCollections
             ///     <see langword="false" /> if the enumerator has passed the end of the collection.
             /// </returns>
             /// <exception cref="InvalidOperationException">
-            ///     Thrown when the collection was modified after the enumerator was created.
+            ///     Thrown when the collection version has changed after the enumerator was created.
             /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public bool MoveNext()
@@ -1269,7 +1278,8 @@ namespace NativeCollections
 
             /// <summary>
             ///     Copies up to the specified number of elements from this. The actual number of copied elements is
-            ///     limited by the span's length, the specified count, and the current number of elements in this.
+            ///     limited by the number of whole elements that fit in the byte span, the specified count, and the number of available
+            ///     elements.
             /// </summary>
             /// <param name="buffer">The destination span to which elements are copied.</param>
             /// <param name="count">The maximum number of elements to copy. Must be non-negative.</param>
@@ -1277,6 +1287,11 @@ namespace NativeCollections
             /// <exception cref="ArgumentOutOfRangeException">
             ///     Thrown when <paramref name="count" /> is negative.
             /// </exception>
+            /// <remarks>
+            ///     This method temporarily allocates native memory to hold the traversal stack and frees it
+            ///     before returning. The allocation is observable for the duration of the call, which is a
+            ///     deviation from the no-allocation contract of the Stackalloc flavor.
+            /// </remarks>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public int CopyTo([MustNotSelfAlias] Span<byte> buffer, int count) => CopyTo(MemoryMarshal.Cast<byte, TKey>(buffer), count);
 
@@ -1317,13 +1332,18 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Copies all elements from this into a destination span. The span must
-            ///     have a length at least equal to the current number of elements in this.
+            ///     Copies all elements from this into a destination span. The byte span must
+            ///     have enough space for all elements in their entirety.
             /// </summary>
             /// <param name="buffer">The destination span to which all elements are copied.</param>
             /// <exception cref="ArgumentOutOfRangeException">
             ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
             /// </exception>
+            /// <remarks>
+            ///     This method temporarily allocates native memory to hold the traversal stack and frees it
+            ///     before returning. The allocation is observable for the duration of the call, which is a
+            ///     deviation from the no-allocation contract of the Stackalloc flavor.
+            /// </remarks>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public void CopyTo([MustNotSelfAlias] Span<byte> buffer) => CopyTo(MemoryMarshal.Cast<byte, TKey>(buffer));
 
@@ -1331,6 +1351,10 @@ namespace NativeCollections
             ///     Returns an enumerator that iterates through the collection.
             /// </summary>
             /// <returns>An enumerator that iterates through the collection.</returns>
+            /// <remarks>
+            ///     The returned enumerator allocates native memory that must be released by calling
+            ///     <see cref="Enumerator.Dispose" />.
+            /// </remarks>
             public Enumerator GetEnumerator() => Enumerator.From(_handle);
 
             /// <summary>
@@ -1355,15 +1379,13 @@ namespace NativeCollections
                 private readonly NativeStack<NativePtr<Node<TKey, TValue>>> _nodeStack;
 
                 /// <summary>
-                ///     Gets the element in the collection at the current position of the enumerator.
+                ///     The node at the current position of the enumerator.
                 /// </summary>
-                /// <returns>The element in the collection at the current position of the enumerator.</returns>
                 private Node<TKey, TValue>* _currentNode;
 
                 /// <summary>
-                ///     Gets the element in the collection at the current position of the enumerator.
+                ///     The element in the collection at the current position of the enumerator.
                 /// </summary>
-                /// <returns>The element in the collection at the current position of the enumerator.</returns>
                 private TKey _current;
 
                 /// <summary>
@@ -1402,7 +1424,7 @@ namespace NativeCollections
                 ///     <see langword="false" /> if the enumerator has passed the end of the collection.
                 /// </returns>
                 /// <exception cref="InvalidOperationException">
-                ///     Thrown when the collection was modified after the enumerator was created.
+                ///     Thrown when the collection version has changed after the enumerator was created.
                 /// </exception>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 public bool MoveNext()
@@ -1546,7 +1568,8 @@ namespace NativeCollections
 
             /// <summary>
             ///     Copies up to the specified number of elements from this. The actual number of copied elements is
-            ///     limited by the span's length, the specified count, and the current number of elements in this.
+            ///     limited by the number of whole elements that fit in the byte span, the specified count, and the number of available
+            ///     elements.
             /// </summary>
             /// <param name="buffer">The destination span to which elements are copied.</param>
             /// <param name="count">The maximum number of elements to copy. Must be non-negative.</param>
@@ -1554,6 +1577,11 @@ namespace NativeCollections
             /// <exception cref="ArgumentOutOfRangeException">
             ///     Thrown when <paramref name="count" /> is negative.
             /// </exception>
+            /// <remarks>
+            ///     This method temporarily allocates native memory to hold the traversal stack and frees it
+            ///     before returning. The allocation is observable for the duration of the call, which is a
+            ///     deviation from the no-allocation contract of the Stackalloc flavor.
+            /// </remarks>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public int CopyTo([MustNotSelfAlias] Span<byte> buffer, int count) => CopyTo(MemoryMarshal.Cast<byte, TValue>(buffer), count);
 
@@ -1594,13 +1622,18 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Copies all elements from this into a destination span. The span must
-            ///     have a length at least equal to the current number of elements in this.
+            ///     Copies all elements from this into a destination span. The byte span must
+            ///     have enough space for all elements in their entirety.
             /// </summary>
             /// <param name="buffer">The destination span to which all elements are copied.</param>
             /// <exception cref="ArgumentOutOfRangeException">
             ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
             /// </exception>
+            /// <remarks>
+            ///     This method temporarily allocates native memory to hold the traversal stack and frees it
+            ///     before returning. The allocation is observable for the duration of the call, which is a
+            ///     deviation from the no-allocation contract of the Stackalloc flavor.
+            /// </remarks>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public void CopyTo([MustNotSelfAlias] Span<byte> buffer) => CopyTo(MemoryMarshal.Cast<byte, TValue>(buffer));
 
@@ -1608,6 +1641,10 @@ namespace NativeCollections
             ///     Returns an enumerator that iterates through the collection.
             /// </summary>
             /// <returns>An enumerator that iterates through the collection.</returns>
+            /// <remarks>
+            ///     The returned enumerator allocates native memory that must be released by calling
+            ///     <see cref="Enumerator.Dispose" />.
+            /// </remarks>
             public Enumerator GetEnumerator() => Enumerator.From(_handle);
 
             /// <summary>
@@ -1632,15 +1669,13 @@ namespace NativeCollections
                 private readonly NativeStack<NativePtr<Node<TKey, TValue>>> _nodeStack;
 
                 /// <summary>
-                ///     Gets the element in the collection at the current position of the enumerator.
+                ///     The node at the current position of the enumerator.
                 /// </summary>
-                /// <returns>The element in the collection at the current position of the enumerator.</returns>
                 private Node<TKey, TValue>* _currentNode;
 
                 /// <summary>
-                ///     Gets the element in the collection at the current position of the enumerator.
+                ///     The element in the collection at the current position of the enumerator.
                 /// </summary>
-                /// <returns>The element in the collection at the current position of the enumerator.</returns>
                 private TValue _current;
 
                 /// <summary>
@@ -1679,7 +1714,7 @@ namespace NativeCollections
                 ///     <see langword="false" /> if the enumerator has passed the end of the collection.
                 /// </returns>
                 /// <exception cref="InvalidOperationException">
-                ///     Thrown when the collection was modified after the enumerator was created.
+                ///     Thrown when the collection version has changed after the enumerator was created.
                 /// </exception>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 public bool MoveNext()

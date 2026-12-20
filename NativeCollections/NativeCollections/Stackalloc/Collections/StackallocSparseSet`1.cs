@@ -32,7 +32,7 @@ namespace NativeCollections
         private readonly int _capacity;
 
         /// <summary>
-        ///     Gets the number of elements contained in this.
+        ///     Gets the number of elements.
         /// </summary>
         private int _count;
 
@@ -60,9 +60,14 @@ namespace NativeCollections
         /// <value>
         ///     The value associated with the specified key. If the specified key is not found, a get operation throws
         ///     a <see cref="KeyNotFoundException" />, and a set operation creates a new element with the specified key.
+        ///     If the key is found, a set operation overwrites the value of the existing element.
         /// </value>
         /// <exception cref="KeyNotFoundException">
         ///     Thrown when the property is retrieved and <paramref name="key" /> does not exist in the collection.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when setting a value if <paramref name="key" /> is negative or greater than or equal to
+        ///     <see cref="Capacity" />.
         /// </exception>
         public TValue this[int key]
         {
@@ -186,7 +191,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Initializes a new instance of this class that uses a caller-provided byte buffer as storage.
+        ///     Creates a new instance of this class that uses a caller-provided byte buffer as storage.
         /// </summary>
         /// <param name="buffer">
         ///     The byte buffer to use as underlying storage. It must be large enough
@@ -222,7 +227,7 @@ namespace NativeCollections
         /// </exception>
         private StackallocSparseSet([MustBePinned] Span<byte> buffer, int capacity)
         {
-            ThrowHelpers.ThrowIfLessThan(buffer.Length, GetByteCount(capacity), ExceptionArgument.capacity);
+            ThrowHelpers.ThrowIfLessThan(buffer.Length, GetByteCount(capacity), ExceptionArgument.buffer);
             var alignment = MathHelpers.Max(UnsafeUtilities.AlignOf<Entry>(), UnsafeUtilities.AlignOf<int>());
             var denseByteCount = UnsafeUtilities.AlignUp(Usize.FromI32Unchecked(capacity) * Usize.FromI32Unchecked(Unsafe.SizeOf<Entry>()), alignment);
             _dense = (Entry*)NativeArray<byte>.FromBytes(buffer, alignment).Buffer;
@@ -333,8 +338,8 @@ namespace NativeCollections
         ///     Adds a key/value pair to this if the key does not already exist,
         ///     or updates a key/value pair in this if the key already exists.
         /// </summary>
-        /// <param name="key">The key of the element to add.</param>
-        /// <param name="value">The value of the element to add.</param>
+        /// <param name="key">The key of the element to add or update.</param>
+        /// <param name="value">The value of the element to add or update.</param>
         /// <returns>
         ///     <see cref="InsertResult.Success" /> if the key/value pair was added to this;
         ///     <see cref="InsertResult.Overwritten" /> if an existing value was replaced.
@@ -483,11 +488,11 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Gets the value associated with the specified key.
+        ///     Gets a reference to the value associated with the specified key.
         /// </summary>
         /// <param name="key">The key of the value to get.</param>
         /// <param name="value">
-        ///     When this method returns, contains the value associated with the specified
+        ///     When this method returns, contains a reference to the value associated with the specified
         ///     key, if the key is found; otherwise, the default value for the type of the
         ///     <paramref name="value" /> parameter. This parameter is passed uninitialized.
         /// </param>
@@ -519,7 +524,7 @@ namespace NativeCollections
         /// <summary>
         ///     Determines the index of a specific key in this.
         /// </summary>
-        /// <param name="key">The key to locate.</param>
+        /// <param name="key">The key to locate in this.</param>
         /// <returns>The index of <paramref name="key" /> if found; otherwise, -1.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly int IndexOf(int key) => U32.FromI32Unchecked(key) >= U32.FromI32Unchecked(_capacity) ? -1 : Unsafe.Add(ref Unsafe.AsRef<int>(_sparse), Isize.FromI32Unchecked(key));
@@ -568,7 +573,7 @@ namespace NativeCollections
         /// </param>
         /// <returns>
         ///     <see langword="true" /> if the specified index is valid and
-        ///     the value was retrieved; otherwise, <see langword="false" />.
+        ///     the key was retrieved; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly bool TryGetKeyAt(int index, out int key)
@@ -654,10 +659,10 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Gets the key/value pair at the specified index.
+        ///     Gets the key/value pair and a reference to its value at the specified index.
         /// </summary>
         /// <param name="index">The zero-based index of the pair to get.</param>
-        /// <returns>The element at the specified index.</returns>
+        /// <returns>A pair containing the key and a pointer to the value at the specified index.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
         /// </exception>
@@ -681,7 +686,7 @@ namespace NativeCollections
         /// </param>
         /// <returns>
         ///     <see langword="true" /> if the specified index is valid and
-        ///     the value was retrieved; otherwise, <see langword="false" />.
+        ///     the key/value pair was retrieved; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly bool TryGetAt(int index, out KeyValuePair<int, TValue> keyValuePair)
@@ -707,7 +712,7 @@ namespace NativeCollections
         /// </param>
         /// <returns>
         ///     <see langword="true" /> if the specified index is valid and
-        ///     the value was retrieved; otherwise, <see langword="false" />.
+        ///     the key/value pair was retrieved; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly bool TryGetReferenceAt(int index, out KeyValuePair<int, NativePtr<TValue>> keyValuePair)
@@ -939,7 +944,7 @@ namespace NativeCollections
             ///     <see langword="false" /> if the enumerator has passed the end of the collection.
             /// </returns>
             /// <exception cref="InvalidOperationException">
-            ///     Thrown when the collection was modified after the enumerator was created.
+            ///     Thrown when the collection version has changed after the enumerator was created.
             /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public bool MoveNext()
@@ -1080,7 +1085,7 @@ namespace NativeCollections
                 ///     <see langword="false" /> if the enumerator has passed the end of the collection.
                 /// </returns>
                 /// <exception cref="InvalidOperationException">
-                ///     Thrown when the collection was modified after the enumerator was created.
+                ///     Thrown when the collection version has changed after the enumerator was created.
                 /// </exception>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 public bool MoveNext()
@@ -1223,7 +1228,7 @@ namespace NativeCollections
                 ///     <see langword="false" /> if the enumerator has passed the end of the collection.
                 /// </returns>
                 /// <exception cref="InvalidOperationException">
-                ///     Thrown when the collection was modified after the enumerator was created.
+                ///     Thrown when the collection version has changed after the enumerator was created.
                 /// </exception>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 public bool MoveNext()

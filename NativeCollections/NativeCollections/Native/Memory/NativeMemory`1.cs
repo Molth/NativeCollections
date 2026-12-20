@@ -9,7 +9,7 @@ namespace NativeCollections
     /// <summary>
     ///     Represents a contiguous region of arbitrary native memory.
     /// </summary>
-    /// <typeparam name="T">The unmanaged element type of the pinned memory.</typeparam>
+    /// <typeparam name="T">The unmanaged element type of the underlying native array.</typeparam>
     [StructLayout(LayoutKind.Sequential)]
     [NativeCollection(FromType.None)]
     public readonly struct NativeMemory<T> : IIsCreated, IDisposable, IEquatable<NativeMemory<T>> where T : unmanaged
@@ -20,7 +20,8 @@ namespace NativeCollections
         private readonly GCHandle _handle;
 
         /// <summary>
-        ///     Gets a value that indicates whether this has been allocated or initialized.
+        ///     Gets a value indicating whether the GC handle is allocated.
+        ///     A weak handle can remain allocated after the memory manager has been collected.
         /// </summary>
         public bool IsCreated => _handle.IsAllocated;
 
@@ -59,24 +60,29 @@ namespace NativeCollections
         private NativeMemory(NativeMemoryManager<T> memoryManager, GCHandleType type) => _handle = GCHandle.Alloc(memoryManager, type);
 
         /// <summary>
-        ///     Creates a native memory wrapper for the specified memory manager.
+        ///     Creates a native memory wrapper and a GC handle for the specified external memory manager.
         /// </summary>
         /// <param name="memoryManager">The memory manager to wrap.</param>
-        /// <returns>A native memory wrapper that holds a GC handle to <paramref name="memoryManager" />.</returns>
+        /// <returns>A native memory wrapper that owns a new GC handle to <paramref name="memoryManager" />.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static NativeMemory<T> From(NativeMemoryManager<T> memoryManager) => new(memoryManager);
+        public static NativeMemory<T> CreateAndFrom(NativeMemoryManager<T> memoryManager) => new(memoryManager);
 
         /// <summary>
-        ///     Creates a native memory wrapper for the specified memory manager and handle type.
+        ///     Creates a native memory wrapper and a GC handle of the specified type for the
+        ///     specified external memory manager.
         /// </summary>
         /// <param name="memoryManager">The memory manager to wrap.</param>
         /// <param name="type">The type of GC handle to allocate.</param>
         /// <returns>
-        ///     A native memory wrapper that holds a GC handle of
+        ///     A native memory wrapper that owns a GC handle of
         ///     <paramref name="type" /> to <paramref name="memoryManager" />.
         /// </returns>
+        /// <remarks>
+        ///     With a weak handle, keep the manager alive independently until all operations
+        ///     that access it, including disposal of the manager, have completed.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static NativeMemory<T> From(NativeMemoryManager<T> memoryManager, GCHandleType type) => new(memoryManager, type);
+        public static NativeMemory<T> CreateAndFrom(NativeMemoryManager<T> memoryManager, GCHandleType type) => new(memoryManager, type);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -133,7 +139,8 @@ namespace NativeCollections
         public static bool operator !=(NativeMemory<T> left, NativeMemory<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         /// <remarks>
         ///     <list type="bullet">
@@ -160,7 +167,8 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         /// <param name="disposing">
         ///     <see langword="true" /> to release the native buffer held by <see cref="Manager" />

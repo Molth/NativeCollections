@@ -221,7 +221,8 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Compares two 8-bit unsigned integers for equality and, if they are equal, replaces the first value.
+        ///     Compares two 8-bit unsigned integers for equality and, if they are equal, replaces the first
+        ///     value, as an atomic operation.
         /// </summary>
         /// <param name="location">
         ///     The destination, whose value is compared with <paramref name="comparand" /> and possibly replaced.
@@ -254,7 +255,9 @@ namespace NativeCollections
                     fullComparand = otherMemory | shiftedComparand;
                     newValue = otherMemory | shiftedValue;
 
-                    if (originalValue == (originalValue = CompareExchange(ref alignedRef, newValue, fullComparand)))
+                    originalValue = CompareExchange(ref alignedRef, newValue, fullComparand);
+
+                    if (originalValue == fullComparand || (originalValue & ~mask) != shiftedComparand)
                         break;
                 }
 
@@ -391,21 +394,21 @@ namespace NativeCollections
         /// <param name="value">The value to which the <paramref name="location" /> parameter is set.</param>
         /// <returns>The original value of <paramref name="location" />.</returns>
         /// <exception cref="ArgumentException">
-        ///     Thrown on .NET 8 and earlier when <paramref name="location" /> is not naturally
+        ///     Thrown on targets earlier than .NET 9 when <paramref name="location" /> is not naturally
         ///     aligned to 2 bytes.
         /// </exception>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 On .NET 8 and earlier, <paramref name="location" /> must be naturally aligned to 2 bytes
-        ///                 because the fallback operates on the naturally aligned 4-byte word that contains the value.
+        ///                 <paramref name="location" /> must be naturally aligned to 2 bytes. On targets earlier than .NET 9,
+        ///                 the fallback checks alignment and operates on the naturally aligned 4-byte word containing the value.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 On .NET 9 and later the operation forwards to
-        ///                 <see cref="Interlocked" />, which does not validate alignment.
+        ///                 On targets of .NET 9 and later the operation forwards to
+        ///                 <see cref="Interlocked" /> without a separate alignment check.
         ///             </description>
         ///         </item>
         ///     </list>
@@ -441,7 +444,8 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Compares two 16-bit unsigned integers for equality and, if they are equal, replaces the first value.
+        ///     Compares two 16-bit unsigned integers for equality and, if they are equal, replaces the first
+        ///     value, as an atomic operation.
         /// </summary>
         /// <param name="location">
         ///     The destination, whose value is compared with <paramref name="comparand" /> and possibly replaced.
@@ -452,21 +456,21 @@ namespace NativeCollections
         /// <param name="comparand">The value that is compared to the value at <paramref name="location" />.</param>
         /// <returns>The original value in <paramref name="location" />.</returns>
         /// <exception cref="ArgumentException">
-        ///     Thrown on .NET 8 and earlier when <paramref name="location" /> is not naturally
+        ///     Thrown on targets earlier than .NET 9 when <paramref name="location" /> is not naturally
         ///     aligned to 2 bytes.
         /// </exception>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 On .NET 8 and earlier, <paramref name="location" /> must be naturally aligned to 2 bytes
-        ///                 because the fallback operates on the naturally aligned 4-byte word that contains the value.
+        ///                 <paramref name="location" /> must be naturally aligned to 2 bytes. On targets earlier than .NET 9,
+        ///                 the fallback checks alignment and operates on the naturally aligned 4-byte word containing the value.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 On .NET 9 and later the operation forwards to
-        ///                 <see cref="Interlocked" />, which does not validate alignment.
+        ///                 On targets of .NET 9 and later the operation forwards to
+        ///                 <see cref="Interlocked" /> without a separate alignment check.
         ///             </description>
         ///         </item>
         ///     </list>
@@ -495,7 +499,9 @@ namespace NativeCollections
                     fullComparand = otherMemory | shiftedComparand;
                     newValue = otherMemory | shiftedValue;
 
-                    if (originalValue == (originalValue = CompareExchange(ref alignedRef, newValue, fullComparand)))
+                    originalValue = CompareExchange(ref alignedRef, newValue, fullComparand);
+
+                    if (originalValue == fullComparand || (originalValue & ~mask) != shiftedComparand)
                         break;
                 }
 
@@ -627,7 +633,7 @@ namespace NativeCollections
         /// <summary>
         ///     Returns a 32-bit signed value, loaded as an atomic operation.
         /// </summary>
-        /// <param name="location">The 32-bit value to be loaded.</param>
+        /// <param name="location">The 32-bit signed value to be loaded.</param>
         /// <returns>The loaded value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int Read(ref int location) => Interlocked.CompareExchange(ref location, default, default);

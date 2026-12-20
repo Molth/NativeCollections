@@ -667,7 +667,8 @@ namespace NativeCollections
         public int Length => _length;
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => ManagedMemoryAllocator.AlignedFree(_buffer);
 

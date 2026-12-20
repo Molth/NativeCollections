@@ -79,7 +79,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Initializes a new instance of this class that uses a caller-provided byte buffer as storage.
+        ///     Creates a new instance of this class that uses a caller-provided byte buffer as storage.
         /// </summary>
         /// <param name="buffer">
         ///     The byte buffer to use as underlying storage. It must be large enough
@@ -116,7 +116,7 @@ namespace NativeCollections
         /// </exception>
         private StackallocSortedList([MustBePinned] Span<byte> buffer, int capacity)
         {
-            ThrowHelpers.ThrowIfLessThan(buffer.Length, GetByteCount(capacity), ExceptionArgument.capacity);
+            ThrowHelpers.ThrowIfLessThan(buffer.Length, GetByteCount(capacity), ExceptionArgument.buffer);
             _items = NativeArray<T>.FromBytes(buffer).Buffer;
             _count = 0;
             _version = 0;
@@ -210,12 +210,12 @@ namespace NativeCollections
         private readonly int Search(T item) => MemoryMarshal.CreateReadOnlySpan(ref Unsafe.AsRef<T>(_items), _count).BinarySearch(item);
 
         /// <summary>
-        ///     Attempts to add the specified item to this.
+        ///     Adds the specified element to this.
         /// </summary>
-        /// <param name="item">The item to add.</param>
+        /// <param name="item">The element to add to the list.</param>
         /// <returns>
-        ///     <see cref="InsertResult.Success" /> if the item was added to this;
-        ///     <see cref="InsertResult.AlreadyExists" /> if an equal item is already present;
+        ///     <see cref="InsertResult.Success" /> if the element was added to this;
+        ///     <see cref="InsertResult.AlreadyExists" /> if an equal element is already present;
         ///     <see cref="InsertResult.InsufficientCapacity" /> if this has no available capacity.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -368,10 +368,10 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Gets the item at the specified index.
+        ///     Gets the element at the specified index.
         /// </summary>
-        /// <param name="index">The zero-based starting index.</param>
-        /// <returns>The item at <paramref name="index" />.</returns>
+        /// <param name="index">The zero-based index of the element to get.</param>
+        /// <returns>A read-only reference to the element at the specified index.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
         /// </exception>
@@ -384,11 +384,11 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Determines whether this contains the specified item.
+        ///     Determines whether this contains the specified element.
         /// </summary>
-        /// <param name="item">The item to locate in this.</param>
+        /// <param name="item">The element to locate in this.</param>
         /// <returns>
-        ///     <see langword="true" /> if this contains the specified item; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if this contains the specified element; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly bool Contains(T item) => IndexOf(item) >= 0;
@@ -469,9 +469,8 @@ namespace NativeCollections
             private readonly StackallocSortedList<T>* _handle;
 
             /// <summary>
-            ///     Gets the element in the collection at the current position of the enumerator.
+            ///     The element in the collection at the current position of the enumerator.
             /// </summary>
-            /// <returns>The element in the collection at the current position of the enumerator.</returns>
             private T _current;
 
             /// <summary>
@@ -513,7 +512,7 @@ namespace NativeCollections
             ///     <see langword="false" /> if the enumerator has passed the end of the collection.
             /// </returns>
             /// <exception cref="InvalidOperationException">
-            ///     Thrown when the collection was modified after the enumerator was created.
+            ///     Thrown when the collection version has changed after the enumerator was created.
             /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public bool MoveNext()

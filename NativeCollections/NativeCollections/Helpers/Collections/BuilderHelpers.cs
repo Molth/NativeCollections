@@ -20,7 +20,7 @@ namespace NativeCollections
         public static int GrowCapacity(int capacity, int newCapacity)
         {
             var result = Math.Max(capacity != 0 ? capacity.WrappingMul(2) : 4, newCapacity);
-            if (I64.FromU32Unchecked(U32.FromI32Unchecked(result)) > I64.FromI32Unchecked(ArrayHelpers.MaxLength))
+            if (U32.FromI32Unchecked(result) > U32.FromI32Unchecked(ArrayHelpers.MaxLength))
                 result = Math.Max(Math.Max(Math.Max(capacity.WrappingAdd(1), ArrayHelpers.MaxLength), capacity), newCapacity);
 
             return result;

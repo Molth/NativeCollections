@@ -27,25 +27,29 @@ namespace NativeCollections
         private NativeObject(GCHandle handle) => _handle = handle;
 
         /// <summary>
-        ///     Creates a new GC handle for an object using the default
+        ///     Creates a GC handle for the specified external object using the default
         ///     <see cref="GCHandleType.Normal" /> handle type.
         /// </summary>
         /// <param name="value">The object that the GC handle is created for.</param>
-        /// <returns>A new instance of this class that wraps the created GC handle.</returns>
+        /// <returns>A wrapper for the newly allocated GC handle.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static NativeObject<T> Create(T value) => new(GCHandle.Alloc(value));
+        public static NativeObject<T> CreateAndFrom(T value) => new(GCHandle.Alloc(value));
 
         /// <summary>
-        ///     Creates a new GC handle of the specified type for an object.
+        ///     Creates a GC handle of the specified type for the specified external object.
         /// </summary>
         /// <param name="value">The object that the GC handle is created for.</param>
         /// <param name="type">
         ///     The type of GC handle to create; the object is pinned only when
         ///     <see cref="GCHandleType.Pinned" /> is specified.
         /// </param>
-        /// <returns>A new instance of this class that wraps the created GC handle.</returns>
+        /// <returns>A wrapper for the newly allocated GC handle.</returns>
+        /// <remarks>
+        ///     With a weak handle, keep a strong reference to the target for as long as it is needed.
+        ///     For a boxed value, retaining the original value does not keep the box alive.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static NativeObject<T> Create(T value, GCHandleType type) => new(GCHandle.Alloc(value, type));
+        public static NativeObject<T> CreateAndFrom(T value, GCHandleType type) => new(GCHandle.Alloc(value, type));
 
         /// <summary>
         ///     Creates an object wrapper for an existing GC handle.
@@ -56,7 +60,7 @@ namespace NativeCollections
         public static NativeObject<T> From(GCHandle handle) => new(handle);
 
         /// <summary>
-        ///     Gets a value that indicates whether this has been allocated or initialized.
+        ///     Gets a value that indicates whether the handle is allocated, not whether its target is alive or pinned.
         /// </summary>
         public bool IsCreated => _handle.IsAllocated;
 
@@ -68,21 +72,11 @@ namespace NativeCollections
         /// <summary>
         ///     Gets the object this handle represents.
         /// </summary>
-        /// <returns>
-        ///     The object this handle represents.
-        /// </returns>
-        /// <exception cref="InvalidOperationException">
-        ///     Thrown when the handle was freed or was never initialized.
-        /// </exception>
         public object? Target => _handle.Target;
 
         /// <summary>
         ///     Gets the value of the underlying object.
         /// </summary>
-        /// <remarks>
-        ///     A freed or never-initialized handle causes <see cref="InvalidOperationException" /> to be
-        ///     thrown when the underlying handle target is accessed.
-        /// </remarks>
         public T Value
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -144,7 +138,8 @@ namespace NativeCollections
         public static bool operator !=(NativeObject<T> left, NativeObject<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose()
         {

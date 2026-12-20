@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -14,7 +15,7 @@ namespace Roslyn
     ///     Only the expression kinds that the formatter treats as inline expressions are
     ///     rewritten. Constructs whose layout carries meaning or that cannot be flattened without
     ///     losing readability, such as switch expressions, lambdas, initializers, and query
-    ///     expressions, are preserved. Directives inside an expression also prevent the rewrite.
+    ///     expressions, are preserved. Directives inside an expression retain their own lines.
     /// </remarks>
     internal sealed class Rewriter008_ExpressionLine : CSharpSyntaxRewriter
     {
@@ -101,13 +102,44 @@ namespace Roslyn
         /// </remarks>
         private static T Flatten<T>(T node) where T : ExpressionSyntax
         {
-            if (!HasLineBreak(node) || SyntaxHelpers.ContainsMultilineLayoutConstruct(node) || node.DescendantTrivia(descendIntoTrivia: true).Any(static trivia => trivia.IsDirective))
+            if (!HasLineBreak(node) || SyntaxHelpers.ContainsMultilineLayoutConstruct(node))
                 return node;
+
+            if (TriviaHelpers.HasCommentOrDirective(node))
+                return FlattenBetweenDirectives(node);
 
             var leading = node.GetLeadingTrivia();
             var trailing = node.GetTrailingTrivia();
-            var result = (T)node.NormalizeWhitespace(" ", " ");
+            var result = node.NormalizeWhitespace(" ", " ");
             return (T)result.WithLeadingTrivia(leading).WithTrailingTrivia(trailing);
+        }
+
+        /// <summary>
+        ///     Joins adjacent tokens separated by line breaks and optional whitespace, leaving directives intact.
+        /// </summary>
+        /// <param name="node">The expression to flatten.</param>
+        /// <typeparam name="T">The type of the expression.</typeparam>
+        /// <returns>The flattened expression, or the original expression when no token pair changes.</returns>
+        private static T FlattenBetweenDirectives<T>(T node) where T : ExpressionSyntax
+        {
+            var tokens = node.DescendantTokens().ToArray();
+            var replacements = new Dictionary<SyntaxToken, SyntaxToken>();
+            for (var i = 0; i.WrappingAdd(1) < tokens.Length; i = i.WrappingAdd(1))
+            {
+                var left = tokens[i];
+                var right = tokens[i.WrappingAdd(1)];
+                var trivia = left.TrailingTrivia.Concat(right.LeadingTrivia).ToArray();
+                if (!trivia.Any(static item => item.IsKind(SyntaxKind.EndOfLineTrivia)) ||
+                    trivia.Any(static item => !item.IsKind(SyntaxKind.EndOfLineTrivia) && !item.IsKind(SyntaxKind.WhitespaceTrivia)))
+                    continue;
+
+                var newLeft = replacements.TryGetValue(left, out var existingLeft) ? existingLeft : left;
+                var newRight = replacements.TryGetValue(right, out var existingRight) ? existingRight : right;
+                replacements[left] = newLeft.WithTrailingTrivia(SyntaxFactory.Space);
+                replacements[right] = newRight.WithLeadingTrivia(default(SyntaxTriviaList));
+            }
+
+            return replacements.Count == 0 ? node : node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]);
         }
 
         /// <summary>

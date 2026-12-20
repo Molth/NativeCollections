@@ -2,6 +2,7 @@ using System;
 using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
@@ -14,17 +15,15 @@ namespace Roslyn
     ///     a namespace qualification.
     /// </summary>
     /// <remarks>
-    ///     A cref is resolved against the documentation context, so the namespace is redundant at the
-    ///     declaration site and hides the type or member name that the reader is looking for. Member
-    ///     and nested-type qualifications stay allowed, because they are part of the target name rather
-    ///     than of its namespace. The prefix that the compiler accepts in front of a cref identifier
+    ///     Member and nested-type qualifications stay allowed, because they are part of the target name
+    ///     rather than of its namespace. The prefix that the compiler accepts in front of a cref id
     ///     (for example <c>T:</c>) is ignored when the qualification is checked.
     /// </remarks>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     internal sealed class Analyzer037_DocCommentCrefQualification : DiagnosticAnalyzer
     {
         /// <summary>
-        ///     The identifier of the rule reported by this analyzer.
+        ///     The id of the rule reported by this analyzer.
         /// </summary>
         public const string DIAGNOSTIC_ID = SR.DIAGNOSTIC_ID_DESIGN + "037";
 
@@ -34,7 +33,7 @@ namespace Roslyn
         private static readonly LocalizableString Title = "Documentation comment cref is namespace-qualified";
 
         /// <summary>
-        ///     The message of the rule, formatted with the namespace prefix that the cref writes.
+        ///     The message of the rule; the placeholder is the namespace prefix that the cref writes.
         /// </summary>
         private static readonly LocalizableString MessageFormat = "Remove the namespace qualification '{0}' from the cref";
 
@@ -49,7 +48,7 @@ namespace Roslyn
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule];
 
         /// <summary>
-        ///     Registers the cref attribute callback.
+        ///     Registers the semantic model callback.
         /// </summary>
         /// <param name="context">The analysis context of the compilation.</param>
         public override void Initialize(AnalysisContext context)
@@ -71,8 +70,24 @@ namespace Roslyn
                 if (trivia.GetStructure() is not DocumentationCommentTriviaSyntax documentation)
                     continue;
 
-                foreach (var attribute in documentation.DescendantNodes().OfType<XmlCrefAttributeSyntax>())
-                    AnalyzeCrefAttribute(context, context.SemanticModel, attribute.Cref.ToFullString(), attribute.GetLocation());
+                foreach (var attribute in documentation.DescendantNodes().OfType<XmlAttributeSyntax>())
+                {
+                    if (attribute.Name.Prefix != null)
+                        continue;
+
+                    if (attribute is XmlCrefAttributeSyntax cref)
+                    {
+                        var value = cref.Cref.ToString();
+                        if (value.IndexOf('&') >= 0)
+                            value = string.Concat(cref.Cref.DescendantTokens().Select(static token => token.IsKind(SyntaxKind.DotToken) ? "." : token.Text));
+
+                        AnalyzeCrefAttribute(context, context.SemanticModel, value, attribute.GetLocation(), cref.Cref.GetFirstToken().Parent as IdentifierNameSyntax);
+                    }
+                    else if (attribute is XmlTextAttributeSyntax { Name.LocalName.ValueText: "cref" } text)
+                    {
+                        AnalyzeCrefAttribute(context, context.SemanticModel, string.Concat(text.TextTokens.Select(static token => token.ValueText)), attribute.GetLocation());
+                    }
+                }
             }
         }
 
@@ -83,14 +98,17 @@ namespace Roslyn
         /// <param name="semanticModel">The semantic model that resolves the cref.</param>
         /// <param name="text">The text of the cref attribute.</param>
         /// <param name="location">The location of the cref attribute.</param>
+        /// <param name="identifier">The leading name, when the compiler parsed a cref.</param>
         /// <remarks>
         ///     Only the first name of the cref is bound, because a namespace qualification always starts
         ///     with a namespace name. A name that resolves to a type or to a member is the start of a
         ///     nested-type or member path, which the rule allows.
         /// </remarks>
-        private static void AnalyzeCrefAttribute(SemanticModelAnalysisContext context, SemanticModel semanticModel, string text, Location location)
+        private static void AnalyzeCrefAttribute(SemanticModelAnalysisContext context, SemanticModel semanticModel, string text, Location location, IdentifierNameSyntax? identifier = null)
         {
-            if (text.Length > 2 && text[1] is ':')
+            text = text.Trim();
+            var hasPrefix = text.Length > 2 && text[1] is ':' && text[2] is not ':';
+            if (hasPrefix)
                 text = text.Substring(2);
 
             if (text.StartsWith("global::", StringComparison.Ordinal))
@@ -99,12 +117,12 @@ namespace Roslyn
                 return;
             }
 
-            var separator = text.IndexOf('.');
+            var separator = text.IndexOfAny(['.', ':']);
             if (separator <= 0)
                 return;
 
-            var first = text.Substring(0, separator);
-            if (!first.Any(static character => character.Equals('{') || character.Equals('(')) && IsNamespace(semanticModel, location.SourceSpan.Start, first))
+            var first = text.Substring(0, separator).Trim().TrimStart('@');
+            if (!first.Any(static character => character.Equals('{') || character.Equals('(')) && (hasPrefix ? semanticModel.Compilation.GlobalNamespace.GetMembers(first).Any(static symbol => symbol is INamespaceSymbol) : identifier != null && semanticModel.GetSymbolInfo(identifier).Symbol is { } bound ? bound is INamespaceSymbol : IsNamespace(semanticModel, location.SourceSpan.Start, first)))
                 context.ReportDiagnostic(Diagnostic.Create(Rule, location, first));
         }
 
@@ -119,7 +137,7 @@ namespace Roslyn
         {
             foreach (var symbol in semanticModel.LookupNamespacesAndTypes(position, name: name))
             {
-                if (symbol is INamespaceSymbol)
+                if (symbol is INamespaceSymbol or IAliasSymbol { Target: INamespaceSymbol })
                     return true;
             }
 

@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using System.Threading;
 
 // ReSharper disable ALL
 
@@ -11,6 +10,12 @@ namespace NativeCollections
     ///     Represents a lock that is used to manage access to a resource,
     ///     allowing multiple threads for reading or exclusive access for writing.
     /// </summary>
+    /// <remarks>
+    ///     This lock does not verify thread ownership, and write acquisition is not
+    ///     reentrant: calling <see cref="EnterWrite(int)" /> while the same thread already
+    ///     holds a read or write lock waits forever, because the ticket it already holds
+    ///     is not released.
+    /// </remarks>
     [StructLayout(LayoutKind.Sequential)]
     [NativeCollection(FromType.None)]
     [BindingType(typeof(UnsafeConcurrentReaderWriterLock))]
@@ -51,7 +56,8 @@ namespace NativeCollections
         public static NativeConcurrentReaderWriterLock Create() => new(NativeMemoryAllocator.AlignedAllocZeroed<UnsafeConcurrentReaderWriterLock>(Usize.FromI32Unchecked(1)));
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => NativeMemoryAllocator.AlignedFree(_handle);
 
@@ -130,8 +136,8 @@ namespace NativeCollections
         ///     Enters the lock in read mode and returns a <see cref="NativeConcurrentReaderWriterLockScope" />.
         /// </summary>
         /// <param name="sleep1Threshold">
-        ///     A minimum spin count after which <see cref="Thread.Sleep(int)" /> may be
-        ///     used. A value of -1 disables the use of <see cref="Thread.Sleep(int)" />.
+        ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be
+        ///     used. A value of -1 disables the use of <code>Thread.Sleep(1)</code>.
         /// </param>
         /// <returns>A scope that releases the lock when disposed.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
@@ -151,8 +157,8 @@ namespace NativeCollections
         ///     Enters the lock in write mode and returns a <see cref="NativeConcurrentReaderWriterLockScope" />.
         /// </summary>
         /// <param name="sleep1Threshold">
-        ///     A minimum spin count after which <see cref="Thread.Sleep(int)" /> may be
-        ///     used. A value of -1 disables the use of <see cref="Thread.Sleep(int)" />.
+        ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be
+        ///     used. A value of -1 disables the use of <code>Thread.Sleep(1)</code>.
         /// </param>
         /// <returns>A scope that releases the lock when disposed.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
@@ -172,8 +178,8 @@ namespace NativeCollections
         ///     Enters the lock in read mode and returns a <see cref="NativeConcurrentReaderWriterLockRefScope" />.
         /// </summary>
         /// <param name="sleep1Threshold">
-        ///     A minimum spin count after which <see cref="Thread.Sleep(int)" /> may be
-        ///     used. A value of -1 disables the use of <see cref="Thread.Sleep(int)" />.
+        ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be
+        ///     used. A value of -1 disables the use of <code>Thread.Sleep(1)</code>.
         /// </param>
         /// <returns>A scope that releases the lock when disposed.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
@@ -193,8 +199,8 @@ namespace NativeCollections
         ///     Enters the lock in write mode and returns a <see cref="NativeConcurrentReaderWriterLockRefScope" />.
         /// </summary>
         /// <param name="sleep1Threshold">
-        ///     A minimum spin count after which <see cref="Thread.Sleep(int)" /> may be
-        ///     used. A value of -1 disables the use of <see cref="Thread.Sleep(int)" />.
+        ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be
+        ///     used. A value of -1 disables the use of <code>Thread.Sleep(1)</code>.
         /// </param>
         /// <returns>A scope that releases the lock when disposed.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
@@ -213,8 +219,8 @@ namespace NativeCollections
         ///     Enters the lock in read mode.
         /// </summary>
         /// <param name="sleep1Threshold">
-        ///     A minimum spin count after which <see cref="Thread.Sleep(int)" /> may be
-        ///     used. A value of -1 disables the use of <see cref="Thread.Sleep(int)" />.
+        ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be
+        ///     used. A value of -1 disables the use of <code>Thread.Sleep(1)</code>.
         /// </param>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="sleep1Threshold" /> is less than -1.
@@ -232,8 +238,8 @@ namespace NativeCollections
         ///     Enters the lock in write mode.
         /// </summary>
         /// <param name="sleep1Threshold">
-        ///     A minimum spin count after which <see cref="Thread.Sleep(int)" /> may be
-        ///     used. A value of -1 disables the use of <see cref="Thread.Sleep(int)" />.
+        ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be
+        ///     used. A value of -1 disables the use of <code>Thread.Sleep(1)</code>.
         /// </param>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="sleep1Threshold" /> is less than -1.

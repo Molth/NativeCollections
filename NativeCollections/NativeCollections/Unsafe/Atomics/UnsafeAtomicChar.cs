@@ -16,8 +16,8 @@ namespace NativeCollections
     ///     Provides atomic operations on a <see cref="char" /> value.
     /// </summary>
     /// <remarks>
-    ///     The 2-byte natural-alignment requirement applies on .NET 8 and earlier
-    ///     only; see <see cref="UnsafeAtomicU16" /> for details.
+    ///     The underlying value must be naturally aligned to 2 bytes;
+    ///     see <see cref="UnsafeAtomicU16" /> for details.
     /// </remarks>
     [StructLayout(LayoutKind.Sequential)]
     [UnsafeCollection(FromType.Standard)]
@@ -44,7 +44,7 @@ namespace NativeCollections
         public static UnsafeAtomicChar Create(char value) => new(UnsafeAtomicU16.Create(U16.FromCharUnchecked(value)));
 
         /// <summary>
-        ///     Reinterprets the given location as a reference to this.
+        ///     Returns a reference to the underlying atomic value.
         /// </summary>
         /// <returns>A reference to the atomic value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -126,6 +126,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to store.</param>
         /// <returns>The original value.</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the underlying value is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public char Exchange(char value) => Char.FromU16Unchecked(_value.Exchange(U16.FromCharUnchecked(value)));
 
@@ -137,6 +140,9 @@ namespace NativeCollections
         /// </param>
         /// <param name="comparand">The value that is compared to the value at the destination.</param>
         /// <returns>The original value.</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the underlying value is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public char CompareExchange(char value, char comparand) => Char.FromU16Unchecked(_value.CompareExchange(U16.FromCharUnchecked(value), U16.FromCharUnchecked(comparand)));
 

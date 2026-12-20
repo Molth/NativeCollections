@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using System.Threading;
 
 #pragma warning disable CS9084 // Struct member returns 'this' or other instance members by reference.
 
@@ -29,40 +28,39 @@ namespace NativeCollections
         private UnsafeConcurrentSpinLock _spinLock;
 
         /// <summary>
-        ///     Indicates whether the last published ticket is a write ticket.
+        ///     Indicates whether the current holder has exclusive access.
         /// </summary>
         private bool _isWriter;
 
         /// <summary>
-        ///     Sequence number captured at the time of acquiring a read
-        ///     lock, used to wait for any pending write lock to complete.
+        ///     Number of completed writes. Readers wait for all writes issued before their ticket.
         /// </summary>
-        private uint _readSequenceNumber;
+        private UnsafeAtomicU32 _readSequenceNumber;
 
         /// <summary>
-        ///     Monotonically increasing sequence number that changes on every lock acquisition.
+        ///     Number of writes issued under the ticket lock.
         /// </summary>
         private uint _sequenceNumber;
 
         /// <summary>
-        ///     Sequence number of the last released lock, used to determine when a lock can be acquired.
+        ///     Number of completed read and write tickets. A writer waits for its ticket number.
         /// </summary>
-        private uint _nextSequenceNumber;
+        private UnsafeAtomicU32 _nextSequenceNumber;
 
         /// <summary>
-        ///     Sets this to its initial position.
+        ///     Resets this to the state of a newly created lock.
         /// </summary>
         public void Reset()
         {
             _spinLock.Reset();
             _isWriter = false;
-            _readSequenceNumber = 0U;
+            _readSequenceNumber = UnsafeAtomicU32.Create(0U);
             _sequenceNumber = 0U;
-            _nextSequenceNumber = 0U;
+            _nextSequenceNumber = UnsafeAtomicU32.Create(0U);
         }
 
         /// <summary>
-        ///     Enter the lock in read mode.
+        ///     Enters the lock in read mode and returns a <see cref="NativeConcurrentReaderWriterLockScope" />.
         /// </summary>
         /// <returns>A scope that releases the lock when disposed.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -70,11 +68,11 @@ namespace NativeCollections
         public NativeConcurrentReaderWriterLockScope EnterReadScope() => EnterReadScope(-1);
 
         /// <summary>
-        ///     Enter the lock in read mode.
+        ///     Enters the lock in read mode and returns a <see cref="NativeConcurrentReaderWriterLockScope" />.
         /// </summary>
         /// <param name="sleep1Threshold">
-        ///     A minimum spin count after which <see cref="Thread.Sleep(int)" /> may be
-        ///     used. A value of -1 disables the use of <see cref="Thread.Sleep(int)" />.
+        ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be
+        ///     used. A value of -1 disables the use of <code>Thread.Sleep(1)</code>.
         /// </param>
         /// <returns>A scope that releases the lock when disposed.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
@@ -89,7 +87,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Enter the lock in write mode.
+        ///     Enters the lock in write mode and returns a <see cref="NativeConcurrentReaderWriterLockScope" />.
         /// </summary>
         /// <returns>A scope that releases the lock when disposed.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -97,11 +95,11 @@ namespace NativeCollections
         public NativeConcurrentReaderWriterLockScope EnterWriteScope() => EnterWriteScope(-1);
 
         /// <summary>
-        ///     Enter the lock in write mode.
+        ///     Enters the lock in write mode and returns a <see cref="NativeConcurrentReaderWriterLockScope" />.
         /// </summary>
         /// <param name="sleep1Threshold">
-        ///     A minimum spin count after which <see cref="Thread.Sleep(int)" /> may be
-        ///     used. A value of -1 disables the use of <see cref="Thread.Sleep(int)" />.
+        ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be
+        ///     used. A value of -1 disables the use of <code>Thread.Sleep(1)</code>.
         /// </param>
         /// <returns>A scope that releases the lock when disposed.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
@@ -116,18 +114,18 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Enter the lock in read mode.
+        ///     Enters the lock in read mode and returns a <see cref="NativeConcurrentReaderWriterLockRefScope" />.
         /// </summary>
         /// <returns>A scope that releases the lock when disposed.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public NativeConcurrentReaderWriterLockRefScope EnterReadRefScope() => EnterReadRefScope(-1);
 
         /// <summary>
-        ///     Enter the lock in read mode.
+        ///     Enters the lock in read mode and returns a <see cref="NativeConcurrentReaderWriterLockRefScope" />.
         /// </summary>
         /// <param name="sleep1Threshold">
-        ///     A minimum spin count after which <see cref="Thread.Sleep(int)" /> may be
-        ///     used. A value of -1 disables the use of <see cref="Thread.Sleep(int)" />.
+        ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be
+        ///     used. A value of -1 disables the use of <code>Thread.Sleep(1)</code>.
         /// </param>
         /// <returns>A scope that releases the lock when disposed.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
@@ -141,18 +139,18 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Enter the lock in write mode.
+        ///     Enters the lock in write mode and returns a <see cref="NativeConcurrentReaderWriterLockRefScope" />.
         /// </summary>
         /// <returns>A scope that releases the lock when disposed.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public NativeConcurrentReaderWriterLockRefScope EnterWriteRefScope() => EnterWriteRefScope(-1);
 
         /// <summary>
-        ///     Enter the lock in write mode.
+        ///     Enters the lock in write mode and returns a <see cref="NativeConcurrentReaderWriterLockRefScope" />.
         /// </summary>
         /// <param name="sleep1Threshold">
-        ///     A minimum spin count after which <see cref="Thread.Sleep(int)" /> may be
-        ///     used. A value of -1 disables the use of <see cref="Thread.Sleep(int)" />.
+        ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be
+        ///     used. A value of -1 disables the use of <code>Thread.Sleep(1)</code>.
         /// </param>
         /// <returns>A scope that releases the lock when disposed.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
@@ -166,86 +164,78 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Enter the lock in read mode.
+        ///     Enters the lock in read mode.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void EnterRead() => EnterRead(-1);
 
         /// <summary>
-        ///     Enter the lock in read mode.
+        ///     Enters the lock in read mode.
         /// </summary>
         /// <param name="sleep1Threshold">
-        ///     A minimum spin count after which <see cref="Thread.Sleep(int)" /> may be
-        ///     used. A value of -1 disables the use of <see cref="Thread.Sleep(int)" />.
+        ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be
+        ///     used. A value of -1 disables the use of <code>Thread.Sleep(1)</code>.
         /// </param>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="sleep1Threshold" /> is less than -1.
         /// </exception>
-        /// <remarks>
-        ///     The threshold is validated before the reader ticket is published. Otherwise an
-        ///     invalid argument under contention would throw after the ticket had been issued,
-        ///     leaving <see cref="_nextSequenceNumber" /> permanently behind and blocking all
-        ///     later lock acquisitions.
-        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void EnterRead(int sleep1Threshold)
         {
             ThrowHelpers.ThrowIfLessThan(sleep1Threshold, -1, ExceptionArgument.sleep1Threshold);
             _spinLock.Enter();
-            var wasWriter = _isWriter;
-            _isWriter = false;
-            if (wasWriter)
-                _readSequenceNumber = _sequenceNumber;
-
-            var readSequenceNumber = _readSequenceNumber;
-            _sequenceNumber = _sequenceNumber.WrappingAdd(1U);
+            var writes = _sequenceNumber;
             _spinLock.Exit();
             UnsafeSpinWait spinWait = default;
-            while (I32.FromU32Unchecked(Volatile.Read(ref _nextSequenceNumber).WrappingSub(readSequenceNumber)) < 0)
+            while (_readSequenceNumber.Load(Ordering.Acquire) != writes)
                 spinWait.SpinOnce(sleep1Threshold);
         }
 
         /// <summary>
-        ///     Enter the lock in write mode.
+        ///     Enters the lock in write mode.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void EnterWrite() => EnterWrite(-1);
 
         /// <summary>
-        ///     Enter the lock in write mode.
+        ///     Enters the lock in write mode.
         /// </summary>
         /// <param name="sleep1Threshold">
-        ///     A minimum spin count after which <see cref="Thread.Sleep(int)" /> may be
-        ///     used. A value of -1 disables the use of <see cref="Thread.Sleep(int)" />.
+        ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be
+        ///     used. A value of -1 disables the use of <code>Thread.Sleep(1)</code>.
         /// </param>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="sleep1Threshold" /> is less than -1.
         /// </exception>
-        /// <remarks>
-        ///     The threshold is validated before the writer ticket is published. Otherwise an
-        ///     invalid argument under contention would throw after the ticket had been issued,
-        ///     leaving <see cref="_nextSequenceNumber" /> permanently behind and blocking all
-        ///     later lock acquisitions.
-        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void EnterWrite(int sleep1Threshold)
         {
             ThrowHelpers.ThrowIfLessThan(sleep1Threshold, -1, ExceptionArgument.sleep1Threshold);
-            _spinLock.Enter();
-            _isWriter = true;
-            var sequenceNumber = _sequenceNumber;
+            var sequenceNumber = _spinLock.Acquire();
+            _spinLock.Wait(sequenceNumber);
             _sequenceNumber = _sequenceNumber.WrappingAdd(1U);
             _spinLock.Exit();
             UnsafeSpinWait spinWait = default;
-            while (sequenceNumber != Volatile.Read(ref _nextSequenceNumber))
+            while (U32.FromI32Unchecked(sequenceNumber) != _nextSequenceNumber.Load(Ordering.Acquire))
                 spinWait.SpinOnce(sleep1Threshold);
+
+            _isWriter = true;
         }
 
         /// <summary>
-        ///     Exit the lock.
+        ///     Exits the lock.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void Exit() => Interlocked.Increment(ref Unsafe.As<uint, int>(ref _nextSequenceNumber));
+        public void Exit()
+        {
+            if (_isWriter)
+            {
+                _isWriter = false;
+                _readSequenceNumber.Store(_readSequenceNumber.Load(Ordering.Relaxed).WrappingAdd(1U), Ordering.Release);
+            }
+
+            _nextSequenceNumber.Add(1U);
+        }
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.

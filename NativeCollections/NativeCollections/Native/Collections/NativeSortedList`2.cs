@@ -152,7 +152,8 @@ namespace NativeCollections
         public static bool operator !=(NativeSortedList<TKey, TValue> left, NativeSortedList<TKey, TValue> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => Box.Drop(_handle);
 
@@ -232,7 +233,7 @@ namespace NativeCollections
         ///     Removes the item at the specified index.
         /// </summary>
         /// <param name="index">The zero-based index of the item to remove.</param>
-        /// <param name="keyValuePair">The removed element.</param>
+        /// <param name="keyValuePair">The removed key/value pair at the specified index.</param>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
         /// </exception>
@@ -244,8 +245,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">The zero-based index of the item to remove.</param>
         /// <returns>
-        ///     <see langword="true" /> if the element is successfully
-        ///     found and removed; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the item is successfully removed; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryRemoveAt(int index) => _handle->TryRemoveAt(index);
@@ -254,7 +254,11 @@ namespace NativeCollections
         ///     Removes the item at the specified index.
         /// </summary>
         /// <param name="index">The zero-based index of the item to remove.</param>
-        /// <param name="keyValuePair">The removed element.</param>
+        /// <param name="keyValuePair">
+        ///     When this method returns, contains the removed key/value pair at the specified index
+        ///     if the index is valid; otherwise, the default value for the type of the
+        ///     <paramref name="keyValuePair" /> parameter. This parameter is passed uninitialized.
+        /// </param>
         /// <returns>
         ///     <see langword="true" /> if the item is successfully removed; otherwise, <see langword="false" />.
         /// </returns>
@@ -361,10 +365,10 @@ namespace NativeCollections
         public KeyValuePair<TKey, TValue> GetAt(int index) => _handle->GetAt(index);
 
         /// <summary>
-        ///     Gets the key/value pair at the specified index.
+        ///     Gets the key/value pair and a reference to its value at the specified index.
         /// </summary>
         /// <param name="index">The zero-based index of the pair to get.</param>
-        /// <returns>The element at the specified index.</returns>
+        /// <returns>A pair containing the key and a pointer to the value at the specified index.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
         /// </exception>
@@ -382,7 +386,7 @@ namespace NativeCollections
         /// </param>
         /// <returns>
         ///     <see langword="true" /> if the specified index is valid and
-        ///     the value was retrieved; otherwise, <see langword="false" />.
+        ///     the key was retrieved; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryGetKeyAt(int index, out TKey key) => _handle->TryGetKeyAt(index, out key);
@@ -430,7 +434,7 @@ namespace NativeCollections
         /// </param>
         /// <returns>
         ///     <see langword="true" /> if the specified index is valid and
-        ///     the value was retrieved; otherwise, <see langword="false" />.
+        ///     the key/value pair was retrieved; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryGetAt(int index, out KeyValuePair<TKey, TValue> keyValuePair) => _handle->TryGetAt(index, out keyValuePair);
@@ -446,7 +450,7 @@ namespace NativeCollections
         /// </param>
         /// <returns>
         ///     <see langword="true" /> if the specified index is valid and
-        ///     the value was retrieved; otherwise, <see langword="false" />.
+        ///     the key/value pair was retrieved; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryGetReferenceAt(int index, out KeyValuePair<TKey, NativePtr<TValue>> keyValuePair) => _handle->TryGetReferenceAt(index, out keyValuePair);
@@ -479,6 +483,10 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
+        /// <remarks>
+        ///     If <paramref name="capacity" /> is less than <see cref="Count" /> or is greater than or equal to
+        ///     the current capacity, the capacity is left unchanged.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int TrimExcess(int capacity) => _handle->TrimExcess(capacity);
 

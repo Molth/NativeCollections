@@ -107,7 +107,8 @@ namespace NativeCollections
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 Writing past the current length grows the buffer and zero-initializes the bytes in between.
+        ///                 Writing past the current length grows the buffer if necessary and zero-initializes the bytes in
+        ///                 between.
         ///             </description>
         ///         </item>
         ///     </list>
@@ -189,7 +190,8 @@ namespace NativeCollections
         public static bool operator !=(NativeMemoryStream left, NativeMemoryStream right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => Box.Drop(_handle);
 
@@ -225,12 +227,12 @@ namespace NativeCollections
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 Any non-negative offset is accepted, including offsets beyond <see cref="Capacity" />.
+        ///                 Any non-negative position is accepted, including positions beyond <see cref="Capacity" />.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 A subsequent write grows the buffer and zero-initializes the gap.
+        ///                 A subsequent write grows the buffer if necessary and zero-initializes the gap.
         ///             </description>
         ///         </item>
         ///         <item>
@@ -291,6 +293,9 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="length" /> is negative.
         /// </exception>
+        /// <exception cref="IOException">
+        ///     Thrown when the resulting position would exceed <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Write([MustNotSelfAlias] byte* buffer, int length) => _handle->Write(buffer, length);
 
@@ -300,7 +305,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="buffer">The buffer containing the bytes to write to the stream.</param>
         /// <exception cref="IOException">
-        ///     Thrown when the resulting stream length exceeds <see cref="int.MaxValue" /> bytes.
+        ///     Thrown when the resulting position would exceed <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Write([MustNotSelfAlias] ReadOnlySpan<byte> buffer) => _handle->Write(buffer);

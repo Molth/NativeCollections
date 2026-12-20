@@ -57,6 +57,26 @@ namespace Roslyn
         public static bool HasCommentOrDirective(SyntaxNode node) => node.DescendantTrivia(descendIntoTrivia: false).Any(static triviaItem => triviaItem.IsDirective || IsComment(triviaItem));
 
         /// <summary>
+        ///     Determines whether a statement occupies one line at the layout step of the pipeline.
+        /// </summary>
+        /// <param name="statement">The statement to inspect.</param>
+        /// <param name="inline">Whether the expression flattening steps will follow.</param>
+        /// <returns><see langword="true" /> for a single-line statement; otherwise, <see langword="false" />.</returns>
+        public static bool IsSingleLine(StatementSyntax statement, bool inline)
+        {
+            var span = statement.GetLocation().GetLineSpan();
+            if (span.StartLinePosition.Line == span.EndLinePosition.Line)
+                return true;
+
+            if (!inline)
+                return false;
+
+            var flattened = new Rewriter008_ExpressionLine().Visit(new Rewriter007_SingleLine().Visit(statement));
+            span = flattened!.GetLocation().GetLineSpan();
+            return span.StartLinePosition.Line == span.EndLinePosition.Line;
+        }
+
+        /// <summary>
         ///     Removes every comment from the body and collapses the blank lines that the removal leaves behind.
         /// </summary>
         /// <param name="body">The block whose comments are removed.</param>
@@ -68,7 +88,7 @@ namespace Roslyn
         /// </remarks>
         public static BlockSyntax RemoveBodyComments(BlockSyntax body)
         {
-            var trivia = body.DescendantTrivia(descendIntoTrivia: true).ToArray();
+            var trivia = body.DescendantTrivia(body.Span, descendIntoTrivia: false).ToArray();
             var comments = trivia.Where(IsComment).ToArray();
             if (comments.Length == 0)
                 return body;
@@ -91,12 +111,12 @@ namespace Roslyn
                 for (var indexBeforeComment = previous.WrappingAdd(1); indexBeforeComment < index; indexBeforeComment = indexBeforeComment.WrappingAdd(1))
                     remove.Add(indexBeforeComment);
 
-                if (index + 1 < trivia.Length && trivia[index + 1].IsKind(SyntaxKind.EndOfLineTrivia))
+                if (index.WrappingAdd(1) < trivia.Length && trivia[index.WrappingAdd(1)].IsKind(SyntaxKind.EndOfLineTrivia))
                     remove.Add(index.WrappingAdd(1));
             }
 
             CollapseBlankLines(trivia, remove, source);
-            return remove.Count == 0 ? body : body.ReplaceTrivia(trivia.Where((_, index) => remove.Contains(index)), static (_, _) => default);
+            return remove.Count == 0 ? body : body.ReplaceTrivia(trivia.Where((_, index) => remove.Contains(index)), static (original, _) => original.Kind() is SyntaxKind.MultiLineCommentTrivia or SyntaxKind.MultiLineDocumentationCommentTrivia ? SyntaxFactory.Space : default);
         }
 
         /// <summary>
@@ -216,7 +236,7 @@ namespace Roslyn
         public static string GetLineEnding(SyntaxNode node) => GetLineEnding(node.SyntaxTree?.GetText().ToString() ?? string.Empty);
 
         /// <summary>
-        ///     Gets the first line ending style used by the source, defaulting to LF.
+        ///     Gets the line ending used by the source.
         /// </summary>
         /// <param name="source">The source text to inspect.</param>
         /// <returns><c>\r\n</c> when the source uses CRLF; otherwise, <c>\n</c>.</returns>
@@ -243,7 +263,7 @@ namespace Roslyn
                     continue;
                 }
 
-                if (current.IsKind(SyntaxKind.EndOfLineTrivia))
+                if (current.IsKind(SyntaxKind.EndOfLineTrivia) || current.IsDirective)
                     break;
 
                 result.Clear();
@@ -270,8 +290,18 @@ namespace Roslyn
             if (source is null)
                 return GetIndentation(token.LeadingTrivia);
 
-            var position = Math.Min(token.SpanStart, source.Length);
-            var line = source.Lines.GetLineFromPosition(position).ToString();
+            return GetLineIndentation(source, token.SpanStart);
+        }
+
+        /// <summary>
+        ///     Gets the indentation of the line containing a source position.
+        /// </summary>
+        /// <param name="source">The source text.</param>
+        /// <param name="position">The position to inspect.</param>
+        /// <returns>The indentation text of the line containing the position.</returns>
+        public static string GetLineIndentation(SourceText source, int position)
+        {
+            var line = source.Lines.GetLineFromPosition(Math.Min(position, source.Length)).ToString();
             var length = 0;
             while (length < line.Length && char.IsWhiteSpace(line[length]))
                 ++length;
@@ -335,14 +365,15 @@ namespace Roslyn
                 statementIndent = ownerIndent + "    ";
 
             var body = statement.WithoutTrivia().WithLeadingTrivia(SyntaxFactory.TriviaList(SyntaxFactory.Whitespace(statementIndent)));
-            var openBraceLeading = HasDirective(statement.GetLeadingTrivia()) ? statement.GetLeadingTrivia() : SyntaxFactory.TriviaList(SyntaxFactory.Whitespace(ownerIndent));
+            var leading = statement.GetLeadingTrivia();
+            var openBraceLeading = leading.Any(static trivia => trivia.IsDirective || IsComment(trivia)) ? leading : SyntaxFactory.TriviaList(SyntaxFactory.Whitespace(ownerIndent));
             var openBrace = SyntaxFactory.Token(SyntaxKind.OpenBraceToken).WithLeadingTrivia(openBraceLeading).WithTrailingTrivia(SyntaxFactory.TriviaList(SyntaxFactory.EndOfLine(lineEnding)));
             var closeBrace = SyntaxFactory.Token(SyntaxKind.CloseBraceToken).WithLeadingTrivia(SyntaxFactory.TriviaList(SyntaxFactory.EndOfLine(lineEnding), SyntaxFactory.Whitespace(ownerIndent))).WithTrailingTrivia(statement.GetTrailingTrivia());
             return SyntaxFactory.Block(body).WithOpenBraceToken(openBrace).WithCloseBraceToken(closeBrace);
         }
 
         /// <summary>
-        ///     Determines whether every trivia after the index is whitespace.
+        ///     Determines whether every trivia from the specified index onward is whitespace.
         /// </summary>
         /// <param name="trivia">The trivia list to inspect.</param>
         /// <param name="start">The inclusive start index of the range.</param>

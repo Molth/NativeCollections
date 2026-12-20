@@ -40,7 +40,7 @@ namespace NativeCollections
         public static UnsafeAtomicI32 Create(int value) => new(value);
 
         /// <summary>
-        ///     Reinterprets the given location as a reference to this.
+        ///     Returns a reference to the underlying atomic value.
         /// </summary>
         /// <returns>A reference to the atomic value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

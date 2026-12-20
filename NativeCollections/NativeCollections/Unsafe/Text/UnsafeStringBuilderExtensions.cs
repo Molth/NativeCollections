@@ -34,7 +34,7 @@ namespace NativeCollections
         ///     Appends the specified read-only character span followed by the default line terminator to this instance.
         /// </summary>
         /// <param name="builder">The string builder to which to append the result.</param>
-        /// <param name="buffer">The values to append before the line terminator.</param>
+        /// <param name="buffer">The characters to append before the line terminator.</param>
         public static void AppendLine(in this UnsafeStringBuilder<char> builder, [MustNotSelfAlias] ReadOnlySpan<char> buffer)
         {
             ref var builderRef = ref builder.AsRef();
@@ -51,7 +51,7 @@ namespace NativeCollections
         ///     Appends the specified character followed by the default line terminator to this instance.
         /// </summary>
         /// <param name="builder">The string builder to which to append the result.</param>
-        /// <param name="value">The value to append before the line terminator.</param>
+        /// <param name="value">The character to append before the line terminator.</param>
         public static void AppendLine(in this UnsafeStringBuilder<char> builder, char value)
         {
             ref var builderRef = ref builder.AsRef();
@@ -238,7 +238,10 @@ namespace NativeCollections
         ///     Pads this instance on the left with spaces to reach the specified total length.
         /// </summary>
         /// <param name="builder">The string builder to modify.</param>
-        /// <param name="totalWidth">The total width of the padded string builder.</param>
+        /// <param name="totalWidth">The total length of the padded sequence.</param>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="totalWidth" /> is negative.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void PadLeft(in this UnsafeStringBuilder<char> builder, int totalWidth)
         {
@@ -250,7 +253,10 @@ namespace NativeCollections
         ///     Pads this instance on the right with spaces to reach the specified total length.
         /// </summary>
         /// <param name="builder">The string builder to modify.</param>
-        /// <param name="totalWidth">The total width of the padded string builder.</param>
+        /// <param name="totalWidth">The total length of the padded sequence.</param>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="totalWidth" /> is negative.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void PadRight(in this UnsafeStringBuilder<char> builder, int totalWidth)
         {
@@ -259,7 +265,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Indicates whether this instance is empty or consists only of white-space characters.
+        ///     Indicates whether this is uninitialized, empty, or consists only of white-space characters.
         /// </summary>
         /// <param name="builder">The string builder to inspect.</param>
         /// <returns>
@@ -274,13 +280,12 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string representation of <paramref name="obj" /> using the specified format and provider.
+        ///     If <paramref name="obj" /> has no value, nothing is appended.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted value.</param>
         /// <param name="obj">The value to format.</param>
-        /// <param name="format">The format string.</param>
+        /// <param name="format">The format specifier for the value.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <typeparam name="T">The type of the value to format.</typeparam>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -293,13 +298,11 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string representation of <paramref name="obj" /> using the specified format and provider.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted value.</param>
         /// <param name="obj">The value to format.</param>
-        /// <param name="format">The format string.</param>
+        /// <param name="format">The format specifier for the value.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <typeparam name="T">The type of the value to format.</typeparam>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -359,7 +362,7 @@ namespace NativeCollections
         /// <param name="builder">The string builder to which to append the formatted value.</param>
         /// <param name="handler">The interpolated string handler to append.</param>
         /// <param name="clear">
-        ///     <see langword="true" /> to clear the handler after appending; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> to clear the handler; otherwise, <see langword="false" />.
         /// </param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormatted(in this UnsafeStringBuilder<char> builder, ref DefaultInterpolatedStringHandler handler, bool clear = true)
@@ -383,7 +386,7 @@ namespace NativeCollections
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="handler">The interpolated string handler to append.</param>
         /// <param name="clear">
-        ///     <see langword="true" /> to clear the handler after appending; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> to clear the handler; otherwise, <see langword="false" />.
         /// </param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormatted(in this UnsafeStringBuilder<char> builder, IFormatProvider? provider, [InterpolatedStringHandlerArgument("provider")] ref DefaultInterpolatedStringHandler handler, bool clear = true)
@@ -829,9 +832,10 @@ namespace NativeCollections
         ///     IndexOf several times with the logical OR operator. If not found, returns -1.
         /// </summary>
         /// <param name="builder">The string builder to search.</param>
-        /// <param name="buffer">The sequence to search for.</param>
+        /// <param name="buffer">The values to search for.</param>
         /// <returns>
-        ///     The zero-based index of the first occurrence of any of the specified values; otherwise, -1.
+        ///     The zero-based character index of the first occurrence of any of the specified values;
+        ///     otherwise, -1.
         /// </returns>
         /// <remarks>
         ///     <list type="bullet">
@@ -873,9 +877,10 @@ namespace NativeCollections
         ///     LastIndexOf several times with the logical OR operator. If not found, returns -1.
         /// </summary>
         /// <param name="builder">The string builder to search.</param>
-        /// <param name="buffer">The sequence to search for.</param>
+        /// <param name="buffer">The values to search for.</param>
         /// <returns>
-        ///     The zero-based index of the last occurrence of any of the specified values; otherwise, -1.
+        ///     The zero-based character index of the last occurrence of any of the specified values; otherwise,
+        ///     -1.
         /// </returns>
         /// <remarks>
         ///     <list type="bullet">
@@ -945,7 +950,7 @@ namespace NativeCollections
         ///     Removes all occurrences of the specified character sequence from this instance.
         /// </summary>
         /// <param name="builder">The string builder to modify.</param>
-        /// <param name="buffer">The characters to remove.</param>
+        /// <param name="buffer">The character sequence to remove.</param>
         [SkipLocalsInit]
         public static void Remove(in this UnsafeStringBuilder<byte> builder, [MustNotSelfAlias] ReadOnlySpan<char> buffer)
         {
@@ -976,7 +981,8 @@ namespace NativeCollections
         /// <remarks>
         ///     <paramref name="startIndex" /> is a character position, not a byte offset. It is
         ///     validated against the decoded character count and mapped to the corresponding
-        ///     UTF-8 byte offset before the bytes are inserted.
+        ///     UTF-8 byte offset before the bytes are inserted. The index counts UTF-16 code units.
+        ///     An index inside a surrogate pair returns <see langword="false" /> without changing the buffer.
         /// </remarks>
         [SkipLocalsInit]
         public static bool Insert(in this UnsafeStringBuilder<byte> builder, int startIndex, [MustNotSelfAlias] ReadOnlySpan<char> buffer)
@@ -999,7 +1005,16 @@ namespace NativeCollections
                 try
                 {
                     Encoding.UTF8.GetChars(text, chars);
-                    var byteIndex = Encoding.UTF8.GetByteCount(chars.Slice(0, startIndex));
+                    if (startIndex < charCount && char.IsLowSurrogate(chars[startIndex]))
+                        return false;
+
+                    var prefix = chars.Slice(0, startIndex);
+                    int byteIndex;
+                    if (prefix.IndexOf('\uFFFD') >= 0)
+                        Encoding.UTF8.GetDecoder().Convert(text, prefix, true, out byteIndex, out _, out _);
+                    else
+                        byteIndex = Encoding.UTF8.GetByteCount(prefix);
+
                     return builderRef.Insert(byteIndex, bytes2);
                 }
                 finally
@@ -1022,7 +1037,12 @@ namespace NativeCollections
         /// <param name="builder">The string builder to modify.</param>
         /// <param name="oldValue">The sequence to replace.</param>
         /// <param name="newValue">The replacement sequence.</param>
-        /// <returns><see langword="true" /> if the operation succeeded; otherwise, <see langword="false" />.</returns>
+        /// <returns>
+        ///     <see langword="true" /> if the replacement operation succeeded; otherwise, <see langword="false" />.
+        /// </returns>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the result of the replacement would exceed <see cref="int.MaxValue" /> bytes.
+        /// </exception>
         [SkipLocalsInit]
         public static bool Replace(in this UnsafeStringBuilder<byte> builder, [MustNotSelfAlias] ReadOnlySpan<char> oldValue, [MustNotSelfAlias] ReadOnlySpan<char> newValue)
         {
@@ -1103,11 +1123,11 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Determines the relative order of the sequences being compared
-        ///     by comparing the elements using IComparable{T}.CompareTo(T).
+        ///     Determines the relative order of the byte sequences by comparing the contents of this instance
+        ///     with the UTF-8 encoding of <paramref name="buffer" />.
         /// </summary>
-        /// <param name="builder">The string builder to search.</param>
-        /// <param name="buffer">The sequence to search for.</param>
+        /// <param name="builder">The string builder to inspect.</param>
+        /// <param name="buffer">The sequence to compare with this.</param>
         /// <returns>A value that indicates the relative order of the sequences.</returns>
         [SkipLocalsInit]
         public static int Compare(in this UnsafeStringBuilder<byte> builder, ReadOnlySpan<char> buffer)
@@ -1129,11 +1149,12 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends a specified number of copies of the specified character to this instance.
+        ///     Appends a specified number of copies of the specified character to this instance, encoded as
+        ///     UTF-8.
         /// </summary>
         /// <param name="builder">The string builder to which to append the result.</param>
-        /// <param name="value">The value to append.</param>
-        /// <param name="repeatCount">The number of times to append the value.</param>
+        /// <param name="value">The character to append.</param>
+        /// <param name="repeatCount">The number of times to append the character.</param>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="repeatCount" /> is negative.
         /// </exception>
@@ -1176,7 +1197,7 @@ namespace NativeCollections
         ///     Appends the specified read-only character span to this instance, encoded as UTF-8.
         /// </summary>
         /// <param name="builder">The string builder to which to append the result.</param>
-        /// <param name="buffer">The values to append.</param>
+        /// <param name="buffer">The characters to append.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Append(in this UnsafeStringBuilder<byte> builder, [MustNotSelfAlias] ReadOnlySpan<char> buffer)
         {
@@ -1189,10 +1210,10 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the specified character to this instance.
+        ///     Appends the specified character to this instance, encoded as UTF-8.
         /// </summary>
         /// <param name="builder">The string builder to which to append the result.</param>
-        /// <param name="value">The value to append.</param>
+        /// <param name="value">The character to append.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [SkipLocalsInit]
         public static void Append(in this UnsafeStringBuilder<byte> builder, char value)
@@ -1214,10 +1235,11 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the specified read-only character span followed by the default line terminator to this instance.
+        ///     Appends the specified read-only character span followed by the default line terminator to this
+        ///     instance, encoded as UTF-8.
         /// </summary>
         /// <param name="builder">The string builder to which to append the result.</param>
-        /// <param name="buffer">The values to append before the line terminator.</param>
+        /// <param name="buffer">The characters to append before the line terminator.</param>
         public static void AppendLine(in this UnsafeStringBuilder<byte> builder, [MustNotSelfAlias] ReadOnlySpan<char> buffer)
         {
             ref var builderRef = ref builder.AsRef();
@@ -1227,15 +1249,16 @@ namespace NativeCollections
             var bytes = builderRef.GetSpan(byteCount);
             Encoding.UTF8.GetBytes(buffer, bytes);
             builderRef.Advance(bytes.Length);
-            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref MemoryMarshal.GetReference(builderRef.Buffer), new IntPtr(builderRef.Length)), ref MemoryMarshal.GetReference(newLine), Usize.FromI32Unchecked(newLine.Length));
+            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref MemoryMarshal.GetReference(builderRef.Buffer), Isize.FromI32Unchecked(builderRef.Length)), ref MemoryMarshal.GetReference(newLine), Usize.FromI32Unchecked(newLine.Length));
             builderRef.Advance(newLine.Length);
         }
 
         /// <summary>
-        ///     Appends the specified character followed by the default line terminator to this instance.
+        ///     Appends the specified character followed by the default line terminator to this instance,
+        ///     encoded as UTF-8.
         /// </summary>
         /// <param name="builder">The string builder to which to append the result.</param>
-        /// <param name="value">The value to append before the line terminator.</param>
+        /// <param name="value">The character to append before the line terminator.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [SkipLocalsInit]
         public static void AppendLine(in this UnsafeStringBuilder<byte> builder, char value)
@@ -1248,16 +1271,16 @@ namespace NativeCollections
         ///     Appends the specified read-only byte span followed by the default line terminator to this instance.
         /// </summary>
         /// <param name="builder">The string builder to which to append the result.</param>
-        /// <param name="buffer">The values to append before the line terminator.</param>
+        /// <param name="buffer">The bytes to append before the line terminator.</param>
         public static void AppendLine(in this UnsafeStringBuilder<byte> builder, [MustNotSelfAlias] ReadOnlySpan<byte> buffer)
         {
             ref var builderRef = ref builder.AsRef();
             var newLine = UnsafeString.NewLineUtf8;
             builderRef.EnsureCapacity(builderRef.Length.WrappingAdd(buffer.Length).WrappingAdd(newLine.Length));
             ref var reference = ref MemoryMarshal.GetReference(builderRef.Buffer);
-            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref reference, new IntPtr(builderRef.Length)), ref MemoryMarshal.GetReference(buffer), Usize.FromI32Unchecked(buffer.Length));
+            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref reference, Isize.FromI32Unchecked(builderRef.Length)), ref MemoryMarshal.GetReference(buffer), Usize.FromI32Unchecked(buffer.Length));
             builderRef.Advance(buffer.Length);
-            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref reference, new IntPtr(builderRef.Length)), ref MemoryMarshal.GetReference(newLine), Usize.FromI32Unchecked(newLine.Length));
+            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref reference, Isize.FromI32Unchecked(builderRef.Length)), ref MemoryMarshal.GetReference(newLine), Usize.FromI32Unchecked(newLine.Length));
             builderRef.Advance(newLine.Length);
         }
 
@@ -1265,7 +1288,7 @@ namespace NativeCollections
         ///     Appends the specified byte followed by the default line terminator to this instance.
         /// </summary>
         /// <param name="builder">The string builder to which to append the result.</param>
-        /// <param name="value">The value to append before the line terminator.</param>
+        /// <param name="value">The byte to append before the line terminator.</param>
         public static void AppendLine(in this UnsafeStringBuilder<byte> builder, byte value)
         {
             ref var builderRef = ref builder.AsRef();
@@ -1274,7 +1297,7 @@ namespace NativeCollections
             builderRef.Buffer[builderRef.Length] = value;
             builderRef.Advance(1);
             ref var reference = ref MemoryMarshal.GetReference(builderRef.Buffer);
-            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref reference, new IntPtr(builderRef.Length)), ref MemoryMarshal.GetReference(newLine), Usize.FromI32Unchecked(newLine.Length));
+            UnsafeUtilities.Copy(ref Unsafe.AddByteOffset(ref reference, Isize.FromI32Unchecked(builderRef.Length)), ref MemoryMarshal.GetReference(newLine), Usize.FromI32Unchecked(newLine.Length));
             builderRef.Advance(newLine.Length);
         }
 
@@ -1382,7 +1405,7 @@ namespace NativeCollections
         /// <param name="builder">The string builder to which to append the formatted value.</param>
         /// <param name="handler">The interpolated string handler to append.</param>
         /// <param name="clear">
-        ///     <see langword="true" /> to clear the handler after appending; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> to clear the handler; otherwise, <see langword="false" />.
         /// </param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormatted(in this UnsafeStringBuilder<byte> builder, ref DefaultInterpolatedStringHandler handler, bool clear = true)
@@ -1406,7 +1429,7 @@ namespace NativeCollections
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="handler">The interpolated string handler to append.</param>
         /// <param name="clear">
-        ///     <see langword="true" /> to clear the handler after appending; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> to clear the handler; otherwise, <see langword="false" />.
         /// </param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormatted(in this UnsafeStringBuilder<byte> builder, IFormatProvider? provider, [InterpolatedStringHandlerArgument("provider")] ref DefaultInterpolatedStringHandler handler, bool clear = true)
@@ -1425,13 +1448,12 @@ namespace NativeCollections
 #endif
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string representation of <paramref name="obj" /> using the specified format and provider.
+        ///     If <paramref name="obj" /> has no value, nothing is appended.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted value.</param>
         /// <param name="obj">The value to format.</param>
-        /// <param name="format">The format string.</param>
+        /// <param name="format">The format specifier for the value.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <typeparam name="T">The type of the value to format.</typeparam>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1444,13 +1466,11 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the string returned by processing a composite format string, which
-        ///     contains zero or more format items, to this instance. Each format item is replaced
-        ///     by the string representation of a corresponding argument in a parameter span.
+        ///     Appends the string representation of <paramref name="obj" /> using the specified format and provider.
         /// </summary>
         /// <param name="builder">The string builder to which to append the formatted value.</param>
         /// <param name="obj">The value to format.</param>
-        /// <param name="format">The format string.</param>
+        /// <param name="format">The format specifier for the value.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <typeparam name="T">The type of the value to format.</typeparam>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

@@ -21,8 +21,9 @@ namespace NativeCollections
         /// <typeparam name="T">The unmanaged element type of the values to copy.</typeparam>
         /// <remarks>
         ///     This method performs no range validation; callers must ensure that <paramref name="head" /> is
-        ///     less than <paramref name="length" />, that the source ring buffer holds <paramref name="length" />
-        ///     elements, and that <paramref name="destination" /> has room for <paramref name="size" /> elements.
+        ///     less than <paramref name="length" /> when <paramref name="size" /> is non-zero, that the source ring
+        ///     buffer holds <paramref name="length" /> elements, and that <paramref name="destination" /> has
+        ///     room for <paramref name="size" /> elements.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Copy<T>(ref T destination, [MustNotSelfAlias] ref T source, int size, int length, int head) where T : unmanaged

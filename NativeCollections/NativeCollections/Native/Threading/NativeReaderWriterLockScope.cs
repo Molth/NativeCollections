@@ -57,7 +57,8 @@ namespace NativeCollections
         internal static NativeReaderWriterLockScope From(UnsafeReaderWriterLock* handle, bool isReader) => new(handle, isReader);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose()
         {

@@ -56,14 +56,11 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Returns a random 64-bit double-precision floating point number in the range [0,
-        ///     <paramref name="maxValue" />) if <paramref name="maxValue" /> is positive, or
-        ///     (<paramref name="maxValue" />, 0] if <paramref name="maxValue" /> is negative.
+        ///     Returns a random floating-point number between zero and <paramref name="maxValue" />.
         /// </summary>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <param name="maxValue">
-        ///     The exclusive upper bound of the random number returned when
-        ///     <paramref name="maxValue" /> is positive.
+        ///     The non-zero endpoint of the range, or zero for a result of zero.
         /// </param>
         /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <returns>
@@ -71,13 +68,18 @@ namespace NativeCollections
         ///     <paramref name="maxValue" />) if <paramref name="maxValue" /> is positive,
         ///     or (<paramref name="maxValue" />, 0] if <paramref name="maxValue" /> is
         ///     negative. However, if <paramref name="maxValue" /> equals 0, 0 is returned.
+        ///     If <paramref name="maxValue" /> is infinite, the result is <paramref name="maxValue" /> or NaN.
         /// </returns>
         /// <seealso cref="NextF64{TState}(ref TState)" />
+        /// <remarks>
+        ///     Due to floating-point rounding, the returned value may equal
+        ///     <paramref name="maxValue" /> even though the range is nominally exclusive.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double LerpF64<TState>(ref this TState random, double maxValue) where TState : unmanaged, IRandomState => random.NextF64() * maxValue;
 
         /// <summary>
-        ///     Returns a random 64-bit double-precision floating point number that is within a specified range.
+        ///     Returns a random floating-point number that is within a specified range.
         /// </summary>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <param name="minValue">The inclusive lower bound of the random number returned.</param>
@@ -89,26 +91,27 @@ namespace NativeCollections
         /// <returns>
         ///     A 64-bit double-precision floating point number greater than or equal to <paramref name="minValue" />,
         ///     and less than <paramref name="maxValue" />; that is, the range of return values
-        ///     includes <paramref name="minValue" /> but not <paramref name="maxValue" />. However, if
-        ///     <paramref name="minValue" /> equals <paramref name="maxValue" />, <paramref name="minValue" /> is returned.
+        ///     includes <paramref name="minValue" /> but not <paramref name="maxValue" />. If the bounds are equal,
+        ///     the result is <paramref name="minValue" /> for finite bounds and NaN for infinite bounds.
+        ///     If the bounds differ and <paramref name="minValue" /> is negative infinity, the result is NaN.
+        ///     If only <paramref name="maxValue" /> is infinite, the result is positive infinity or NaN.
         /// </returns>
         /// <seealso cref="NextF64{TState}(ref TState)" />
         /// <remarks>
         ///     Due to floating-point rounding, the returned value may equal
         ///     <paramref name="maxValue" /> even though the range is nominally exclusive.
+        ///     If the difference between the bounds overflows, interpolation can
+        ///     return positive infinity or NaN even when both bounds are finite.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double LerpF64<TState>(ref this TState random, double minValue, double maxValue) where TState : unmanaged, IRandomState => random.NextF64() * (maxValue - minValue) + minValue;
 
         /// <summary>
-        ///     Returns a random 32-bit single-precision floating point number in the range [0,
-        ///     <paramref name="maxValue" />) if <paramref name="maxValue" /> is positive, or
-        ///     (<paramref name="maxValue" />, 0] if <paramref name="maxValue" /> is negative.
+        ///     Returns a random floating-point number between zero and <paramref name="maxValue" />.
         /// </summary>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <param name="maxValue">
-        ///     The exclusive upper bound of the random number returned when
-        ///     <paramref name="maxValue" /> is positive.
+        ///     The non-zero endpoint of the range, or zero for a result of zero.
         /// </param>
         /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <returns>
@@ -116,13 +119,18 @@ namespace NativeCollections
         ///     <paramref name="maxValue" />) if <paramref name="maxValue" /> is positive,
         ///     or (<paramref name="maxValue" />, 0] if <paramref name="maxValue" /> is
         ///     negative. However, if <paramref name="maxValue" /> equals 0, 0 is returned.
+        ///     If <paramref name="maxValue" /> is infinite, the result is <paramref name="maxValue" /> or NaN.
         /// </returns>
         /// <seealso cref="NextF32{TState}(ref TState)" />
+        /// <remarks>
+        ///     Due to floating-point rounding, the returned value may equal
+        ///     <paramref name="maxValue" /> even though the range is nominally exclusive.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float LerpF32<TState>(ref this TState random, float maxValue) where TState : unmanaged, IRandomState => random.NextF32() * maxValue;
 
         /// <summary>
-        ///     Returns a random 32-bit single-precision floating point number that is within a specified range.
+        ///     Returns a random floating-point number that is within a specified range.
         /// </summary>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <param name="minValue">The inclusive lower bound of the random number returned.</param>
@@ -134,13 +142,17 @@ namespace NativeCollections
         /// <returns>
         ///     A 32-bit single-precision floating point number greater than or equal to <paramref name="minValue" />,
         ///     and less than <paramref name="maxValue" />; that is, the range of return values
-        ///     includes <paramref name="minValue" /> but not <paramref name="maxValue" />. However, if
-        ///     <paramref name="minValue" /> equals <paramref name="maxValue" />, <paramref name="minValue" /> is returned.
+        ///     includes <paramref name="minValue" /> but not <paramref name="maxValue" />. If the bounds are equal,
+        ///     the result is <paramref name="minValue" /> for finite bounds and NaN for infinite bounds.
+        ///     If the bounds differ and <paramref name="minValue" /> is negative infinity, the result is NaN.
+        ///     If only <paramref name="maxValue" /> is infinite, the result is positive infinity or NaN.
         /// </returns>
         /// <seealso cref="NextF32{TState}(ref TState)" />
         /// <remarks>
         ///     Due to floating-point rounding, the returned value may equal
         ///     <paramref name="maxValue" /> even though the range is nominally exclusive.
+        ///     If the difference between the bounds overflows, interpolation can
+        ///     return positive infinity or NaN even when both bounds are finite.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float LerpF32<TState>(ref this TState random, float minValue, float maxValue) where TState : unmanaged, IRandomState => random.NextF32() * (maxValue - minValue) + minValue;
@@ -152,13 +164,10 @@ namespace NativeCollections
         /// <param name="source">The characters to use to populate the string.</param>
         /// <param name="stringLength">The length of string to return.</param>
         /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
-        /// <returns>
-        ///     A string populated with items selected at random from <paramref name="source" />.
-        ///     If <paramref name="stringLength" /> is zero, an empty string is returned.
-        /// </returns>
+        /// <returns>A string populated with items selected at random from <paramref name="source" />.</returns>
         /// <exception cref="ArgumentException">Thrown when <paramref name="source" /> is empty.</exception>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="stringLength" /> is negative.
+        ///     Thrown when <paramref name="stringLength" /> is not zero or a positive number.
         /// </exception>
         /// <seealso cref="GetItems{TState, T}(ref TState, ReadOnlySpan{T}, Span{T})" />
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -223,7 +232,7 @@ namespace NativeCollections
         /// <param name="random">The pseudo-random number generator.</param>
         /// <param name="buffer">The buffer to shuffle.</param>
         /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
-        /// <typeparam name="T">The type of buffer.</typeparam>
+        /// <typeparam name="T">The type of elements in the buffer.</typeparam>
         /// <remarks>
         ///     This method uses <see cref="NextI32{TState}(ref TState, int, int)" />
         ///     to choose values for shuffling. This method is an O(n) operation.
@@ -244,10 +253,13 @@ namespace NativeCollections
         ///     Fills the elements of a specified buffer with items chosen at random from the provided set of choices.
         /// </summary>
         /// <param name="random">The pseudo-random number generator.</param>
-        /// <param name="source">The items to use to populate the buffer.</param>
+        /// <param name="source">
+        ///     The items to sample. If the spans overlap, earlier writes can change the choices available to
+        ///     later draws.
+        /// </param>
         /// <param name="destination">The buffer to be filled with items.</param>
         /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
-        /// <typeparam name="T">The type of buffer.</typeparam>
+        /// <typeparam name="T">The type of elements in the buffer.</typeparam>
         /// <exception cref="ArgumentException">Thrown when <paramref name="source" /> is empty.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [SkipLocalsInit]
@@ -602,8 +614,7 @@ namespace NativeCollections
         public static long NextI64<TState>(ref this TState random, long minValue, long maxValue) where TState : unmanaged, IRandomState => I64.FromU64Unchecked(random.NextU64(U64.FromI64Unchecked(maxValue.WrappingSub(minValue)))).WrappingAdd(minValue);
 
         /// <summary>
-        ///     Returns a non-negative random 64-bit double-precision floating point
-        ///     number that is greater than or equal to 0.0, and less than 1.0.
+        ///     Returns a random floating-point number that is greater than or equal to 0.0, and less than 1.0.
         /// </summary>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
@@ -611,11 +622,10 @@ namespace NativeCollections
         ///     A 64-bit double-precision floating point number that is greater than or equal to 0.0, and less than 1.0.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static double NextF64<TState>(ref this TState random) where TState : unmanaged, IRandomState => F64.FromI64Unchecked(I64.FromU64Unchecked(random.Next64() >> 11)) * 1.1102230246251565E-16;
+        public static double NextF64<TState>(ref this TState random) where TState : unmanaged, IRandomState => F64.FromI64Unchecked(I64.FromU64Unchecked(random.Next64() >> 11)) * 1.1102230246251565E-16D;
 
         /// <summary>
-        ///     Returns a non-negative random 32-bit single-precision floating point
-        ///     number that is greater than or equal to 0.0, and less than 1.0.
+        ///     Returns a random floating-point number that is greater than or equal to 0.0, and less than 1.0.
         /// </summary>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
@@ -639,7 +649,7 @@ namespace NativeCollections
         ///     Fills a specified memory block with random bytes.
         /// </summary>
         /// <param name="random">The pseudo-random number generator.</param>
-        /// <param name="startAddress">A pointer to the memory location where the random bytes will be written.</param>
+        /// <param name="startAddress">A reference to the first byte of the memory location where the random bytes will be written.</param>
         /// <param name="byteCount">The number of bytes to fill with random numbers.</param>
         /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -668,7 +678,7 @@ namespace NativeCollections
         public static bool NextBool<TState>(ref this TState random, double trueProbability) where TState : unmanaged, IRandomState
         {
             ThrowHelpers.ThrowIfProbabilityOutOfRange(trueProbability, ExceptionArgument.trueProbability);
-            return random.NextF64() >= 1.0 - trueProbability;
+            return random.NextF64() >= 1.0D - trueProbability;
         }
 
         /// <summary>

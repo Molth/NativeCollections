@@ -5,7 +5,7 @@ using System.Runtime.CompilerServices;
 namespace Roslyn
 {
     /// <summary>
-    ///     Provides conversions from signed and unsigned integer values to 64-bit unsigned integers.
+    ///     Provides conversions from 64-bit signed integer values to 64-bit unsigned integers.
     /// </summary>
     internal static class U64
     {

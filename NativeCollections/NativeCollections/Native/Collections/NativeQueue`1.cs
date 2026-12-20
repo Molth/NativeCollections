@@ -33,7 +33,7 @@ namespace NativeCollections
         /// <param name="capacity">
         ///     The initial number of elements that the instance can hold. Must be non-negative.
         /// </param>
-        /// <returns>A native queue with the specified initial capacity.</returns>
+        /// <returns>A newly allocated queue.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
@@ -137,7 +137,8 @@ namespace NativeCollections
         public static bool operator !=(NativeQueue<T> left, NativeQueue<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => Box.Drop(_handle);
 
@@ -148,19 +149,21 @@ namespace NativeCollections
         public void Clear() => _handle->Clear();
 
         /// <summary>
-        ///     Adds an item to the tail of the queue.
+        ///     Adds an object to the end of this.
         /// </summary>
-        /// <param name="item">The item to add to the tail of the queue.</param>
+        /// <param name="item">
+        ///     The object to add to the end of this.
+        /// </param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Enqueue(T item) => _handle->Enqueue(item);
 
         /// <summary>
-        ///     Attempts to add an item to the tail of the queue.
+        ///     Attempts to add an object to the end of this.
         /// </summary>
-        /// <param name="item">The item to add.</param>
+        /// <param name="item">The object to add to the end of this.</param>
         /// <returns>
-        ///     <see langword="true" /> if the item was successfully added to the queue;
-        ///     <see langword="false" /> if the queue is already full and the item could not be enqueued.
+        ///     <see langword="true" /> if the object was successfully added to this;
+        ///     <see langword="false" /> if this is already full and the object could not be added.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryEnqueue(T item) => _handle->TryEnqueue(item);
@@ -235,6 +238,10 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
+        /// <remarks>
+        ///     If <paramref name="capacity" /> is less than <see cref="Count" /> or is greater than or equal to
+        ///     the current capacity, the capacity is left unchanged.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int TrimExcess(int capacity) => _handle->TrimExcess(capacity);
 
@@ -251,7 +258,8 @@ namespace NativeCollections
 
         /// <summary>
         ///     Copies up to the specified number of elements from this. The actual number of copied elements is
-        ///     limited by the span's length, the specified count, and the current number of elements in this.
+        ///     limited by the number of whole elements that fit in the byte span, the specified count, and the number of available
+        ///     elements.
         /// </summary>
         /// <param name="buffer">The destination span to which elements are copied.</param>
         /// <param name="count">The maximum number of elements to copy. Must be non-negative.</param>
@@ -272,8 +280,8 @@ namespace NativeCollections
         public void CopyTo([MustNotSelfAlias] Span<T> buffer) => _handle->CopyTo(buffer);
 
         /// <summary>
-        ///     Copies all elements from this into a destination span. The span must
-        ///     have a length at least equal to the current number of elements in this.
+        ///     Copies all elements from this into a destination span. The byte span must
+        ///     have enough space for all elements in their entirety.
         /// </summary>
         /// <param name="buffer">The destination span to which all elements are copied.</param>
         /// <exception cref="ArgumentOutOfRangeException">

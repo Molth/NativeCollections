@@ -2,6 +2,7 @@ using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 
 // ReSharper disable ALL
 
@@ -64,30 +65,116 @@ namespace Roslyn
         }
 
         /// <summary>
-        ///     Formats the expression of an arrow expression clause and keeps the arrow on the declaration line.
+        ///     Formats the expression following the arrow of an arrow expression clause.
         /// </summary>
         /// <param name="node">The arrow expression clause to rewrite.</param>
         /// <returns>The formatted arrow expression clause.</returns>
         /// <remarks>
-        ///     A switch expression is rebuilt with one arm per line. Any other expression that contains an
-        ///     invocation loses a leading line break, because the invocation itself is already flattened
-        ///     and the leading break would leave the arrow with an empty line. Clauses whose expression
-        ///     contains a comment or a directive are returned unchanged: a directive owns its line, and
-        ///     replacing the trivia of the arrow would either move it next to the arrow or delete it.
+        ///     A switch expression is rebuilt with one arm per line. Any other expression loses its leading
+        ///     whitespace and line breaks. Clauses whose expression contains a comment or a directive are
+        ///     returned unchanged: a directive owns its line, and replacing the trivia of the arrow would
+        ///     either move it next to the arrow or delete it.
         /// </remarks>
         public override SyntaxNode VisitArrowExpressionClause(ArrowExpressionClauseSyntax node)
         {
             var result = (ArrowExpressionClauseSyntax)base.VisitArrowExpressionClause(node)!;
             var expression = result.Expression;
-            if (TriviaHelpers.HasCommentOrDirective(expression))
+            if (TriviaHelpers.HasCommentOrDirective(result))
                 return result;
 
             if (expression is SwitchExpressionSyntax switchExpression)
-                expression = FormatSwitchExpression(switchExpression);
-            else if (expression.DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>().Any())
+                expression = FormatSwitchExpression(switchExpression, node);
+            else
                 expression = expression.WithLeadingTrivia(default(SyntaxTriviaList));
 
             return result.WithArrowToken(result.ArrowToken.WithTrailingTrivia(SyntaxFactory.Space)).WithExpression(expression);
+        }
+
+        /// <summary>
+        ///     Flattens a declaration with multiple variables.
+        /// </summary>
+        /// <param name="node">The declaration to rewrite.</param>
+        /// <returns>The rewritten declaration.</returns>
+        public override SyntaxNode VisitVariableDeclaration(VariableDeclarationSyntax node)
+        {
+            var result = (VariableDeclarationSyntax)base.VisitVariableDeclaration(node)!;
+            if (result.Variables.Count < 2 || SyntaxHelpers.ContainsMultilineLayoutConstruct(result))
+                return result;
+
+            var trivia = result.DescendantTrivia(result.Span, descendIntoTrivia: false).ToArray();
+            if (!trivia.Any(static item => item.IsKind(SyntaxKind.EndOfLineTrivia)) || trivia.Any(static item => item.IsDirective || TriviaHelpers.IsComment(item)))
+                return result;
+
+            return FlattenHeader(result, trivia);
+        }
+
+        /// <summary>
+        ///     Places each branch body on a separate line.
+        /// </summary>
+        /// <param name="node">The statement to rewrite.</param>
+        /// <returns>The rewritten statement.</returns>
+        public override SyntaxNode VisitIfStatement(IfStatementSyntax node)
+        {
+            var result = (IfStatementSyntax)base.VisitIfStatement(node)!;
+            var indent = TriviaHelpers.GetLineIndentation(node, node.IfKeyword);
+            if (IsInline(result.CloseParenToken, result.Statement))
+                result = result.WithCloseParenToken(result.CloseParenToken.WithTrailingTrivia(SyntaxFactory.CarriageReturnLineFeed)).WithStatement(IndentBody(result.Statement, indent));
+
+            if (result.Else is not { } clause)
+                return result;
+
+            if (IsInline(result.Statement.GetLastToken(), clause))
+            {
+                result = result.WithStatement(result.Statement.WithTrailingTrivia(SyntaxFactory.CarriageReturnLineFeed));
+                clause = clause.WithLeadingTrivia(SyntaxFactory.Whitespace(indent));
+            }
+
+            if (clause.Statement is not IfStatementSyntax && IsInline(clause.ElseKeyword, clause.Statement))
+                clause = clause.WithElseKeyword(clause.ElseKeyword.WithTrailingTrivia(SyntaxFactory.CarriageReturnLineFeed)).WithStatement(IndentBody(clause.Statement, indent));
+
+            return result.WithElse(clause);
+        }
+
+        /// <summary>
+        ///     Determines whether only horizontal whitespace separates a token and a node.
+        /// </summary>
+        /// <param name="token">The preceding token.</param>
+        /// <param name="node">The following node.</param>
+        /// <returns><see langword="true" /> if the node follows on the same line; otherwise, <see langword="false" />.</returns>
+        private static bool IsInline(SyntaxToken token, SyntaxNode node) => token.TrailingTrivia.All(static item => item.IsKind(SyntaxKind.WhitespaceTrivia)) && node.GetLeadingTrivia().All(static item => item.IsKind(SyntaxKind.WhitespaceTrivia));
+
+        /// <summary>
+        ///     Indents an inline branch body moved to a new line.
+        /// </summary>
+        /// <param name="statement">The branch body.</param>
+        /// <param name="indent">The indentation of the condition.</param>
+        /// <returns>The indented body.</returns>
+        private static StatementSyntax IndentBody(StatementSyntax statement, string indent)
+        {
+            var trailing = statement.GetTrailingTrivia();
+            if (trailing.Count > 1 && trailing[0].IsKind(SyntaxKind.WhitespaceTrivia) && trailing[1].IsKind(SyntaxKind.EndOfLineTrivia))
+                statement = statement.WithTrailingTrivia(trailing.RemoveAt(0));
+
+            return statement.WithLeadingTrivia(SyntaxFactory.Whitespace(statement is BlockSyntax ? indent : indent + "    "));
+        }
+
+        /// <summary>
+        ///     Flattens the header of a <see langword="for" /> statement.
+        /// </summary>
+        /// <param name="node">The statement to rewrite.</param>
+        /// <returns>The statement with a flattened header.</returns>
+        public override SyntaxNode VisitForStatement(ForStatementSyntax node)
+        {
+            var result = (ForStatementSyntax)base.VisitForStatement(node)!;
+            if (result.CloseParenToken.IsMissing || result.ChildNodes().TakeWhile(static child => child is not StatementSyntax).Any(SyntaxHelpers.ContainsMultilineLayoutConstruct))
+                return result;
+
+            var span = TextSpan.FromBounds(result.ForKeyword.Span.End, result.CloseParenToken.SpanStart);
+            var trivia = result.DescendantTrivia(span, descendIntoTrivia: false).ToArray();
+            if (!trivia.Any(static item => item.IsKind(SyntaxKind.EndOfLineTrivia)) || trivia.Any(static item => item.IsDirective || TriviaHelpers.IsComment(item)))
+                return result;
+
+            return FlattenHeader(result, trivia);
         }
 
         /// <summary>
@@ -171,17 +258,49 @@ namespace Roslyn
         ///     Puts every arm of a switch expression on its own line.
         /// </summary>
         /// <param name="node">The switch expression to format.</param>
+        /// <param name="owner">The original arrow clause, before visiting its children.</param>
         /// <returns>The formatted switch expression.</returns>
         /// <remarks>
-        ///     The indentation is derived from the line on which the switch keyword starts. The opening
+        ///     The indentation follows the arrow that introduces the switch expression. The opening
         ///     brace starts the following line at the owner indentation, the arms are indented one
         ///     level, and the closing brace returns to the owner indentation. The leading trivia of the
         ///     expression is removed because the arrow clause supplies the position of the expression.
         /// </remarks>
-        private static SwitchExpressionSyntax FormatSwitchExpression(SwitchExpressionSyntax node)
+        private static SwitchExpressionSyntax FormatSwitchExpression(SwitchExpressionSyntax node, ArrowExpressionClauseSyntax owner)
         {
-            var lineEnding = TriviaHelpers.GetLineEnding(node);
-            var ownerIndent = TriviaHelpers.GetLineIndentation(node, node.SwitchKeyword);
+            var lineEnding = TriviaHelpers.GetLineEnding(owner);
+            var declaration = owner.Parent is AccessorDeclarationSyntax { Parent.Parent: IndexerDeclarationSyntax indexer } ? indexer : owner.Parent;
+            var end = declaration switch
+            {
+                BaseMethodDeclarationSyntax method => method.ParameterList.CloseParenToken,
+                LocalFunctionStatementSyntax local => local.ParameterList.CloseParenToken,
+                IndexerDeclarationSyntax property => property.ParameterList.CloseBracketToken,
+                _ => default
+            };
+            var token = owner.ArrowToken;
+            var position = token.SpanStart;
+            var line = token.GetLocation().GetLineSpan().StartLinePosition.Line;
+            if (end.RawKind != 0 && end.GetLocation().GetLineSpan().EndLinePosition.Line == line)
+            {
+                var start = position;
+                var previousLine = -1;
+                foreach (var item in GetHeaderTrivia(declaration!, end))
+                {
+                    if (!item.IsKind(SyntaxKind.EndOfLineTrivia))
+                        continue;
+
+                    var span = item.GetLocation().GetLineSpan();
+                    if (span.StartLinePosition.Line != previousLine)
+                        start = item.SpanStart;
+
+                    previousLine = span.EndLinePosition.Line;
+                }
+
+                if (previousLine == line)
+                    position = start;
+            }
+
+            var ownerIndent = position != token.SpanStart && owner.SyntaxTree?.GetText() is { } source ? TriviaHelpers.GetLineIndentation(source, position) : TriviaHelpers.GetLineIndentation(owner, token);
             var armIndent = ownerIndent + "    ";
             var lineBreak = SyntaxFactory.TriviaList(SyntaxFactory.EndOfLine(lineEnding));
             var openBrace = node.OpenBraceToken.WithLeadingTrivia(lineBreak.Add(SyntaxFactory.Whitespace(ownerIndent))).WithTrailingTrivia(default(SyntaxTriviaList));
@@ -202,14 +321,44 @@ namespace Roslyn
         ///     the declaration are not flattened. Only whitespace trivia is replaced; a comment or a directive
         ///     in the header is preserved, and the header is left unchanged when a directive is present.
         /// </remarks>
-        private static T FlattenHeader<T>(T node, SyntaxToken endToken) where T : SyntaxNode
+        private static T FlattenHeader<T>(T node, SyntaxToken endToken) where T : SyntaxNode => FlattenHeader(node, GetHeaderTrivia(node, endToken));
+
+        /// <summary>
+        ///     Replaces each run of whitespace in the header with a single space.
+        /// </summary>
+        /// <param name="node">The node to rewrite.</param>
+        /// <param name="trivia">The header trivia.</param>
+        /// <typeparam name="T">The type of the node.</typeparam>
+        /// <returns>The node with a flattened header.</returns>
+        private static T FlattenHeader<T>(T node, SyntaxTrivia[] trivia) where T : SyntaxNode
         {
-            if (node.DescendantTrivia(descendIntoTrivia: false).Any(static trivia => trivia.IsDirective))
+            if (trivia.Length == 0)
                 return node;
 
+            var previousEnd = -1;
+            return node.ReplaceTrivia(trivia.Where(IsWhitespace), (original, _) =>
+            {
+                var adjacent = previousEnd == original.SpanStart;
+                previousEnd = original.Span.End;
+                return adjacent ? default : SyntaxFactory.Space;
+            });
+        }
+
+        /// <summary>
+        ///     Gets the trivia that can be flattened in a declaration header.
+        /// </summary>
+        /// <param name="node">The declaration to inspect.</param>
+        /// <param name="endToken">The closing token of the header.</param>
+        /// <returns>The header trivia, or an empty array if the header must stay intact.</returns>
+        private static SyntaxTrivia[] GetHeaderTrivia(SyntaxNode node, SyntaxToken endToken)
+        {
             var first = node.ChildNodes().OfType<AttributeListSyntax>().LastOrDefault()?.CloseBracketToken.GetNextToken() ?? node.GetFirstToken();
-            var trivia = node.DescendantTrivia(descendIntoTrivia: false).Where(triviaItem => triviaItem.SpanStart >= first.Span.End && triviaItem.Span.End <= endToken.SpanStart && IsWhitespace(triviaItem)).ToArray();
-            return trivia.Length == 0 ? node : node.ReplaceTrivia(trivia, static (_, _) => SyntaxFactory.Whitespace(" "));
+            if (node.DescendantTrivia(descendIntoTrivia: false).Any(static trivia => trivia.IsDirective))
+                return [];
+
+            var start = first.Span.End;
+            var trivia = node.DescendantTrivia(descendIntoTrivia: false).Where(item => item.SpanStart >= start && item.Span.End <= endToken.SpanStart).ToArray();
+            return trivia.Any(TriviaHelpers.IsComment) ? [] : trivia;
         }
 
         /// <summary>

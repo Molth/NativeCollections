@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 namespace NativeCollections
 {
     /// <summary>
-    ///     Provides a resource pool that enables reusing instances of native-arrays.
+    ///     Provides a resource pool that enables reusing native memory buffers.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
     [UnsafeCollection(FromType.None)]
@@ -31,7 +31,8 @@ namespace NativeCollections
         /// <summary>
         ///     Represents a contiguous region of arbitrary memory.
         /// </summary>
-        [BindingType(typeof(void*))] private readonly nuint* _buffer;
+        [BindingType(typeof(void*))]
+        private readonly nuint* _buffer;
 
         /// <summary>
         ///     The current index.
@@ -108,7 +109,7 @@ namespace NativeCollections
         ///     Thrown when <paramref name="alignment" /> is not a power of two.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static UnsafeMemoryBucket Create(int capacity, int length, int alignment) => Create(capacity, length, alignment, CustomMemoryAllocator.Default);
+        public static UnsafeMemoryBucket Create(int capacity, int length, int alignment) => CreateAndFrom(capacity, length, alignment, CustomMemoryAllocator.Default);
 
         /// <summary>
         ///     Creates a bucket using a custom memory allocator.
@@ -122,7 +123,10 @@ namespace NativeCollections
         /// <param name="alignment">
         ///     The required alignment (in bytes) for each buffer. Must be a power of two.
         /// </param>
-        /// <param name="allocator">The custom memory allocator to use for allocations and deallocations.</param>
+        /// <param name="allocator">
+        ///     The custom memory allocator used to allocate and free the element buffers.
+        ///     The pointer table is allocated and freed with the static <see cref="NativeMemoryAllocator" /> instead.
+        /// </param>
         /// <returns>A newly allocated bucket.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" />, <paramref name="length" />, or <paramref name="alignment" /> is negative.
@@ -131,7 +135,7 @@ namespace NativeCollections
         ///     Thrown when <paramref name="alignment" /> is not a power of two.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static UnsafeMemoryBucket Create(int capacity, int length, int alignment, CustomMemoryAllocator allocator)
+        public static UnsafeMemoryBucket CreateAndFrom(int capacity, int length, int alignment, CustomMemoryAllocator allocator)
         {
             ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
             ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
@@ -196,7 +200,8 @@ namespace NativeCollections
         public static bool operator !=(UnsafeMemoryBucket left, UnsafeMemoryBucket right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public readonly void Dispose()
         {

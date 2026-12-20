@@ -182,13 +182,10 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Returns a rented index to the pool.
+        ///     Attempts to return an index rented from this pool.
         /// </summary>
         /// <param name="index">The index to return.</param>
-        /// <returns>
-        ///     <see langword="true" /> when <paramref name="index" /> was rented and became available;
-        ///     otherwise, <see langword="false" />.
-        /// </returns>
+        /// <returns>Whether the index transitioned from rented to available.</returns>
         /// <remarks>
         ///     An index that was never rented, is negative, or is already available is rejected. The index may
         ///     be returned through any copy of the pool.
@@ -355,7 +352,8 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose()
         {

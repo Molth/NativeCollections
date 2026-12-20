@@ -21,7 +21,7 @@ namespace NativeCollections
         private Node<T>* _root;
 
         /// <summary>
-        ///     Gets the number of elements contained in this.
+        ///     Gets the number of elements.
         /// </summary>
         private int _count;
 
@@ -105,7 +105,7 @@ namespace NativeCollections
         public static int GetByteCount(int capacity) => StackallocFixedSizeMemoryPool<Node<T>>.GetByteCount(capacity);
 
         /// <summary>
-        ///     Initializes a new instance of this class that uses a caller-provided byte buffer as storage.
+        ///     Creates a new instance of this class that uses a caller-provided byte buffer as storage.
         /// </summary>
         /// <param name="buffer">
         ///     The byte buffer to use as underlying storage. It must be large enough
@@ -326,7 +326,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Removes the first occurrence of a specific object from this.
+        ///     Removes the specified element from this.
         /// </summary>
         /// <param name="item">The object to remove from this.</param>
         /// <returns>
@@ -419,7 +419,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Removes the first occurrence of a specific object and returns the equal value from this.
+        ///     Removes the specified element and returns the equal value from this.
         /// </summary>
         /// <param name="equalValue">The value to search for.</param>
         /// <param name="actualValue">
@@ -543,8 +543,7 @@ namespace NativeCollections
         /// </param>
         /// <returns>A value indicating whether the search was successful.</returns>
         /// <remarks>
-        ///     This can be useful when you want to reuse a previously stored reference instead of a newly constructed
-        ///     one (so that more sharing of references can occur) or to look up a value that has more complete
+        ///     This can be useful when you want to look up a value that has more complete
         ///     data than the value you currently have, although their comparer functions indicate they are equal.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -562,12 +561,12 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Searches the set for a given value and returns the equal value it finds, if any.
+        ///     Searches the set for a given value and returns a reference to the equal value it finds, if any.
         /// </summary>
         /// <param name="equalValue">The value to search for.</param>
         /// <param name="actualValue">
-        ///     The value from the set that the search found, or the default value
-        ///     of <typeparamref name="T" /> when the search yielded no match.
+        ///     A reference to the value from the set that the search found, or a wrapper
+        ///     with a null handle when the search yielded no match.
         /// </param>
         /// <returns>A value indicating whether the search was successful.</returns>
         /// <remarks>
@@ -590,9 +589,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Restores red‑black tree balance after insertion by performing rotations and recoloring.
+        ///     Restores red‑black tree balance during insertion by performing rotations and recoloring.
         /// </summary>
-        /// <param name="current">The newly inserted red node.</param>
+        /// <param name="current">The red node.</param>
         /// <param name="parent">The parent of <paramref name="current" />.</param>
         /// <param name="grandParent">The grandparent of <paramref name="current" />.</param>
         /// <param name="greatGrandParent">
@@ -735,7 +734,8 @@ namespace NativeCollections
 
         /// <summary>
         ///     Copies up to the specified number of elements from this. The actual number of copied elements is
-        ///     limited by the span's length, the specified count, and the current number of elements in this.
+        ///     limited by the number of whole elements that fit in the byte span, the specified count, and the number of available
+        ///     elements.
         /// </summary>
         /// <param name="buffer">The destination span to which elements are copied.</param>
         /// <param name="count">The maximum number of elements to copy. Must be non-negative.</param>
@@ -743,6 +743,11 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="count" /> is negative.
         /// </exception>
+        /// <remarks>
+        ///     This method temporarily allocates native memory to hold the traversal stack and frees it
+        ///     before returning. The allocation is observable for the duration of the call, which is a
+        ///     deviation from the no-allocation contract of the Stackalloc flavor.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly int CopyTo([MustNotSelfAlias] Span<byte> buffer, int count) => CopyTo(MemoryMarshal.Cast<byte, T>(buffer), count);
 
@@ -783,13 +788,18 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Copies all elements from this into a destination span. The span must
-        ///     have a length at least equal to the current number of elements in this.
+        ///     Copies all elements from this into a destination span. The byte span must
+        ///     have enough space for all elements in their entirety.
         /// </summary>
         /// <param name="buffer">The destination span to which all elements are copied.</param>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
         /// </exception>
+        /// <remarks>
+        ///     This method temporarily allocates native memory to hold the traversal stack and frees it
+        ///     before returning. The allocation is observable for the duration of the call, which is a
+        ///     deviation from the no-allocation contract of the Stackalloc flavor.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly void CopyTo([MustNotSelfAlias] Span<byte> buffer) => CopyTo(MemoryMarshal.Cast<byte, T>(buffer));
 
@@ -832,15 +842,13 @@ namespace NativeCollections
             private readonly NativeStack<NativePtr<Node<T>>> _nodeStack;
 
             /// <summary>
-            ///     Gets the element in the collection at the current position of the enumerator.
+            ///     The node at the current position of the enumerator.
             /// </summary>
-            /// <returns>The element in the collection at the current position of the enumerator.</returns>
             private Node<T>* _currentNode;
 
             /// <summary>
-            ///     Gets the element in the collection at the current position of the enumerator.
+            ///     The element in the collection at the current position of the enumerator.
             /// </summary>
-            /// <returns>The element in the collection at the current position of the enumerator.</returns>
             private T _current;
 
             /// <summary>
@@ -879,7 +887,7 @@ namespace NativeCollections
             ///     <see langword="false" /> if the enumerator has passed the end of the collection.
             /// </returns>
             /// <exception cref="InvalidOperationException">
-            ///     Thrown when the collection was modified after the enumerator was created.
+            ///     Thrown when the collection version has changed after the enumerator was created.
             /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public bool MoveNext()

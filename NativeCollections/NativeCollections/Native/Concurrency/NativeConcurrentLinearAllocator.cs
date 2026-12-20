@@ -13,7 +13,7 @@ namespace NativeCollections
     /// <remarks>
     ///     Multiple threads may allocate and free blocks concurrently on the same allocator.
     ///     A block may be freed only after its allocation has returned and all accesses to it have ended.
-    ///     Each allocation tries a cache-line-aligned shard.
+    ///     For blocks smaller than the standard page size, allocation tries a cache-line-aligned shard.
     ///     A busy shard is skipped. If all shards are busy, the request uses dedicated backing storage.
     ///     Blocks can be freed in any order.
     /// </remarks>
@@ -103,7 +103,7 @@ namespace NativeCollections
         ///     Allocates aligned unmanaged storage.
         /// </summary>
         /// <param name="byteCount">The requested byte count. Zero still reserves storage.</param>
-        /// <param name="alignment">The required nonzero power-of-two alignment in bytes.</param>
+        /// <param name="alignment">The required non-zero power-of-two alignment in bytes.</param>
         /// <returns>The address of the allocated storage.</returns>
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="alignment" /> is zero or is not a power of two.
@@ -134,7 +134,7 @@ namespace NativeCollections
         ///     Allocates aligned unmanaged storage and clears the requested bytes.
         /// </summary>
         /// <param name="byteCount">The requested byte count. Zero reserves storage and performs no writes.</param>
-        /// <param name="alignment">The required nonzero power-of-two alignment in bytes.</param>
+        /// <param name="alignment">The required non-zero power-of-two alignment in bytes.</param>
         /// <returns>The address of the allocated storage.</returns>
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="alignment" /> is zero or is not a power of two.
@@ -152,7 +152,7 @@ namespace NativeCollections
         /// <summary>
         ///     Frees a live block allocated by this allocator.
         /// </summary>
-        /// <param name="ptr">The original address of a block whose accesses have finished. Free each block exactly once.</param>
+        /// <param name="ptr">The original address of a block whose accesses have finished.</param>
         /// <remarks>May be called concurrently with allocation calls and with frees of other blocks.</remarks>
         public void AlignedFree(void* ptr)
         {
@@ -165,7 +165,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="shards">The shard array.</param>
         /// <param name="start">The index of the unavailable preferred shard.</param>
-        /// <param name="size">The nonzero number of bytes to reserve.</param>
+        /// <param name="size">The non-zero number of bytes to reserve.</param>
         /// <param name="mask">The effective alignment minus one.</param>
         /// <returns>The aligned block address.</returns>
         /// <exception cref="OverflowException">
@@ -189,7 +189,7 @@ namespace NativeCollections
         ///     Allocates from the claimed shard and releases the claim on exit.
         /// </summary>
         /// <param name="shard">The claimed shard.</param>
-        /// <param name="size">The nonzero number of bytes to reserve.</param>
+        /// <param name="size">The non-zero number of bytes to reserve.</param>
         /// <param name="mask">The effective alignment minus one.</param>
         /// <returns>The aligned block address.</returns>
         /// <exception cref="OverflowException">
@@ -218,7 +218,7 @@ namespace NativeCollections
         ///     Refills a claimed shard and releases its claim even if allocation fails.
         /// </summary>
         /// <param name="shard">The claimed shard.</param>
-        /// <param name="size">The nonzero number of bytes to reserve.</param>
+        /// <param name="size">The non-zero number of bytes to reserve.</param>
         /// <param name="mask">The effective alignment minus one.</param>
         /// <returns>The aligned block address.</returns>
         /// <exception cref="OverflowException">
@@ -238,7 +238,8 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose()
         {
@@ -321,7 +322,7 @@ namespace NativeCollections
         /// <param name="page">The page to allocate from.</param>
         /// <param name="capacity">The total backing allocation size in bytes.</param>
         /// <param name="cursor">The next available byte offset from the page base. Advances only on success.</param>
-        /// <param name="size">The nonzero number of bytes to reserve.</param>
+        /// <param name="size">The non-zero number of bytes to reserve.</param>
         /// <param name="mask">The effective alignment minus one.</param>
         /// <returns>The aligned block address, or null if the remaining space is insufficient.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -346,7 +347,7 @@ namespace NativeCollections
         /// <summary>
         ///     Allocates a block with independently reclaimable backing storage.
         /// </summary>
-        /// <param name="size">The nonzero number of bytes to reserve.</param>
+        /// <param name="size">The non-zero number of bytes to reserve.</param>
         /// <param name="mask">The effective alignment minus one.</param>
         /// <returns>The aligned block address.</returns>
         /// <exception cref="OverflowException">
@@ -367,7 +368,7 @@ namespace NativeCollections
         ///     Allocates from a reset current page, a new standard page, or a dedicated allocation.
         /// </summary>
         /// <param name="state">The allocator state, accessed by the allocation caller.</param>
-        /// <param name="size">The nonzero number of bytes to reserve.</param>
+        /// <param name="size">The non-zero number of bytes to reserve.</param>
         /// <param name="mask">The effective alignment minus one.</param>
         /// <returns>The aligned block address.</returns>
         /// <exception cref="OverflowException">

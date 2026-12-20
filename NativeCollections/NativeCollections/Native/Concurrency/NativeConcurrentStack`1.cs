@@ -60,16 +60,16 @@ namespace NativeCollections
         /// <summary>
         ///     Initializes a new instance of this class.
         /// </summary>
-        /// <param name="handle">The handle to the underlying concurrent stack.</param>
+        /// <param name="handle">The handle to the underlying object.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private NativeConcurrentStack(NativeObject<ConcurrentStack<T>> handle) => _handle = handle;
 
         /// <summary>
-        ///     Initializes a new instance of this class.
+        ///     Creates a new instance of this class.
         /// </summary>
         /// <returns>A new instance.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static NativeConcurrentStack<T> Create() => new(NativeObject<ConcurrentStack<T>>.Create(new ConcurrentStack<T>()));
+        public static NativeConcurrentStack<T> Create() => new(NativeObject<ConcurrentStack<T>>.CreateAndFrom(new ConcurrentStack<T>()));
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -126,7 +126,8 @@ namespace NativeCollections
         public static bool operator !=(NativeConcurrentStack<T> left, NativeConcurrentStack<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => _handle.Dispose();
 
@@ -153,7 +154,7 @@ namespace NativeCollections
         ///     the object removed. If no object was available to be removed, the value is unspecified.
         /// </param>
         /// <returns>
-        ///     <see langword="true" /> if an element was successfully removed and
+        ///     <see langword="true" /> if the object was successfully removed and
         ///     returned from the top of this; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

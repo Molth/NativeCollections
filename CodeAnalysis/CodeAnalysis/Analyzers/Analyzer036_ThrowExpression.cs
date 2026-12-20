@@ -9,20 +9,21 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Roslyn
 {
     /// <summary>
-    ///     Requires every exception that is thrown with an expression to be created by <c>ThrowHelpers</c>.
+    ///     Requires direct throws with an operand to appear inside <c>ThrowHelpers</c> or a nested type.
     /// </summary>
     /// <remarks>
     ///     Exception creation is centralized so that the messages, the parameter names and the exception types
     ///     stay consistent across the library, and so that a throw site cannot skip the helper that formats the
-    ///     message. Both a <c>throw</c> statement and a <c>throw</c> expression are checked, while a bare
-    ///     <c>throw;</c> is still allowed, because it rethrows the original exception from a <c>catch</c> block
+    ///     message. Both a <see langword="throw" /> statement and a <see langword="throw" /> expression are checked, while a
+    ///     bare
+    ///     <c>throw;</c> is still allowed, because it rethrows the original exception from a <see langword="catch" /> block
     ///     without creating a new one.
     /// </remarks>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     internal sealed class Analyzer036_ThrowExpression : DiagnosticAnalyzer
     {
         /// <summary>
-        ///     The identifier of the rule reported by this analyzer.
+        ///     The id of the rule reported by this analyzer.
         /// </summary>
         public const string DIAGNOSTIC_ID = SR.DIAGNOSTIC_ID_DESIGN + "036";
 
@@ -37,7 +38,7 @@ namespace Roslyn
         private static readonly LocalizableString MessageFormat = "Move the thrown exception into ThrowHelpers; only a bare throw is allowed elsewhere";
 
         /// <summary>
-        ///     Flags a <c>throw</c> statement that has an expression outside <c>ThrowHelpers</c>.
+        ///     Flags throws with an operand outside <c>ThrowHelpers</c> and its nested types.
         /// </summary>
         private static readonly DiagnosticDescriptor Rule = new(DIAGNOSTIC_ID, Title, MessageFormat, SR.CATEGORY_SAFETY, DiagnosticSeverity.Error, true);
 
@@ -47,7 +48,7 @@ namespace Roslyn
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule];
 
         /// <summary>
-        ///     Registers the throw-statement callback.
+        ///     Registers the throw-statement and throw-expression callbacks.
         /// </summary>
         /// <param name="context">The analysis context of the compilation.</param>
         public override void Initialize(AnalysisContext context)
@@ -63,7 +64,7 @@ namespace Roslyn
         }
 
         /// <summary>
-        ///     Reports a <c>throw</c> statement with an expression that is not written inside <c>ThrowHelpers</c>.
+        ///     Reports a <see langword="throw" /> statement with an expression that is not written inside <c>ThrowHelpers</c>.
         /// </summary>
         /// <param name="context">The syntax context of the throw statement.</param>
         /// <param name="throwHelpersType">
@@ -83,7 +84,7 @@ namespace Roslyn
         }
 
         /// <summary>
-        ///     Reports a <c>throw</c> expression that is not written inside <c>ThrowHelpers</c>.
+        ///     Reports a <see langword="throw" /> expression that is not written inside <c>ThrowHelpers</c>.
         /// </summary>
         /// <param name="context">The syntax context of the throw expression.</param>
         /// <param name="throwHelpersType">

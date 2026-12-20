@@ -5,6 +5,8 @@ using System.Linq;
 using System.Xml;
 using System.Xml.Linq;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
 // ReSharper disable ALL
@@ -34,7 +36,7 @@ namespace Roslyn
         private static readonly LocalizableString Title001 = "Member is missing a documentation comment";
 
         /// <summary>
-        ///     The message of <c>DESIGN032_1</c>; the placeholders are the member name.
+        ///     The message of <c>DESIGN032_1</c>; the placeholder is the member name.
         /// </summary>
         private static readonly LocalizableString MessageFormat001 = "Member '{0}' has no documentation comment";
 
@@ -49,7 +51,7 @@ namespace Roslyn
         private static readonly LocalizableString Title002 = "Documentation comment is missing the summary";
 
         /// <summary>
-        ///     The message of <c>DESIGN032_2</c>; the placeholders are the member name.
+        ///     The message of <c>DESIGN032_2</c>; the placeholder is the member name.
         /// </summary>
         private static readonly LocalizableString MessageFormat002 = "Member '{0}' has no <summary> element";
 
@@ -94,12 +96,13 @@ namespace Roslyn
         private static readonly LocalizableString Title005 = "Documentation comment is missing the return value";
 
         /// <summary>
-        ///     The message of <c>DESIGN032_5</c>; the placeholders are the member name.
+        ///     The message of <c>DESIGN032_5</c>; the placeholder is the member name.
         /// </summary>
         private static readonly LocalizableString MessageFormat005 = "Member '{0}' has no <returns> element";
 
         /// <summary>
-        ///     Flags a value-returning method without a <c>&lt;returns&gt;</c> element.
+        ///     Flags a non-obsolete value-returning method or operator without a <c>&lt;returns&gt;</c>
+        ///     element.
         /// </summary>
         private static readonly DiagnosticDescriptor Rule005 = new(DIAGNOSTIC_ID + "_5", Title005, MessageFormat005, SR.CATEGORY_SAFETY, DiagnosticSeverity.Error, true);
 
@@ -131,14 +134,21 @@ namespace Roslyn
         /// </remarks>
         private static void AnalyzeSymbol(SymbolAnalysisContext context)
         {
-            var symbol = context.Symbol;
+            var symbol = context.Symbol is IMethodSymbol { MethodKind: MethodKind.Constructor, PartialDefinitionPart: { } definition } ? definition : context.Symbol;
             if (symbol.IsImplicitlyDeclared || symbol.DeclaringSyntaxReferences.Length == 0 || !IsDocumentable(symbol))
+                return;
+
+            if (symbol is IMethodSymbol { PartialDefinitionPart: not null } or IPropertySymbol { PartialDefinitionPart: not null } or IEventSymbol { PartialDefinitionPart: not null })
+                return;
+
+            if ((symbol is IMethodSymbol { MethodKind: MethodKind.Constructor } && symbol.DeclaringSyntaxReferences[0].GetSyntax(context.CancellationToken) is TypeDeclarationSyntax) || (symbol is IPropertySymbol && symbol.DeclaringSyntaxReferences[0].GetSyntax(context.CancellationToken) is ParameterSyntax))
                 return;
 
             if (symbol.DeclaringSyntaxReferences.All(static reference => reference.SyntaxTree.Options.DocumentationMode == DocumentationMode.None))
                 return;
 
-            var location = symbol.Locations.FirstOrDefault(static item => item.IsInSource);
+            var tree = HelperFacts.FirstDeclaration(symbol, context.Compilation, context.CancellationToken)?.SyntaxTree;
+            var location = symbol.Locations.FirstOrDefault(item => item.IsInSource && item.SourceTree == tree);
             if (location == null)
                 return;
 
@@ -176,7 +186,7 @@ namespace Roslyn
                     context.ReportDiagnostic(Diagnostic.Create(Rule004, location, displayName, typeParameter.Name));
             }
 
-            if (RequiresReturns(symbol) && !IsObsolete(symbol) && member.Element("returns") == null)
+            if (RequiresReturns(symbol) && !IsObsolete(symbol, context.Compilation) && member.Element("returns") == null)
                 context.ReportDiagnostic(Diagnostic.Create(Rule005, location, displayName));
         }
 
@@ -201,12 +211,13 @@ namespace Roslyn
         ///     Gets the parameters that the documentation comment must describe.
         /// </summary>
         /// <param name="symbol">The declared symbol.</param>
-        /// <returns>The parameters of a method, an indexer or a delegate type; otherwise, an empty array.</returns>
+        /// <returns>The parameters of a method, an indexer, a delegate type or a primary constructor; otherwise, an empty array.</returns>
         private static ImmutableArray<IParameterSymbol> GetParameters(ISymbol symbol) => symbol switch
         {
             IMethodSymbol method => method.Parameters,
             IPropertySymbol property => property.Parameters,
             INamedTypeSymbol { TypeKind: TypeKind.Delegate, DelegateInvokeMethod: { } invoke } => invoke.Parameters,
+            INamedTypeSymbol { TypeKind: TypeKind.Class or TypeKind.Struct } type => type.InstanceConstructors.FirstOrDefault(static constructor => !constructor.IsImplicitlyDeclared && constructor.Parameters.Length > 0 && constructor.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax() is TypeDeclarationSyntax)?.Parameters ?? [],
             _ => []
         };
 
@@ -238,6 +249,7 @@ namespace Roslyn
         ///     Determines whether a symbol is obsolete.
         /// </summary>
         /// <param name="symbol">The declared symbol.</param>
+        /// <param name="compilation">The compilation providing the obsolete attribute.</param>
         /// <returns>
         ///     <see langword="true" /> when the member carries <see cref="ObsoleteAttribute" />; otherwise,
         ///     <see langword="false" />.
@@ -247,7 +259,7 @@ namespace Roslyn
         ///     value, so the documentation convention describes its summary and exception without a
         ///     returned value.
         /// </remarks>
-        private static bool IsObsolete(ISymbol symbol) => symbol.GetAttributes().Any(static attribute => attribute.AttributeClass is { Name: "ObsoleteAttribute", ContainingNamespace: { Name: "System", ContainingNamespace.IsGlobalNamespace: true } });
+        private static bool IsObsolete(ISymbol symbol, Compilation compilation) => symbol.GetAttributes().Any(attribute => attribute.AttributeClass is { } type && SymbolEqualityComparer.Default.Equals(type, compilation.GetTypeByMetadataName("System.ObsoleteAttribute")));
 
         /// <summary>
         ///     Gets the names of the elements of a documentation comment that carry a <c>name</c> attribute.
@@ -261,7 +273,12 @@ namespace Roslyn
             foreach (var element in member.Elements(tagName))
             {
                 if (element.Attribute("name")?.Value is { Length: > 0 } name)
+                {
+                    if (name.IndexOf('\\') >= 0 && I32.FromCharUnchecked(name[0]) != I32.FromCharUnchecked('@') && SyntaxFactory.ParseToken(name) is { ContainsDiagnostics: false } token && token.IsKind(SyntaxKind.IdentifierToken) && token.Span.Length == name.Length)
+                        name = token.ValueText;
+
                     names.Add(name);
+                }
             }
 
             return names;
@@ -271,7 +288,7 @@ namespace Roslyn
         ///     Gets the name of a symbol for the diagnostic message.
         /// </summary>
         /// <param name="symbol">The declared symbol.</param>
-        /// <returns>The name of the member, or the containing type name for a constructor.</returns>
+        /// <returns>The name of the member, or the containing type name for a constructor or destructor.</returns>
         private static string GetDisplayName(ISymbol symbol) => symbol is IMethodSymbol { MethodKind: MethodKind.Constructor or MethodKind.StaticConstructor or MethodKind.Destructor } ? symbol.ContainingType.Name : symbol.Name;
     }
 }

@@ -13,11 +13,16 @@ namespace Roslyn
     /// <remarks>
     ///     The conversion is only applied when the body contains exactly one expression, return,
     ///     or throw statement and the statement occupies one line. A body with directives, local
-    ///     declarations, or several statements is preserved. The parameter list is kept, and a trailing
-    ///     space is inserted after the closing parenthesis so that the arrow is separated from it.
+    ///     declarations, or several statements is preserved. The parameter list is kept, and a space
+    ///     separates the end of the declaration header from the arrow unless a comment intervenes.
     /// </remarks>
     internal sealed class Rewriter004_ExpressionBody : CSharpSyntaxRewriter
     {
+        /// <summary>
+        ///     Gets or sets the original language version when subsequent pipeline steps flatten expressions.
+        /// </summary>
+        public LanguageVersion? PipelineLanguage { get; set; }
+
         /// <summary>
         ///     Rewrites a method declaration into an expression body when possible.
         /// </summary>
@@ -65,54 +70,66 @@ namespace Roslyn
         /// </summary>
         /// <param name="node">The method declaration to rewrite.</param>
         /// <returns>The rewritten method declaration.</returns>
-        private static MethodDeclarationSyntax RewriteMethod(MethodDeclarationSyntax node) => node.Body is BlockSyntax body && TryGetExpression(body, out var expression) ? node.WithParameterList(WithInlineCloseParen(node.ParameterList)).WithBody(null).WithExpressionBody(CreateArrow(expression)).WithSemicolonToken(CreateSemicolon(body)) : node;
+        private MethodDeclarationSyntax RewriteMethod(MethodDeclarationSyntax node) => node.Body is BlockSyntax body && TryGetExpression(body, out var expression) ? WithInlineHeader(node, body).WithBody(null).WithExpressionBody(CreateArrow(expression)).WithSemicolonToken(CreateSemicolon(body)) : node;
 
         /// <summary>
         ///     Converts the body of a constructor declaration when it contains a single expression.
         /// </summary>
         /// <param name="node">The constructor declaration to rewrite.</param>
         /// <returns>The rewritten constructor declaration.</returns>
-        private static ConstructorDeclarationSyntax RewriteConstructor(ConstructorDeclarationSyntax node) => node.Body is BlockSyntax body && TryGetExpression(body, out var expression) ? node.WithParameterList(WithInlineCloseParen(node.ParameterList)).WithBody(null).WithExpressionBody(CreateArrow(expression)).WithSemicolonToken(CreateSemicolon(body)) : node;
+        private ConstructorDeclarationSyntax RewriteConstructor(ConstructorDeclarationSyntax node) => node.Body is BlockSyntax body && TryGetExpression(body, out var expression) ? WithInlineHeader(node, body).WithBody(null).WithExpressionBody(CreateArrow(expression)).WithSemicolonToken(CreateSemicolon(body)) : node;
 
         /// <summary>
         ///     Converts the body of a destructor declaration when it contains a single expression.
         /// </summary>
         /// <param name="node">The destructor declaration to rewrite.</param>
         /// <returns>The rewritten destructor declaration.</returns>
-        private static DestructorDeclarationSyntax RewriteDestructor(DestructorDeclarationSyntax node) => node.Body is BlockSyntax body && TryGetExpression(body, out var expression) ? node.WithParameterList(WithInlineCloseParen(node.ParameterList)).WithBody(null).WithExpressionBody(CreateArrow(expression)).WithSemicolonToken(CreateSemicolon(body)) : node;
+        private DestructorDeclarationSyntax RewriteDestructor(DestructorDeclarationSyntax node) => node.Body is BlockSyntax body && TryGetExpression(body, out var expression) ? WithInlineHeader(node, body).WithBody(null).WithExpressionBody(CreateArrow(expression)).WithSemicolonToken(CreateSemicolon(body)) : node;
 
         /// <summary>
         ///     Converts the body of an operator declaration when it contains a single expression.
         /// </summary>
         /// <param name="node">The operator declaration to rewrite.</param>
         /// <returns>The rewritten operator declaration.</returns>
-        private static OperatorDeclarationSyntax RewriteOperator(OperatorDeclarationSyntax node) => node.Body is BlockSyntax body && TryGetExpression(body, out var expression) ? node.WithParameterList(WithInlineCloseParen(node.ParameterList)).WithBody(null).WithExpressionBody(CreateArrow(expression)).WithSemicolonToken(CreateSemicolon(body)) : node;
+        private OperatorDeclarationSyntax RewriteOperator(OperatorDeclarationSyntax node) => node.Body is BlockSyntax body && TryGetExpression(body, out var expression) ? WithInlineHeader(node, body).WithBody(null).WithExpressionBody(CreateArrow(expression)).WithSemicolonToken(CreateSemicolon(body)) : node;
 
         /// <summary>
         ///     Converts the body of a conversion operator declaration when it contains a single expression.
         /// </summary>
         /// <param name="node">The conversion operator declaration to rewrite.</param>
         /// <returns>The rewritten conversion operator declaration.</returns>
-        private static ConversionOperatorDeclarationSyntax RewriteConversionOperator(ConversionOperatorDeclarationSyntax node) => node.Body is BlockSyntax body && TryGetExpression(body, out var expression) ? node.WithParameterList(WithInlineCloseParen(node.ParameterList)).WithBody(null).WithExpressionBody(CreateArrow(expression)).WithSemicolonToken(CreateSemicolon(body)) : node;
+        private ConversionOperatorDeclarationSyntax RewriteConversionOperator(ConversionOperatorDeclarationSyntax node) => node.Body is BlockSyntax body && TryGetExpression(body, out var expression) ? WithInlineHeader(node, body).WithBody(null).WithExpressionBody(CreateArrow(expression)).WithSemicolonToken(CreateSemicolon(body)) : node;
 
         /// <summary>
         ///     Converts the body of a local function declaration when it contains a single expression.
         /// </summary>
         /// <param name="node">The local function declaration to rewrite.</param>
         /// <returns>The rewritten local function declaration.</returns>
-        private static LocalFunctionStatementSyntax RewriteLocalFunction(LocalFunctionStatementSyntax node) => node.Body is BlockSyntax body && TryGetExpression(body, out var expression) ? node.WithParameterList(WithInlineCloseParen(node.ParameterList)).WithBody(null).WithExpressionBody(CreateArrow(expression)).WithSemicolonToken(CreateSemicolon(body)) : node;
+        private LocalFunctionStatementSyntax RewriteLocalFunction(LocalFunctionStatementSyntax node) => node.Body is BlockSyntax body && TryGetExpression(body, out var expression) ? WithInlineHeader(node, body).WithBody(null).WithExpressionBody(CreateArrow(expression)).WithSemicolonToken(CreateSemicolon(body)) : node;
 
         /// <summary>
-        ///     Adds the space between the closing parenthesis and the arrow.
+        ///     Separates the arrow from the last token of the header, including an initializer or constraints.
         /// </summary>
-        /// <param name="parameterList">The parameter list to adjust.</param>
-        /// <returns>The parameter list with a trailing space.</returns>
-        private static ParameterListSyntax WithInlineCloseParen(ParameterListSyntax parameterList)
+        /// <param name="node">The declaration to adjust.</param>
+        /// <param name="body">The block to replace.</param>
+        /// <typeparam name="T">The declaration type.</typeparam>
+        /// <returns>The declaration with the spacing for its arrow.</returns>
+        private static T WithInlineHeader<T>(T node, BlockSyntax body) where T : SyntaxNode
         {
-            if (parameterList.CloseParenToken.TrailingTrivia.Any(static trivia => trivia.IsDirective || TriviaHelpers.IsComment(trivia)))
-                return parameterList;
+            var last = body.OpenBraceToken.GetPreviousToken();
+            var trailing = last.TrailingTrivia.Any(static trivia => trivia.IsDirective || TriviaHelpers.IsComment(trivia))
+                ? last.TrailingTrivia.AddRange(body.OpenBraceToken.LeadingTrivia)
+                : SyntaxFactory.TriviaList(SyntaxFactory.Space);
+            var result = node.ReplaceToken(last, last.WithTrailingTrivia(trailing));
+            if (last.Parent is ParameterListSyntax || result.ChildNodes().FirstOrDefault(static child => child is ConstructorInitializerSyntax or TypeParameterConstraintClauseSyntax) is not { } suffix)
+                return result;
 
-            return parameterList.WithCloseParenToken(parameterList.CloseParenToken.WithTrailingTrivia(SyntaxFactory.Space));
+            var first = suffix.GetFirstToken();
+            var close = first.GetPreviousToken();
+            if (!close.IsKind(SyntaxKind.CloseParenToken) || close.TrailingTrivia.Concat(first.LeadingTrivia).Any(static trivia => trivia.Kind() is not (SyntaxKind.WhitespaceTrivia or SyntaxKind.EndOfLineTrivia)))
+                return result;
+
+            return result.ReplaceTokens([close, first], (token, _) => token == close ? token.WithTrailingTrivia(SyntaxFactory.Space) : token.WithLeadingTrivia(default(SyntaxTriviaList)));
         }
 
         /// <summary>
@@ -151,16 +168,15 @@ namespace Roslyn
         ///     Only one statement is accepted, and it has to occupy one line. Directives are rejected because
         ///     moving the expression around a directive would change which code the directive applies to.
         /// </remarks>
-        private static bool TryGetExpression(BlockSyntax body, out ExpressionSyntax expression)
+        private bool TryGetExpression(BlockSyntax body, out ExpressionSyntax expression)
         {
             expression = null!;
-            if (body.Statements.Count != 1 || body.DescendantTrivia(descendIntoTrivia: true).Any(static trivia => trivia.IsDirective))
+            if (body.Statements.Count != 1 || TriviaHelpers.HasCommentOrDirective(body))
                 return false;
 
             var statement = body.Statements[0];
-            var first = statement.GetFirstToken();
-            var last = statement.GetLastToken();
-            if (first.GetLocation().GetLineSpan().StartLinePosition.Line != last.GetLocation().GetLineSpan().EndLinePosition.Line)
+            var language = PipelineLanguage ?? ((CSharpParseOptions)body.SyntaxTree.Options).LanguageVersion;
+            if (language < LanguageVersion.CSharp6 || (language < LanguageVersion.CSharp7 && (statement is ThrowStatementSyntax || body.Parent is ConstructorDeclarationSyntax or DestructorDeclarationSyntax or LocalFunctionStatementSyntax)) || !TriviaHelpers.IsSingleLine(statement, PipelineLanguage.HasValue))
                 return false;
 
             switch (statement)
@@ -174,7 +190,7 @@ namespace Roslyn
                     return true;
 
                 case ThrowStatementSyntax { Expression: not null } throwStatement:
-                    expression = SyntaxFactory.ThrowExpression(throwStatement.Expression);
+                    expression = SyntaxFactory.ThrowExpression(throwStatement.ThrowKeyword.WithoutTrivia().WithTrailingTrivia(SyntaxFactory.Space), throwStatement.Expression is ConditionalExpressionSyntax or AssignmentExpressionSyntax ? SyntaxFactory.ParenthesizedExpression(throwStatement.Expression) : throwStatement.Expression);
                     return true;
 
                 default:

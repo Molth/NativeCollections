@@ -33,6 +33,9 @@ namespace NativeCollections
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool IsDefault<T>(in T obj) where T : unmanaged
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
         {
             ref var source = ref Unsafe.As<T, byte>(ref Unsafe.AsRef(in obj));
             if (Unsafe.SizeOf<T>() <= 32)
@@ -391,7 +394,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Checks native words in batches, stopping at the first nonzero batch.
+        ///     Checks native words in batches, stopping at the first non-zero batch.
         /// </summary>
         /// <param name="source">The first byte to read.</param>
         /// <param name="size">The number of available bytes.</param>
@@ -425,7 +428,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Checks two vectors per batch, stopping at the first nonzero batch.
+        ///     Checks two vectors per batch, stopping at the first non-zero batch.
         /// </summary>
         /// <param name="source">The first byte to read.</param>
         /// <param name="size">The number of available bytes.</param>

@@ -7,9 +7,11 @@ using System.Runtime.InteropServices;
 namespace NativeCollections
 {
     /// <summary>
-    ///     Represents a reference to a managed array pinned in memory using a <see cref="GCHandle" />.
+    ///     Represents a reference to a managed array held by a <see cref="GCHandle" />.
+    ///     Overloads without a handle type keep the array alive without pinning it.
+    ///     A weak handle allows the array to be collected while the handle is still allocated.
     /// </summary>
-    /// <typeparam name="T">The unmanaged element type.</typeparam>
+    /// <typeparam name="T">The element type of the managed array.</typeparam>
     [StructLayout(LayoutKind.Sequential)]
     [NativeCollection(FromType.None)]
     public readonly struct NativeArrayRef<T> : IIsCreated, IDisposable, IEquatable<NativeArrayRef<T>>, ICountableIterable<T>
@@ -42,7 +44,7 @@ namespace NativeCollections
         /// <param name="length">
         ///     The number of elements in the array. Must be non‑negative.
         /// </param>
-        /// <returns>A newly allocated array reference.</returns>
+        /// <returns>A newly allocated managed array reference.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="length" /> is negative.
         /// </exception>
@@ -64,6 +66,11 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="length" /> is negative.
         /// </exception>
+        /// <remarks>
+        ///     With a weak handle, the new array can be collected before the first access to
+        ///     <see cref="Buffer" />. Use <see cref="GCHandleType.Normal" /> to keep it alive
+        ///     or <see cref="GCHandleType.Pinned" /> to also keep its address stable.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeArrayRef<T> Create(int length, GCHandleType type)
         {
@@ -72,38 +79,43 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Initializes a new instance of this class from an external managed array.
+        ///     Wraps an external managed array using a new normal <see cref="GCHandle" />.
         /// </summary>
         /// <param name="buffer">The managed array to wrap.</param>
-        /// <returns>A native array reference that wraps <paramref name="buffer" />.</returns>
+        /// <returns>A native array reference that owns the created GC handle and wraps <paramref name="buffer" />.</returns>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="buffer" /> is <see langword="null" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static NativeArrayRef<T> From(T[] buffer)
+        public static NativeArrayRef<T> CreateAndFrom(T[] buffer)
         {
             ThrowHelpers.ThrowIfNull(buffer, ExceptionArgument.buffer);
             return new NativeArrayRef<T>(GCHandle.Alloc(buffer, GCHandleType.Normal), buffer.Length);
         }
 
         /// <summary>
-        ///     Wraps an external managed array using the specified handle type.
+        ///     Wraps an external managed array using a new GC handle of the specified type.
         /// </summary>
         /// <param name="buffer">The managed array to wrap.</param>
         /// <param name="type">The type of GCHandle to use.</param>
-        /// <returns>A native array reference that wraps <paramref name="buffer" />.</returns>
+        /// <returns>A native array reference that owns the created GC handle and wraps <paramref name="buffer" />.</returns>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="buffer" /> is <see langword="null" />.
         /// </exception>
+        /// <remarks>
+        ///     When using a weak handle, keep a strong reference to <paramref name="buffer" />
+        ///     for as long as the array is needed.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static NativeArrayRef<T> From(T[] buffer, GCHandleType type)
+        public static NativeArrayRef<T> CreateAndFrom(T[] buffer, GCHandleType type)
         {
             ThrowHelpers.ThrowIfNull(buffer, ExceptionArgument.buffer);
             return new NativeArrayRef<T>(GCHandle.Alloc(buffer, type), buffer.Length);
         }
 
         /// <summary>
-        ///     Gets a value that indicates whether this has been allocated or initialized.
+        ///     Gets a value indicating whether the GC handle is allocated.
+        ///     A weak handle can remain allocated after the array has been collected.
         /// </summary>
         public bool IsCreated => _handle.IsAllocated;
 
@@ -126,7 +138,8 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Represents a contiguous region of arbitrary memory.
+        ///     Gets the target array. A weak handle can return <see langword="null" />
+        ///     after the array has been collected.
         /// </summary>
         public T[] Buffer
         {
@@ -199,7 +212,8 @@ namespace NativeCollections
         public static bool operator !=(NativeArrayRef<T> left, NativeArrayRef<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose()
         {

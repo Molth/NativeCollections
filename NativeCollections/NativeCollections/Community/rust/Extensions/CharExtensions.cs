@@ -5,12 +5,13 @@ using System.Runtime.CompilerServices;
 namespace NativeCollections
 {
     /// <summary>
-    ///     Provides arithmetic helpers for characters.
+    ///     Provides wrapping arithmetic helpers for characters.
     /// </summary>
     internal static class CharExtensions
     {
         /// <summary>
-        ///     Subtracts one character value from another using unchecked arithmetic.
+        ///     Subtracts one character value from another using unchecked arithmetic and allows the result to
+        ///     wrap around.
         /// </summary>
         /// <param name="value">The value from which to subtract.</param>
         /// <param name="other">The value to subtract.</param>

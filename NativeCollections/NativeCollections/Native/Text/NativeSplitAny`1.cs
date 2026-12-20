@@ -101,7 +101,8 @@ namespace NativeCollections
         public override string ToString() => SR.Format("NativeSplitAny<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>
-        ///     Gets a value that indicates whether this has been allocated or initialized.
+        ///     Gets a value that indicates whether the source span is nonempty.
+        ///     An empty source can still be enumerated.
         /// </summary>
         public bool IsCreated => !_buffer.IsEmpty;
 
@@ -122,9 +123,8 @@ namespace NativeCollections
 #endif
         {
             /// <summary>
-            ///     Gets the element in the collection at the current position of the enumerator.
+            ///     The range at the current position of the enumerator.
             /// </summary>
-            /// <returns>The element in the collection at the current position of the enumerator.</returns>
             private Range _current;
 
             /// <summary>

@@ -45,13 +45,13 @@ namespace NativeCollections
         /// <summary>
         ///     Creates a new instance.
         /// </summary>
-        /// <param name="buffer">The value used to create the instance.</param>
+        /// <param name="buffer">A nonempty span whose first element supplies the initial reference.</param>
         /// <returns>A new instance initialized with the first element of <paramref name="buffer" />.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeAtomicRef<T> From([MustBePinned] Span<T> buffer) => new(MemoryMarshal.GetReference(buffer));
 
         /// <summary>
-        ///     Reinterprets the given location as a reference to this.
+        ///     Returns a reference to the underlying atomic value.
         /// </summary>
         /// <returns>A reference to the atomic value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

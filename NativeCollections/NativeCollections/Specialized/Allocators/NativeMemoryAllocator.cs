@@ -18,8 +18,7 @@ namespace NativeCollections
     public static unsafe class NativeMemoryAllocator
     {
         /// <summary>
-        ///     The process exit code reported by the default abort callback, matching the
-        ///     <see cref="ERROR_OUTOFMEMORY" /> code that Windows uses when an allocation fails.
+        ///     The process exit code reported by the default abort callback.
         /// </summary>
         private const int ERROR_OUTOFMEMORY = 8;
 
@@ -71,7 +70,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="alignedAlloc">The callback used to allocate aligned memory.</param>
         /// <param name="alignedAllocZeroed">The callback used to allocate zeroed aligned memory.</param>
-        /// <param name="alignedFree">The callback used to free aligned memory.</param>
+        /// <param name="alignedFree">
+        ///     The callback used to free aligned memory. It receives the pointer passed to
+        ///     <see cref="AlignedFree" />, including null.
+        /// </param>
         /// <param name="abort">
         ///     The callback invoked when an allocation fails, or <see langword="null" /> to use the default
         ///     behavior that terminates the process with <see cref="ERROR_OUTOFMEMORY" />.
@@ -91,7 +93,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Allocates an aligned block of memory of the specified size and alignment, in bytes.
+        ///     Allocates aligned storage for unmanaged elements.
         /// </summary>
         /// <param name="elementCount">The count, in elements, of the block to allocate.</param>
         /// <typeparam name="T">The unmanaged element type of the block to allocate.</typeparam>
@@ -114,7 +116,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Allocates and zeroes an aligned block of memory of the specified size and alignment, in bytes.
+        ///     Allocates aligned storage for unmanaged elements and clears the requested bytes.
         /// </summary>
         /// <param name="elementCount">The count, in elements, of the block to allocate.</param>
         /// <typeparam name="T">The unmanaged element type of the block to allocate.</typeparam>

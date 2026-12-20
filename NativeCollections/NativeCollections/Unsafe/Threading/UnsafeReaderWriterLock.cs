@@ -1,7 +1,6 @@
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using System.Threading;
 
 #pragma warning disable CS9084 // Struct member returns 'this' or other instance members by reference.
 
@@ -33,12 +32,12 @@ namespace NativeCollections
         private UnsafeAtomicU32 _state;
 
         /// <summary>
-        ///     Sets this to its initial position.
+        ///     Resets this to the state of a newly created lock.
         /// </summary>
         public void Reset() => _state = UnsafeAtomicU32.Create(0U);
 
         /// <summary>
-        ///     Enter the lock in read mode.
+        ///     Enters the lock in read mode and returns a <see cref="NativeReaderWriterLockScope" />.
         /// </summary>
         /// <returns>A scope that releases the lock when disposed.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -46,11 +45,11 @@ namespace NativeCollections
         public NativeReaderWriterLockScope EnterReadScope() => EnterReadScope(-1);
 
         /// <summary>
-        ///     Enter the lock in read mode.
+        ///     Enters the lock in read mode and returns a <see cref="NativeReaderWriterLockScope" />.
         /// </summary>
         /// <param name="sleep1Threshold">
-        ///     A minimum spin count after which <see cref="Thread.Sleep(int)" /> may be
-        ///     used. A value of -1 disables the use of <see cref="Thread.Sleep(int)" />.
+        ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be
+        ///     used. A value of -1 disables the use of <code>Thread.Sleep(1)</code>.
         /// </param>
         /// <returns>A scope that releases the lock when disposed.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
@@ -65,7 +64,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Enter the lock in write mode.
+        ///     Enters the lock in write mode and returns a <see cref="NativeReaderWriterLockScope" />.
         /// </summary>
         /// <returns>A scope that releases the lock when disposed.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -73,11 +72,11 @@ namespace NativeCollections
         public NativeReaderWriterLockScope EnterWriteScope() => EnterWriteScope(-1);
 
         /// <summary>
-        ///     Enter the lock in write mode.
+        ///     Enters the lock in write mode and returns a <see cref="NativeReaderWriterLockScope" />.
         /// </summary>
         /// <param name="sleep1Threshold">
-        ///     A minimum spin count after which <see cref="Thread.Sleep(int)" /> may be
-        ///     used. A value of -1 disables the use of <see cref="Thread.Sleep(int)" />.
+        ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be
+        ///     used. A value of -1 disables the use of <code>Thread.Sleep(1)</code>.
         /// </param>
         /// <returns>A scope that releases the lock when disposed.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
@@ -92,18 +91,18 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Enter the lock in read mode.
+        ///     Enters the lock in read mode and returns a <see cref="NativeReaderWriterLockRefScope" />.
         /// </summary>
         /// <returns>A scope that releases the lock when disposed.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public NativeReaderWriterLockRefScope EnterReadRefScope() => EnterReadRefScope(-1);
 
         /// <summary>
-        ///     Enter the lock in read mode.
+        ///     Enters the lock in read mode and returns a <see cref="NativeReaderWriterLockRefScope" />.
         /// </summary>
         /// <param name="sleep1Threshold">
-        ///     A minimum spin count after which <see cref="Thread.Sleep(int)" /> may be
-        ///     used. A value of -1 disables the use of <see cref="Thread.Sleep(int)" />.
+        ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be
+        ///     used. A value of -1 disables the use of <code>Thread.Sleep(1)</code>.
         /// </param>
         /// <returns>A scope that releases the lock when disposed.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
@@ -117,18 +116,18 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Enter the lock in write mode.
+        ///     Enters the lock in write mode and returns a <see cref="NativeReaderWriterLockRefScope" />.
         /// </summary>
         /// <returns>A scope that releases the lock when disposed.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public NativeReaderWriterLockRefScope EnterWriteRefScope() => EnterWriteRefScope(-1);
 
         /// <summary>
-        ///     Enter the lock in write mode.
+        ///     Enters the lock in write mode and returns a <see cref="NativeReaderWriterLockRefScope" />.
         /// </summary>
         /// <param name="sleep1Threshold">
-        ///     A minimum spin count after which <see cref="Thread.Sleep(int)" /> may be
-        ///     used. A value of -1 disables the use of <see cref="Thread.Sleep(int)" />.
+        ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be
+        ///     used. A value of -1 disables the use of <code>Thread.Sleep(1)</code>.
         /// </param>
         /// <returns>A scope that releases the lock when disposed.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
@@ -155,17 +154,17 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Enter the lock in read mode.
+        ///     Enters the lock in read mode.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void EnterRead() => EnterRead(-1);
 
         /// <summary>
-        ///     Enter the lock in read mode.
+        ///     Enters the lock in read mode.
         /// </summary>
         /// <param name="sleep1Threshold">
-        ///     A minimum spin count after which <see cref="Thread.Sleep(int)" /> may be
-        ///     used. A value of -1 disables the use of <see cref="Thread.Sleep(int)" />.
+        ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be
+        ///     used. A value of -1 disables the use of <code>Thread.Sleep(1)</code>.
         /// </param>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="sleep1Threshold" /> is less than -1.
@@ -188,8 +187,8 @@ namespace NativeCollections
         ///     Spins until there are no active readers, indicating the writer lock can be granted.
         /// </summary>
         /// <param name="sleep1Threshold">
-        ///     A minimum spin count after which <see cref="Thread.Sleep(int)" /> may be
-        ///     used. A value of -1 disables the use of <see cref="Thread.Sleep(int)" />.
+        ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be
+        ///     used. A value of -1 disables the use of <code>Thread.Sleep(1)</code>.
         /// </param>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="sleep1Threshold" /> is less than -1.
@@ -244,8 +243,8 @@ namespace NativeCollections
         ///     Attempts to enter the lock in write mode.
         /// </summary>
         /// <param name="sleep1Threshold">
-        ///     A minimum spin count after which <see cref="Thread.Sleep(int)" /> may be
-        ///     used. A value of -1 disables the use of <see cref="Thread.Sleep(int)" />.
+        ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be
+        ///     used. A value of -1 disables the use of <code>Thread.Sleep(1)</code>.
         /// </param>
         /// <returns>
         ///     <see langword="true" /> if the lock was acquired; otherwise, <see langword="false" />.
@@ -281,17 +280,17 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Enter the lock in write mode.
+        ///     Enters the lock in write mode.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void EnterWrite() => EnterWrite(-1);
 
         /// <summary>
-        ///     Enter the lock in write mode.
+        ///     Enters the lock in write mode.
         /// </summary>
         /// <param name="sleep1Threshold">
-        ///     A minimum spin count after which <see cref="Thread.Sleep(int)" /> may be
-        ///     used. A value of -1 disables the use of <see cref="Thread.Sleep(int)" />.
+        ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be
+        ///     used. A value of -1 disables the use of <code>Thread.Sleep(1)</code>.
         /// </param>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="sleep1Threshold" /> is less than -1.

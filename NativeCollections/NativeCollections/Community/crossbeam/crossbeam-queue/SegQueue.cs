@@ -94,38 +94,7 @@ namespace NativeCollections
             /// <summary>
             ///     The numeric suffix of each field is its zero-based slot index.
             /// </summary>
-            private Slot<T>
-                _slot00,
-                _slot01,
-                _slot02,
-                _slot03,
-                _slot04,
-                _slot05,
-                _slot06,
-                _slot07,
-                _slot08,
-                _slot09,
-                _slot10,
-                _slot11,
-                _slot12,
-                _slot13,
-                _slot14,
-                _slot15,
-                _slot16,
-                _slot17,
-                _slot18,
-                _slot19,
-                _slot20,
-                _slot21,
-                _slot22,
-                _slot23,
-                _slot24,
-                _slot25,
-                _slot26,
-                _slot27,
-                _slot28,
-                _slot29,
-                _slot30;
+            private Slot<T> _slot00, _slot01, _slot02, _slot03, _slot04, _slot05, _slot06, _slot07, _slot08, _slot09, _slot10, _slot11, _slot12, _slot13, _slot14, _slot15, _slot16, _slot17, _slot18, _slot19, _slot20, _slot21, _slot22, _slot23, _slot24, _slot25, _slot26, _slot27, _slot28, _slot29, _slot30;
 
             /// <summary>
             ///     Returns a pointer to the slot at the specified index without performing bounds checks.
@@ -163,7 +132,7 @@ namespace NativeCollections
             /// </summary>
             /// <remarks>
             ///     This field must stay a plain atomic word and must only be reached through the <see cref="Next" />
-            ///     property. Declaring it as <c>UnsafeAtomicPtr&lt;Block&lt;T&gt;&gt;</c> would make the layout of the
+            ///     property. Declaring it as <see cref="UnsafeAtomicPtr{T}" /> would make the layout of the
             ///     generic type depend on its own instantiation, and <see cref="Block{T}" /> then fails to load with
             ///     a <see cref="TypeLoadException" /> on some target frameworks (net5.0 / net6.0), which takes the
             ///     whole <see cref="SegQueue" /> down. Storing one non-generic <see cref="UnsafeAtomicUsize" /> here
@@ -176,7 +145,7 @@ namespace NativeCollections
             /// </summary>
             /// <remarks>
             ///     Must be written exactly like this: reinterpret the storage by reference instead of declaring a field
-            ///     of type <c>UnsafeAtomicPtr&lt;Block&lt;T&gt;&gt;</c>. A generic type that contains a field typed
+            ///     of type <see cref="UnsafeAtomicPtr{T}" />. A generic type that contains a field typed
             ///     with its own instantiation cannot be loaded on net5.0 / net6.0 (<see cref="TypeLoadException" />
             ///     when the type is loaded), so every access goes through this property and the queue stays
             ///     usable there. The reinterpretation is layout compatible: <see cref="UnsafeAtomicPtr{T}" />
@@ -337,9 +306,9 @@ namespace NativeCollections
             public static bool operator !=(RawSegQueue<T> left, RawSegQueue<T> right) => !left.Equals(right);
 
             /// <summary>
-            ///     Adds an element to the end of the queue.
+            ///     Adds an object to the end of this.
             /// </summary>
-            /// <param name="value">The element to add to the queue.</param>
+            /// <param name="value">The object to add to the end of this.</param>
             public void Enqueue(T value)
             {
                 Backoff backoff = default;
@@ -419,13 +388,9 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Adds an element to the queue using exclusive mutable access.
+            ///     Adds an object to the queue using exclusive mutable access.
             /// </summary>
-            /// <param name="value">The element to add to the queue.</param>
-            /// <remarks>
-            ///     Avoids atomic operations and synchronization. The caller must
-            ///     ensure that no other thread accesses the queue concurrently.
-            /// </remarks>
+            /// <param name="value">The object to add to the queue.</param>
             public void EnqueueMut(T value)
             {
                 var tail = _tail.Index.AsRef();
@@ -456,15 +421,15 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Attempts to remove an element from the beginning of the queue.
+            ///     Removes the object at the beginning of this, and copies it to the <paramref name="result" /> parameter.
             /// </summary>
             /// <param name="result">
             ///     When this method returns <see langword="true" />, contains the removed
-            ///     element; otherwise, contains the default value of <typeparamref name="T" />.
+            ///     object; otherwise, contains the default value of <typeparamref name="T" />.
             /// </param>
             /// <returns>
-            ///     <see langword="true" /> if an element was removed;
-            ///     otherwise, <see langword="false" /> if the queue is empty.
+            ///     <see langword="true" /> if the object is successfully
+            ///     removed; <see langword="false" /> if this is empty.
             /// </returns>
             public bool TryDequeue(out T result)
             {
@@ -541,20 +506,16 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Attempts to remove an element from the beginning of the queue using exclusive mutable access.
+            ///     Attempts to remove an object from the beginning of the queue using exclusive mutable access.
             /// </summary>
             /// <param name="result">
             ///     When this method returns <see langword="true" />, contains the removed
-            ///     element; otherwise, contains the default value of <typeparamref name="T" />.
+            ///     object; otherwise, contains the default value of <typeparamref name="T" />.
             /// </param>
             /// <returns>
-            ///     <see langword="true" /> if an element was removed;
+            ///     <see langword="true" /> if an object was removed;
             ///     otherwise, <see langword="false" /> if the queue is empty.
             /// </returns>
-            /// <remarks>
-            ///     Avoids atomic operations and synchronization. The caller must
-            ///     ensure that no other thread accesses the queue concurrently.
-            /// </remarks>
             public bool TryDequeueMut(out T result)
             {
                 var head = _head.Index.AsRef();
@@ -661,7 +622,8 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+            ///     Performs application-defined tasks associated with
+            ///     freeing, releasing, or resetting unmanaged resources.
             /// </summary>
             public void Dispose()
             {

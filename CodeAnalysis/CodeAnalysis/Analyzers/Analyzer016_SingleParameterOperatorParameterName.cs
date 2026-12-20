@@ -20,7 +20,7 @@ namespace Roslyn
     internal sealed class Analyzer016_SingleParameterOperatorParameterName : DiagnosticAnalyzer
     {
         /// <summary>
-        ///     The identifier of the rule reported by this analyzer.
+        ///     The id of the rule reported by this analyzer.
         /// </summary>
         public const string DIAGNOSTIC_ID = SR.DIAGNOSTIC_ID_DESIGN + "016";
 
@@ -57,7 +57,7 @@ namespace Roslyn
         }
 
         /// <summary>
-        ///     Checks the parameter list of a unary operator declaration.
+        ///     Checks the parameter list of an operator declaration.
         /// </summary>
         /// <param name="context">The syntax context of the operator declaration.</param>
         private static void AnalyzeOperator(SyntaxNodeAnalysisContext context) => CheckParameter(((OperatorDeclarationSyntax)context.Node).ParameterList, context);
@@ -83,7 +83,7 @@ namespace Roslyn
                 return;
 
             var parameter = parameterList.Parameters[0];
-            if (parameter.Identifier.ValueText != "value")
+            if (!parameter.Identifier.IsMissing && parameter.Identifier.ValueText != "value")
                 context.ReportDiagnostic(Diagnostic.Create(Rule, parameter.Identifier.GetLocation(), parameter.Identifier.ValueText));
         }
     }

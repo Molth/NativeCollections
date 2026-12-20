@@ -30,7 +30,7 @@ namespace NativeCollections
         public static void Custom(delegate* managed<ReadOnlySpan<byte>, int> getHashCode) => _getHashCode = getHashCode;
 
         /// <summary>
-        ///     Diffuses the hash code returned by the specified bytes.
+        ///     Computes the hash code for the byte representation of the specified value.
         /// </summary>
         /// <param name="obj">The value to hash.</param>
         /// <typeparam name="T">The unmanaged type to hash.</typeparam>
@@ -48,7 +48,7 @@ namespace NativeCollections
             => GetHashCode(MemoryMarshalHelpers.AsReadOnlyBytes(ref Unsafe.AsRef(in obj)));
 
         /// <summary>
-        ///     Diffuses the hash code returned by the specified bytes.
+        ///     Computes the hash code for the byte representation of the specified elements.
         /// </summary>
         /// <param name="buffer">The elements to hash.</param>
         /// <typeparam name="T">The unmanaged type of the elements to hash.</typeparam>
@@ -57,7 +57,7 @@ namespace NativeCollections
         public static int GetHashCode<T>(ReadOnlySpan<T> buffer) where T : unmanaged => GetHashCode(MemoryMarshal.AsBytes(buffer));
 
         /// <summary>
-        ///     Diffuses the hash code returned by the specified bytes.
+        ///     Computes the hash code for the specified bytes.
         /// </summary>
         /// <param name="ptr">A pointer to the bytes to hash.</param>
         /// <param name="byteCount">The number of bytes to hash.</param>
@@ -73,7 +73,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Diffuses the hash code returned by the specified bytes.
+        ///     Computes the hash code for the specified bytes.
         /// </summary>
         /// <param name="buffer">The bytes to hash.</param>
         /// <returns>The hash code for the specified bytes.</returns>

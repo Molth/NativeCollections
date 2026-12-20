@@ -1,11 +1,10 @@
-using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Operations;
+using Microsoft.CodeAnalysis.Text;
 
 // ReSharper disable ALL
 
@@ -25,6 +24,11 @@ namespace Roslyn
     internal sealed class Rewriter011_WrappingExpression : CSharpSyntaxRewriter
     {
         /// <summary>
+        ///     Marks calls introduced by this pass, distinct from calls in the original source.
+        /// </summary>
+        private static readonly SyntaxAnnotation GeneratedCall = new();
+
+        /// <summary>
         ///     The semantic model that resolves types, symbols, operations and constant values of the original tree.
         /// </summary>
         private readonly SemanticModel _semanticModel;
@@ -36,10 +40,22 @@ namespace Roslyn
         private bool _checkedContext;
 
         /// <summary>
+        ///     The original locations for which this pass produced a bound replacement.
+        /// </summary>
+        private readonly List<(TextSpan Span, string Id, bool IsImplicit)> _changes = new();
+
+        /// <summary>
         ///     Initializes a new instance of the <see cref="Rewriter011_WrappingExpression" /> class.
         /// </summary>
         /// <param name="semanticModel">The semantic model of the document to rewrite.</param>
         public Rewriter011_WrappingExpression(SemanticModel semanticModel) => _semanticModel = semanticModel;
+
+        /// <summary>
+        ///     Determines whether the rewrite addressed a diagnostic.
+        /// </summary>
+        /// <param name="diagnostic">The diagnostic on the original tree.</param>
+        /// <returns><see langword="true" /> when the indicated operation was replaced; otherwise, <see langword="false" />.</returns>
+        public bool Fixes(Diagnostic diagnostic) => _changes.Contains((diagnostic.Location.SourceSpan, diagnostic.Id, diagnostic.Properties.ContainsKey(nameof(IConversionOperation.IsImplicit))));
 
         /// <summary>
         ///     Rewrites an implicit numeric conversion into an explicit call of the conversion helper.
@@ -48,28 +64,190 @@ namespace Roslyn
         /// <returns>The rewritten node, or the node visited by the base implementation.</returns>
         /// <remarks>
         ///     A conversion that has to stay a compile-time constant is kept as written, because a helper
-        ///     call is never a constant. A constant anywhere else is written with the literal suffix of its
-        ///     target type when one exists. A conversion with no available helper keeps its implicit form,
+        ///     call is never a constant. A literal elsewhere can use a suffix when the spelling
+        ///     preserves its value and the target type. A conversion with no available helper keeps its implicit form,
         ///     because the helper matrix of the library is partial. A conversion inside an explicit
         ///     <see langword="checked" /> context is kept as written, because replacing it with a helper
         ///     would suppress the overflow exception the context asks for.
         /// </remarks>
         public override SyntaxNode? Visit(SyntaxNode? node)
         {
-            if (node is not ExpressionSyntax expression || _checkedContext || !CanReplaceImplicitConversion(expression) || IsWrappingHelper(expression) || !TryGetImplicitNumericConversion(expression, out var targetTypeName, out var sourceTypeName))
+            if (node == null || LiteralFacts.IsCaptured(node, _semanticModel))
+                return node;
+
+            if (node is MemberDeclarationSyntax { AttributeLists.Count: > 0 } or LocalFunctionStatementSyntax { AttributeLists.Count: > 0 } && node.ChildNodes().OfType<AttributeListSyntax>().SelectMany(static list => list.Attributes).Any(attribute => _semanticModel.GetSymbolInfo(attribute).Symbol?.ContainingType.ToDisplayString() == "System.CodeDom.Compiler.GeneratedCodeAttribute"))
+                return node;
+
+            if (node is not ExpressionSyntax expression)
                 return base.Visit(node);
 
-            var visitedExpression = (ExpressionSyntax?)base.Visit(node);
-            if (visitedExpression == null)
+            if (expression.ContainsDiagnostics || (expression.ContainsDirectives && expression.DescendantTrivia(expression.Span).Any(static trivia => trivia.IsDirective)) || ArithmeticFacts.IsRequiredConstantContext(expression) || ArithmeticFacts.IsConstantDataElement(expression, _semanticModel))
+                return node;
+
+            var start = _changes.Count;
+            if (base.Visit(node) is not ExpressionSyntax visited)
                 return null;
 
-            if (ArithmeticFacts.IsRequiredConstantContext(expression))
-                return visitedExpression.WithTriviaFrom(expression);
+            if ((start != _changes.Count || visited.RawKind != expression.RawKind) && ArithmeticFacts.MustKeepConstantExpression(expression, _semanticModel) && RequiresConstant(expression) && visited.GetAnnotatedNodes(GeneratedCall).Any())
+            {
+                _changes.RemoveRange(start, _changes.Count.WrappingSub(start));
+                return expression;
+            }
 
-            if (LiteralFacts.TryCreateConstantConversion(visitedExpression, targetTypeName, out var constantExpression))
-                return constantExpression.WithTriviaFrom(expression);
+            if (visited.RawKind != expression.RawKind && expression is not CheckedExpressionSyntax)
+            {
+                if (!Binds(expression, visited))
+                {
+                    _changes.RemoveRange(start, _changes.Count.WrappingSub(start));
+                    return expression;
+                }
 
-            return CanConvert(targetTypeName, sourceTypeName) ? CreateFromUncheckedCall(visitedExpression, targetTypeName, sourceTypeName).WithTriviaFrom(expression) : visitedExpression.WithTriviaFrom(expression);
+                _changes.Add((expression.Span, expression is CastExpressionSyntax ? Analyzer028_NumericConversions.DIAGNOSTIC_ID : Analyzer025_DefaultUncheckedArithmetic.DIAGNOSTIC_ID, false));
+                visited = LiteralFacts.SeparateTokens(expression, KeepComments(expression, visited));
+            }
+
+            if (expression is CastExpressionSyntax && visited is CastExpressionSyntax && _semanticModel.GetOperation(expression) is IConversionOperation { Operand.Type: { } source, Type: { } target } && (source.TypeKind == TypeKind.Pointer || NumericFacts.CanOverflow(source, target)))
+                return visited;
+
+            if (_checkedContext || expression is ParenthesizedExpressionSyntax or CheckedExpressionSyntax || !CanReplaceImplicitConversion(expression) || IsWrappingHelper(expression) || !TryGetImplicitNumericConversion(expression, out var targetTypeName, out var sourceTypeName))
+                return visited;
+
+            if (!LiteralFacts.TryCreateConstantConversion(visited, targetTypeName, out var converted))
+            {
+                if (!CanConvert(targetTypeName, sourceTypeName) || !Binds(expression, converted = CreateFromUncheckedCall(visited, targetTypeName, sourceTypeName)))
+                {
+                    if (start == _changes.Count || !_semanticModel.GetConversion(expression).IsConstantExpression)
+                        return visited;
+
+                    _changes.RemoveRange(start, _changes.Count.WrappingSub(start));
+                    return expression;
+                }
+            }
+
+            _changes.Add((expression.Span, Analyzer028_NumericConversions.DIAGNOSTIC_ID, true));
+            return LiteralFacts.SeparateTokens(expression, converted.WithTriviaFrom(visited));
+        }
+
+        /// <summary>
+        ///     Checks whether losing a constant can change control flow, binding or the result of a cast.
+        /// </summary>
+        /// <param name="expression">The original constant expression.</param>
+        /// <returns><see langword="true" /> when the expression must stay constant; otherwise, <see langword="false" />.</returns>
+        private bool RequiresConstant(ExpressionSyntax expression)
+        {
+            if (expression.Kind() is SyntaxKind.AddExpression or SyntaxKind.SubtractExpression or SyntaxKind.MultiplyExpression or SyntaxKind.UnaryMinusExpression || ArithmeticFacts.IsDynamicOperand(expression, _semanticModel))
+                return true;
+
+            switch (expression.Parent)
+            {
+                case IfStatementSyntax or WhileStatementSyntax or DoStatementSyntax or WhenClauseSyntax or SwitchStatementSyntax:
+                case ForStatementSyntax loop when loop.Condition == expression:
+                case ConditionalExpressionSyntax conditional when conditional.Condition == expression:
+                case SwitchExpressionSyntax selection when selection.GoverningExpression == expression:
+                case BinaryExpressionSyntax binary when binary.IsKind(SyntaxKind.LogicalAndExpression) || binary.IsKind(SyntaxKind.LogicalOrExpression):
+                    return true;
+            }
+
+            if (expression is CastExpressionSyntax cast && NumericFacts.IsOutOfRangeFloat(_semanticModel.GetConstantValue(cast.Expression).Value, _semanticModel.GetTypeInfo(cast).Type))
+                return true;
+
+            if (_semanticModel.GetConversion(expression) is not { IsUserDefined: true } conversion)
+                return false;
+
+            var info = _semanticModel.GetTypeInfo(expression);
+            return info.Type == null || info.ConvertedType == null || !SymbolEqualityComparer.Default.Equals(conversion.MethodSymbol, _semanticModel.Compilation.ClassifyConversion(info.Type, info.ConvertedType).MethodSymbol);
+        }
+
+        /// <summary>
+        ///     Checks the signature and binding of every helper introduced at the original position.
+        /// </summary>
+        /// <param name="original">The original expression.</param>
+        /// <param name="rewritten">The replacement, including conversions and write-back.</param>
+        /// <returns>
+        ///     <see langword="true" /> when the generated calls bind to the required helpers; otherwise,
+        ///     <see langword="false" />.
+        /// </returns>
+        private bool Binds(ExpressionSyntax original, ExpressionSyntax rewritten)
+        {
+            foreach (var call in rewritten.GetAnnotatedNodes(GeneratedCall).OfType<InvocationExpressionSyntax>())
+            {
+                if (_semanticModel.GetSpeculativeSymbolInfo(original.SpanStart, call, SpeculativeBindingOption.BindAsExpression).Symbol is not IMethodSymbol bound)
+                    return false;
+
+                var method = bound.ReducedFrom ?? bound;
+                if (!SymbolEqualityComparer.Default.Equals(method.ContainingType, NumericFacts.GetHelperType(_semanticModel.Compilation, method.ContainingType.Name)))
+                    return false;
+
+                if (HelperFacts.IsNumericConversion(method) && call.Expression is MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax receiver } && receiver.Identifier.ValueText == method.ContainingType.Name)
+                    continue;
+
+                if (!HelperFacts.IsWrappingHelper(method) || method.Arity != 0 || method.RefKind != RefKind.None || !method.ContainingType.IsStatic)
+                    return false;
+
+                if (method is { Name: "FromPtrUnchecked", Parameters.Length: 1, ReturnType.SpecialType: SpecialType.System_UIntPtr } && method.Parameters[0] is { RefKind: RefKind.None, Type: IPointerTypeSymbol { PointedAtType.SpecialType: SpecialType.System_Void } })
+                    continue;
+
+                if (!method.IsExtensionMethod || method.ContainingType.Name != GetWrappingTypeName(method.ReturnType) + "Extensions" || method.Parameters.Length != (method.Name == "WrappingNeg" ? 1 : 2) || method.Parameters.Any(parameter => parameter.RefKind != RefKind.None || !SymbolEqualityComparer.Default.Equals(parameter.Type, method.ReturnType)))
+                    return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        ///     Retains interior comments and line breaks from tokens removed by a rewrite.
+        /// </summary>
+        /// <param name="original">The original expression.</param>
+        /// <param name="rewritten">The replacement with its exterior trivia.</param>
+        /// <returns>The replacement with each original comment and line break retained once.</returns>
+        private static ExpressionSyntax KeepComments(ExpressionSyntax original, ExpressionSyntax rewritten)
+        {
+            var originalTrivia = original.DescendantTrivia(original.Span).Where(Retain).ToArray();
+            if (originalTrivia.Length == 0)
+                return rewritten;
+
+            var retained = rewritten.DescendantTrivia(rewritten.Span).Where(Retain);
+            if (originalTrivia.Select(static trivia => trivia.ToString()).SequenceEqual(retained.Select(static trivia => trivia.ToString())))
+                return rewritten;
+
+            if (original is BinaryExpressionSyntax binary && rewritten is InvocationExpressionSyntax call)
+                return WithArgumentTrivia(call, original.DescendantTrivia(TextSpan.FromBounds(binary.Left.Span.End, binary.Right.SpanStart)));
+
+            if (original is CastExpressionSyntax cast && rewritten is InvocationExpressionSyntax conversion)
+                return WithArgumentTrivia(conversion, original.DescendantTrivia(TextSpan.FromBounds(cast.SpanStart, cast.Expression.SpanStart)));
+
+            if (original is PrefixUnaryExpressionSyntax prefix && prefix.IsKind(SyntaxKind.UnaryMinusExpression))
+            {
+                var before = TextSpan.FromBounds(prefix.SpanStart, prefix.Operand.SpanStart);
+                return WithParenthesisTrivia(rewritten, original.DescendantTrivia(before)).WithTriviaFrom(original);
+            }
+
+            if (original is AssignmentExpressionSyntax compound && rewritten is AssignmentExpressionSyntax assignment)
+            {
+                var between = TextSpan.FromBounds(compound.Left.Span.End, compound.Right.SpanStart);
+                var left = assignment.Left;
+                return assignment.WithLeft(left.ReplaceTrivia(left.DescendantTrivia(left.Span).Where(Retain), static (_, _) => SyntaxFactory.Space)).WithOperatorToken(assignment.OperatorToken.WithTrailingTrivia(original.DescendantTrivia(between)));
+            }
+
+            var clean = rewritten.ReplaceTrivia(retained, static (_, _) => SyntaxFactory.Space);
+            if (clean.DescendantNodesAndSelf().OfType<AssignmentExpressionSyntax>().FirstOrDefault() is { } update)
+                return clean.ReplaceToken(update.OperatorToken, update.OperatorToken.WithTrailingTrivia(originalTrivia));
+
+            return WithParenthesisTrivia(clean, originalTrivia).WithTriviaFrom(original);
+
+            static bool Retain(SyntaxTrivia trivia) => trivia.IsKind(SyntaxKind.MultiLineCommentTrivia) || trivia.IsKind(SyntaxKind.SingleLineCommentTrivia) || trivia.IsKind(SyntaxKind.EndOfLineTrivia);
+
+            static InvocationExpressionSyntax WithArgumentTrivia(InvocationExpressionSyntax call, IEnumerable<SyntaxTrivia> trivia)
+            {
+                var list = call.ArgumentList;
+                return call.WithArgumentList(list.WithOpenParenToken(list.OpenParenToken.WithTrailingTrivia(trivia)).WithArguments(SyntaxFactory.SingletonSeparatedList(list.Arguments[0].WithoutLeadingTrivia())));
+            }
+
+            static ParenthesizedExpressionSyntax WithParenthesisTrivia(ExpressionSyntax expression, IEnumerable<SyntaxTrivia> trivia)
+            {
+                var open = SyntaxFactory.Token(SyntaxKind.OpenParenToken).WithTrailingTrivia(trivia);
+                return SyntaxFactory.ParenthesizedExpression(open, expression.WithoutTrivia(), SyntaxFactory.Token(SyntaxKind.CloseParenToken));
+            }
         }
 
         /// <summary>
@@ -88,7 +266,7 @@ namespace Roslyn
         /// <summary>
         ///     Rewrites a member access without replacing the implicit conversion of its name part.
         /// </summary>
-        /// <param name="node">The member access to rewrite.</param>
+        /// <param name="node">The member access expression to rewrite.</param>
         /// <returns>The rewritten member access.</returns>
         public override SyntaxNode VisitMemberAccessExpression(MemberAccessExpressionSyntax node)
         {
@@ -100,7 +278,7 @@ namespace Roslyn
         /// <summary>
         ///     Rewrites a member binding without replacing the implicit conversion of its name part.
         /// </summary>
-        /// <param name="node">The member binding to rewrite.</param>
+        /// <param name="node">The member binding expression to rewrite.</param>
         /// <returns>The rewritten member binding.</returns>
         public override SyntaxNode VisitMemberBindingExpression(MemberBindingExpressionSyntax node) => node.Update(node.OperatorToken, (SimpleNameSyntax)base.Visit(node.Name));
 
@@ -112,10 +290,8 @@ namespace Roslyn
         /// </param>
         /// <returns>The rewritten expression.</returns>
         /// <remarks>
-        ///     An <see langword="unchecked" /> expression is removed, because the wrapping helpers
-        ///     replace it and the project-wide checked context has to apply to everything else. The
-        ///     parentheses that are required to keep the precedence of the rewritten operand are added
-        ///     by this method, as the rewriter cannot know the context that the removed wrapper provided.
+        ///     The wrapper is removed only when all overflow-sensitive operations are covered.
+        ///     Parentheses preserve the precedence of the original operand.
         /// </remarks>
         public override SyntaxNode? VisitCheckedExpression(CheckedExpressionSyntax node)
         {
@@ -127,10 +303,12 @@ namespace Roslyn
             var expression = (ExpressionSyntax)Visit(node.Expression)!;
             _checkedContext = previous;
 
-            if (node.IsKind(SyntaxKind.CheckedExpression))
+            if (node.IsKind(SyntaxKind.CheckedExpression) || !CanRemoveContext(node))
                 return node.WithExpression(expression);
 
-            return IsPrimaryExpression(expression) ? expression.WithTriviaFrom(node) : SyntaxFactory.ParenthesizedExpression(expression).WithTriviaFrom(node);
+            _changes.Add((node.Keyword.Span, Analyzer024_ExplicitOverflowContext.DIAGNOSTIC_ID, false));
+            var open = node.OpenParenToken.WithLeadingTrivia(node.GetLeadingTrivia()).WithTrailingTrivia(node.Keyword.TrailingTrivia.AddRange(node.OpenParenToken.LeadingTrivia).AddRange(node.OpenParenToken.TrailingTrivia));
+            return SyntaxFactory.ParenthesizedExpression(open, expression, node.CloseParenToken);
         }
 
         /// <summary>
@@ -141,8 +319,8 @@ namespace Roslyn
         /// </param>
         /// <returns>The rewritten statement.</returns>
         /// <remarks>
-        ///     An <see langword="unchecked" /> block is replaced with its content, because the wrapping helpers
-        ///     replace the block and the project-wide checked context has to apply to the statements around it as well.
+        ///     The block keeps its scope, comments and directives. The keyword remains if an operation
+        ///     still depends on the explicit overflow context.
         /// </remarks>
         public override SyntaxNode? VisitCheckedStatement(CheckedStatementSyntax node)
         {
@@ -154,7 +332,105 @@ namespace Roslyn
             var block = (BlockSyntax)Visit(node.Block)!;
             _checkedContext = previous;
 
-            return node.IsKind(SyntaxKind.CheckedStatement) ? node.WithBlock(block) : block.WithTriviaFrom(node);
+            if (node.IsKind(SyntaxKind.CheckedStatement) || !CanRemoveContext(node))
+                return node.WithBlock(block);
+
+            _changes.Add((node.Keyword.Span, Analyzer024_ExplicitOverflowContext.DIAGNOSTIC_ID, false));
+            return block.WithLeadingTrivia(node.GetLeadingTrivia().AddRange(node.Keyword.TrailingTrivia).AddRange(block.GetLeadingTrivia()));
+        }
+
+        /// <summary>
+        ///     Checks whether the enclosing overflow context can be removed.
+        /// </summary>
+        /// <param name="node">The explicit unchecked expression or statement.</param>
+        /// <returns><see langword="true" /> when the context can be removed; otherwise, <see langword="false" />.</returns>
+        private bool CanRemoveContext(SyntaxNode node)
+        {
+            if (node.ContainsDirectives && node.DescendantTrivia(node.Span).Any(static trivia => trivia.IsDirective))
+                return false;
+
+            var becomesChecked = _checkedContext || _semanticModel.Compilation.Options.CheckOverflow;
+            foreach (var child in node.DescendantNodes(current => current == node || current is not (CheckedExpressionSyntax or CheckedStatementSyntax)))
+            {
+                if (becomesChecked && child is ForEachStatementSyntax loop)
+                {
+                    var info = _semanticModel.GetForEachStatementInfo(loop);
+                    var source = Underlying(info.ElementType);
+                    var target = Underlying(_semanticModel.GetTypeInfo(loop.Type).Type);
+                    if (info.ElementConversion.IsIdentity)
+                        continue;
+
+                    if (info.ElementConversion.IsUserDefined || info.ElementConversion.IsDynamic || NumericFacts.CanOverflow(source, target))
+                        return false;
+
+                    if (source is not INamedTypeSymbol { IsTupleType: true } fromTuple || target is not INamedTypeSymbol { IsTupleType: true } toTuple)
+                        continue;
+
+                    var pending = new Stack<(INamedTypeSymbol Source, INamedTypeSymbol Target)>();
+                    pending.Push((fromTuple, toTuple));
+                    while (pending.Count > 0)
+                    {
+                        var (from, to) = pending.Pop();
+                        if (from.TupleElements.Length != to.TupleElements.Length)
+                            return false;
+
+                        for (var i = 0; i < from.TupleElements.Length; i = i.WrappingAdd(1))
+                        {
+                            var input = from.TupleElements[i].Type;
+                            var output = to.TupleElements[i].Type;
+                            var conversion = _semanticModel.Compilation.ClassifyConversion(input, output);
+                            if (conversion.IsIdentity)
+                                continue;
+
+                            if (conversion.IsUserDefined || input.TypeKind == TypeKind.Dynamic)
+                                return false;
+
+                            source = Underlying(input);
+                            target = Underlying(output);
+                            if (source is INamedTypeSymbol { IsTupleType: true } left && target is INamedTypeSymbol { IsTupleType: true } right)
+                                pending.Push((left, right));
+                            else if (NumericFacts.CanOverflow(source, target))
+                                return false;
+                        }
+                    }
+                }
+                else if (becomesChecked && child is LambdaExpressionSyntax lambda && LiteralFacts.IsCaptured(lambda, _semanticModel) && _semanticModel.GetOperation(lambda) is IAnonymousFunctionOperation function)
+                {
+                    if (HasIntegralConversion(function))
+                        return false;
+                }
+                else if (becomesChecked && child is QueryExpressionSyntax query && _semanticModel.GetOperation(query) is { } translated)
+                {
+                    if (translated.Descendants().Any(static item => item is IConversionOperation { Operand: IAnonymousFunctionOperation selector } && LiteralFacts.IsExpressionTree(item.Type) && HasIntegralConversion(selector)))
+                        return false;
+                }
+                else if (child is CastExpressionSyntax)
+                {
+                    if (!_changes.Contains((child.Span, Analyzer028_NumericConversions.DIAGNOSTIC_ID, false)))
+                        return false;
+                }
+                else if (child.Kind() is SyntaxKind.LeftShiftAssignmentExpression or SyntaxKind.RightShiftAssignmentExpression or SyntaxKind.UnsignedRightShiftAssignmentExpression && _semanticModel.GetOperation(child) is ICompoundAssignmentOperation { OutConversion.IsIdentity: false })
+                {
+                    return false;
+                }
+                else if (child.Kind() is SyntaxKind.AddExpression or SyntaxKind.SubtractExpression or SyntaxKind.MultiplyExpression or SyntaxKind.DivideExpression or SyntaxKind.AddAssignmentExpression or SyntaxKind.SubtractAssignmentExpression or SyntaxKind.MultiplyAssignmentExpression or SyntaxKind.DivideAssignmentExpression or SyntaxKind.UnaryMinusExpression or SyntaxKind.PreIncrementExpression or SyntaxKind.PreDecrementExpression or SyntaxKind.PostIncrementExpression or SyntaxKind.PostDecrementExpression)
+                {
+                    if (!_changes.Contains((child.Span, Analyzer025_DefaultUncheckedArithmetic.DIAGNOSTIC_ID, false)))
+                        return false;
+                }
+            }
+
+            return true;
+
+            static bool HasIntegralConversion(IAnonymousFunctionOperation function) => function.Descendants().Any(static item => item is IConversionOperation { IsImplicit: true, Conversion.IsIdentity: false } conversion && NumericFacts.IsIntegral(Underlying(conversion.Operand.Type)) && NumericFacts.IsIntegral(Underlying(conversion.Type)));
+
+            static ITypeSymbol? Underlying(ITypeSymbol? type)
+            {
+                if (type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullable)
+                    type = nullable.TypeArguments[0];
+
+                return (type as INamedTypeSymbol)?.EnumUnderlyingType ?? type;
+            }
         }
 
         /// <summary>
@@ -173,24 +449,23 @@ namespace Roslyn
                 return base.VisitBinaryExpression(node);
 
             var resultTypeName = GetWrappingTypeName(resultType)!;
-            var leftTypeName = GetReceiverTypeName(node.Left);
+            var leftTypeName = GetWrappingTypeName(node.Left);
             var rightTypeName = GetWrappingTypeName(node.Right);
             if (!NumericFacts.HasBinaryWrappingHelper(_semanticModel.Compilation, resultTypeName, methodName) || !CanConvert(resultTypeName, leftTypeName) || !CanConvert(resultTypeName, rightTypeName))
                 return base.VisitBinaryExpression(node);
 
             var left = (ExpressionSyntax)Visit(node.Left)!;
             var right = (ExpressionSyntax)Visit(node.Right)!;
-            return CreateCall(ConvertOperand(left, resultTypeName, leftTypeName), methodName, ConvertOperand(right, resultTypeName, rightTypeName)).WithTriviaFrom(node);
+            return CreateCall(ConvertOperand(left, resultTypeName, leftTypeName), methodName, ConvertOperand(right, resultTypeName, rightTypeName).WithoutTrailingTrivia()).WithTriviaFrom(node);
         }
 
         /// <summary>
-        ///     Replaces a unary minus or a prefix increment with the wrapping helper.
+        ///     Replaces a unary minus, prefix increment or prefix decrement with the wrapping helper.
         /// </summary>
         /// <param name="node">The prefix unary expression to rewrite.</param>
         /// <returns>The rewritten expression.</returns>
         /// <remarks>
-        ///     The operand of a unary minus is cast to the type of the operation when the language promotes
-        ///     it, because the negation of a small integral type is performed on its promoted type.
+        ///     Negation uses the promoted type. For example, a byte operand is promoted with <c>I32.FromU8Unchecked</c>.
         /// </remarks>
         public override SyntaxNode? VisitPrefixUnaryExpression(PrefixUnaryExpressionSyntax node)
         {
@@ -203,10 +478,22 @@ namespace Roslyn
                 if (!NumericFacts.HasWrappingNegHelper(_semanticModel.Compilation, resultTypeName))
                     return base.VisitPrefixUnaryExpression(node);
 
+                var start = _changes.Count;
                 var operand = (ExpressionSyntax)Visit(node.Operand)!;
-                var operandType = _semanticModel.GetTypeInfo(node.Operand).Type;
-                if (operandType != null && operandType.SpecialType != resultType.SpecialType)
+                var operandType = _semanticModel.GetTypeInfo(node.Operand);
+                if (operandType.ConvertedType != null && operandType.ConvertedType.SpecialType != resultType.SpecialType)
+                {
                     operand = SyntaxFactory.CastExpression(GetTypeSyntax(resultType), operand);
+                }
+                else if (NumericFacts.GetHelperTypeName(operandType.Type) is { } sourceTypeName && sourceTypeName != resultTypeName)
+                {
+                    var promotion = (SyntaxHelpers.UnwrapContext(node.Operand).Span, Analyzer028_NumericConversions.DIAGNOSTIC_ID, true);
+                    if (_changes.IndexOf(promotion, start) < 0)
+                    {
+                        operand = CreateFromUncheckedCall(operand, resultTypeName, sourceTypeName);
+                        _changes.Add(promotion);
+                    }
+                }
 
                 return CreateCall(operand, "WrappingNeg").WithTriviaFrom(node);
             }
@@ -218,7 +505,7 @@ namespace Roslyn
         }
 
         /// <summary>
-        ///     Replaces a postfix increment with the wrapping helper.
+        ///     Replaces a postfix increment or decrement with the wrapping helper.
         /// </summary>
         /// <param name="node">The postfix unary expression to rewrite.</param>
         /// <returns>The rewritten expression.</returns>
@@ -272,12 +559,15 @@ namespace Roslyn
         ///     A pointer is converted through <c>Usize.FromPtrUnchecked</c> and, when the target is not
         ///     the native-sized unsigned type, through the conversion helper of the target type. A cast
         ///     whose value has to stay a compile-time constant is written as a constant expression, and
-        ///     every other cast is converted between the two wrapper types. A cast inside an explicit
+        ///     other eligible casts use the matching wrapper conversion when available. A cast inside an explicit
         ///     <see langword="checked" /> context is kept as written so that it keeps throwing on overflow.
         /// </remarks>
         public override SyntaxNode? VisitCastExpression(CastExpressionSyntax node)
         {
             if (_checkedContext || IsWrappingHelper(node))
+                return base.VisitCastExpression(node);
+
+            if (_semanticModel.GetOperation(node) is IConversionOperation { IsChecked: true, ConstantValue.HasValue: false } conversion && (conversion.Operand.Type?.TypeKind != TypeKind.Pointer || conversion.Type?.SpecialType != SpecialType.System_UIntPtr))
                 return base.VisitCastExpression(node);
 
             if (TryGetPointerConversion(node, out var pointerTargetTypeName))
@@ -286,53 +576,14 @@ namespace Roslyn
                 return pointerTargetTypeName == SR.USIZE_TYPE_NAME ? pointerValue.WithTriviaFrom(node) : CreateFromUncheckedCall(pointerValue, pointerTargetTypeName, SR.USIZE_TYPE_NAME).WithTriviaFrom(node);
             }
 
-            if (_semanticModel.GetConstantValue(node) is { HasValue: true, Value: { } constantValue } && ArithmeticFacts.IsRequiredConstantContext(node))
-                return _semanticModel.GetOperation(node) is IConversionOperation { Type: { } constantTargetType } && TryCreateConstantExpression(constantValue, constantTargetType, out var constantExpression) ? constantExpression.WithTriviaFrom(node) : base.VisitCastExpression(node);
-
-            if (!TryGetWrappingConversion(node, out var targetTypeName, out var sourceTypeName))
+            if (!TryGetWrappingConversion(node, out var targetTypeName, out var sourceTypeName) || ArithmeticFacts.RequiresConstantConversion(node, _semanticModel))
                 return base.VisitCastExpression(node);
 
-            return CreateFromUncheckedCall((ExpressionSyntax)Visit(node.Expression)!, targetTypeName, sourceTypeName).WithTriviaFrom(node);
-        }
+            var value = (ExpressionSyntax)Visit(node.Expression)!;
+            if (sourceTypeName == SR.INT32_TYPE_NAME && LiteralFacts.TryCreateConstantConversion(value, targetTypeName, out var literal))
+                return literal.WithTriviaFrom(node);
 
-        /// <summary>
-        ///     Rewrites a call of a helper whose argument does not have the type the helper expects.
-        /// </summary>
-        /// <param name="node">The invocation to rewrite.</param>
-        /// <returns>The rewritten expression.</returns>
-        /// <remarks>
-        ///     A nested call of the same helper is reduced to a single call, because the outer one only
-        ///     repeats the conversion. A call whose argument already has the return type of the helper
-        ///     is removed as redundant. Finally, the arguments of a wrapping call are converted so that
-        ///     both operands use the type of the operation, which is what the helper is defined for.
-        /// </remarks>
-        public override SyntaxNode? VisitInvocationExpression(InvocationExpressionSyntax node)
-        {
-            if (node.Expression is not MemberAccessExpressionSyntax memberAccess)
-                return base.VisitInvocationExpression(node);
-
-            var name = memberAccess.Name.Identifier.ValueText;
-            if (name.StartsWith("From", StringComparison.Ordinal) && name.EndsWith("Unchecked", StringComparison.Ordinal) && node.ArgumentList.Arguments.Count == 1 && node.ArgumentList.Arguments[0].Expression is InvocationExpressionSyntax nestedInvocation && nestedInvocation.Expression is MemberAccessExpressionSyntax nestedMemberAccess && nestedMemberAccess.Name.Identifier.ValueText == name && nestedMemberAccess.Expression.ToString() == memberAccess.Expression.ToString() && _semanticModel.GetSymbolInfo(node).Symbol is IMethodSymbol outerConversion && _semanticModel.GetSymbolInfo(nestedInvocation).Symbol is IMethodSymbol innerConversion && HelperFacts.IsWrappingHelper(outerConversion) && SymbolEqualityComparer.Default.Equals(outerConversion, innerConversion))
-                return Visit(nestedInvocation)?.WithTriviaFrom(node);
-
-            if (name.StartsWith("From", StringComparison.Ordinal) && name.EndsWith("Unchecked", StringComparison.Ordinal) && node.ArgumentList.Arguments.Count == 1 && _semanticModel.GetSymbolInfo(node).Symbol is IMethodSymbol conversionMethod && HelperFacts.IsWrappingHelper(conversionMethod) && _semanticModel.GetTypeInfo(node.ArgumentList.Arguments[0].Expression).Type is { } conversionArgumentType && SymbolEqualityComparer.Default.Equals(conversionMethod.ReturnType, conversionArgumentType))
-                return Visit(node.ArgumentList.Arguments[0].Expression)?.WithTriviaFrom(node);
-
-            if (_checkedContext || IsWrappingHelper(node))
-                return base.VisitInvocationExpression(node);
-
-            if (name is not ("WrappingAdd" or "WrappingSub" or "WrappingMul") || node.ArgumentList.Arguments.Count != 1 || _semanticModel.GetSymbolInfo(node).Symbol is not IMethodSymbol wrappingMethod || !HelperFacts.IsWrappingHelper(wrappingMethod) || !TryGetWrappingBinaryResultType(memberAccess.Expression, node.ArgumentList.Arguments[0].Expression, name, out var binaryResultType))
-                return base.VisitInvocationExpression(node);
-
-            var resultTypeName = GetWrappingTypeName(binaryResultType);
-            var leftTypeName = GetReceiverTypeName(memberAccess.Expression);
-            var rightTypeName = GetWrappingTypeName(node.ArgumentList.Arguments[0].Expression);
-            if (resultTypeName == null || leftTypeName == null || rightTypeName == null || (leftTypeName == resultTypeName && rightTypeName == resultTypeName) || !NumericFacts.HasBinaryWrappingHelper(_semanticModel.Compilation, resultTypeName, name) || !CanConvert(resultTypeName, leftTypeName) || !CanConvert(resultTypeName, rightTypeName))
-                return base.VisitInvocationExpression(node);
-
-            var left = (ExpressionSyntax)Visit(memberAccess.Expression)!;
-            var right = (ExpressionSyntax)Visit(node.ArgumentList.Arguments[0].Expression)!;
-            return CreateCall(ConvertOperand(left, resultTypeName, leftTypeName), name, ConvertOperand(right, resultTypeName, rightTypeName)).WithTriviaFrom(node);
+            return CreateFromUncheckedCall(value, targetTypeName, sourceTypeName).WithTriviaFrom(node);
         }
 
         /// <summary>
@@ -343,7 +594,7 @@ namespace Roslyn
         /// <param name="isPrefix">A value indicating whether the operator is written before its operand.</param>
         /// <param name="isIncrement">A value indicating whether the operator increments rather than decrements.</param>
         /// <returns>The rewritten expression.</returns>
-        private SyntaxNode? RewriteIncrement(SyntaxNode node, ExpressionSyntax operand, bool isPrefix, bool isIncrement) => _semanticModel.GetOperation(node) is IIncrementOrDecrementOperation { OperatorMethod: null } operation ? RewriteIncrementCore(node, operand, isPrefix, isIncrement, operation.Type!) : VisitIncrementWithoutRewrite(node);
+        private SyntaxNode? RewriteIncrement(SyntaxNode node, ExpressionSyntax operand, bool isPrefix, bool isIncrement) => _semanticModel.GetOperation(node) is IIncrementOrDecrementOperation { OperatorMethod: null } operation && (!operation.IsChecked || IsBoundedStep(node, operand, isIncrement)) ? RewriteIncrementCore(node, operand, isPrefix, isIncrement, operation.Type!) : VisitIncrementWithoutRewrite(node);
 
         /// <summary>
         ///     Visits an increment or decrement with the base implementation of the matching node kind.
@@ -369,10 +620,9 @@ namespace Roslyn
         /// <param name="targetType">The type of the operand.</param>
         /// <returns>The rewritten expression.</returns>
         /// <remarks>
-        ///     When the value of the expression is used, the postfix form reconstructs the value before
-        ///     the update by applying the inverse operation to the updated value, and both forms return
-        ///     the updated value for a prefix operator. The target is written twice, so it must be stable,
-        ///     and the reference that has to be read back is evaluated again for every reconstruction.
+        ///     A prefix operator yields the assigned value. A postfix operator reconstructs the old
+        ///     value from the assignment result with the inverse operation, without reading the target
+        ///     again. The assignment and the arithmetic share a stable target.
         /// </remarks>
         private SyntaxNode? RewriteIncrementCore(SyntaxNode node, ExpressionSyntax operand, bool isPrefix, bool isIncrement, ITypeSymbol targetType)
         {
@@ -394,7 +644,7 @@ namespace Roslyn
                 value = CreateFromUncheckedCall(value, targetTypeName, arithmeticTypeName);
 
             var assignment = CreateAssignment(left, value);
-            if (IsValueDiscarded(node))
+            if (LiteralFacts.IsValueDiscarded(node, _semanticModel))
                 return assignment.WithTriviaFrom(node);
 
             if (isPrefix)
@@ -432,7 +682,7 @@ namespace Roslyn
             };
 
             resultType = null!;
-            if (methodName.Length == 0 || ArithmeticFacts.MustKeepConstantExpression(node, _semanticModel) || _semanticModel.GetOperation(node) is not IBinaryOperation { OperatorMethod: null, Type: { } type } || GetWrappingTypeName(type) == null)
+            if (methodName.Length == 0 || ArithmeticFacts.MustKeepConstantExpression(node, _semanticModel) || _semanticModel.GetOperation(node) is not IBinaryOperation { OperatorMethod: null, Type: { } type } operation || GetWrappingTypeName(type) == null || (operation.IsChecked && !IsBoundedBinary(node)))
                 return false;
 
             resultType = type;
@@ -451,7 +701,7 @@ namespace Roslyn
         private bool TryGetWrappingNeg(PrefixUnaryExpressionSyntax node, out ITypeSymbol resultType)
         {
             resultType = null!;
-            if (ArithmeticFacts.MustKeepConstantExpression(node, _semanticModel) || _semanticModel.GetOperation(node) is not IUnaryOperation { OperatorMethod: null, Type: { } type } || GetWrappingTypeName(type) == null)
+            if (ArithmeticFacts.MustKeepConstantExpression(node, _semanticModel) || _semanticModel.GetOperation(node) is not IUnaryOperation { OperatorMethod: null, Type: { } type } operation || GetWrappingTypeName(type) == null || (operation.IsChecked && !NumericFacts.IsSmallIntegral(_semanticModel.GetTypeInfo(node.Operand).Type)))
                 return false;
 
             resultType = type;
@@ -481,7 +731,7 @@ namespace Roslyn
             };
 
             targetType = null!;
-            if (methodName.Length == 0 || _semanticModel.GetOperation(node) is not ICompoundAssignmentOperation { OperatorMethod: null, Type: { } type } || GetWrappingTypeName(type) == null)
+            if (methodName.Length == 0 || _semanticModel.GetOperation(node) is not ICompoundAssignmentOperation { OperatorMethod: null, IsChecked: false, Type: { } type } || GetWrappingTypeName(type) == null)
                 return false;
 
             targetType = type;
@@ -502,8 +752,9 @@ namespace Roslyn
         /// </remarks>
         private bool CanDuplicateLValue(ExpressionSyntax expression)
         {
-            while (expression is ParenthesizedExpressionSyntax parenthesized)
-                expression = parenthesized.Expression;
+            expression = SyntaxHelpers.UnwrapParentheses(expression);
+            if (_semanticModel.GetOperation(expression)?.DescendantsAndSelf().Any(static operation => operation.Type?.TypeKind == TypeKind.Dynamic || operation is IConversionOperation { OperatorMethod: not null } or IBinaryOperation { OperatorMethod: not null } or IUnaryOperation { OperatorMethod: not null } or IFieldReferenceOperation { Field.IsVolatile: true }) == true)
+                return false;
 
             switch (expression)
             {
@@ -516,7 +767,7 @@ namespace Roslyn
                 case MemberAccessExpressionSyntax memberAccess:
                     if (_semanticModel.GetSymbolInfo(memberAccess).Symbol is not IFieldSymbol)
                         return false;
-                    return memberAccess.Expression.IsKind(SyntaxKind.ThisExpression) || memberAccess.Expression.IsKind(SyntaxKind.BaseExpression) || IsSideEffectFree(memberAccess.Expression);
+                    return _semanticModel.GetSymbolInfo(memberAccess).Symbol is IFieldSymbol { IsStatic: true } || memberAccess.Expression.IsKind(SyntaxKind.ThisExpression) || memberAccess.Expression.IsKind(SyntaxKind.BaseExpression) || IsSideEffectFree(memberAccess.Expression);
 
                 case PrefixUnaryExpressionSyntax pointerDereference when pointerDereference.IsKind(SyntaxKind.PointerIndirectionExpression):
                     return IsSideEffectFree(pointerDereference.Operand);
@@ -612,13 +863,79 @@ namespace Roslyn
         private static bool IsStableVariable(ISymbol? symbol) => symbol is ILocalSymbol or IParameterSymbol || symbol is IFieldSymbol { IsReadOnly: false };
 
         /// <summary>
-        ///     Determines whether the value of the expression is discarded by the surrounding statement.
+        ///     Gets an integer constant or the unchanged initializer of a local in the same block.
         /// </summary>
-        /// <param name="node">The expression to classify.</param>
-        /// <returns>
-        ///     <see langword="true" /> when the value is not observed; otherwise, <see langword="false" />.
-        /// </returns>
-        private static bool IsValueDiscarded(SyntaxNode node) => (node.Parent is ExpressionStatementSyntax statement && statement.Expression == node) || (node.Parent is ForStatementSyntax forStatement && forStatement.Incrementors.Contains((ExpressionSyntax)node));
+        /// <param name="operand">The original operand.</param>
+        /// <param name="value">The proven value.</param>
+        /// <returns><see langword="true" /> for a known value; otherwise, <see langword="false" />.</returns>
+        private bool TryGetInt32(ExpressionSyntax operand, out int value)
+        {
+            if (_semanticModel.GetConstantValue(operand) is { HasValue: true, Value: int constant })
+            {
+                value = constant;
+                return true;
+            }
+
+            value = 0;
+            if (operand is not IdentifierNameSyntax identifier || _semanticModel.GetSymbolInfo(identifier).Symbol is not ILocalSymbol { Type.SpecialType: SpecialType.System_Int32, RefKind: RefKind.None } local || local.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax() is not VariableDeclaratorSyntax { Initializer.Value: { } initializer, Parent.Parent: LocalDeclarationStatementSyntax declaration } || _semanticModel.GetConstantValue(initializer) is not { HasValue: true, Value: int number })
+                return false;
+
+            var statement = operand.FirstAncestorOrSelf<StatementSyntax>();
+            if (statement is not (ReturnStatementSyntax or ExpressionStatementSyntax or LocalDeclarationStatementSyntax) || statement.Parent is not BlockSyntax block || block != declaration.Parent || statement.SpanStart <= declaration.SpanStart)
+                return false;
+
+            if (declaration.Declaration.Variables.Count != 1 || statement.DescendantNodes().Any(item => item is AnonymousFunctionExpressionSyntax || (item is IdentifierNameSyntax other && other.SpanStart < operand.SpanStart && other.Identifier.ValueText == identifier.Identifier.ValueText)))
+                return false;
+
+            var flow = _semanticModel.AnalyzeDataFlow(declaration, statement);
+            if (flow is not { Succeeded: true } || flow.Captured.Contains(local, SymbolEqualityComparer.Default) || flow.UnsafeAddressTaken.Contains(local, SymbolEqualityComparer.Default))
+                return false;
+
+            var start = block.Statements.IndexOf(declaration).WrappingAdd(1);
+            var end = block.Statements.IndexOf(statement);
+            if (start < end)
+            {
+                for (var index = start; index < end; index = index.WrappingAdd(1))
+                {
+                    if (block.Statements[index] is not LocalDeclarationStatementSyntax previous || previous.DescendantNodes().Any(static item => item is RefExpressionSyntax))
+                        return false;
+                }
+
+                var intervening = _semanticModel.AnalyzeDataFlow(block.Statements[start], block.Statements[end.WrappingSub(1)]);
+                if (intervening is not { Succeeded: true } || intervening.WrittenInside.Contains(local, SymbolEqualityComparer.Default))
+                    return false;
+            }
+
+            value = number;
+            return true;
+        }
+
+        /// <summary>
+        ///     Checks whether an increment or decrement of a known local stays in range.
+        /// </summary>
+        /// <param name="node">The update expression.</param>
+        /// <param name="operand">The target of the update.</param>
+        /// <param name="increment">Whether the operation increments the target.</param>
+        /// <returns><see langword="true" /> for a bounded step; otherwise, <see langword="false" />.</returns>
+        private bool IsBoundedStep(SyntaxNode node, ExpressionSyntax operand, bool increment) => _semanticModel.GetTypeInfo((ExpressionSyntax)node).Type?.SpecialType == SpecialType.System_Int32 && TryGetInt32(operand, out var value) && (increment ? value < int.MaxValue : value > int.MinValue);
+
+        /// <summary>
+        ///     Checks whether a promoted operation or a calculation on known operands stays in range.
+        /// </summary>
+        /// <param name="node">The binary operation.</param>
+        /// <returns><see langword="true" /> for a bounded calculation; otherwise, <see langword="false" />.</returns>
+        private bool IsBoundedBinary(BinaryExpressionSyntax node)
+        {
+            if (NumericFacts.IsSmallIntegral(_semanticModel.GetTypeInfo(node.Left).Type) && NumericFacts.IsSmallIntegral(_semanticModel.GetTypeInfo(node.Right).Type) && !node.IsKind(SyntaxKind.MultiplyExpression))
+                return true;
+
+            if (!TryGetInt32(node.Left, out var left) || !TryGetInt32(node.Right, out var right))
+                return false;
+
+            var expression = node.WithLeft(SyntaxFactory.LiteralExpression(SyntaxKind.NumericLiteralExpression, SyntaxFactory.Literal(left))).WithRight(SyntaxFactory.LiteralExpression(SyntaxKind.NumericLiteralExpression, SyntaxFactory.Literal(right)));
+            var statement = SyntaxFactory.ReturnStatement(expression);
+            return _semanticModel.TryGetSpeculativeSemanticModel(node.SpanStart, statement, out var model) && model.GetConstantValue(statement.Expression!).HasValue;
+        }
 
         /// <summary>
         ///     Gets the type in which the arithmetic on the given type is performed.
@@ -683,10 +1000,9 @@ namespace Roslyn
         ///     Gets the name of the wrapper type that declares the wrapping helpers for the given type.
         /// </summary>
         /// <param name="type">The type to map.</param>
-        /// <returns>The wrapper type name, or <see langword="null" /> for a type without wrapping helpers.</returns>
+        /// <returns>The wrapper type name, or <see langword="null" /> for an unmapped type.</returns>
         /// <remarks>
-        ///     Only the integral types are mapped, because the library declares no wrapping helpers
-        ///     for the floating point types, for <see cref="decimal" /> and for <see cref="char" />.
+        ///     The mapping excludes floating point types, <see cref="decimal" /> and <see cref="char" />.
         /// </remarks>
         private static string? GetWrappingTypeName(ITypeSymbol? type) => type?.SpecialType switch
         {
@@ -754,12 +1070,13 @@ namespace Roslyn
         /// <param name="targetTypeName">The name of the wrapper type that the cast converts to.</param>
         /// <param name="sourceTypeName">The name of the wrapper type that the cast converts from.</param>
         /// <returns>
-        ///     <see langword="true" /> when the cast is a numeric conversion; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> when the cast can overflow and the matching wrapper conversion is
+        ///     available; otherwise, <see langword="false" />.
         /// </returns>
         /// <remarks>
         ///     The conversion is only accepted when both types have a wrapper type, when the cast can
-        ///     lose information, and when the target wrapper type declares the matching conversion
-        ///     helper. A widening cast and a cast of a constant never wrap and therefore keep their form.
+        ///     overflow, and when the target wrapper type declares the matching conversion
+        ///     helper. A widening cast is left in place. A constant cast can be rewritten outside a required constant context.
         /// </remarks>
         private bool TryGetWrappingConversion(CastExpressionSyntax node, out string targetTypeName, out string sourceTypeName)
         {
@@ -784,8 +1101,8 @@ namespace Roslyn
         /// <param name="node">The cast expression to classify.</param>
         /// <param name="targetTypeName">The name of the wrapper type that the cast converts to.</param>
         /// <returns>
-        ///     <see langword="true" /> when the cast converts a pointer
-        ///     into a numeric type; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> when the cast converts a pointer to a mapped numeric type and the
+        ///     required conversion helpers are available; otherwise, <see langword="false" />.
         /// </returns>
         /// <remarks>
         ///     The conversion is expressed with <c>Usize.FromPtrUnchecked</c> and, for a target other than
@@ -812,14 +1129,14 @@ namespace Roslyn
         /// <param name="targetTypeName">The name of the wrapper type that the expression is converted to.</param>
         /// <param name="sourceTypeName">The name of the wrapper type of the expression itself.</param>
         /// <returns>
-        ///     <see langword="true" /> when the expression is implicitly
-        ///     converted between numbers; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> when the expression is not a cast operand and has a non-identity
+        ///     implicit conversion between distinct mapped types; otherwise, <see langword="false" />.
         /// </returns>
         /// <remarks>
         ///     The expression is described by its own type and by the type it is converted to, because a conversion
         ///     of an expression that is not a numeric conversion in the language sense is still a numeric conversion
-        ///     of the analyzed library. A cast operand is excluded, since the cast is rewritten on its own, and
-        ///     so is a conversion that cannot lose information, because it never wraps. A constant expression is
+        ///     of the analyzed library. A cast operand is excluded, since the cast is rewritten on its own.
+        ///     An implicit widening conversion is included even when it cannot overflow. A constant expression is
         ///     included, because a folded conversion is still a numeric conversion that the library writes
         ///     explicitly; the caller decides whether it can use a suffix or has to stay constant.
         /// </remarks>
@@ -843,55 +1160,7 @@ namespace Roslyn
         }
 
         /// <summary>
-        ///     Writes the value of a constant cast as a literal of the target type.
-        /// </summary>
-        /// <param name="value">The constant value to write.</param>
-        /// <param name="targetType">The type that the value is converted to.</param>
-        /// <param name="expression">The literal that represents the value.</param>
-        /// <returns>
-        ///     <see langword="true" /> when the literal was written; otherwise, <see langword="false" />.
-        /// </returns>
-        /// <remarks>
-        ///     The value is rendered with the invariant culture, so the literal is independent from the culture
-        ///     of the build. The small integral types have no literal suffix and are therefore written as a cast
-        ///     of the literal, and a native-sized target is rejected because it has no constant representation.
-        /// </remarks>
-        private static bool TryCreateConstantExpression(object value, ITypeSymbol targetType, out ExpressionSyntax expression)
-        {
-            var suffix = targetType.SpecialType switch
-            {
-                SpecialType.System_UInt32 => "U",
-                SpecialType.System_Int64 => "L",
-                SpecialType.System_UInt64 => "UL",
-                SpecialType.System_Single => "F",
-                SpecialType.System_Double => "D",
-                SpecialType.System_Decimal => "M",
-                _ => string.Empty
-            };
-
-            if (targetType.SpecialType == SpecialType.System_Char && value is char character)
-            {
-                expression = SyntaxFactory.LiteralExpression(SyntaxKind.CharacterLiteralExpression, SyntaxFactory.Literal(character));
-                return true;
-            }
-
-            var valueText = Convert.ToString(value, CultureInfo.InvariantCulture);
-            if (valueText == null || targetType.SpecialType is SpecialType.System_IntPtr or SpecialType.System_UIntPtr)
-            {
-                expression = null!;
-                return false;
-            }
-
-            var literal = SyntaxFactory.ParseExpression(valueText + suffix);
-            if (NumericFacts.IsSmallIntegral(targetType))
-                literal = SyntaxFactory.CastExpression(GetTypeSyntax(targetType), SyntaxFactory.ParenthesizedExpression(literal));
-
-            expression = literal;
-            return true;
-        }
-
-        /// <summary>
-        ///     Determines whether the node is inside the body of a wrapping helper or an unchecked conversion helper.
+        ///     Determines whether the node is inside the body of a wrapping helper or a wrapper conversion.
         /// </summary>
         /// <param name="node">The node whose enclosing method is inspected.</param>
         /// <returns>
@@ -946,22 +1215,6 @@ namespace Roslyn
         private static bool IsSameConversionCall(ExpressionSyntax expression, string targetTypeName, string sourceTypeName) => expression is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax receiver, Name: IdentifierNameSyntax name } } && receiver.Identifier.Text == targetTypeName && name.Identifier.Text == "From" + sourceTypeName + "Unchecked";
 
         /// <summary>
-        ///     Gets the wrapper type name of the value that the expression actually has.
-        /// </summary>
-        /// <param name="expression">The expression whose declared wrapper type is requested.</param>
-        /// <returns>
-        ///     The wrapper type name, or <see langword="null" /> when the expression has no wrapper type.
-        /// </returns>
-        /// <remarks>
-        ///     The conversion the language would apply is deliberately ignored. A wrapping helper is invoked on
-        ///     the receiver, and an extension receiver does not take an implicit numeric conversion, so a receiver
-        ///     of a different type would not compile. The declared type also keeps the promoted arithmetic of
-        ///     the small integral types visible: their operands have no conversion helper to the promoted type,
-        ///     so the fix leaves those expressions untouched instead of emitting a call on a promoted receiver.
-        /// </remarks>
-        private string? GetReceiverTypeName(ExpressionSyntax expression) => GetWrappingTypeName(_semanticModel.GetTypeInfo(expression).Type);
-
-        /// <summary>
         ///     Builds a simple assignment whose equals token is surrounded by single spaces.
         /// </summary>
         /// <param name="left">The assignment target.</param>
@@ -992,7 +1245,7 @@ namespace Roslyn
             var receiverExpression = IsPrimaryExpression(receiver) ? receiver.WithoutTrivia() : SyntaxFactory.ParenthesizedExpression(receiver.WithoutTrivia());
             var memberAccess = SyntaxFactory.MemberAccessExpression(SyntaxKind.SimpleMemberAccessExpression, receiverExpression, SyntaxFactory.IdentifierName(methodName));
             var arguments = argument == null ? SyntaxFactory.ArgumentList() : SyntaxFactory.ArgumentList(SyntaxFactory.SingletonSeparatedList(SyntaxFactory.Argument(argument)));
-            return SyntaxFactory.InvocationExpression(memberAccess, arguments).WithLeadingTrivia(receiver.GetLeadingTrivia());
+            return SyntaxFactory.InvocationExpression(memberAccess, arguments).WithAdditionalAnnotations(GeneratedCall).WithLeadingTrivia(receiver.GetLeadingTrivia());
         }
 
         /// <summary>
@@ -1012,7 +1265,7 @@ namespace Roslyn
                 return value;
 
             var method = SyntaxFactory.MemberAccessExpression(SyntaxKind.SimpleMemberAccessExpression, SyntaxFactory.IdentifierName(targetTypeName), SyntaxFactory.IdentifierName("From" + sourceTypeName + "Unchecked"));
-            return SyntaxFactory.InvocationExpression(method, SyntaxFactory.ArgumentList(SyntaxFactory.SingletonSeparatedList(SyntaxFactory.Argument(value.WithoutTrivia())))).WithLeadingTrivia(value.GetLeadingTrivia());
+            return SyntaxFactory.InvocationExpression(method, SyntaxFactory.ArgumentList(SyntaxFactory.SingletonSeparatedList(SyntaxFactory.Argument(value.WithoutTrivia())))).WithAdditionalAnnotations(GeneratedCall).WithLeadingTrivia(value.GetLeadingTrivia());
         }
 
         /// <summary>
@@ -1020,7 +1273,7 @@ namespace Roslyn
         /// </summary>
         /// <param name="value">The pointer value to convert.</param>
         /// <returns>The conversion call.</returns>
-        private static InvocationExpressionSyntax CreateFromPtrUncheckedCall(ExpressionSyntax value) => SyntaxFactory.InvocationExpression(SyntaxFactory.MemberAccessExpression(SyntaxKind.SimpleMemberAccessExpression, SyntaxFactory.IdentifierName(SR.USIZE_TYPE_NAME), SyntaxFactory.IdentifierName("FromPtrUnchecked")), SyntaxFactory.ArgumentList(SyntaxFactory.SingletonSeparatedList(SyntaxFactory.Argument(value.WithoutTrivia())))).WithLeadingTrivia(value.GetLeadingTrivia());
+        private static InvocationExpressionSyntax CreateFromPtrUncheckedCall(ExpressionSyntax value) => SyntaxFactory.InvocationExpression(SyntaxFactory.MemberAccessExpression(SyntaxKind.SimpleMemberAccessExpression, SyntaxFactory.IdentifierName(SR.USIZE_TYPE_NAME), SyntaxFactory.IdentifierName("FromPtrUnchecked")), SyntaxFactory.ArgumentList(SyntaxFactory.SingletonSeparatedList(SyntaxFactory.Argument(value.WithoutTrivia())))).WithAdditionalAnnotations(GeneratedCall).WithLeadingTrivia(value.GetLeadingTrivia());
 
         /// <summary>
         ///     Gets the keyword type syntax of an integral type.

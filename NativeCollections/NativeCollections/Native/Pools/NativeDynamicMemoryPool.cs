@@ -70,8 +70,11 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when the alignment or size requirements are not met, or when TLSF pool creation fails.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the total allocation size calculation overflows.
+        /// </exception>
         /// <remarks>
-        ///     Creating a pool whose total allocation reaches the exact upper bound of the TLSF
+        ///     Creating a pool whose aligned data region reaches the upper bound of the TLSF
         ///     block index (4 GiB on 64-bit processes, 1 GiB on 32-bit processes) fails with
         ///     <see cref="ArgumentOutOfRangeException" /> instead of succeeding.
         /// </remarks>
@@ -90,6 +93,9 @@ namespace NativeCollections
                 if (handle == null)
                 {
                     NativeMemoryAllocator.AlignedFree(buffer);
+                    var poolBytes = U64.FromUsizeUnchecked(bytes).WrappingSub(Tlsf64.TlsfSize()).WrappingSub(Tlsf64.TlsfPoolOverhead());
+                    ThrowHelpers.ThrowIfLessThan(poolBytes, Tlsf64.TlsfBlockSizeMin(), ExceptionArgument.size);
+                    ThrowHelpers.ThrowIfGreaterThanOrEqual(poolBytes, Tlsf64.TlsfBlockSizeMax(), ExceptionArgument.size);
                     ThrowHelpers.ThrowMustBeAlignedToException(Tlsf64.TlsfAlignSize(), ExceptionArgument.size);
                 }
             }
@@ -102,6 +108,9 @@ namespace NativeCollections
                 if (handle == null)
                 {
                     NativeMemoryAllocator.AlignedFree(buffer);
+                    var poolBytes = U32.FromUsizeUnchecked(bytes).WrappingSub(Tlsf32.TlsfSize()).WrappingSub(Tlsf32.TlsfPoolOverhead());
+                    ThrowHelpers.ThrowIfLessThan(poolBytes, Tlsf32.TlsfBlockSizeMin(), ExceptionArgument.size);
+                    ThrowHelpers.ThrowIfGreaterThanOrEqual(poolBytes, Tlsf32.TlsfBlockSizeMax(), ExceptionArgument.size);
                     ThrowHelpers.ThrowMustBeAlignedToException(Tlsf32.TlsfAlignSize(), ExceptionArgument.size);
                 }
             }
@@ -181,12 +190,13 @@ namespace NativeCollections
         public static bool operator !=(NativeDynamicMemoryPool left, NativeDynamicMemoryPool right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => NativeMemoryAllocator.AlignedFree(_handle);
 
         /// <summary>
-        ///     Sets this to its initial position.
+        ///     Resets the pool and invalidates outstanding rentals.
         /// </summary>
         public void Reset()
         {

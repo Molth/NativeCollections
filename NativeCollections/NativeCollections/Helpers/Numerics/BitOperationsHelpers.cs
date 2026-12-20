@@ -5,7 +5,6 @@ using System.Numerics;
 #else
 using System.Runtime.InteropServices;
 #endif
-
 #if !NET7_0_OR_GREATER
 using System;
 #endif
@@ -21,7 +20,7 @@ namespace NativeCollections
     internal static class BitOperationsHelpers
     {
         /// <summary>
-        ///     Round the given integral value up to a power of 2.
+        ///     Round the given 32-bit unsigned integer up to a power of 2.
         /// </summary>
         /// <param name="value">The value.</param>
         /// <returns>
@@ -88,9 +87,9 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Evaluate whether a given integral value is a power of 2.
+        ///     Determines whether a 32-bit unsigned integer is a power of two.
         /// </summary>
-        /// <param name="value">The value.</param>
+        /// <param name="value">The value to test.</param>
         /// <returns>
         ///     <see langword="true" /> if <paramref name="value" />
         ///     is a power of two; otherwise, <see langword="false" />.
@@ -292,10 +291,13 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Count the number of trailing zero bits in an integer value.
+        ///     Counts the number of trailing zero bits in an unsigned 32-bit integer value mask.
         /// </summary>
-        /// <param name="value">The value.</param>
-        /// <returns>The number of trailing zero bits in <paramref name="value" />.</returns>
+        /// <param name="value">The mask to scan.</param>
+        /// <returns>
+        ///     The number of trailing zero bits in <paramref name="value" />, or 32 if
+        ///     <paramref name="value" /> is zero.
+        /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int TrailingZeroCount(uint value)
         {
@@ -307,10 +309,13 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Count the number of trailing zero bits in a mask.
+        ///     Counts the number of trailing zero bits in an unsigned 64-bit integer value mask.
         /// </summary>
-        /// <param name="value">The value.</param>
-        /// <returns>The number of trailing zero bits in <paramref name="value" />.</returns>
+        /// <param name="value">The mask to scan.</param>
+        /// <returns>
+        ///     The number of trailing zero bits in <paramref name="value" />, or 64 if
+        ///     <paramref name="value" /> is zero.
+        /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int TrailingZeroCount(ulong value)
         {
@@ -323,10 +328,13 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Counts trailing zero bits in a native-width mask.
+        ///     Counts the number of trailing zero bits in a native-sized unsigned integer value mask.
         /// </summary>
         /// <param name="value">The mask to scan.</param>
-        /// <returns>The index of the least significant set bit, or the native word width for zero.</returns>
+        /// <returns>
+        ///     The number of trailing zero bits in <paramref name="value" />, or the native word width if
+        ///     <paramref name="value" /> is zero.
+        /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int TrailingZeroCount(nuint value)
         {

@@ -54,9 +54,6 @@ namespace NativeCollections
     ///         </item>
     ///     </list>
     ///     <para>
-    ///         The preallocated buffer makes this queue somewhat faster than <see cref="UnsafeSegQueue{T}" />.
-    ///     </para>
-    ///     <para>
     ///         The implementation is based on Dmitry Vyukov's bounded MPMC queue.
     ///     </para>
     ///     <para>Sources:</para>
@@ -108,9 +105,9 @@ namespace NativeCollections
         public bool IsEmpty => _handle.IsEmpty();
 
         /// <summary>
-        ///     Gets a value that indicates whether the queue is full.
+        ///     Gets a value that indicates whether this is full.
         /// </summary>
-        /// <value><see langword="true" /> if the queue is full; otherwise, <see langword="false" />.</value>
+        /// <value><see langword="true" /> if this is full; otherwise, <see langword="false" />.</value>
         /// <remarks>
         ///     The value may change as other threads modify the queue.
         /// </remarks>
@@ -124,6 +121,7 @@ namespace NativeCollections
         ///     For determining whether the collection contains any items, use of the
         ///     <see cref="IsEmpty" /> property is recommended rather than retrieving the
         ///     number of items from the <see cref="Count" /> property and comparing it to 0.
+        ///     The value may change as other threads modify the queue.
         /// </remarks>
         public int Count => I32.FromUsizeUnchecked(_handle.Count());
 
@@ -214,50 +212,49 @@ namespace NativeCollections
         public static bool operator !=(UnsafeArrayQueue<T> left, UnsafeArrayQueue<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public readonly void Dispose() => _handle.Dispose();
 
         /// <summary>
-        ///     Attempts to add an element to the end of the queue.
+        ///     Attempts to add an object to the end of this.
         /// </summary>
-        /// <param name="item">
-        ///     The element to add to the queue.
-        /// </param>
+        /// <param name="item">The object to add to the end of this.</param>
         /// <returns>
-        ///     <see langword="true" /> if the item was successfully added to the queue;
-        ///     <see langword="false" /> if the queue is already full and the item could not be enqueued.
+        ///     <see langword="true" /> if the object was successfully added to this;
+        ///     <see langword="false" /> if this is already full and the object could not be added.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryEnqueue(T item) => _handle.TryEnqueue(item);
 
         /// <summary>
-        ///     Adds an element to the end of the queue, replacing the oldest element if necessary.
+        ///     Adds an object to the end of the queue, replacing the oldest object if necessary.
         /// </summary>
         /// <param name="item">
-        ///     The element to add to the queue.
+        ///     The object to add to the queue.
         /// </param>
         /// <param name="overwritten">
-        ///     When this method returns, contains the element that was overwritten if the
+        ///     When this method returns, contains the object that was overwritten if the
         ///     buffer was full; otherwise, the default value of <typeparamref name="T" />.
         /// </param>
         /// <returns>
-        ///     <see cref="InsertResult.Success" /> if no element was replaced; otherwise,
-        ///     <see cref="InsertResult.Overwritten" /> if the oldest element was replaced.
+        ///     <see cref="InsertResult.Success" /> if no object was replaced; otherwise,
+        ///     <see cref="InsertResult.Overwritten" /> if the oldest object was replaced.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public InsertResult Enqueue(T item, out T overwritten) => _handle.Enqueue(item, out overwritten);
 
         /// <summary>
-        ///     Attempts to remove an element from the beginning of the queue.
+        ///     Removes the object at the beginning of this, and copies it to the <paramref name="result" /> parameter.
         /// </summary>
         /// <param name="result">
         ///     When this method returns <see langword="true" />, contains the removed
-        ///     element; otherwise, contains the default value of <typeparamref name="T" />.
+        ///     object; otherwise, contains the default value of <typeparamref name="T" />.
         /// </param>
         /// <returns>
-        ///     <see langword="true" /> if an element was removed;
-        ///     otherwise, <see langword="false" /> if the queue is empty.
+        ///     <see langword="true" /> if the object is successfully
+        ///     removed; <see langword="false" /> if this is empty.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryDequeue(out T result) => _handle.TryDequeue(out result);

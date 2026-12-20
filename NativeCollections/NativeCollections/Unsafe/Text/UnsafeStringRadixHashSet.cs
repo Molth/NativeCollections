@@ -175,7 +175,8 @@ namespace NativeCollections
         /// <param name="key">The key to add.</param>
         /// <returns><see langword="true" /> if the key was added; otherwise, <see langword="false" />.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required node, label, or index storage size exceeds the maximum native-sized value.
+        ///     Thrown when the required node or index storage size exceeds the maximum native-sized value,
+        ///     or the encoded label size or total label storage size exceeds <see cref="int.MaxValue" /> bytes.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Add(ReadOnlySpan<char> key) => Insert(key);
@@ -233,7 +234,7 @@ namespace NativeCollections
         /// </summary>
         /// <remarks>
         ///     Adjacent labels along a path are merged when they use the same encoding and the intermediate
-        ///     node represents no key or other surviving children.
+        ///     node represents no key and has no other surviving children.
         /// </remarks>
         public void TrimExcess()
         {
@@ -444,7 +445,8 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public readonly void Dispose()
         {
@@ -687,7 +689,8 @@ namespace NativeCollections
         /// <param name="key">The key to insert.</param>
         /// <returns>Whether a new entry was inserted.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required node, label, or index storage size exceeds the maximum native-sized value.
+        ///     Thrown when the required node or index storage size exceeds the maximum native-sized value,
+        ///     or the encoded label size or total label storage size exceeds <see cref="int.MaxValue" /> bytes.
         /// </exception>
         private bool Insert(ReadOnlySpan<char> key)
         {
@@ -734,7 +737,8 @@ namespace NativeCollections
         /// <param name="parentIndex">The node under which to add the edge.</param>
         /// <param name="label">The unmatched key suffix.</param>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required node, label, or index storage size exceeds the maximum native-sized value.
+        ///     Thrown when the required node or index storage size exceeds the maximum native-sized value,
+        ///     or the encoded label size or total label storage size exceeds <see cref="int.MaxValue" /> bytes.
         /// </exception>
         private void AddLeaf(int parentIndex, ReadOnlySpan<char> label)
         {
@@ -827,7 +831,8 @@ namespace NativeCollections
         /// <param name="common">The length of the shared prefix.</param>
         /// <param name="suffix">The unmatched portion of the new key.</param>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required node, label, or index storage size exceeds the maximum native-sized value.
+        ///     Thrown when the required node storage size exceeds the maximum native-sized value,
+        ///     or the encoded label size or total label storage size exceeds <see cref="int.MaxValue" /> bytes.
         /// </exception>
         private void SplitEdge(int index, int common, ReadOnlySpan<char> suffix)
         {
@@ -914,7 +919,7 @@ namespace NativeCollections
         /// <param name="latin1">When this method returns, indicates whether the label was encoded as Latin-1 bytes.</param>
         /// <returns>The byte offset of the label.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the encoded label size or total label storage size exceeds the maximum native-sized value.
+        ///     Thrown when the encoded label size or total label storage size exceeds <see cref="int.MaxValue" /> bytes.
         /// </exception>
         private int AppendLabel(ReadOnlySpan<char> label, out bool latin1)
         {

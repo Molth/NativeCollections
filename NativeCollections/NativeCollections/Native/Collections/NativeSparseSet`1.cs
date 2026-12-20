@@ -98,9 +98,14 @@ namespace NativeCollections
         /// <value>
         ///     The value associated with the specified key. If the specified key is not found, a get operation throws
         ///     a <see cref="KeyNotFoundException" />, and a set operation creates a new element with the specified key.
+        ///     If the key is found, a set operation overwrites the value of the existing element.
         /// </value>
         /// <exception cref="KeyNotFoundException">
         ///     Thrown when the property is retrieved and <paramref name="key" /> does not exist in the collection.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when setting a value if <paramref name="key" /> is negative or greater than or equal to
+        ///     <see cref="Capacity" />.
         /// </exception>
         public TValue this[int key]
         {
@@ -165,16 +170,20 @@ namespace NativeCollections
         public static bool operator !=(NativeSparseSet<TValue> left, NativeSparseSet<TValue> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => Box.Drop(_handle);
 
         /// <summary>
-        ///     Sets the capacity of this to the specified maximum key.
+        ///     Sets the capacity. Valid keys range from zero to one less than <paramref name="capacity" />.
         /// </summary>
-        /// <param name="capacity">The new capacity.</param>
+        /// <param name="capacity">
+        ///     The new capacity. It must be at least the current largest key plus one, or at least zero if this
+        ///     is empty.
+        /// </param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="capacity" /> is not large enough to hold the maximum key in this.
+        ///     Thrown when <paramref name="capacity" /> is negative or is less than the current largest key plus one.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void SetCapacity(int capacity) => _handle->SetCapacity(capacity);
@@ -204,8 +213,8 @@ namespace NativeCollections
         ///     Adds a key/value pair to this if the key does not already exist,
         ///     or updates a key/value pair in this if the key already exists.
         /// </summary>
-        /// <param name="key">The key of the element to add.</param>
-        /// <param name="value">The value of the element to add.</param>
+        /// <param name="key">The key of the element to add or update.</param>
+        /// <param name="value">The value of the element to add or update.</param>
         /// <returns>
         ///     <see cref="InsertResult.Success" /> if the key/value pair was added to this;
         ///     <see cref="InsertResult.Overwritten" /> if an existing value was replaced.
@@ -287,7 +296,7 @@ namespace NativeCollections
         /// <summary>
         ///     Determines the index of a specific key in this.
         /// </summary>
-        /// <param name="key">The key to locate.</param>
+        /// <param name="key">The key to locate in this.</param>
         /// <returns>The index of <paramref name="key" /> if found; otherwise, -1.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int IndexOf(int key) => _handle->IndexOf(key);
@@ -325,7 +334,7 @@ namespace NativeCollections
         /// </param>
         /// <returns>
         ///     <see langword="true" /> if the specified index is valid and
-        ///     the value was retrieved; otherwise, <see langword="false" />.
+        ///     the key was retrieved; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryGetKeyAt(int index, out int key) => _handle->TryGetKeyAt(index, out key);
@@ -374,10 +383,10 @@ namespace NativeCollections
         public KeyValuePair<int, TValue> GetAt(int index) => _handle->GetAt(index);
 
         /// <summary>
-        ///     Gets the key/value pair at the specified index.
+        ///     Gets the key/value pair and a reference to its value at the specified index.
         /// </summary>
         /// <param name="index">The zero-based index of the pair to get.</param>
-        /// <returns>The element at the specified index.</returns>
+        /// <returns>A pair containing the key and a pointer to the value at the specified index.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
         /// </exception>
@@ -395,7 +404,7 @@ namespace NativeCollections
         /// </param>
         /// <returns>
         ///     <see langword="true" /> if the specified index is valid and
-        ///     the value was retrieved; otherwise, <see langword="false" />.
+        ///     the key/value pair was retrieved; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryGetAt(int index, out KeyValuePair<int, TValue> keyValuePair) => _handle->TryGetAt(index, out keyValuePair);
@@ -411,7 +420,7 @@ namespace NativeCollections
         /// </param>
         /// <returns>
         ///     <see langword="true" /> if the specified index is valid and
-        ///     the value was retrieved; otherwise, <see langword="false" />.
+        ///     the key/value pair was retrieved; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryGetReferenceAt(int index, out KeyValuePair<int, NativePtr<TValue>> keyValuePair) => _handle->TryGetReferenceAt(index, out keyValuePair);

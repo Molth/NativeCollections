@@ -1,14 +1,16 @@
 using System;
+using System.Linq;
 using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 // ReSharper disable ALL
 
 namespace Roslyn
 {
     /// <summary>
-    ///     Expands every single-line XML summary element into the multi-line documentation style.
+    ///     Expands each matching single-line XML summary element into the multi-line documentation style.
     /// </summary>
     /// <remarks>
     ///     Every matching summary element inside a documentation comment is changed, even when other XML
@@ -26,7 +28,7 @@ namespace Roslyn
         ///     the trailing whitespace, and the line ending as named groups so the replacement can rebuild
         ///     the surrounding text exactly.
         /// </remarks>
-        private static readonly Regex Pattern = new(@"^(?<prefix>[ \t]*///[ \t]*)<summary>(?<content>[^\r\n]*?)</summary>(?<suffix>[ \t]*)(?<lineEnding>\r\n|\n|\r|$)", RegexOptions.CultureInvariant | RegexOptions.Multiline);
+        private static readonly Regex Pattern = new(@"(?:^|(?<=\r))(?<prefix>[ \t]*///[ \t]*)<summary>(?<content>[^\r\n]*?)</summary>(?<suffix>[ \t]*)(?<lineEnding>\r\n|\n|\r|$)", RegexOptions.CultureInvariant | RegexOptions.Multiline);
 
         /// <summary>
         ///     Initializes a new instance that visits documentation comments.
@@ -49,8 +51,28 @@ namespace Roslyn
             if (!Pattern.IsMatch(text))
                 return trivia;
 
-            var replacement = Pattern.Replace(text, match => RewriteMatch(trivia, match));
-            return SyntaxFactory.ParseLeadingTrivia(replacement)[0];
+            var structure = trivia.GetStructure();
+            if (structure == null)
+            {
+                var source = trivia.Token.LeadingTrivia;
+                var start = source.IndexOf(trivia);
+                while (start > 0 && (source[start.WrappingSub(1)].IsKind(SyntaxKind.WhitespaceTrivia) || source[start.WrappingSub(1)].IsKind(SyntaxKind.EndOfLineTrivia) || IsDocumentationComment(source[start.WrappingSub(1)])))
+                    start = start.WrappingSub(1);
+
+                var prefix = string.Concat(source.Skip(start).TakeWhile(item => item != trivia).Select(static item => item.ToFullString()));
+                structure = SyntaxFactory.ParseLeadingTrivia(prefix + text).LastOrDefault(static item => item.HasStructure).GetStructure();
+            }
+
+            if (structure == null)
+                return trivia;
+
+            var offset = structure.FullSpan.End.WrappingSub(text.Length);
+            var replacement = Pattern.Replace(text, match =>
+            {
+                var position = offset.WrappingAdd(match.Index).WrappingAdd(match.Groups["prefix"].Length);
+                return structure.DescendantNodes().OfType<XmlElementSyntax>().Any(element => element.SpanStart == position && element.Span.End == offset.WrappingAdd(match.Groups["suffix"].Index) && element.StartTag.Name.LocalName.ValueText == "summary") ? RewriteMatch(trivia, match) : match.Value;
+            });
+            return replacement == text ? trivia : SyntaxFactory.ParseLeadingTrivia(replacement)[0];
         }
 
         /// <summary>
@@ -62,7 +84,8 @@ namespace Roslyn
         ///     <see langword="false" />.
         /// </returns>
         /// <remarks>
-        ///     A syntax tree whose <see cref="DocumentationMode" /> is <c>None</c> lexes a <c>///</c> line as an
+        ///     A syntax tree whose <see cref="DocumentationMode" /> is <see cref="DocumentationMode.None" /> lexes a <c>///</c>
+        ///     line as an
         ///     ordinary single-line comment, so the trivia kind alone does not identify a documentation
         ///     comment. The text therefore also accepts a single-line comment that starts with exactly
         ///     three slashes; a comment that starts with four slashes is an ordinary comment by language rule.
@@ -88,7 +111,16 @@ namespace Roslyn
             var content = match.Groups["content"].Value;
             var suffix = match.Groups["suffix"].Value;
             var lineEnding = match.Groups["lineEnding"].Value;
-            var innerLineEnding = lineEnding.Length == 0 ? "\r\n" : lineEnding;
+            var innerLineEnding = lineEnding;
+            if (innerLineEnding.Length == 0)
+            {
+                var source = trivia.SyntaxTree!.GetText();
+                var line = source.Lines.GetLineFromPosition(trivia.SpanStart);
+                innerLineEnding = source.ToString(line.SpanIncludingLineBreak).Substring(line.Span.Length);
+                if (innerLineEnding.Length == 0)
+                    innerLineEnding = TriviaHelpers.GetLineEnding(trivia.Token.Parent!);
+            }
+
             var linePrefix = match.Index == 0 ? GetIndentation(trivia) + prefix : prefix;
             return prefix + "<summary>" + innerLineEnding + linePrefix + "    " + content + innerLineEnding + linePrefix + "</summary>" + suffix + lineEnding;
         }

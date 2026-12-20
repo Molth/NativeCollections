@@ -5,7 +5,8 @@
 namespace NativeCollections
 {
     /// <summary>
-    ///     Specifies one or more types that the decorated struct is assignable to.
+    ///     Identifies the intended type relationships of the decorated struct.
+    ///     The interfaces declared by a ref struct can vary by target framework.
     /// </summary>
     [AttributeUsage(AttributeTargets.Struct)]
     internal sealed class IsAssignableToAttribute : Attribute

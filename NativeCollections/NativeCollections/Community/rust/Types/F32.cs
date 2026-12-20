@@ -5,7 +5,7 @@ using System.Runtime.CompilerServices;
 namespace NativeCollections
 {
     /// <summary>
-    ///     Provides conversions from signed and unsigned integer
+    ///     Provides conversions from unsigned integer
     ///     values to 32-bit single-precision floating-point numbers.
     /// </summary>
     internal static class F32

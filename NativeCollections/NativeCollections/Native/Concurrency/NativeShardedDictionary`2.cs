@@ -114,7 +114,7 @@ namespace NativeCollections
         ///     The estimated number of threads that will update this concurrently, or -1 to use the default concurrency level.
         /// </param>
         /// <param name="capacity">
-        ///     The initial number of elements that each shard can contain.
+        ///     The requested initial capacity of each shard.
         /// </param>
         /// <returns>A new instance.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
@@ -122,11 +122,9 @@ namespace NativeCollections
         ///     or <paramref name="capacity" /> is negative.
         /// </exception>
         /// <remarks>
-        ///     The collection is partitioned into shards whose number is the specified concurrency
-        ///     level rounded up to a power of two, and each shard is created with the specified
-        ///     initial capacity; the total initial capacity is therefore approximately the number of
-        ///     shards multiplied by <paramref name="capacity" />. The exact shard count is an
-        ///     implementation detail.
+        ///     The concurrency level is rounded up to a power of two, capped at 2^30 shards.
+        ///     Each shard may round up the requested capacity independently. A shard can
+        ///     grow even when other shards still have space.
         /// </remarks>
         public static NativeShardedDictionary<TKey, TValue> Create(int concurrencyLevel, int capacity)
         {
@@ -203,7 +201,8 @@ namespace NativeCollections
         public static bool operator !=(NativeShardedDictionary<TKey, TValue> left, NativeShardedDictionary<TKey, TValue> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose()
         {
@@ -472,7 +471,7 @@ namespace NativeCollections
         /// </param>
         /// <typeparam name="TArg">The type of the argument passed to the factory methods.</typeparam>
         /// <returns>
-        ///     The new value for the key. This will be either be the result of addValueFactory (if
+        ///     The new value for the key. This will be either the result of addValueFactory (if
         ///     the key was absent) or the result of updateValueFactory (if the key was present).
         /// </returns>
         /// <exception cref="ArgumentNullException">
@@ -485,7 +484,7 @@ namespace NativeCollections
         /// </remarks>
         public TValue AddOrUpdate<TArg>(TKey key, Func<TKey, TArg, TValue> addValueFactory, Func<TKey, TValue, TArg, TValue> updateValueFactory, TArg factoryArgument)
         {
-            ThrowHelpers.ThrowIfNull(addValueFactory, ExceptionArgument.valueFactory);
+            ThrowHelpers.ThrowIfNull(addValueFactory, ExceptionArgument.addValueFactory);
             ThrowHelpers.ThrowIfNull(updateValueFactory, ExceptionArgument.updateValueFactory);
             ref var shard = ref GetShard(U32.FromI32Unchecked(key.GetHashCode()));
             using (shard.RwLock.EnterWriteScope())
@@ -529,7 +528,7 @@ namespace NativeCollections
         /// </remarks>
         public TValue AddOrUpdate(TKey key, Func<TKey, TValue> addValueFactory, Func<TKey, TValue, TValue> updateValueFactory)
         {
-            ThrowHelpers.ThrowIfNull(addValueFactory, ExceptionArgument.valueFactory);
+            ThrowHelpers.ThrowIfNull(addValueFactory, ExceptionArgument.addValueFactory);
             ThrowHelpers.ThrowIfNull(updateValueFactory, ExceptionArgument.updateValueFactory);
             ref var shard = ref GetShard(U32.FromI32Unchecked(key.GetHashCode()));
             using (shard.RwLock.EnterWriteScope())
@@ -682,6 +681,7 @@ namespace NativeCollections
         /// <remarks>
         ///     The enumerator acquires the read lock of each shard in turn. Do not mutate this
         ///     dictionary from the enumerating thread while enumeration is in progress.
+        ///     While holding the read lock, do not reacquire the same shard lock, even for reading.
         /// </remarks>
         public Enumerator GetEnumerator() => Enumerator.From(_shards);
 
@@ -692,6 +692,7 @@ namespace NativeCollections
         ///     At most one shard read lock is held at a time. Mutating the dictionary from the
         ///     enumerating thread while enumeration is in progress may deadlock; take a snapshot
         ///     instead.
+        ///     While holding the read lock, do not reacquire the same shard lock, even for reading.
         /// </remarks>
         [StructLayout(LayoutKind.Sequential)]
         public struct Enumerator : IIterator<KeyValuePair<TKey, TValue>>, IDisposable
@@ -825,8 +826,9 @@ namespace NativeCollections
             ///     Thrown when the dictionary contains too many elements.
             /// </exception>
             /// <remarks>
-            ///     Count has snapshot semantics and represents the number
-            ///     of items in this at the moment when Count was accessed.
+            ///     Each shard is read while its read lock is held, so the counts
+            ///     are accumulated shard by shard rather than captured atomically
+            ///     and may not correspond to any single moment in time.
             /// </remarks>
             public int Count => GetCount(_handle);
 
@@ -849,6 +851,11 @@ namespace NativeCollections
             ///     Returns an enumerator that iterates through the collection.
             /// </summary>
             /// <returns>An enumerator that iterates through the collection.</returns>
+            /// <remarks>
+            ///     The enumerator acquires the read lock of each shard in turn. Do not mutate this
+            ///     dictionary from the enumerating thread while enumeration is in progress.
+            ///     While holding the read lock, do not reacquire the same shard lock, even for reading.
+            /// </remarks>
             public Enumerator GetEnumerator() => Enumerator.From(NativeShardedDictionary<TKey, TValue>.Enumerator.From(_handle));
 
             /// <summary>
@@ -933,8 +940,9 @@ namespace NativeCollections
             ///     Thrown when the dictionary contains too many elements.
             /// </exception>
             /// <remarks>
-            ///     Count has snapshot semantics and represents the number
-            ///     of items in this at the moment when Count was accessed.
+            ///     Each shard is read while its read lock is held, so the counts
+            ///     are accumulated shard by shard rather than captured atomically
+            ///     and may not correspond to any single moment in time.
             /// </remarks>
             public int Count => GetCount(_handle);
 
@@ -957,6 +965,11 @@ namespace NativeCollections
             ///     Returns an enumerator that iterates through the collection.
             /// </summary>
             /// <returns>An enumerator that iterates through the collection.</returns>
+            /// <remarks>
+            ///     The enumerator acquires the read lock of each shard in turn. Do not mutate this
+            ///     dictionary from the enumerating thread while enumeration is in progress.
+            ///     While holding the read lock, do not reacquire the same shard lock, even for reading.
+            /// </remarks>
             public Enumerator GetEnumerator() => Enumerator.From(NativeShardedDictionary<TKey, TValue>.Enumerator.From(_handle));
 
             /// <summary>

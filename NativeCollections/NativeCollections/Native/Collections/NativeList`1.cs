@@ -8,7 +8,7 @@ namespace NativeCollections
 {
     /// <summary>
     ///     Represents a strongly typed list of objects that can be accessed
-    ///     by index. Provides methods to search, sort, and manipulate lists.
+    ///     by index. Provides methods to search and manipulate lists.
     /// </summary>
     /// <typeparam name="T">The type of elements in the list.</typeparam>
     [StructLayout(LayoutKind.Sequential)]
@@ -34,7 +34,7 @@ namespace NativeCollections
         /// <param name="capacity">
         ///     The initial number of elements that the instance can hold. Must be non-negative.
         /// </param>
-        /// <returns>A native list with the specified initial capacity.</returns>
+        /// <returns>A newly allocated list.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
@@ -77,8 +77,11 @@ namespace NativeCollections
         public int Count => _handle->Count;
 
         /// <summary>
-        ///     Gets the total number of elements the internal data structure can hold.
+        ///     Gets or sets the total number of elements the internal data structure can hold.
         /// </summary>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the value is less than <see cref="Count" />.
+        /// </exception>
         public int Capacity
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -142,7 +145,8 @@ namespace NativeCollections
         public static bool operator !=(NativeList<T> left, NativeList<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => Box.Drop(_handle);
 
@@ -154,7 +158,7 @@ namespace NativeCollections
 
         /// <summary>
         ///     Adds the given object to the end of this list. The size of the list is increased by
-        ///     one. If required, the capacity of the list is doubled before adding the new element.
+        ///     one. The capacity grows if necessary to accommodate the new element.
         /// </summary>
         /// <param name="item">The object to add.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -165,8 +169,8 @@ namespace NativeCollections
         /// </summary>
         /// <param name="item">The object to add.</param>
         /// <returns>
-        ///     <see langword="true" /> if the item was successfully added to the list;
-        ///     <see langword="false" /> if the list is already full and the item could not be added.
+        ///     <see langword="true" /> if the object was successfully added to the list;
+        ///     <see langword="false" /> if the list is already full and the object could not be added.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryAdd(T item) => _handle->TryAdd(item);
@@ -194,7 +198,7 @@ namespace NativeCollections
         public bool TryAddRange([MustNotSelfAlias] ReadOnlySpan<T> buffer) => _handle->TryAddRange(buffer);
 
         /// <summary>
-        ///     Inserts an element into this at the specified index.
+        ///     Inserts an object into this at the specified index.
         /// </summary>
         /// <param name="index">The zero-based index at which <paramref name="item" /> should be inserted.</param>
         /// <param name="item">The object to insert.</param>
@@ -205,13 +209,13 @@ namespace NativeCollections
         public void Insert(int index, T item) => _handle->Insert(index, item);
 
         /// <summary>
-        ///     Attempts to insert an element into this at the specified index.
+        ///     Attempts to insert an object into this at the specified index.
         /// </summary>
         /// <param name="index">The zero-based index at which <paramref name="item" /> should be inserted.</param>
         /// <param name="item">The object to insert.</param>
         /// <returns>
-        ///     <see langword="true" /> if the item was successfully added to the list;
-        ///     <see langword="false" /> if the list is already full and the item could not be added.
+        ///     <see langword="true" /> if the object was successfully added to the list;
+        ///     <see langword="false" /> if the list is already full and the object could not be added.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="index" /> is negative or greater than <see cref="Count" />.
@@ -326,8 +330,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">The zero-based starting index.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> or the end index
-        ///     is not in range (&lt;0 or &gt;<see cref="Count" />).
+        ///     Thrown when <paramref name="index" /> is negative or greater than <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Reverse(int index) => _handle->Reverse(index);
@@ -339,8 +342,8 @@ namespace NativeCollections
         /// <param name="index">The zero-based starting index.</param>
         /// <param name="count">The number of elements.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> or the end index
-        ///     is not in range (&lt;0 or &gt;<see cref="Count" />).
+        ///     Thrown when <paramref name="index" /> or <paramref name="count" /> is negative, or
+        ///     <paramref name="index" /> and <paramref name="count" /> do not denote a valid range of elements in this.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Reverse(int index, int count) => _handle->Reverse(index, count);
@@ -427,8 +430,7 @@ namespace NativeCollections
         /// <param name="index">The zero-based starting index of the search.</param>
         /// <returns>The index of <paramref name="item" /> if found; otherwise, -1.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> or the end index
-        ///     is not in range (&lt;0 or &gt;<see cref="Count" />).
+        ///     Thrown when <paramref name="index" /> is negative or greater than <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int IndexOf(T item, int index) => _handle->IndexOf(item, index);
@@ -441,8 +443,8 @@ namespace NativeCollections
         /// <param name="count">The number of elements to search.</param>
         /// <returns>The index of <paramref name="item" /> if found; otherwise, -1.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> or the end index
-        ///     is not in range (&lt;0 or &gt;<see cref="Count" />).
+        ///     Thrown when <paramref name="index" /> or <paramref name="count" /> is negative, or
+        ///     <paramref name="index" /> and <paramref name="count" /> do not denote a valid range of elements in this.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int IndexOf(T item, int index, int count) => _handle->IndexOf(item, index, count);
@@ -462,8 +464,7 @@ namespace NativeCollections
         /// <param name="index">The zero-based starting index of the backward search.</param>
         /// <returns>The index of <paramref name="item" /> if found; otherwise, -1.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> or the end index
-        ///     is not in range (&lt;0 or &gt;<see cref="Count" />).
+        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int LastIndexOf(T item, int index) => _handle->LastIndexOf(item, index);
@@ -476,8 +477,9 @@ namespace NativeCollections
         /// <param name="count">The number of elements in the section to search.</param>
         /// <returns>The index of <paramref name="item" /> if found; otherwise, -1.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> or the end index
-        ///     is not in range (&lt;0 or &gt;<see cref="Count" />).
+        ///     Thrown when <paramref name="index" /> or <paramref name="count" /> is negative, or when
+        ///     this is not empty and <paramref name="index" /> and <paramref name="count" />
+        ///     do not denote a valid range of elements in this.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int LastIndexOf(T item, int index, int count) => _handle->LastIndexOf(item, index, count);

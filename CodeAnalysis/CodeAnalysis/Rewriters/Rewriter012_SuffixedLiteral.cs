@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -7,8 +8,9 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Roslyn
 {
     /// <summary>
-    ///     Adds the literal suffix of the declared type to the numeric constants of a document and replaces
-    ///     every constant conversion helper with the suffixed literal of its target type.
+    ///     Adds the literal suffix of the declared type to the numeric constants of a document and, when a
+    ///     semantic model is available, replaces each eligible constant conversion helper call with the
+    ///     suffixed literal of its target type.
     /// </summary>
     /// <remarks>
     ///     The suffix of a constant is stated by its declaration, so the constant part of the rewriter works
@@ -26,6 +28,11 @@ namespace Roslyn
         private readonly SemanticModel? _semanticModel;
 
         /// <summary>
+        ///     The helper replacements already applied in the original tree.
+        /// </summary>
+        private readonly Dictionary<InvocationExpressionSyntax, ExpressionSyntax>? _edits;
+
+        /// <summary>
         ///     Initializes a new instance of the <see cref="Rewriter012_SuffixedLiteral" /> class
         ///     that only rewrites constant declarations.
         /// </summary>
@@ -37,14 +44,18 @@ namespace Roslyn
         ///     Initializes a new instance of the <see cref="Rewriter012_SuffixedLiteral" /> class.
         /// </summary>
         /// <param name="semanticModel">The semantic model of the document to rewrite.</param>
-        public Rewriter012_SuffixedLiteral(SemanticModel semanticModel) => _semanticModel = semanticModel;
+        public Rewriter012_SuffixedLiteral(SemanticModel semanticModel)
+        {
+            _semanticModel = semanticModel;
+            _edits = new Dictionary<InvocationExpressionSyntax, ExpressionSyntax>();
+        }
 
         /// <summary>
         ///     Rewrites a constant conversion helper call into a suffixed literal.
         /// </summary>
-        /// <param name="node">The invocation to rewrite.</param>
+        /// <param name="node">The invocation expression to rewrite.</param>
         /// <returns>The suffixed literal, or the invocation visited by the base implementation.</returns>
-        public override SyntaxNode? VisitInvocationExpression(InvocationExpressionSyntax node) => _semanticModel != null && LiteralFacts.TryGetReplacement(node, _semanticModel, out var replacement) ? replacement.WithTriviaFrom(node) : base.VisitInvocationExpression(node);
+        public override SyntaxNode? VisitInvocationExpression(InvocationExpressionSyntax node) => _semanticModel != null && LiteralFacts.TryGetFix(node, _semanticModel, out var replacement, _edits) ? replacement : base.VisitInvocationExpression(node);
 
         /// <summary>
         ///     Adds the literal suffix of the declared type to the constants of a field declaration.
@@ -80,8 +91,8 @@ namespace Roslyn
         /// <param name="modifiers">The modifiers of the declaration.</param>
         /// <param name="type">The declared type.</param>
         /// <returns>
-        ///     The suffix of the declared type, or <see langword="null" /> when the declaration is not constant or has no
-        ///     suffix.
+        ///     The suffix of the declared type, or <see langword="null" /> when the declaration is not
+        ///     constant, its type cannot be resolved, or the type has no suffix.
         /// </returns>
         private string? GetConstantSuffix(SyntaxTokenList modifiers, TypeSyntax type)
         {
@@ -96,7 +107,7 @@ namespace Roslyn
         }
 
         /// <summary>
-        ///     Appends the suffix to the initializer of every constant declarator.
+        ///     Appends the suffix to supported constant initializers.
         /// </summary>
         /// <param name="declaration">The declaration whose initializers are rewritten.</param>
         /// <param name="suffix">The suffix of the declared type.</param>

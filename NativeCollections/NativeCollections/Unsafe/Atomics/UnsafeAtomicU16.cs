@@ -16,8 +16,9 @@ namespace NativeCollections
     ///     Provides atomic operations on a <see cref="ushort" /> value.
     /// </summary>
     /// <remarks>
-    ///     The 2-byte natural-alignment requirement applies on .NET 8 and earlier only; on .NET 9 and
-    ///     later the operations forward to <see cref="Interlocked" />, which does not validate alignment.
+    ///     The underlying value must be naturally aligned to 2 bytes. Builds targeting .NET 9 or
+    ///     later forward exchange and compare-exchange to <see cref="Interlocked" />; earlier
+    ///     targets check alignment in the fallback implementation.
     /// </remarks>
     [StructLayout(LayoutKind.Sequential)]
     [UnsafeCollection(FromType.Standard | FromType.Rust)]
@@ -44,7 +45,7 @@ namespace NativeCollections
         public static UnsafeAtomicU16 Create(ushort value) => new(value);
 
         /// <summary>
-        ///     Reinterprets the given location as a reference to this.
+        ///     Returns a reference to the underlying atomic value.
         /// </summary>
         /// <returns>A reference to the atomic value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -143,7 +144,7 @@ namespace NativeCollections
         /// <param name="value">The value to store.</param>
         /// <returns>The original value.</returns>
         /// <exception cref="ArgumentException">
-        ///     Thrown on .NET 8 and earlier when the underlying value is not naturally aligned to 2 bytes.
+        ///     Thrown on targets earlier than .NET 9 when the underlying value is not naturally aligned to 2 bytes.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ushort Exchange(ushort value) => InterlockedHelpers.Exchange(ref _value, value);
@@ -157,7 +158,7 @@ namespace NativeCollections
         /// <param name="comparand">The value that is compared to the value at the destination.</param>
         /// <returns>The original value.</returns>
         /// <exception cref="ArgumentException">
-        ///     Thrown on .NET 8 and earlier when the underlying value is not naturally aligned to 2 bytes.
+        ///     Thrown on targets earlier than .NET 9 when the underlying value is not naturally aligned to 2 bytes.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ushort CompareExchange(ushort value, ushort comparand) => InterlockedHelpers.CompareExchange(ref _value, value, comparand);

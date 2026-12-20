@@ -5,12 +5,12 @@ using System.Runtime.CompilerServices;
 namespace NativeCollections
 {
     /// <summary>
-    ///     Provides conversions from signed and unsigned integer values to 16-bit signed integers.
+    ///     Provides conversions from unsigned integer values to 16-bit signed integers.
     /// </summary>
     internal static class I16
     {
         /// <summary>
-        ///     Converts a 16-bit unsigned integer to 16-bit signed integer using unchecked conversion.
+        ///     Converts a 16-bit unsigned integer to a 16-bit signed integer using an unchecked conversion.
         /// </summary>
         /// <param name="value">The value to convert.</param>
         /// <returns>The converted value.</returns>

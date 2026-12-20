@@ -10,6 +10,9 @@ namespace NativeCollections
     /// <summary>
     ///     Represents a sparse set mapping integer keys to values that are
     ///     accessible by the key, with O(1) insertion, removal, and lookup.
+    ///     The <see cref="OrderedKeys" />, <see cref="OrderedValues" /> and
+    ///     <see cref="OrderedKeyValuePairs" /> collections enumerate elements in insertion order,
+    ///     whereas <see cref="Keys" /> and <see cref="Values" /> follow the internal dense array order.
     /// </summary>
     /// <typeparam name="TValue">The type of values stored in the set.</typeparam>
     [StructLayout(LayoutKind.Sequential)]
@@ -42,7 +45,7 @@ namespace NativeCollections
         private int _tail;
 
         /// <summary>
-        ///     Gets the number of elements contained in this.
+        ///     Gets the number of elements.
         /// </summary>
         private int _count;
 
@@ -64,19 +67,19 @@ namespace NativeCollections
         public ValueCollection Values => ValueCollection.From(UnsafeHelpers.AsPointer(ref this));
 
         /// <summary>
-        ///     Gets a collection containing the key/value pairs in the sparse set.
+        ///     Gets a collection containing the key/value pairs in the sparse set, in insertion order.
         /// </summary>
         [MustBePinned(SR.parameter_this)]
         public OrderedKeyValuePairCollection OrderedKeyValuePairs => OrderedKeyValuePairCollection.From(UnsafeHelpers.AsPointer(ref this));
 
         /// <summary>
-        ///     Gets a collection containing the keys in the sparse set.
+        ///     Gets a collection containing the keys in the sparse set, in insertion order.
         /// </summary>
         [MustBePinned(SR.parameter_this)]
         public OrderedKeyCollection OrderedKeys => OrderedKeyCollection.From(UnsafeHelpers.AsPointer(ref this));
 
         /// <summary>
-        ///     Gets a collection containing the values in the sparse set.
+        ///     Gets a collection containing the values in the sparse set, in insertion order.
         /// </summary>
         [MustBePinned(SR.parameter_this)]
         public OrderedValueCollection OrderedValues => OrderedValueCollection.From(UnsafeHelpers.AsPointer(ref this));
@@ -88,9 +91,14 @@ namespace NativeCollections
         /// <value>
         ///     The value associated with the specified key. If the specified key is not found, a get operation throws
         ///     a <see cref="KeyNotFoundException" />, and a set operation creates a new element with the specified key.
+        ///     If the key is found, a set operation overwrites the value of the existing element.
         /// </value>
         /// <exception cref="KeyNotFoundException">
         ///     Thrown when the property is retrieved and <paramref name="key" /> does not exist in the collection.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when setting a value if <paramref name="key" /> is negative or greater than or equal to
+        ///     <see cref="Capacity" />.
         /// </exception>
         public TValue this[int key]
         {
@@ -214,7 +222,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Initializes a new instance of this class that uses a caller-provided byte buffer as storage.
+        ///     Creates a new instance of this class that uses a caller-provided byte buffer as storage.
         /// </summary>
         /// <param name="buffer">
         ///     The byte buffer to use as underlying storage. It must be large enough
@@ -250,7 +258,7 @@ namespace NativeCollections
         /// </exception>
         private StackallocOrderedSparseSet([MustBePinned] Span<byte> buffer, int capacity)
         {
-            ThrowHelpers.ThrowIfLessThan(buffer.Length, GetByteCount(capacity), ExceptionArgument.capacity);
+            ThrowHelpers.ThrowIfLessThan(buffer.Length, GetByteCount(capacity), ExceptionArgument.buffer);
             var alignment = MathHelpers.Max(UnsafeUtilities.AlignOf<Entry>(), UnsafeUtilities.AlignOf<int>());
             var denseByteCount = UnsafeUtilities.AlignUp(Usize.FromI32Unchecked(capacity) * Usize.FromI32Unchecked(Unsafe.SizeOf<Entry>()), alignment);
             _dense = (Entry*)NativeArray<byte>.FromBytes(buffer, alignment).Buffer;
@@ -379,8 +387,8 @@ namespace NativeCollections
         ///     Adds a key/value pair to this if the key does not already exist,
         ///     or updates a key/value pair in this if the key already exists.
         /// </summary>
-        /// <param name="key">The key of the element to add.</param>
-        /// <param name="value">The value of the element to add.</param>
+        /// <param name="key">The key of the element to add or update.</param>
+        /// <param name="value">The value of the element to add or update.</param>
         /// <returns>
         ///     <see cref="InsertResult.Success" /> if the key/value pair was added to this;
         ///     <see cref="InsertResult.Overwritten" /> if an existing value was replaced.
@@ -584,11 +592,11 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Gets the value associated with the specified key.
+        ///     Gets a reference to the value associated with the specified key.
         /// </summary>
         /// <param name="key">The key of the value to get.</param>
         /// <param name="value">
-        ///     When this method returns, contains the value associated with the specified
+        ///     When this method returns, contains a reference to the value associated with the specified
         ///     key, if the key is found; otherwise, the default value for the type of the
         ///     <paramref name="value" /> parameter. This parameter is passed uninitialized.
         /// </param>
@@ -620,7 +628,7 @@ namespace NativeCollections
         /// <summary>
         ///     Determines the index of a specific key in this.
         /// </summary>
-        /// <param name="key">The key to locate.</param>
+        /// <param name="key">The key to locate in this.</param>
         /// <returns>The index of <paramref name="key" /> if found; otherwise, -1.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly int IndexOf(int key) => U32.FromI32Unchecked(key) >= U32.FromI32Unchecked(_capacity) ? -1 : Unsafe.Add(ref Unsafe.AsRef<int>(_sparse), Isize.FromI32Unchecked(key));
@@ -628,7 +636,7 @@ namespace NativeCollections
         /// <summary>
         ///     Gets the key at the specified index.
         /// </summary>
-        /// <param name="index">The zero-based index of the pair to get.</param>
+        /// <param name="index">The zero-based index in the dense array.</param>
         /// <returns>The key at the specified index.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
@@ -644,7 +652,7 @@ namespace NativeCollections
         /// <summary>
         ///     Gets the value at the specified index.
         /// </summary>
-        /// <param name="index">The zero-based index of the pair to get.</param>
+        /// <param name="index">The zero-based index in the dense array.</param>
         /// <returns>A reference to the value at the specified index.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
@@ -660,7 +668,7 @@ namespace NativeCollections
         /// <summary>
         ///     Gets the key at the specified index.
         /// </summary>
-        /// <param name="index">The zero-based index of the element to get.</param>
+        /// <param name="index">The zero-based index in the dense array.</param>
         /// <param name="key">
         ///     When this method returns, contains the key at the specified index if
         ///     the index is valid; otherwise, the default value for the type of the
@@ -668,7 +676,7 @@ namespace NativeCollections
         /// </param>
         /// <returns>
         ///     <see langword="true" /> if the specified index is valid and
-        ///     the value was retrieved; otherwise, <see langword="false" />.
+        ///     the key was retrieved; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly bool TryGetKeyAt(int index, out int key)
@@ -686,7 +694,7 @@ namespace NativeCollections
         /// <summary>
         ///     Gets the value at the specified index.
         /// </summary>
-        /// <param name="index">The zero-based index of the element to get.</param>
+        /// <param name="index">The zero-based index in the dense array.</param>
         /// <param name="value">
         ///     When this method returns, contains the value at the specified index if
         ///     the index is valid; otherwise, the default value for the type of the
@@ -712,7 +720,7 @@ namespace NativeCollections
         /// <summary>
         ///     Gets a reference to the value at the specified index.
         /// </summary>
-        /// <param name="index">The zero-based index of the element to get.</param>
+        /// <param name="index">The zero-based index in the dense array.</param>
         /// <param name="value">
         ///     When this method returns, contains a reference to the value at the specified
         ///     index if the index is valid; otherwise, the default value for the type of the
@@ -738,7 +746,7 @@ namespace NativeCollections
         /// <summary>
         ///     Gets the key/value pair at the specified index.
         /// </summary>
-        /// <param name="index">The zero-based index of the pair to get.</param>
+        /// <param name="index">The zero-based index in the dense array.</param>
         /// <returns>The element at the specified index.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
@@ -752,10 +760,10 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Gets the key/value pair at the specified index.
+        ///     Gets the key/value pair and a reference to its value at the specified index.
         /// </summary>
-        /// <param name="index">The zero-based index of the pair to get.</param>
-        /// <returns>The element at the specified index.</returns>
+        /// <param name="index">The zero-based index in the dense array.</param>
+        /// <returns>A pair containing the key and a pointer to the value at the specified index.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
         /// </exception>
@@ -771,7 +779,7 @@ namespace NativeCollections
         /// <summary>
         ///     Gets the key/value pair at the specified index.
         /// </summary>
-        /// <param name="index">The zero-based index of the element to get.</param>
+        /// <param name="index">The zero-based index in the dense array.</param>
         /// <param name="keyValuePair">
         ///     When this method returns, contains the key/value pair at the specified index
         ///     if the index is valid; otherwise, the default value for the type of the
@@ -779,7 +787,7 @@ namespace NativeCollections
         /// </param>
         /// <returns>
         ///     <see langword="true" /> if the specified index is valid and
-        ///     the value was retrieved; otherwise, <see langword="false" />.
+        ///     the key/value pair was retrieved; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly bool TryGetAt(int index, out KeyValuePair<int, TValue> keyValuePair)
@@ -797,7 +805,7 @@ namespace NativeCollections
         /// <summary>
         ///     Gets the key/value pair and a reference to its value at the specified index.
         /// </summary>
-        /// <param name="index">The zero-based index of the element to get.</param>
+        /// <param name="index">The zero-based index in the dense array.</param>
         /// <param name="keyValuePair">
         ///     When this method returns, contains the key/value pair and a reference to its value at
         ///     the specified index if the index is valid; otherwise, the default value for the type of
@@ -805,7 +813,7 @@ namespace NativeCollections
         /// </param>
         /// <returns>
         ///     <see langword="true" /> if the specified index is valid and
-        ///     the value was retrieved; otherwise, <see langword="false" />.
+        ///     the key/value pair was retrieved; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly bool TryGetReferenceAt(int index, out KeyValuePair<int, NativePtr<TValue>> keyValuePair)
@@ -1120,7 +1128,7 @@ namespace NativeCollections
             ///     <see langword="false" /> if the enumerator has passed the end of the collection.
             /// </returns>
             /// <exception cref="InvalidOperationException">
-            ///     Thrown when the collection was modified after the enumerator was created.
+            ///     Thrown when the collection version has changed after the enumerator was created.
             /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public bool MoveNext()
@@ -1261,7 +1269,7 @@ namespace NativeCollections
                 ///     <see langword="false" /> if the enumerator has passed the end of the collection.
                 /// </returns>
                 /// <exception cref="InvalidOperationException">
-                ///     Thrown when the collection was modified after the enumerator was created.
+                ///     Thrown when the collection version has changed after the enumerator was created.
                 /// </exception>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 public bool MoveNext()
@@ -1404,7 +1412,7 @@ namespace NativeCollections
                 ///     <see langword="false" /> if the enumerator has passed the end of the collection.
                 /// </returns>
                 /// <exception cref="InvalidOperationException">
-                ///     Thrown when the collection was modified after the enumerator was created.
+                ///     Thrown when the collection version has changed after the enumerator was created.
                 /// </exception>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 public bool MoveNext()
@@ -1502,7 +1510,8 @@ namespace NativeCollections
 
             /// <summary>
             ///     Copies up to the specified number of elements from this. The actual number of copied elements is
-            ///     limited by the span's length, the specified count, and the current number of elements in this.
+            ///     limited by the number of whole elements that fit in the byte span, the specified count, and the number of available
+            ///     elements.
             /// </summary>
             /// <param name="buffer">The destination span to which elements are copied.</param>
             /// <param name="count">The maximum number of elements to copy. Must be non-negative.</param>
@@ -1536,8 +1545,8 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Copies all elements from this into a destination span. The span must
-            ///     have a length at least equal to the current number of elements in this.
+            ///     Copies all elements from this into a destination span. The byte span must
+            ///     have enough space for all elements in their entirety.
             /// </summary>
             /// <param name="buffer">The destination span to which all elements are copied.</param>
             /// <exception cref="ArgumentOutOfRangeException">
@@ -1574,9 +1583,8 @@ namespace NativeCollections
                 private int _index;
 
                 /// <summary>
-                ///     Gets the element in the collection at the current position of the enumerator.
+                ///     The entry at the current position of the enumerator.
                 /// </summary>
-                /// <returns>The element in the collection at the current position of the enumerator.</returns>
                 private Entry* _current;
 
                 /// <summary>
@@ -1608,7 +1616,7 @@ namespace NativeCollections
                 ///     <see langword="false" /> if the enumerator has passed the end of the collection.
                 /// </returns>
                 /// <exception cref="InvalidOperationException">
-                ///     Thrown when the collection was modified after the enumerator was created.
+                ///     Thrown when the collection version has changed after the enumerator was created.
                 /// </exception>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 public bool MoveNext()
@@ -1714,7 +1722,8 @@ namespace NativeCollections
 
             /// <summary>
             ///     Copies up to the specified number of elements from this. The actual number of copied elements is
-            ///     limited by the span's length, the specified count, and the current number of elements in this.
+            ///     limited by the number of whole elements that fit in the byte span, the specified count, and the number of available
+            ///     elements.
             /// </summary>
             /// <param name="buffer">The destination span to which elements are copied.</param>
             /// <param name="count">The maximum number of elements to copy. Must be non-negative.</param>
@@ -1748,8 +1757,8 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Copies all elements from this into a destination span. The span must
-            ///     have a length at least equal to the current number of elements in this.
+            ///     Copies all elements from this into a destination span. The byte span must
+            ///     have enough space for all elements in their entirety.
             /// </summary>
             /// <param name="buffer">The destination span to which all elements are copied.</param>
             /// <exception cref="ArgumentOutOfRangeException">
@@ -1786,9 +1795,8 @@ namespace NativeCollections
                 private int _index;
 
                 /// <summary>
-                ///     Gets the element in the collection at the current position of the enumerator.
+                ///     The entry at the current position of the enumerator.
                 /// </summary>
-                /// <returns>The element in the collection at the current position of the enumerator.</returns>
                 private Entry* _current;
 
                 /// <summary>
@@ -1820,7 +1828,7 @@ namespace NativeCollections
                 ///     <see langword="false" /> if the enumerator has passed the end of the collection.
                 /// </returns>
                 /// <exception cref="InvalidOperationException">
-                ///     Thrown when the collection was modified after the enumerator was created.
+                ///     Thrown when the collection version has changed after the enumerator was created.
                 /// </exception>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 public bool MoveNext()
@@ -1926,7 +1934,8 @@ namespace NativeCollections
 
             /// <summary>
             ///     Copies up to the specified number of elements from this. The actual number of copied elements is
-            ///     limited by the span's length, the specified count, and the current number of elements in this.
+            ///     limited by the number of whole elements that fit in the byte span, the specified count, and the number of available
+            ///     elements.
             /// </summary>
             /// <param name="buffer">The destination span to which elements are copied.</param>
             /// <param name="count">The maximum number of elements to copy. Must be non-negative.</param>
@@ -1960,8 +1969,8 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Copies all elements from this into a destination span. The span must
-            ///     have a length at least equal to the current number of elements in this.
+            ///     Copies all elements from this into a destination span. The byte span must
+            ///     have enough space for all elements in their entirety.
             /// </summary>
             /// <param name="buffer">The destination span to which all elements are copied.</param>
             /// <exception cref="ArgumentOutOfRangeException">
@@ -1998,9 +2007,8 @@ namespace NativeCollections
                 private int _index;
 
                 /// <summary>
-                ///     Gets the element in the collection at the current position of the enumerator.
+                ///     The entry at the current position of the enumerator.
                 /// </summary>
-                /// <returns>The element in the collection at the current position of the enumerator.</returns>
                 private Entry* _current;
 
                 /// <summary>
@@ -2032,7 +2040,7 @@ namespace NativeCollections
                 ///     <see langword="false" /> if the enumerator has passed the end of the collection.
                 /// </returns>
                 /// <exception cref="InvalidOperationException">
-                ///     Thrown when the collection was modified after the enumerator was created.
+                ///     Thrown when the collection version has changed after the enumerator was created.
                 /// </exception>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 public bool MoveNext()

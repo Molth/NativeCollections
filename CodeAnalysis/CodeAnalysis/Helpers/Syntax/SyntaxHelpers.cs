@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -17,6 +18,23 @@ namespace Roslyn
     internal static class SyntaxHelpers
     {
         /// <summary>
+        ///     Enumerates the top-level XML nodes of all documentation attached to a token.
+        /// </summary>
+        /// <param name="token">The first token of the declaration.</param>
+        /// <returns>The XML nodes in source order.</returns>
+        public static IEnumerable<XmlNodeSyntax> DocumentationContent(SyntaxToken token)
+        {
+            foreach (var trivia in token.LeadingTrivia)
+            {
+                if (trivia.GetStructure() is DocumentationCommentTriviaSyntax documentation)
+                {
+                    foreach (var node in documentation.Content)
+                        yield return node;
+                }
+            }
+        }
+
+        /// <summary>
         ///     Removes any number of redundant parentheses around the given expression.
         /// </summary>
         /// <param name="expression">The expression to unwrap.</param>
@@ -30,7 +48,21 @@ namespace Roslyn
         }
 
         /// <summary>
-        ///     Determines whether the node is inside a <see langword="checked" /> context.
+        ///     Looks through grouping and overflow contexts without removing conversions.
+        /// </summary>
+        /// <param name="expression">The expression to inspect.</param>
+        /// <returns>The enclosed expression.</returns>
+        public static ExpressionSyntax UnwrapContext(ExpressionSyntax expression)
+        {
+            while (UnwrapParentheses(expression) is CheckedExpressionSyntax context)
+                expression = context.Expression;
+
+            return UnwrapParentheses(expression);
+        }
+
+        /// <summary>
+        ///     Determines whether the node is inside the scope of a <see langword="checked" /> expression or
+        ///     statement block.
         /// </summary>
         /// <param name="node">The node whose lexical context is inspected.</param>
         /// <returns>

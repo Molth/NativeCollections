@@ -16,8 +16,8 @@ namespace NativeCollections
     ///     Provides atomic operations on a <see cref="short" /> value.
     /// </summary>
     /// <remarks>
-    ///     The 2-byte natural-alignment requirement applies on .NET 8 and earlier
-    ///     only; see <see cref="UnsafeAtomicU16" /> for details.
+    ///     The underlying value must be naturally aligned to 2 bytes;
+    ///     see <see cref="UnsafeAtomicU16" /> for details.
     /// </remarks>
     [StructLayout(LayoutKind.Sequential)]
     [UnsafeCollection(FromType.Standard | FromType.Rust)]
@@ -44,7 +44,7 @@ namespace NativeCollections
         public static UnsafeAtomicI16 Create(short value) => new(UnsafeAtomicU16.Create(U16.FromI16Unchecked(value)));
 
         /// <summary>
-        ///     Reinterprets the given location as a reference to this.
+        ///     Returns a reference to the underlying atomic value.
         /// </summary>
         /// <returns>A reference to the atomic value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -142,6 +142,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to store.</param>
         /// <returns>The original value.</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the underlying value is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public short Exchange(short value) => I16.FromU16Unchecked(_value.Exchange(U16.FromI16Unchecked(value)));
 
@@ -153,6 +156,9 @@ namespace NativeCollections
         /// </param>
         /// <param name="comparand">The value that is compared to the value at the destination.</param>
         /// <returns>The original value.</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the underlying value is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public short CompareExchange(short value, short comparand) => I16.FromU16Unchecked(_value.CompareExchange(U16.FromI16Unchecked(value), U16.FromI16Unchecked(comparand)));
 

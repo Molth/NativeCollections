@@ -20,9 +20,6 @@ namespace NativeCollections
     ///         The queue has no element-count limit. Blocks are allocated as
     ///         elements are added and are released when they are no longer needed.
     ///     </para>
-    ///     <para>
-    ///         Allocating blocks as the queue grows makes it somewhat slower than <see cref="NativeArrayQueue{T}" />.
-    ///     </para>
     ///     <para>Source:</para>
     ///     <list type="bullet">
     ///         <item>
@@ -81,12 +78,14 @@ namespace NativeCollections
 
         /// <summary>
         ///     Gets the number of elements contained in this.
+        ///     Counts above <see cref="int.MaxValue" /> wrap to the low 32 bits.
         /// </summary>
         /// <value>The number of elements contained in this.</value>
         /// <remarks>
         ///     For determining whether the collection contains any items, use of the
         ///     <see cref="IsEmpty" /> property is recommended rather than retrieving the
         ///     number of items from the <see cref="Count" /> property and comparing it to 0.
+        ///     The value may change as other threads modify the queue.
         /// </remarks>
         public int Count => I32.FromUsizeUnchecked(_handle->Count());
 
@@ -145,29 +144,30 @@ namespace NativeCollections
         public static bool operator !=(NativeSegQueue<T> left, NativeSegQueue<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => Box.Drop(_handle);
 
         /// <summary>
-        ///     Adds an element to the end of the queue.
+        ///     Adds an object to the end of this.
         /// </summary>
         /// <param name="item">
-        ///     The element to add to the queue.
+        ///     The object to add to the end of this.
         /// </param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Enqueue(T item) => _handle->Enqueue(item);
 
         /// <summary>
-        ///     Attempts to remove an element from the beginning of the queue.
+        ///     Removes the object at the beginning of this, and copies it to the <paramref name="result" /> parameter.
         /// </summary>
         /// <param name="result">
         ///     When this method returns <see langword="true" />, contains the removed
-        ///     element; otherwise, contains the default value of <typeparamref name="T" />.
+        ///     object; otherwise, contains the default value of <typeparamref name="T" />.
         /// </param>
         /// <returns>
-        ///     <see langword="true" /> if an element was removed;
-        ///     otherwise, <see langword="false" /> if the queue is empty.
+        ///     <see langword="true" /> if the object is successfully
+        ///     removed; <see langword="false" /> if this is empty.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryDequeue(out T result) => _handle->TryDequeue(out result);

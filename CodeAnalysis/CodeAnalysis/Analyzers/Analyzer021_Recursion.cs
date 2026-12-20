@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -15,15 +16,14 @@ namespace Roslyn
     ///     functions.
     /// </summary>
     /// <remarks>
-    ///     Every native collection in this library is written to be allocation free and to run in constant
-    ///     stack depth. A self call is almost always an accidental copy of the intended loop body and cannot
+    ///     A self call is almost always an accidental copy of the intended loop body and cannot
     ///     be bounded at the call site, so it is treated as an error rather than as a style suggestion.
     /// </remarks>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     internal sealed class Analyzer021_Recursion : DiagnosticAnalyzer
     {
         /// <summary>
-        ///     The identifier of the rule reported by this analyzer.
+        ///     The id of the rule reported by this analyzer.
         /// </summary>
         public const string DIAGNOSTIC_ID = SR.DIAGNOSTIC_ID_DESIGN + "021";
 
@@ -38,7 +38,7 @@ namespace Roslyn
         private static readonly LocalizableString MessageFormat = "'{0}' calls itself recursively";
 
         /// <summary>
-        ///     Flags an invocation that resolves to the member that contains it.
+        ///     Flags direct recursion in the containing member.
         /// </summary>
         private static readonly DiagnosticDescriptor Rule = new(DIAGNOSTIC_ID, Title, MessageFormat, SR.CATEGORY_SAFETY, DiagnosticSeverity.Error, true);
 
@@ -48,7 +48,7 @@ namespace Roslyn
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule];
 
         /// <summary>
-        ///     Registers the callbacks for every member kind that can contain an invocation.
+        ///     Registers the callbacks for the supported member declarations and local functions.
         /// </summary>
         /// <param name="context">The analysis context of the compilation.</param>
         public override void Initialize(AnalysisContext context)
@@ -59,7 +59,7 @@ namespace Roslyn
             context.RegisterSyntaxNodeAction(AnalyzeConstructor, SyntaxKind.ConstructorDeclaration);
             context.RegisterSyntaxNodeAction(AnalyzeOperator, SyntaxKind.OperatorDeclaration);
             context.RegisterSyntaxNodeAction(AnalyzeConversionOperator, SyntaxKind.ConversionOperatorDeclaration);
-            context.RegisterSyntaxNodeAction(AnalyzeAccessor, SyntaxKind.GetAccessorDeclaration, SyntaxKind.SetAccessorDeclaration, SyntaxKind.AddAccessorDeclaration, SyntaxKind.RemoveAccessorDeclaration);
+            context.RegisterSyntaxNodeAction(AnalyzeAccessor, SyntaxKind.GetAccessorDeclaration, SyntaxKind.SetAccessorDeclaration, SyntaxKind.InitAccessorDeclaration, SyntaxKind.AddAccessorDeclaration, SyntaxKind.RemoveAccessorDeclaration);
             context.RegisterSyntaxNodeAction(AnalyzeLocalFunction, SyntaxKind.LocalFunctionStatement);
             context.RegisterSyntaxNodeAction(AnalyzeProperty, SyntaxKind.PropertyDeclaration);
             context.RegisterSyntaxNodeAction(AnalyzeIndexer, SyntaxKind.IndexerDeclaration);
@@ -84,8 +84,7 @@ namespace Roslyn
         /// </summary>
         /// <param name="context">The syntax context of the constructor declaration.</param>
         /// <remarks>
-        ///     A constructor initializer such as <c>this(...)</c> is not part of the
-        ///     body and is therefore not visited; it is a delegation, not recursion.
+        ///     Calls in initializer arguments are checked, but the constructor delegation itself is not.
         /// </remarks>
         private static void AnalyzeConstructor(SyntaxNodeAnalysisContext context)
         {
@@ -94,7 +93,7 @@ namespace Roslyn
                 return;
 
             if (context.SemanticModel.GetDeclaredSymbol(constructor) is { } constructorSymbol)
-                CheckForRecursion(context, constructor.Body ?? (CSharpSyntaxNode?)constructor.ExpressionBody, constructorSymbol, constructor.Identifier.ValueText);
+                CheckForRecursion(context, constructor, constructorSymbol, constructor.Identifier.ValueText);
         }
 
         /// <summary>
@@ -131,7 +130,7 @@ namespace Roslyn
         /// <param name="context">The syntax context of the accessor declaration.</param>
         /// <remarks>
         ///     The reported name is the name of the property or event that owns the accessor,
-        ///     because the accessor itself has no identifier that a user could recognize.
+        ///     or <c>accessor</c> for an indexer.
         /// </remarks>
         private static void AnalyzeAccessor(SyntaxNodeAnalysisContext context)
         {
@@ -178,7 +177,7 @@ namespace Roslyn
             if (property.ExpressionBody == null || context.SemanticModel.GetDeclaredSymbol(property) is not IPropertySymbol { GetMethod: not null } propertySymbol)
                 return;
 
-            ReportRecursivePropertyReferences(context, property.ExpressionBody.Expression, propertySymbol, property.Identifier.ValueText);
+            CheckForRecursion(context, property.ExpressionBody, propertySymbol.GetMethod, property.Identifier.ValueText);
         }
 
         /// <summary>
@@ -195,50 +194,11 @@ namespace Roslyn
             if (indexer.ExpressionBody == null || context.SemanticModel.GetDeclaredSymbol(indexer) is not IPropertySymbol { GetMethod: not null } indexerSymbol)
                 return;
 
-            ReportRecursivePropertyReferences(context, indexer.ExpressionBody.Expression, indexerSymbol, "this[]");
+            CheckForRecursion(context, indexer.ExpressionBody, indexerSymbol.GetMethod, "this[]");
         }
 
         /// <summary>
-        ///     Reports references to the property getter currently being declared.
-        /// </summary>
-        /// <param name="context">The syntax context of the property-like declaration.</param>
-        /// <param name="expression">The expression body to inspect.</param>
-        /// <param name="property">The declared property symbol.</param>
-        /// <param name="displayName">The name written in the diagnostic.</param>
-        private static void ReportRecursivePropertyReferences(SyntaxNodeAnalysisContext context, ExpressionSyntax expression, IPropertySymbol property, string displayName)
-        {
-            var reported = new HashSet<int>();
-            foreach (var node in expression.DescendantNodesAndSelf())
-            {
-                var symbol = node switch
-                {
-                    IdentifierNameSyntax identifier => GetPropertyReferenceSymbol(context.SemanticModel, identifier),
-                    MemberAccessExpressionSyntax memberAccess => context.SemanticModel.GetSymbolInfo(memberAccess).Symbol,
-                    ElementAccessExpressionSyntax elementAccess => context.SemanticModel.GetSymbolInfo(elementAccess).Symbol,
-                    _ => null
-                };
-
-                if (SymbolEqualityComparer.Default.Equals(symbol, property) && reported.Add(node.SpanStart))
-                    context.ReportDiagnostic(Diagnostic.Create(Rule, node.GetLocation(), displayName));
-            }
-        }
-
-        /// <summary>
-        ///     Gets an identifier's property symbol unless it is the name part of a larger member access.
-        /// </summary>
-        /// <param name="semanticModel">The semantic model of the property-like declaration.</param>
-        /// <param name="identifier">The identifier to inspect.</param>
-        /// <returns>The referenced symbol, or <see langword="null" /> for a member-access name.</returns>
-        private static ISymbol? GetPropertyReferenceSymbol(SemanticModel semanticModel, IdentifierNameSyntax identifier)
-        {
-            if ((identifier.Parent is MemberAccessExpressionSyntax access && access.Name == identifier) || (identifier.Parent is MemberBindingExpressionSyntax binding && binding.Name == identifier))
-                return null;
-
-            return semanticModel.GetSymbolInfo(identifier).Symbol;
-        }
-
-        /// <summary>
-        ///     Reports every self-reference inside the given body that resolves to the declaring member.
+        ///     Reports direct recursive calls in the given body.
         /// </summary>
         /// <param name="context">The syntax context of the member declaration.</param>
         /// <param name="body">The body or expression body to search.</param>
@@ -250,96 +210,359 @@ namespace Roslyn
         /// </remarks>
         private static void CheckForRecursion(SyntaxNodeAnalysisContext context, CSharpSyntaxNode? body, IMethodSymbol member, string displayName)
         {
-            if (body == null)
+            if (body == null || context.SemanticModel.GetOperation(body, context.CancellationToken) is not { } root)
                 return;
 
-            var reported = new HashSet<int>();
-            foreach (var node in body.DescendantNodesAndSelf())
+            var model = context.SemanticModel;
+            var declaration = (member.PartialDefinitionPart ?? member).OriginalDefinition;
+            var disposalMember = member.Name is "Dispose" or "DisposeAsync" || member.ExplicitInterfaceImplementations.Any(static method => method.Name is "Dispose" or "DisposeAsync");
+            foreach (var operation in root.DescendantsAndSelf())
             {
-                var symbol = node switch
+                if (disposalMember)
                 {
-                    InvocationExpressionSyntax invocation => GetInvokedSymbol(context.SemanticModel, invocation),
-                    BinaryExpressionSyntax or PrefixUnaryExpressionSyntax or PostfixUnaryExpressionSyntax or CastExpressionSyntax => GetOperatorSymbol(context.SemanticModel, node),
-                    MemberAccessExpressionSyntax memberAccess => context.SemanticModel.GetSymbolInfo(memberAccess).Symbol,
-                    MemberBindingExpressionSyntax memberBinding => context.SemanticModel.GetSymbolInfo(memberBinding).Symbol,
-                    ElementAccessExpressionSyntax elementAccess => context.SemanticModel.GetSymbolInfo(elementAccess).Symbol,
-                    IdentifierNameSyntax identifier => GetSimpleMemberSymbol(context.SemanticModel, identifier),
+                    if (operation is IUsingDeclarationOperation local)
+                        CheckResources(local.DeclarationGroup, local.IsAsynchronous);
+                    else if (operation is IUsingOperation statement)
+                        CheckResources(statement.Resources, statement.IsAsynchronous);
+                }
+
+                if (operation is ICollectionExpressionOperation { Syntax: CollectionExpressionSyntax collection } collectionOperation)
+                {
+                    Check(collectionOperation.ConstructMethod, collection);
+                    if (member.Name == "Add")
+                    {
+                        foreach (var element in collection.Elements)
+                        {
+                            if (element is ExpressionElementSyntax item)
+                                Check(LiteralFacts.GetCollectionAdd(item, model), item.Expression);
+                            else if (element is SpreadElementSyntax spreadElement && model.GetOperation(spreadElement) is ISpreadOperation { ElementType: { } elementType })
+                                Check(LiteralFacts.GetCollectionAdd(spreadElement, model, SyntaxFactory.DefaultExpression(SyntaxFactory.ParseTypeName(elementType.ToMinimalDisplayString(model, spreadElement.SpanStart)))), spreadElement.Expression);
+                        }
+                    }
+                }
+
+                if (member.MethodKind == MethodKind.Conversion)
+                {
+                    switch (operation)
+                    {
+                        case IConversionOperation conversion when conversion.GetConversion().IsTupleConversion:
+                            CheckTupleConversion(conversion.Operand.Type, conversion.Type, conversion.Syntax, !conversion.IsImplicit);
+                            break;
+
+                        case IForEachLoopOperation { Syntax: ForEachStatementSyntax statement }:
+                            var info = model.GetForEachStatementInfo(statement);
+                            Check(info.ElementConversion.MethodSymbol, statement.Expression);
+                            if (info.ElementConversion.IsTupleConversion)
+                                CheckTupleConversion(info.ElementType, model.GetTypeInfo(statement.Type).Type, statement.Expression, true);
+                            break;
+
+                        case ISpreadOperation spread:
+                            Check(spread.ElementConversion.MethodSymbol, spread.Operand.Syntax);
+                            break;
+
+                        case ICompoundAssignmentOperation compound:
+                            Check(compound.InConversion.MethodSymbol, compound.Syntax);
+                            Check(compound.OutConversion.MethodSymbol, compound.Syntax);
+                            break;
+
+                        case IIncrementOrDecrementOperation { OperatorMethod: null, Target.Type: INamedTypeSymbol { SpecialType: SpecialType.None } operand } increment:
+                            CheckIncrement(operand, increment.Syntax);
+                            break;
+                    }
+                }
+
+                if (operation is IForEachLoopOperation { Syntax: CommonForEachStatementSyntax loop })
+                {
+                    if ((member.Name == "Deconstruct" || member.MethodKind == MethodKind.Conversion) && loop is ForEachVariableStatementSyntax variables)
+                        CheckDeconstruction(model.GetDeconstructionInfo(variables), loop.Expression);
+                    else if (IsEnumerationMember())
+                        CheckEnumeration(model.GetForEachStatementInfo(loop), loop.Expression);
+                }
+                else if (operation is ISpreadOperation { Syntax: SpreadElementSyntax spread } && IsEnumerationMember())
+                {
+                    var statement = SyntaxFactory.ForEachStatement(SyntaxFactory.IdentifierName("var"), SyntaxFactory.Identifier("item"), spread.Expression, SyntaxFactory.Block());
+                    if (model.TryGetSpeculativeSemanticModel(spread.SpanStart, statement, out var binding))
+                        CheckEnumeration(binding.GetForEachStatementInfo(statement), spread.Expression);
+                }
+                else if (operation is IDeconstructionAssignmentOperation { Syntax: AssignmentExpressionSyntax deconstruction } && (member.Name == "Deconstruct" || member.MethodKind == MethodKind.Conversion))
+                {
+                    CheckDeconstruction(model.GetDeconstructionInfo(deconstruction), deconstruction.Right);
+                }
+                else if (operation is IBinaryOperation { OperatorMethod: { } binary } logical && ((logical.OperatorKind == BinaryOperatorKind.ConditionalAnd && member.Name == "op_False") || (logical.OperatorKind == BinaryOperatorKind.ConditionalOr && member.Name == "op_True")))
+                {
+                    var test = binary.ContainingType.GetMembers(member.Name).OfType<IMethodSymbol>().FirstOrDefault(candidate => candidate.Parameters.Length == 1 && SymbolEqualityComparer.Default.Equals(candidate.Parameters[0].Type, binary.Parameters[0].Type));
+                    Check(test, logical.LeftOperand.Syntax);
+                }
+                else if (operation is ITupleBinaryOperation { Syntax: BinaryExpressionSyntax comparison } tuple && member.Name is "op_Equality" or "op_Inequality")
+                {
+                    CheckTuple(comparison, tuple);
+                }
+
+                var method = operation switch
+                {
+                    IAwaitOperation { Syntax: AwaitExpressionSyntax awaitExpression } when member.Name == "GetResult" => model.GetAwaitExpressionInfo(awaitExpression).GetResultMethod,
+                    IRecursivePatternOperation pattern when member.Name == "Deconstruct" => pattern.DeconstructSymbol as IMethodSymbol,
+                    IImplicitIndexerReferenceOperation index when index.LengthSymbol is IPropertySymbol length && member.Name == length.GetMethod?.Name && UsesLength(index.Argument) => length.GetMethod,
+                    IImplicitIndexerReferenceOperation index when index.IndexerSymbol is IPropertySymbol property => GetAccessor(index, property, member),
+                    IImplicitIndexerReferenceOperation index => index.IndexerSymbol as IMethodSymbol,
+                    IListPatternOperation list when list.LengthSymbol is IPropertySymbol length && member.Name == length.GetMethod?.Name && (list.Patterns.Length != 1 || list.Patterns[0] is not ISlicePatternOperation { Pattern: null or IDiscardPatternOperation }) => length.GetMethod,
+                    ISlicePatternOperation { Pattern: not null and not IDiscardPatternOperation, SliceSymbol: IPropertySymbol slice } => slice.GetMethod,
+                    ISlicePatternOperation { Pattern: not null and not IDiscardPatternOperation, SliceSymbol: IMethodSymbol slice } => slice,
+                    IListPatternOperation list when list.IndexerSymbol is IPropertySymbol indexer && list.Patterns.Any(static pattern => pattern is not (ISlicePatternOperation or IDiscardPatternOperation)) => indexer.GetMethod,
+                    IInvocationOperation invocation when invocation.Syntax is not ConstructorInitializerSyntax => invocation.TargetMethod,
+                    IObjectCreationOperation creation => creation.Constructor,
+                    IUnaryOperation unary => unary.OperatorMethod,
+                    IBinaryOperation binary => binary.OperatorMethod,
+                    IIncrementOrDecrementOperation increment => increment.OperatorMethod,
+                    ICompoundAssignmentOperation compound => compound.OperatorMethod,
+                    IConversionOperation conversion => conversion.OperatorMethod,
+                    IPropertyReferenceOperation property => GetAccessor(property, property.Property, member),
+                    IEventAssignmentOperation { EventReference: IEventReferenceOperation reference } assignment => assignment.Adds ? reference.Event.AddMethod : reference.Event.RemoveMethod,
                     _ => null
                 };
+                if (method != null)
+                {
+                    var site = operation switch
+                    {
+                        IAwaitOperation awaitOperation => awaitOperation.Operation,
+                        IPatternOperation { Parent: IIsPatternOperation test } => test.Value,
+                        IEventAssignmentOperation assignment => assignment.EventReference,
+                        IPropertyReferenceOperation { Parent: IInvocationOperation { TargetMethod.MethodKind: MethodKind.DelegateInvoke } call } when call.Instance == operation => call,
+                        _ => operation
+                    };
+                    Check(method, site.Syntax);
+                }
 
-                if (IsRecursiveMember(symbol, member) && reported.Add(node.SpanStart))
-                    context.ReportDiagnostic(Diagnostic.Create(Rule, node.GetLocation(), displayName));
+                void Check(IMethodSymbol? candidate, SyntaxNode site)
+                {
+                    if (candidate == null)
+                        return;
+
+                    candidate = candidate.ReducedFrom ?? candidate;
+                    if (!SymbolEqualityComparer.Default.Equals(declaration, (candidate.PartialDefinitionPart ?? candidate).OriginalDefinition))
+                        return;
+
+                    var parent = operation.Parent;
+                    while (parent != null && parent != root && parent is not (ILocalFunctionOperation or IAnonymousFunctionOperation or INameOfOperation))
+                        parent = parent.Parent;
+
+                    if (parent == root)
+                        context.ReportDiagnostic(Diagnostic.Create(Rule, site.GetLocation(), displayName));
+                }
+
+                void CheckResources(IOperation resources, bool asynchronous)
+                {
+                    if (resources is IVariableDeclarationGroupOperation group)
+                    {
+                        foreach (var declarationGroup in group.Declarations)
+                        {
+                            foreach (var variable in declarationGroup.Declarators)
+                            {
+                                if (variable.Initializer?.Value.Syntax is ExpressionSyntax value)
+                                    Check(GetDispose(model, value, variable.Symbol.Type, asynchronous), value);
+                            }
+                        }
+                    }
+                    else if (resources.Type != null && resources.Syntax is ExpressionSyntax expression)
+                    {
+                        Check(GetDispose(model, expression, resources.Type, asynchronous), expression);
+                    }
+                }
+
+                bool IsEnumerationMember() => disposalMember || member.Name is "GetEnumerator" or "GetAsyncEnumerator" or "MoveNext" or "MoveNextAsync" or "get_Current";
+
+                void CheckEnumeration(ForEachStatementInfo info, ExpressionSyntax collectionExpression)
+                {
+                    var disposal = info.DisposeMethod;
+                    if (disposal?.ContainingType.TypeKind == TypeKind.Interface && info.GetEnumeratorMethod?.ReturnType is { } enumerator && (enumerator.IsValueType || enumerator.IsSealed))
+                        disposal = enumerator.FindImplementationForInterfaceMember(disposal) as IMethodSymbol;
+
+                    Check(info.GetEnumeratorMethod, collectionExpression);
+                    Check(info.MoveNextMethod, collectionExpression);
+                    Check(info.CurrentProperty?.GetMethod, collectionExpression);
+                    Check(disposal, collectionExpression);
+                }
+
+                void CheckDeconstruction(DeconstructionInfo info, ExpressionSyntax value)
+                {
+                    Check(info.Method, value);
+                    if (info.Nested.IsDefaultOrEmpty)
+                        return;
+
+                    var pending = new Stack<(DeconstructionInfo Info, ExpressionSyntax Value)>();
+                    pending.Push((info, value));
+                    while (pending.Count > 0)
+                    {
+                        var (current, source) = pending.Pop();
+                        var tuple = SyntaxHelpers.UnwrapParentheses(source) as TupleExpressionSyntax;
+                        for (var i = 0; i < current.Nested.Length; i = i.WrappingAdd(1))
+                        {
+                            var item = current.Nested[i];
+                            var element = tuple != null && i < tuple.Arguments.Count ? tuple.Arguments[i].Expression : source;
+                            Check(item.Method, element);
+                            Check(item.Conversion?.MethodSymbol, element);
+                            if (!item.Nested.IsDefaultOrEmpty)
+                                pending.Push((item, element));
+                        }
+                    }
+                }
+
+                void CheckTupleConversion(ITypeSymbol? source, ITypeSymbol? target, SyntaxNode site, bool explicitConversion)
+                {
+                    if (source is not INamedTypeSymbol { IsTupleType: true } from || target is not INamedTypeSymbol { IsTupleType: true } to || from.TupleElements.Length != to.TupleElements.Length)
+                        return;
+
+                    var pending = new Stack<(INamedTypeSymbol Source, INamedTypeSymbol Target)>();
+                    pending.Push((from, to));
+                    while (pending.Count > 0)
+                    {
+                        var (left, right) = pending.Pop();
+                        for (var i = 0; i < left.TupleElements.Length; i = i.WrappingAdd(1))
+                        {
+                            var input = left.TupleElements[i].Type;
+                            var output = right.TupleElements[i].Type;
+                            if (SymbolEqualityComparer.Default.Equals(input, output))
+                                continue;
+
+                            if (input is INamedTypeSymbol { IsTupleType: true } first && output is INamedTypeSymbol { IsTupleType: true } second && first.TupleElements.Length == second.TupleElements.Length)
+                            {
+                                pending.Push((first, second));
+                            }
+                            else
+                            {
+                                var value = SyntaxFactory.DefaultExpression(SyntaxFactory.ParseTypeName(input.ToMinimalDisplayString(model, site.SpanStart)));
+                                Check(model.ClassifyConversion(site.SpanStart, value, output, explicitConversion).MethodSymbol, site);
+                            }
+                        }
+                    }
+                }
+
+                void CheckIncrement(INamedTypeSymbol operand, SyntaxNode site)
+                {
+                    ITypeSymbol? numeric = null;
+                    for (var type = operand; type != null; type = type.BaseType)
+                    {
+                        foreach (var candidate in type.GetMembers("op_Implicit").OfType<IMethodSymbol>())
+                        {
+                            var result = candidate.ReturnType;
+                            if (!NumericFacts.IsIntegral(result) && result.SpecialType is not (SpecialType.System_Single or SpecialType.System_Double or SpecialType.System_Decimal))
+                                continue;
+
+                            if (model.Compilation.ClassifyConversion(operand, result).IsImplicit && (numeric == null || model.Compilation.ClassifyConversion(result, numeric).IsImplicit))
+                                numeric = result;
+                        }
+                    }
+
+                    if (numeric != null)
+                    {
+                        Check(model.Compilation.ClassifyConversion(operand, numeric).MethodSymbol, site);
+                        Check(model.Compilation.ClassifyConversion(numeric, operand).MethodSymbol, site);
+                    }
+                }
+
+                void CheckTuple(BinaryExpressionSyntax comparison, ITupleBinaryOperation tuple)
+                {
+                    var pending = new Stack<(ExpressionSyntax Left, ExpressionSyntax Right, ITypeSymbol? Type)>();
+                    pending.Push((comparison.Left, comparison.Right, tuple.LeftOperand.Type));
+                    while (pending.Count > 0)
+                    {
+                        var (left, right, type) = pending.Pop();
+                        if (type is INamedTypeSymbol { IsTupleType: true } pair)
+                        {
+                            for (var i = 0; i < pair.TupleElements.Length; i = i.WrappingAdd(1))
+                            {
+                                var component = pair.TupleElements[i];
+                                pending.Push((Element(left, i), Element(right, i), component.Type));
+                            }
+                        }
+                        else
+                        {
+                            var binary = SyntaxFactory.BinaryExpression(comparison.Kind(), left, right);
+                            Check(model.GetSpeculativeSymbolInfo(comparison.SpanStart, binary, SpeculativeBindingOption.BindAsExpression).Symbol as IMethodSymbol, comparison);
+                        }
+                    }
+
+                    static ExpressionSyntax Element(ExpressionSyntax operand, int index) => SyntaxHelpers.UnwrapParentheses(operand) is TupleExpressionSyntax expression && index < expression.Arguments.Count ? expression.Arguments[index].Expression : SyntaxFactory.MemberAccessExpression(SyntaxKind.SimpleMemberAccessExpression, SyntaxFactory.ParenthesizedExpression(operand), SyntaxFactory.IdentifierName("Item" + index.WrappingAdd(1)));
+                }
             }
         }
 
         /// <summary>
-        ///     Gets the method or property reached by an invocation.
+        ///     Resolves pattern disposal or the concrete implementation of the disposal interface.
         /// </summary>
-        /// <param name="semanticModel">The semantic model of the containing declaration.</param>
-        /// <param name="invocation">The invocation to inspect.</param>
-        /// <returns>The resolved method or property, or <see langword="null" /> when the invocation is unresolved.</returns>
-        private static ISymbol? GetInvokedSymbol(SemanticModel semanticModel, InvocationExpressionSyntax invocation)
+        /// <param name="model">The semantic model of the resource.</param>
+        /// <param name="resource">The resource expression.</param>
+        /// <param name="type">The resource type.</param>
+        /// <param name="asynchronous">Whether the declaration uses asynchronous disposal.</param>
+        /// <returns>The disposal method when the call target can be determined.</returns>
+        private static IMethodSymbol? GetDispose(SemanticModel model, ExpressionSyntax resource, ITypeSymbol type, bool asynchronous)
         {
-            var symbol = semanticModel.GetSymbolInfo(invocation).Symbol;
-            if (symbol is not IMethodSymbol { MethodKind: MethodKind.DelegateInvoke })
-                return symbol;
-
-            return semanticModel.GetSymbolInfo(invocation.Expression).Symbol ?? symbol;
-        }
-
-        /// <summary>
-        ///     Gets a direct property or event reference without treating a method group as a recursive call.
-        /// </summary>
-        /// <param name="semanticModel">The semantic model of the containing declaration.</param>
-        /// <param name="identifier">The identifier to inspect.</param>
-        /// <returns>The referenced property or event, or <see langword="null" /> for another identifier kind.</returns>
-        private static ISymbol? GetSimpleMemberSymbol(SemanticModel semanticModel, IdentifierNameSyntax identifier)
-        {
-            if (identifier.Parent is InvocationExpressionSyntax || (identifier.Parent is MemberAccessExpressionSyntax access && access.Name == identifier) || (identifier.Parent is MemberBindingExpressionSyntax binding && binding.Name == identifier))
+            if (model.GetConstantValue(resource) is { HasValue: true, Value: null })
                 return null;
 
-            var symbol = semanticModel.GetSymbolInfo(identifier).Symbol;
-            return symbol is IPropertySymbol or IEventSymbol ? symbol : null;
-        }
-
-        /// <summary>
-        ///     Gets a user-defined operator or conversion method from an operation or symbol lookup.
-        /// </summary>
-        /// <param name="semanticModel">The semantic model of the containing declaration.</param>
-        /// <param name="node">The operator or conversion syntax.</param>
-        /// <returns>The resolved operator method, or <see langword="null" /> when the operation is built in.</returns>
-        private static IMethodSymbol? GetOperatorSymbol(SemanticModel semanticModel, SyntaxNode node)
-        {
-            if (semanticModel.GetSymbolInfo(node).Symbol is IMethodSymbol symbol)
-                return symbol;
-
-            return semanticModel.GetOperation(node) switch
+            var name = asynchronous ? "DisposeAsync" : "Dispose";
+            if ((asynchronous && type.TypeKind != TypeKind.Interface) || type.IsRefLikeType)
             {
-                IBinaryOperation binary => binary.OperatorMethod,
-                IUnaryOperation unary => unary.OperatorMethod,
-                IConversionOperation conversion => conversion.OperatorMethod,
-                _ => null
-            };
+                var position = resource.SpanStart;
+                var receiver = SyntaxFactory.DefaultExpression(SyntaxFactory.ParseTypeName(type.ToMinimalDisplayString(model, position)));
+                var invocation = SyntaxFactory.InvocationExpression(SyntaxFactory.MemberAccessExpression(SyntaxKind.SimpleMemberAccessExpression, receiver, SyntaxFactory.IdentifierName(name)));
+                if (model.GetSpeculativeSymbolInfo(position, invocation, SpeculativeBindingOption.BindAsExpression).Symbol is IMethodSymbol { IsStatic: false, ReducedFrom: null } method)
+                    return method;
+            }
+
+            if (!type.IsValueType && !type.IsSealed)
+            {
+                if (model.GetOperation(resource) is not IObjectCreationOperation { Type: { } created } || model.GetConversion(resource).IsUserDefined)
+                    return null;
+
+                type = created;
+            }
+
+            var contract = asynchronous ? "System.IAsyncDisposable" : "System.IDisposable";
+            foreach (var item in type.AllInterfaces)
+            {
+                if (HelperFacts.IsFrameworkType(item, contract) && item.GetMembers(name).FirstOrDefault() is IMethodSymbol dispose)
+                    return type.FindImplementationForInterfaceMember(dispose) as IMethodSymbol;
+            }
+
+            return null;
         }
 
         /// <summary>
-        ///     Determines whether a resolved symbol invokes the member currently being analyzed.
+        ///     Checks whether a range or index needs the receiver length.
         /// </summary>
-        /// <param name="symbol">The symbol referenced by the syntax.</param>
-        /// <param name="member">The declaring member currently being analyzed.</param>
-        /// <returns><see langword="true" /> when the reference reaches the current member; otherwise, <see langword="false" />.</returns>
-        private static bool IsRecursiveMember(ISymbol? symbol, IMethodSymbol member)
+        /// <param name="argument">The argument of the implicit indexer.</param>
+        /// <returns>Whether the lowering uses the length property.</returns>
+        private static bool UsesLength(IOperation argument)
         {
-            if (symbol is IMethodSymbol method)
-                return SymbolEqualityComparer.Default.Equals(method, member);
+            if (argument is not IRangeOperation range)
+                return true;
 
-            if (symbol is IPropertySymbol property)
-                return SymbolEqualityComparer.Default.Equals(property.GetMethod, member) || SymbolEqualityComparer.Default.Equals(property.SetMethod, member) || (SymbolEqualityComparer.Default.Equals(property.ContainingType, member.ContainingType) && (member.Name == "get_" + property.MetadataName || member.Name == "set_" + property.MetadataName));
+            return range.RightOperand == null || !FromStart(range.RightOperand) || (range.LeftOperand != null && !FromStart(range.LeftOperand));
 
-            if (symbol is IEventSymbol eventSymbol)
-                return SymbolEqualityComparer.Default.Equals(eventSymbol.AddMethod, member) || SymbolEqualityComparer.Default.Equals(eventSymbol.RemoveMethod, member) || (SymbolEqualityComparer.Default.Equals(eventSymbol.ContainingType, member.ContainingType) && (member.Name == "add_" + eventSymbol.MetadataName || member.Name == "remove_" + eventSymbol.MetadataName));
+            static bool FromStart(IOperation bound) => bound is IConversionOperation { IsImplicit: true, Operand.Type.SpecialType: SpecialType.System_Int32 };
+        }
 
-            return false;
+        /// <summary>
+        ///     Selects the property accessor actually invoked by a read or write.
+        /// </summary>
+        /// <param name="reference">The property or indexer reference.</param>
+        /// <param name="property">The selected property.</param>
+        /// <param name="member">The accessor being analyzed.</param>
+        /// <returns>The selected getter or setter, or <see langword="null" /> if that accessor is not available.</returns>
+        private static IMethodSymbol? GetAccessor(IOperation reference, IPropertySymbol property, IMethodSymbol member)
+        {
+            var target = reference;
+            while (target.Parent is ITupleOperation)
+                target = target.Parent;
+
+            if (property.RefKind == RefKind.None && ((target.Parent is IAssignmentOperation assignment && assignment.Target == target) || target.Parent is IIncrementOrDecrementOperation))
+            {
+                if (target.Parent is ISimpleAssignmentOperation or IDeconstructionAssignmentOperation || member.MethodKind == MethodKind.PropertySet)
+                    return property.SetMethod;
+            }
+
+            return property.GetMethod;
         }
     }
 }

@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.CSharp;
 namespace Roslyn
 {
     /// <summary>
-    ///     Normalizes every line break of the compilation unit to <c>\r\n</c>.
+    ///     Normalizes line breaks in trivia and documentation comments to <c>\r\n</c>.
     /// </summary>
     /// <remarks>
     ///     The rewriter replaces only the <c>EndOfLine</c> trivia and the <c>XmlTextLiteralNewLine</c>

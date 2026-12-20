@@ -32,7 +32,7 @@ namespace NativeCollections
         private NativeTreiberStack(RawTreiberStack<T>* handle) => _handle = handle;
 
         /// <summary>
-        ///     Initializes a new instance of this class.
+        ///     Creates a new instance of this class.
         /// </summary>
         /// <returns>A new instance.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -61,6 +61,7 @@ namespace NativeCollections
 
         /// <summary>
         ///     Gets the number of elements contained in this.
+        ///     Counts above <see cref="int.MaxValue" /> wrap to the low 32 bits.
         /// </summary>
         /// <value>The number of elements contained in this.</value>
         /// <remarks>
@@ -125,7 +126,8 @@ namespace NativeCollections
         public static bool operator !=(NativeTreiberStack<T> left, NativeTreiberStack<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
+        ///     Performs application-defined tasks associated with
+        ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         public void Dispose() => Box.Drop(_handle);
 
@@ -152,7 +154,7 @@ namespace NativeCollections
         ///     the object removed. If no object was available to be removed, the value is unspecified.
         /// </param>
         /// <returns>
-        ///     <see langword="true" /> if an element was successfully removed and
+        ///     <see langword="true" /> if the object was successfully removed and
         ///     returned from the top of this; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
