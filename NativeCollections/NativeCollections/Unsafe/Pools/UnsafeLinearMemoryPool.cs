@@ -78,18 +78,15 @@ namespace NativeCollections
         ///     Initializes a new instance of this class with the specified state.
         /// </summary>
         /// <param name="sentinel">Sentinel node of the linked list of active slabs.</param>
-        /// <param name="freeList">Head of the free list of slabs that are available for reuse.</param>
-        /// <param name="slabs">The number of active slabs, excluding free slabs.</param>
-        /// <param name="freeSlabs">The number of slabs that are currently free and available for reuse.</param>
         /// <param name="maxFreeSlabs">The maximum number of free slabs retained by the pool.</param>
         /// <param name="size">The number of bytes in the slab data region, excluding the slab header.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private UnsafeLinearMemoryPool(MemorySlab* sentinel, MemorySlab* freeList, int slabs, int freeSlabs, int maxFreeSlabs, int size)
+        private UnsafeLinearMemoryPool(MemorySlab* sentinel, int maxFreeSlabs, int size)
         {
             _sentinel = sentinel;
-            _freeList = freeList;
-            _slabs = slabs;
-            _freeSlabs = freeSlabs;
+            _freeList = null;
+            _slabs = 1;
+            _freeSlabs = 0;
             _maxFreeSlabs = maxFreeSlabs;
             _size = size;
         }
@@ -123,7 +120,7 @@ namespace NativeCollections
             var slab = CreateSlab(size);
             slab->Next = slab;
             slab->Previous = slab;
-            return new UnsafeLinearMemoryPool(slab, null, 1, 0, maxFreeSlabs, size);
+            return new UnsafeLinearMemoryPool(slab, maxFreeSlabs, size);
         }
 
         /// <summary>

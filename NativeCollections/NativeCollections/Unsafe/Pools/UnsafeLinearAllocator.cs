@@ -35,13 +35,9 @@ namespace NativeCollections
         /// <param name="length">
         ///     The size of the buffer in bytes. Must be non-negative.
         /// </param>
-        /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="length" /> is negative.
-        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private UnsafeLinearAllocator(byte* buffer, int length)
         {
-            ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
             Buffer = buffer;
             Length = length;
             _position = 0;
@@ -64,7 +60,11 @@ namespace NativeCollections
         ///     and the buffer was allocated by <see cref="NativeMemoryAllocator" /> or a compatible allocator.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static UnsafeLinearAllocator From(byte* buffer, int length) => new(buffer, length);
+        public static UnsafeLinearAllocator From(byte* buffer, int length)
+        {
+            ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
+            return new UnsafeLinearAllocator(buffer, length);
+        }
 
         /// <summary>
         ///     Creates a new instance that references the specified span.
@@ -78,7 +78,7 @@ namespace NativeCollections
         ///     Do not call <see cref="Dispose" /> on the returned allocator.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static UnsafeLinearAllocator From([MustBePinned] Span<byte> value) => new(UnsafeHelpers.AsPointer(ref MemoryMarshal.GetReference(value)), value.Length);
+        public static UnsafeLinearAllocator From([MustBePinned] Span<byte> value) => From(UnsafeHelpers.AsPointer(ref MemoryMarshal.GetReference(value)), value.Length);
 
         /// <summary>
         ///     Performs application-defined tasks associated with

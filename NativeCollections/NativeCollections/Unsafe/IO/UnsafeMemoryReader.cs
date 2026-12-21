@@ -38,13 +38,9 @@ namespace NativeCollections
         /// <param name="length">
         ///     The size of the buffer in bytes. Must be non-negative.
         /// </param>
-        /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="length" /> is negative.
-        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private UnsafeMemoryReader(byte* buffer, int length)
         {
-            ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
             Buffer = buffer;
             Length = length;
             _position = 0;
@@ -72,7 +68,11 @@ namespace NativeCollections
         ///     caller must not release it separately while the returned reader is in use.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static UnsafeMemoryReader From(byte* buffer, int length) => new(buffer, length);
+        public static UnsafeMemoryReader From(byte* buffer, int length)
+        {
+            ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
+            return new UnsafeMemoryReader(buffer, length);
+        }
 
         /// <summary>
         ///     Creates a new instance that references the specified span.
@@ -86,7 +86,7 @@ namespace NativeCollections
         ///     Do not call <see cref="Dispose" /> on the returned reader if the storage is borrowed.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static UnsafeMemoryReader From([MustBePinned] Span<byte> value) => new(UnsafeHelpers.AsPointer(ref MemoryMarshal.GetReference(value)), value.Length);
+        public static UnsafeMemoryReader From([MustBePinned] Span<byte> value) => From(UnsafeHelpers.AsPointer(ref MemoryMarshal.GetReference(value)), value.Length);
 
         /// <summary>
         ///     Performs application-defined tasks associated with

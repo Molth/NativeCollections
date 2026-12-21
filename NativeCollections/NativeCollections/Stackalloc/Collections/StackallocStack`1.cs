@@ -120,24 +120,24 @@ namespace NativeCollections
         ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static StackallocStack<T> FromBytes([MustBePinned] Span<byte> buffer, int capacity) => new(buffer, capacity);
+        public static StackallocStack<T> FromBytes([MustBePinned] Span<byte> buffer, int capacity)
+        {
+            ThrowHelpers.ThrowIfLessThan(buffer.Length, GetByteCount(capacity), ExceptionArgument.buffer);
+            return new StackallocStack<T>(NativeArray<T>.FromBytes(buffer).Buffer, capacity);
+        }
 
         /// <summary>
         ///     Initializes a new instance of this class.
         /// </summary>
         /// <param name="buffer">
-        ///     The byte buffer to use as underlying storage.
+        ///     The buffer to use as underlying storage.
         /// </param>
         /// <param name="capacity">
         ///     The maximum number of elements the stack can hold.
         /// </param>
-        /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
-        /// </exception>
-        private StackallocStack([MustBePinned] Span<byte> buffer, int capacity)
+        private StackallocStack(T* buffer, int capacity)
         {
-            ThrowHelpers.ThrowIfLessThan(buffer.Length, GetByteCount(capacity), ExceptionArgument.buffer);
-            _buffer = NativeArray<T>.FromBytes(buffer).Buffer;
+            _buffer = buffer;
             _capacity = capacity;
             _count = 0;
             _version = 0;

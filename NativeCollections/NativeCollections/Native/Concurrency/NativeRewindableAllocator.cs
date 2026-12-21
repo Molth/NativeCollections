@@ -1095,11 +1095,10 @@ namespace NativeCollections
             ///     Initializes the ordered key and address for an existing segment.
             /// </summary>
             /// <param name="start">The segment address.</param>
-            /// <param name="capacity">The segment capacity rounded to a page, in bytes.</param>
-            /// <param name="row">The segment's guaranteed alignment row.</param>
-            private DedicatedEntry(byte* start, nuint capacity, nuint row)
+            /// <param name="key">The key used to order the segment by capacity and alignment.</param>
+            private DedicatedEntry(byte* start, nuint key)
             {
-                Key = capacity | row;
+                Key = key;
                 Start = start;
             }
 
@@ -1111,7 +1110,7 @@ namespace NativeCollections
             /// <param name="row">The segment's guaranteed alignment row.</param>
             /// <returns>An entry ordered by capacity and alignment.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            public static DedicatedEntry From(byte* start, nuint capacity, nuint row) => new(start, capacity, row);
+            public static DedicatedEntry From(byte* start, nuint capacity, nuint row) => new(start, capacity | row);
         }
 
         /// <summary>
@@ -1702,22 +1701,21 @@ namespace NativeCollections
             /// </summary>
             /// <param name="shards">The zeroed thread slots.</param>
             /// <param name="standard">The standard descriptor table with its first entry initialized.</param>
-            /// <param name="entries">The storage for dedicated entries.</param>
-            /// <param name="lowerBounds">The zeroed dedicated capacity index.</param>
             /// <param name="chunks">The storage for unassigned chunk addresses.</param>
-            private State(Shard* shards, Segment* standard, DedicatedEntry* entries, nuint* lowerBounds, nuint* chunks)
+            /// <param name="nextPage">The first unclaimed page in the standard segment.</param>
+            /// <param name="segmentEnd">The exclusive end of the standard segment.</param>
+            private State(Shard* shards, Segment* standard, nuint* chunks, byte* nextPage, byte* segmentEnd)
             {
                 this = default;
                 Shards = shards;
                 Standard = standard;
                 StandardCount = Usize.FromI32Unchecked(1);
                 StandardPageLimit = PAGE_LIMIT;
-                NextPage = standard->Start;
-                SegmentEnd = UnsafeHelpers.AddByteOffset<byte>(NextPage, Isize.FromUsizeUnchecked(standard->Capacity));
+                NextPage = nextPage;
+                SegmentEnd = segmentEnd;
                 Chunks = chunks;
                 SharedCursor = EMPTY_CURSOR;
                 SharedFloor = EMPTY_FLOOR;
-                Dedicated = DedicatedPool.From(entries, lowerBounds);
             }
 
             /// <summary>
@@ -1729,7 +1727,14 @@ namespace NativeCollections
             /// <param name="lowerBounds">The zeroed dedicated capacity index.</param>
             /// <param name="chunks">The storage for unassigned chunk addresses.</param>
             /// <returns>The initialized allocator state.</returns>
-            public static State From(Shard* shards, Segment* standard, DedicatedEntry* entries, nuint* lowerBounds, nuint* chunks) => new(shards, standard, entries, lowerBounds, chunks);
+            public static State From(Shard* shards, Segment* standard, DedicatedEntry* entries, nuint* lowerBounds, nuint* chunks)
+            {
+                var nextPage = standard->Start;
+                var segmentEnd = UnsafeHelpers.AddByteOffset<byte>(nextPage, Isize.FromUsizeUnchecked(standard->Capacity));
+                var state = new State(shards, standard, chunks, nextPage, segmentEnd);
+                state.Dedicated = DedicatedPool.From(entries, lowerBounds);
+                return state;
+            }
         }
     }
 }

@@ -31,7 +31,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="handle">The initial value.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private UnsafeAtomicPtr(T* handle) => _value = UnsafeAtomicUsize.Create(Usize.FromPtrUnchecked(handle));
+        private UnsafeAtomicPtr(UnsafeAtomicUsize handle) => _value = handle;
 
         /// <summary>
         ///     Wraps an external pointer in an atomic pointer.
@@ -39,7 +39,7 @@ namespace NativeCollections
         /// <param name="handle">The pointer to wrap.</param>
         /// <returns>An atomic pointer initialized with <paramref name="handle" />.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static UnsafeAtomicPtr<T> From(T* handle) => new(handle);
+        public static UnsafeAtomicPtr<T> From(T* handle) => From(Usize.FromPtrUnchecked(handle));
 
         /// <summary>
         ///     Wraps a native integer pointer value in an atomic pointer.
@@ -47,7 +47,7 @@ namespace NativeCollections
         /// <param name="handle">The native integer representation of the pointer to wrap.</param>
         /// <returns>An atomic pointer initialized with <paramref name="handle" />.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static UnsafeAtomicPtr<T> From(nuint handle) => new((T*)handle);
+        public static UnsafeAtomicPtr<T> From(nuint handle) => new(UnsafeAtomicUsize.Create(handle));
 
         /// <summary>
         ///     Wraps an external reference in an atomic pointer.
@@ -55,7 +55,7 @@ namespace NativeCollections
         /// <param name="reference">The reference to wrap.</param>
         /// <returns>A new instance initialized with the address of <paramref name="reference" />.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static UnsafeAtomicPtr<T> From([MustBePinned] ref T reference) => new(UnsafeHelpers.AsPointer(ref reference));
+        public static UnsafeAtomicPtr<T> From([MustBePinned] ref T reference) => From(UnsafeHelpers.AsPointer(ref reference));
 
         /// <summary>
         ///     Wraps the first element of an external span in an atomic pointer.
@@ -63,7 +63,7 @@ namespace NativeCollections
         /// <param name="buffer">A nonempty span whose first element supplies the initial address.</param>
         /// <returns>A new instance initialized with the address of the first element of <paramref name="buffer" />.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static UnsafeAtomicPtr<T> From([MustBePinned] Span<T> buffer) => new(UnsafeHelpers.AsPointer(ref MemoryMarshal.GetReference(buffer)));
+        public static UnsafeAtomicPtr<T> From([MustBePinned] Span<T> buffer) => From(UnsafeHelpers.AsPointer(ref MemoryMarshal.GetReference(buffer)));
 
         /// <summary>
         ///     Returns a reference to the underlying atomic pointer.

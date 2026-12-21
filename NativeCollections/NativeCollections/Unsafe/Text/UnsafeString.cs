@@ -116,34 +116,17 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Initializes a new instance of this class that wraps an existing
-        ///     span, setting the initial length to the full length of the span.
+        ///     Initializes a new instance of this class that wraps an existing buffer, with a specified initial length.
         /// </summary>
-        /// <param name="buffer">The underlying span to use as storage.</param>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private UnsafeString([MustBePinned] Span<char> buffer)
-        {
-            _buffer = NativeArray<char>.From(buffer);
-            _length = buffer.Length;
-        }
-
-        /// <summary>
-        ///     Initializes a new instance of this class that wraps an existing span, with a specified initial length.
-        /// </summary>
-        /// <param name="buffer">The underlying span to use as storage.</param>
+        /// <param name="buffer">The underlying buffer to use as storage.</param>
         /// <param name="length">
         ///     The initial number of characters considered in use.
         ///     Must be between 0 and <paramref name="buffer" /> length.
         /// </param>
-        /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="length" /> is negative or exceeds the length of <paramref name="buffer" />.
-        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private UnsafeString([MustBePinned] Span<char> buffer, int length)
+        private UnsafeString(NativeArray<char> buffer, int length)
         {
-            ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
-            ThrowHelpers.ThrowIfGreaterThan(length, buffer.Length, ExceptionArgument.length);
-            _buffer = NativeArray<char>.From(buffer);
+            _buffer = buffer;
             _length = length;
         }
 
@@ -153,7 +136,7 @@ namespace NativeCollections
         /// <param name="value">The underlying span to use as storage.</param>
         /// <returns>A string that wraps <paramref name="value" /> with the full span length considered in use.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static UnsafeString From([MustBePinned] Span<char> value) => new(value);
+        public static UnsafeString From([MustBePinned] Span<char> value) => new(NativeArray<char>.From(value), value.Length);
 
         /// <summary>
         ///     Creates a string view over the specified span with the given initial length.
@@ -169,7 +152,12 @@ namespace NativeCollections
         ///     <paramref name="buffer" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static UnsafeString From([MustBePinned] Span<char> buffer, int length) => new(buffer, length);
+        public static UnsafeString From([MustBePinned] Span<char> buffer, int length)
+        {
+            ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
+            ThrowHelpers.ThrowIfGreaterThan(length, buffer.Length, ExceptionArgument.length);
+            return new UnsafeString(NativeArray<char>.From(buffer), length);
+        }
 
         /// <summary>
         ///     Appends the specified read-only character span to this instance.

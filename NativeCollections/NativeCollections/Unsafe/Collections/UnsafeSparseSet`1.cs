@@ -22,7 +22,7 @@ namespace NativeCollections
         private Entry* _dense;
 
         /// <summary>
-        ///     The sparse array mapping keys to dense indices.
+        ///     The sparse array mapping keys to candidate dense indices.
         /// </summary>
         private int* _sparse;
 
@@ -170,17 +170,15 @@ namespace NativeCollections
         ///     Initializes a new instance of this class with the specified state.
         /// </summary>
         /// <param name="dense">The dense array of entries.</param>
-        /// <param name="sparse">The sparse array mapping keys to dense indices.</param>
+        /// <param name="sparse">The sparse array mapping keys to candidate dense indices.</param>
         /// <param name="capacity">The total number of elements the internal data structure can hold.</param>
-        /// <param name="count">The number of elements contained in this.</param>
-        /// <param name="version">Used to keep the enumerator synchronized with the collection.</param>
-        private UnsafeSparseSet(Entry* dense, int* sparse, int capacity, int count, int version)
+        private UnsafeSparseSet(Entry* dense, int* sparse, int capacity)
         {
             _dense = dense;
             _sparse = sparse;
             _capacity = capacity;
-            _count = count;
-            _version = version;
+            _count = 0;
+            _version = 0;
         }
 
         /// <summary>
@@ -206,7 +204,7 @@ namespace NativeCollections
             var dense = (Entry*)NativeMemoryAllocator.AlignedAlloc(denseByteCount + Usize.FromI32Unchecked(capacity) * Usize.FromI32Unchecked(Unsafe.SizeOf<int>()), alignment);
             var sparse = UnsafeHelpers.AddByteOffset<int>(dense, Isize.FromUsizeUnchecked(denseByteCount));
             MemoryMarshal.CreateSpan(ref Unsafe.AsRef<int>(sparse), capacity).Fill(-1);
-            return new UnsafeSparseSet<TValue>(dense, sparse, capacity, 0, 0);
+            return new UnsafeSparseSet<TValue>(dense, sparse, capacity);
         }
 
         /// <summary>
@@ -275,7 +273,6 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Clear()
         {
-            MemoryMarshal.CreateSpan(ref Unsafe.AsRef<int>(_sparse), _capacity).Fill(-1);
             _count = 0;
             _version = _version.WrappingAdd(1);
         }
@@ -332,8 +329,7 @@ namespace NativeCollections
         {
             ThrowHelpers.ThrowIfNegative(key, ExceptionArgument.key);
             ThrowHelpers.ThrowIfGreaterThanOrEqual(key, _capacity, ExceptionArgument.key);
-            var index = Unsafe.Add(ref Unsafe.AsRef<int>(_sparse), Isize.FromI32Unchecked(key));
-            if (index != -1)
+            if (IndexOfUnchecked(key) != -1)
                 return false;
 
             ref var count = ref _count;
@@ -364,7 +360,7 @@ namespace NativeCollections
         {
             ThrowHelpers.ThrowIfNegative(key, ExceptionArgument.key);
             ThrowHelpers.ThrowIfGreaterThanOrEqual(key, _capacity, ExceptionArgument.key);
-            var index = Unsafe.Add(ref Unsafe.AsRef<int>(_sparse), Isize.FromI32Unchecked(key));
+            var index = IndexOfUnchecked(key);
             if (index != -1)
             {
                 Unsafe.Add(ref Unsafe.AsRef<Entry>(_dense), Isize.FromI32Unchecked(index)).Value = value;
@@ -394,10 +390,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Remove(int key)
         {
-            if (U32.FromI32Unchecked(key) >= U32.FromI32Unchecked(_capacity))
-                return false;
-
-            var index = Unsafe.Add(ref Unsafe.AsRef<int>(_sparse), Isize.FromI32Unchecked(key));
+            var index = IndexOf(key);
             if (index == -1)
                 return false;
 
@@ -427,13 +420,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Remove(int key, out TValue value)
         {
-            if (U32.FromI32Unchecked(key) >= U32.FromI32Unchecked(_capacity))
-            {
-                value = default;
-                return false;
-            }
-
-            var index = Unsafe.Add(ref Unsafe.AsRef<int>(_sparse), Isize.FromI32Unchecked(key));
+            var index = IndexOf(key);
             if (index == -1)
             {
                 value = default;
@@ -464,7 +451,7 @@ namespace NativeCollections
         ///     the specified key; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public readonly bool ContainsKey(int key) => key >= 0 && key < _capacity && Unsafe.Add(ref Unsafe.AsRef<int>(_sparse), Isize.FromI32Unchecked(key)) != -1;
+        public readonly bool ContainsKey(int key) => IndexOf(key) != -1;
 
         /// <summary>
         ///     Gets the value associated with the specified key.
@@ -482,13 +469,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly bool TryGetValue(int key, out TValue value)
         {
-            if (U32.FromI32Unchecked(key) >= U32.FromI32Unchecked(_capacity))
-            {
-                value = default;
-                return false;
-            }
-
-            var index = Unsafe.Add(ref Unsafe.AsRef<int>(_sparse), Isize.FromI32Unchecked(key));
+            var index = IndexOf(key);
             if (index != -1)
             {
                 value = Unsafe.Add(ref Unsafe.AsRef<Entry>(_dense), Isize.FromI32Unchecked(index)).Value;
@@ -515,13 +496,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly bool TryGetValueReference(int key, out NativePtr<TValue> value)
         {
-            if (U32.FromI32Unchecked(key) >= U32.FromI32Unchecked(_capacity))
-            {
-                value = default;
-                return false;
-            }
-
-            var index = Unsafe.Add(ref Unsafe.AsRef<int>(_sparse), Isize.FromI32Unchecked(key));
+            var index = IndexOf(key);
             if (index != -1)
             {
                 ref var entry = ref Unsafe.Add(ref Unsafe.AsRef<Entry>(_dense), Isize.FromI32Unchecked(index));
@@ -539,7 +514,19 @@ namespace NativeCollections
         /// <param name="key">The key to locate in this.</param>
         /// <returns>The index of <paramref name="key" /> if found; otherwise, -1.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public readonly int IndexOf(int key) => U32.FromI32Unchecked(key) >= U32.FromI32Unchecked(_capacity) ? -1 : Unsafe.Add(ref Unsafe.AsRef<int>(_sparse), Isize.FromI32Unchecked(key));
+        public readonly int IndexOf(int key) => U32.FromI32Unchecked(key) >= U32.FromI32Unchecked(_capacity) ? -1 : IndexOfUnchecked(key);
+
+        /// <summary>
+        ///     Determines the index of a specific key in this.
+        /// </summary>
+        /// <param name="key">The key to locate. Must be non-negative and less than <see cref="Capacity" />.</param>
+        /// <returns>The index of <paramref name="key" /> if found; otherwise, -1.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private readonly int IndexOfUnchecked(int key)
+        {
+            var index = Unsafe.Add(ref Unsafe.AsRef<int>(_sparse), Isize.FromI32Unchecked(key));
+            return U32.FromI32Unchecked(index) < U32.FromI32Unchecked(_count) && Unsafe.Add(ref Unsafe.AsRef<Entry>(_dense), Isize.FromI32Unchecked(index)).Key == key ? index : -1;
+        }
 
         /// <summary>
         ///     Gets the key at the specified index.

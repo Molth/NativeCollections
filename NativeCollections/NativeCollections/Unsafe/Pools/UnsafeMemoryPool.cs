@@ -118,9 +118,6 @@ namespace NativeCollections
         ///     Initializes a new instance of this class with the specified state.
         /// </summary>
         /// <param name="sentinel">Sentinel node of the linked list of active slabs.</param>
-        /// <param name="freeList">Head of the free list of slabs that are available for reuse.</param>
-        /// <param name="slabs">The number of active slabs, excluding free slabs.</param>
-        /// <param name="freeSlabs">The number of slabs that are currently free and available for reuse.</param>
         /// <param name="maxFreeSlabs">The maximum number of free slabs retained by the pool.</param>
         /// <param name="size">The number of nodes in each slab.</param>
         /// <param name="length">The length (in bytes) of the data region within each node.</param>
@@ -131,12 +128,12 @@ namespace NativeCollections
         /// <param name="fullNodeSize">
         ///     The total size (in bytes) of a node, including its header and data region.
         /// </param>
-        private UnsafeMemoryPool(MemorySlab* sentinel, MemorySlab* freeList, int slabs, int freeSlabs, int maxFreeSlabs, int size, int length, int alignment, int alignedSlabSize, int alignedNodeSize, int alignedLength, int fullNodeSize)
+        private UnsafeMemoryPool(MemorySlab* sentinel, int maxFreeSlabs, int size, int length, int alignment, int alignedSlabSize, int alignedNodeSize, int alignedLength, int fullNodeSize)
         {
             _sentinel = sentinel;
-            _freeList = freeList;
-            _slabs = slabs;
-            _freeSlabs = freeSlabs;
+            _freeList = null;
+            _slabs = 1;
+            _freeSlabs = 0;
             _maxFreeSlabs = maxFreeSlabs;
             _size = size;
             _length = length;
@@ -195,7 +192,7 @@ namespace NativeCollections
             var slab = CreateSlab(alignedSlabSize, size, fullNodeSize, alignment);
             slab->Next = slab;
             slab->Previous = slab;
-            return new UnsafeMemoryPool(slab, null, 1, 0, maxFreeSlabs, size, length, alignment, alignedSlabSize, alignedNodeSize, alignedLength, fullNodeSize);
+            return new UnsafeMemoryPool(slab, maxFreeSlabs, size, length, alignment, alignedSlabSize, alignedNodeSize, alignedLength, fullNodeSize);
         }
 
         /// <summary>

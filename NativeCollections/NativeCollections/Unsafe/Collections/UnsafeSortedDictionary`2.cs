@@ -142,17 +142,14 @@ namespace NativeCollections
         /// <summary>
         ///     Initializes a new instance of this class with the specified state.
         /// </summary>
-        /// <param name="root">The root node of the tree.</param>
-        /// <param name="count">The number of elements contained in this.</param>
-        /// <param name="version">Used to keep the enumerator synchronized with the collection.</param>
         /// <param name="nodePool">
         ///     The memory pool that provides reusable fixed-size memory blocks for the tree nodes.
         /// </param>
-        private UnsafeSortedDictionary(Node<TKey, TValue>* root, int count, int version, UnsafeMemoryPool<Node<TKey, TValue>> nodePool)
+        private UnsafeSortedDictionary(UnsafeMemoryPool<Node<TKey, TValue>> nodePool)
         {
-            _root = root;
-            _count = count;
-            _version = version;
+            _root = null;
+            _count = 0;
+            _version = 0;
             _nodePool = nodePool;
         }
 
@@ -167,7 +164,7 @@ namespace NativeCollections
         ///     <paramref name="maxFreeSlabs" /> is negative.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static UnsafeSortedDictionary<TKey, TValue> Create(int size, int maxFreeSlabs) => new(null, 0, 0, UnsafeMemoryPool<Node<TKey, TValue>>.Create(size, maxFreeSlabs));
+        public static UnsafeSortedDictionary<TKey, TValue> Create(int size, int maxFreeSlabs) => new(UnsafeMemoryPool<Node<TKey, TValue>>.Create(size, maxFreeSlabs));
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -1002,20 +999,15 @@ namespace NativeCollections
             ///     Initializes a new instance of this class.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
-            private Enumerator(UnsafeSortedDictionary<TKey, TValue>* handle)
+            /// <param name="version">The version used to keep the enumerator synchronized with the collection.</param>
+            /// <param name="nodeStack">The initialized traversal stack.</param>
+            private Enumerator(UnsafeSortedDictionary<TKey, TValue>* handle, int version, NativeStack<NativePtr<Node<TKey, TValue>>> nodeStack)
             {
                 _handle = handle;
-                _version = handle->_version;
-                _nodeStack = NativeStack<NativePtr<Node<TKey, TValue>>>.Create(2.WrappingMul(BitOperationsHelpers.Log2(U32.FromI32Unchecked(handle->_count.WrappingAdd(1)))));
+                _version = version;
+                _nodeStack = nodeStack;
                 _currentNode = null;
                 _current = default;
-                var node = handle->_root;
-                while (node != null)
-                {
-                    var next = node->Left;
-                    _nodeStack.Push(NativePtr<Node<TKey, TValue>>.From(node));
-                    node = next;
-                }
             }
 
             /// <summary>
@@ -1024,7 +1016,20 @@ namespace NativeCollections
             /// <param name="handle">The handle to the underlying object.</param>
             /// <returns>A new instance of this class.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            internal static Enumerator From(UnsafeSortedDictionary<TKey, TValue>* handle) => new(handle);
+            internal static Enumerator From(UnsafeSortedDictionary<TKey, TValue>* handle)
+            {
+                var version = handle->_version;
+                var nodeStack = NativeStack<NativePtr<Node<TKey, TValue>>>.Create(2.WrappingMul(BitOperationsHelpers.Log2(U32.FromI32Unchecked(handle->_count.WrappingAdd(1)))));
+                var node = handle->_root;
+                while (node != null)
+                {
+                    var next = node->Left;
+                    nodeStack.Push(NativePtr<Node<TKey, TValue>>.From(node));
+                    node = next;
+                }
+
+                return new Enumerator(handle, version, nodeStack);
+            }
 
             /// <summary>
             ///     Advances the enumerator to the next element of the collection.
@@ -1270,20 +1275,15 @@ namespace NativeCollections
                 ///     Initializes a new instance of this class.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
-                private Enumerator(UnsafeSortedDictionary<TKey, TValue>* handle)
+                /// <param name="version">The version used to keep the enumerator synchronized with the collection.</param>
+                /// <param name="nodeStack">The initialized traversal stack.</param>
+                private Enumerator(UnsafeSortedDictionary<TKey, TValue>* handle, int version, NativeStack<NativePtr<Node<TKey, TValue>>> nodeStack)
                 {
                     _handle = handle;
-                    _version = handle->_version;
-                    _nodeStack = NativeStack<NativePtr<Node<TKey, TValue>>>.Create(2.WrappingMul(BitOperationsHelpers.Log2(U32.FromI32Unchecked(handle->_count.WrappingAdd(1)))));
+                    _version = version;
+                    _nodeStack = nodeStack;
                     _currentNode = null;
                     _current = default;
-                    var node = handle->_root;
-                    while (node != null)
-                    {
-                        var next = node->Left;
-                        _nodeStack.Push(NativePtr<Node<TKey, TValue>>.From(node));
-                        node = next;
-                    }
                 }
 
                 /// <summary>
@@ -1292,7 +1292,20 @@ namespace NativeCollections
                 /// <param name="handle">The handle to the underlying object.</param>
                 /// <returns>A new instance of this class.</returns>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
-                internal static Enumerator From(UnsafeSortedDictionary<TKey, TValue>* handle) => new(handle);
+                internal static Enumerator From(UnsafeSortedDictionary<TKey, TValue>* handle)
+                {
+                    var version = handle->_version;
+                    var nodeStack = NativeStack<NativePtr<Node<TKey, TValue>>>.Create(2.WrappingMul(BitOperationsHelpers.Log2(U32.FromI32Unchecked(handle->_count.WrappingAdd(1)))));
+                    var node = handle->_root;
+                    while (node != null)
+                    {
+                        var next = node->Left;
+                        nodeStack.Push(NativePtr<Node<TKey, TValue>>.From(node));
+                        node = next;
+                    }
+
+                    return new Enumerator(handle, version, nodeStack);
+                }
 
                 /// <summary>
                 ///     Advances the enumerator to the next element of the collection.
@@ -1540,20 +1553,15 @@ namespace NativeCollections
                 ///     Initializes a new instance of this class.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
-                private Enumerator(UnsafeSortedDictionary<TKey, TValue>* handle)
+                /// <param name="version">The version used to keep the enumerator synchronized with the collection.</param>
+                /// <param name="nodeStack">The initialized traversal stack.</param>
+                private Enumerator(UnsafeSortedDictionary<TKey, TValue>* handle, int version, NativeStack<NativePtr<Node<TKey, TValue>>> nodeStack)
                 {
                     _handle = handle;
-                    _version = handle->_version;
-                    _nodeStack = NativeStack<NativePtr<Node<TKey, TValue>>>.Create(2.WrappingMul(BitOperationsHelpers.Log2(U32.FromI32Unchecked(handle->_count.WrappingAdd(1)))));
+                    _version = version;
+                    _nodeStack = nodeStack;
                     _currentNode = null;
                     _current = default;
-                    var node = handle->_root;
-                    while (node != null)
-                    {
-                        var next = node->Left;
-                        _nodeStack.Push(NativePtr<Node<TKey, TValue>>.From(node));
-                        node = next;
-                    }
                 }
 
                 /// <summary>
@@ -1562,7 +1570,20 @@ namespace NativeCollections
                 /// <param name="handle">The handle to the underlying object.</param>
                 /// <returns>A new instance of this class.</returns>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
-                internal static Enumerator From(UnsafeSortedDictionary<TKey, TValue>* handle) => new(handle);
+                internal static Enumerator From(UnsafeSortedDictionary<TKey, TValue>* handle)
+                {
+                    var version = handle->_version;
+                    var nodeStack = NativeStack<NativePtr<Node<TKey, TValue>>>.Create(2.WrappingMul(BitOperationsHelpers.Log2(U32.FromI32Unchecked(handle->_count.WrappingAdd(1)))));
+                    var node = handle->_root;
+                    while (node != null)
+                    {
+                        var next = node->Left;
+                        nodeStack.Push(NativePtr<Node<TKey, TValue>>.From(node));
+                        node = next;
+                    }
+
+                    return new Enumerator(handle, version, nodeStack);
+                }
 
                 /// <summary>
                 ///     Advances the enumerator to the next element of the collection.

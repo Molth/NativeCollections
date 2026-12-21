@@ -42,25 +42,13 @@ namespace NativeCollections
         /// </summary>
         /// <param name="format">The composite format string that was parsed.</param>
         /// <param name="segments">The parsed segments.</param>
-        private NativeCompositeFormat(string format, (string? Literal, int ArgIndex, int Alignment, string? Format)[] segments)
+        /// <param name="literalLength">The total length of the literal segments.</param>
+        /// <param name="formattedCount">The number of format holes.</param>
+        /// <param name="argsRequired">The minimum number of arguments required.</param>
+        private NativeCompositeFormat(string format, (string? Literal, int ArgIndex, int Alignment, string? Format)[] segments, int literalLength, int formattedCount, int argsRequired)
         {
             Format = format;
             Segments = segments;
-            int literalLength = 0, formattedCount = 0, argsRequired = 0;
-            foreach (var segment in segments)
-            {
-                var literal = segment.Literal;
-                if (literal != null)
-                {
-                    literalLength = literalLength.WrappingAdd(literal.Length);
-                }
-                else if (segment.ArgIndex >= 0)
-                {
-                    formattedCount = formattedCount.WrappingAdd(1);
-                    argsRequired = Math.Max(argsRequired, segment.ArgIndex.WrappingAdd(1));
-                }
-            }
-
             LiteralLength = literalLength;
             FormattedCount = formattedCount;
             ArgsRequired = argsRequired;
@@ -109,7 +97,23 @@ namespace NativeCollections
                 if (!TryParseLiterals(format, ref segments, ref failureOffset, ref failureReason))
                     ThrowHelpers.ThrowFormatInvalidString(failureOffset, failureReason);
 
-                return new NativeCompositeFormat(format, segments.AsSpan().ToArray());
+                var parsedSegments = segments.AsSpan().ToArray();
+                int literalLength = 0, formattedCount = 0, argsRequired = 0;
+                foreach (var segment in parsedSegments)
+                {
+                    var literal = segment.Literal;
+                    if (literal != null)
+                    {
+                        literalLength = literalLength.WrappingAdd(literal.Length);
+                    }
+                    else if (segment.ArgIndex >= 0)
+                    {
+                        formattedCount = formattedCount.WrappingAdd(1);
+                        argsRequired = Math.Max(argsRequired, segment.ArgIndex.WrappingAdd(1));
+                    }
+                }
+
+                return new NativeCompositeFormat(format, parsedSegments, literalLength, formattedCount, argsRequired);
             }
             finally
             {

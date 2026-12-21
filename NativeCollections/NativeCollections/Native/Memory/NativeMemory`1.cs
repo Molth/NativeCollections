@@ -47,17 +47,9 @@ namespace NativeCollections
         /// <summary>
         ///     Initializes a new instance of this class.
         /// </summary>
-        /// <param name="memoryManager">The memory manager to wrap.</param>
+        /// <param name="handle">The GC handle to wrap.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private NativeMemory(NativeMemoryManager<T> memoryManager) => _handle = GCHandle.Alloc(memoryManager);
-
-        /// <summary>
-        ///     Initializes a new instance of this class.
-        /// </summary>
-        /// <param name="memoryManager">The memory manager to wrap.</param>
-        /// <param name="type">The type of GC handle to create.</param>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private NativeMemory(NativeMemoryManager<T> memoryManager, GCHandleType type) => _handle = GCHandle.Alloc(memoryManager, type);
+        private NativeMemory(GCHandle handle) => _handle = handle;
 
         /// <summary>
         ///     Creates a native memory wrapper and a GC handle for the specified external memory manager.
@@ -65,7 +57,7 @@ namespace NativeCollections
         /// <param name="memoryManager">The memory manager to wrap.</param>
         /// <returns>A native memory wrapper that owns a new GC handle to <paramref name="memoryManager" />.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static NativeMemory<T> CreateAndFrom(NativeMemoryManager<T> memoryManager) => new(memoryManager);
+        public static NativeMemory<T> CreateAndFrom(NativeMemoryManager<T> memoryManager) => new(GCHandle.Alloc(memoryManager));
 
         /// <summary>
         ///     Creates a native memory wrapper and a GC handle of the specified type for the
@@ -82,7 +74,7 @@ namespace NativeCollections
         ///     that access it, including disposal of the manager, have completed.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static NativeMemory<T> CreateAndFrom(NativeMemoryManager<T> memoryManager, GCHandleType type) => new(memoryManager, type);
+        public static NativeMemory<T> CreateAndFrom(NativeMemoryManager<T> memoryManager, GCHandleType type) => new(GCHandle.Alloc(memoryManager, type));
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.

@@ -141,28 +141,16 @@ namespace NativeCollections
         ///     exceeds <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static StackallocSortedDictionary<TKey, TValue> FromBytes([MustBePinned] Span<byte> buffer, int capacity) => new(buffer, capacity);
+        public static StackallocSortedDictionary<TKey, TValue> FromBytes([MustBePinned] Span<byte> buffer, int capacity) => new(StackallocFixedSizeMemoryPool<Node<TKey, TValue>>.FromBytes(buffer, capacity));
 
         /// <summary>
         ///     Initializes a new instance of this class.
         /// </summary>
-        /// <param name="buffer">
-        ///     The byte buffer to use as underlying storage.
+        /// <param name="nodePool">
+        ///     The memory pool that provides reusable fixed-size memory blocks for the tree nodes.
         /// </param>
-        /// <param name="capacity">
-        ///     The maximum number of elements the dictionary can hold.
-        /// </param>
-        /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="buffer" /> is too small to hold the required number of
-        ///     elements (including alignment padding).
-        /// </exception>
-        /// <exception cref="OverflowException">
-        ///     Thrown when <paramref name="capacity" /> is negative or the required byte count
-        ///     exceeds <see cref="int.MaxValue" />.
-        /// </exception>
-        private StackallocSortedDictionary([MustBePinned] Span<byte> buffer, int capacity)
+        private StackallocSortedDictionary(StackallocFixedSizeMemoryPool<Node<TKey, TValue>> nodePool)
         {
-            var nodePool = StackallocFixedSizeMemoryPool<Node<TKey, TValue>>.FromBytes(buffer, capacity);
             _root = null;
             _count = 0;
             _version = 0;
@@ -1104,20 +1092,15 @@ namespace NativeCollections
             ///     Initializes a new instance of this class.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
-            private Enumerator(StackallocSortedDictionary<TKey, TValue>* handle)
+            /// <param name="version">The version used to keep the enumerator synchronized with the collection.</param>
+            /// <param name="nodeStack">The initialized traversal stack.</param>
+            private Enumerator(StackallocSortedDictionary<TKey, TValue>* handle, int version, NativeStack<NativePtr<Node<TKey, TValue>>> nodeStack)
             {
                 _handle = handle;
-                _version = handle->_version;
-                _nodeStack = NativeStack<NativePtr<Node<TKey, TValue>>>.Create(2.WrappingMul(BitOperationsHelpers.Log2(U32.FromI32Unchecked(handle->_count.WrappingAdd(1)))));
+                _version = version;
+                _nodeStack = nodeStack;
                 _currentNode = null;
                 _current = default;
-                var node = handle->_root;
-                while (node != null)
-                {
-                    var next = node->Left;
-                    _nodeStack.Push(NativePtr<Node<TKey, TValue>>.From(node));
-                    node = next;
-                }
             }
 
             /// <summary>
@@ -1126,7 +1109,20 @@ namespace NativeCollections
             /// <param name="handle">The handle to the underlying object.</param>
             /// <returns>A new instance of this class.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            internal static Enumerator From(StackallocSortedDictionary<TKey, TValue>* handle) => new(handle);
+            internal static Enumerator From(StackallocSortedDictionary<TKey, TValue>* handle)
+            {
+                var version = handle->_version;
+                var nodeStack = NativeStack<NativePtr<Node<TKey, TValue>>>.Create(2.WrappingMul(BitOperationsHelpers.Log2(U32.FromI32Unchecked(handle->_count.WrappingAdd(1)))));
+                var node = handle->_root;
+                while (node != null)
+                {
+                    var next = node->Left;
+                    nodeStack.Push(NativePtr<Node<TKey, TValue>>.From(node));
+                    node = next;
+                }
+
+                return new Enumerator(handle, version, nodeStack);
+            }
 
             /// <summary>
             ///     Advances the enumerator to the next element of the collection.
@@ -1392,20 +1388,15 @@ namespace NativeCollections
                 ///     Initializes a new instance of this class.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
-                private Enumerator(StackallocSortedDictionary<TKey, TValue>* handle)
+                /// <param name="version">The version used to keep the enumerator synchronized with the collection.</param>
+                /// <param name="nodeStack">The initialized traversal stack.</param>
+                private Enumerator(StackallocSortedDictionary<TKey, TValue>* handle, int version, NativeStack<NativePtr<Node<TKey, TValue>>> nodeStack)
                 {
                     _handle = handle;
-                    _version = handle->_version;
-                    _nodeStack = NativeStack<NativePtr<Node<TKey, TValue>>>.Create(2.WrappingMul(BitOperationsHelpers.Log2(U32.FromI32Unchecked(handle->_count.WrappingAdd(1)))));
+                    _version = version;
+                    _nodeStack = nodeStack;
                     _currentNode = null;
                     _current = default;
-                    var node = handle->_root;
-                    while (node != null)
-                    {
-                        var next = node->Left;
-                        _nodeStack.Push(NativePtr<Node<TKey, TValue>>.From(node));
-                        node = next;
-                    }
                 }
 
                 /// <summary>
@@ -1414,7 +1405,20 @@ namespace NativeCollections
                 /// <param name="handle">The handle to the underlying object.</param>
                 /// <returns>A new instance of this class.</returns>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
-                internal static Enumerator From(StackallocSortedDictionary<TKey, TValue>* handle) => new(handle);
+                internal static Enumerator From(StackallocSortedDictionary<TKey, TValue>* handle)
+                {
+                    var version = handle->_version;
+                    var nodeStack = NativeStack<NativePtr<Node<TKey, TValue>>>.Create(2.WrappingMul(BitOperationsHelpers.Log2(U32.FromI32Unchecked(handle->_count.WrappingAdd(1)))));
+                    var node = handle->_root;
+                    while (node != null)
+                    {
+                        var next = node->Left;
+                        nodeStack.Push(NativePtr<Node<TKey, TValue>>.From(node));
+                        node = next;
+                    }
+
+                    return new Enumerator(handle, version, nodeStack);
+                }
 
                 /// <summary>
                 ///     Advances the enumerator to the next element of the collection.
@@ -1682,20 +1686,15 @@ namespace NativeCollections
                 ///     Initializes a new instance of this class.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
-                private Enumerator(StackallocSortedDictionary<TKey, TValue>* handle)
+                /// <param name="version">The version used to keep the enumerator synchronized with the collection.</param>
+                /// <param name="nodeStack">The initialized traversal stack.</param>
+                private Enumerator(StackallocSortedDictionary<TKey, TValue>* handle, int version, NativeStack<NativePtr<Node<TKey, TValue>>> nodeStack)
                 {
                     _handle = handle;
-                    _version = handle->_version;
-                    _nodeStack = NativeStack<NativePtr<Node<TKey, TValue>>>.Create(2.WrappingMul(BitOperationsHelpers.Log2(U32.FromI32Unchecked(handle->_count.WrappingAdd(1)))));
+                    _version = version;
+                    _nodeStack = nodeStack;
                     _currentNode = null;
                     _current = default;
-                    var node = handle->_root;
-                    while (node != null)
-                    {
-                        var next = node->Left;
-                        _nodeStack.Push(NativePtr<Node<TKey, TValue>>.From(node));
-                        node = next;
-                    }
                 }
 
                 /// <summary>
@@ -1704,7 +1703,20 @@ namespace NativeCollections
                 /// <param name="handle">The handle to the underlying object.</param>
                 /// <returns>A new instance of this class.</returns>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
-                internal static Enumerator From(StackallocSortedDictionary<TKey, TValue>* handle) => new(handle);
+                internal static Enumerator From(StackallocSortedDictionary<TKey, TValue>* handle)
+                {
+                    var version = handle->_version;
+                    var nodeStack = NativeStack<NativePtr<Node<TKey, TValue>>>.Create(2.WrappingMul(BitOperationsHelpers.Log2(U32.FromI32Unchecked(handle->_count.WrappingAdd(1)))));
+                    var node = handle->_root;
+                    while (node != null)
+                    {
+                        var next = node->Left;
+                        nodeStack.Push(NativePtr<Node<TKey, TValue>>.From(node));
+                        node = next;
+                    }
+
+                    return new Enumerator(handle, version, nodeStack);
+                }
 
                 /// <summary>
                 ///     Advances the enumerator to the next element of the collection.

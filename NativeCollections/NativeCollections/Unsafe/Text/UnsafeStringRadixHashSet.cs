@@ -1068,19 +1068,17 @@ namespace NativeCollections
             /// <param name="offset">The byte offset of the edge label.</param>
             /// <param name="length">The label length in code units.</param>
             /// <param name="first">The first code unit.</param>
-            /// <param name="latin1">Whether the label uses Latin-1.</param>
-            /// <param name="hasKey">Whether the node represents a key in the set.</param>
             /// <param name="child">The first child index or zero.</param>
             /// <param name="sibling">The next sibling index or zero.</param>
-            /// <param name="childState">The child count or the direct-table sentinel.</param>
-            private Node(int offset, int length, char first, bool latin1, bool hasKey, int child, int sibling, ushort childState)
+            /// <param name="routing">The routing state, membership flag, and label encoding.</param>
+            private Node(int offset, int length, char first, int child, int sibling, ushort routing)
             {
                 Offset = offset;
                 Length = length;
                 First = first;
                 Child = child;
                 Sibling = sibling;
-                Routing = U16.FromI32Unchecked((I32.FromU16Unchecked(childState) << 2) | (hasKey ? 2 : 0) | (latin1 ? 1 : 0));
+                Routing = routing;
             }
 
             /// <summary>
@@ -1095,7 +1093,7 @@ namespace NativeCollections
             /// <param name="sibling">The next sibling index or zero.</param>
             /// <param name="childState">The child count or the direct-table sentinel.</param>
             /// <returns>The initialized node.</returns>
-            public static Node Create(int offset, int length, char first, bool latin1, bool hasKey, int child = 0, int sibling = 0, ushort childState = 0) => new(offset, length, first, latin1, hasKey, child, sibling, childState);
+            public static Node Create(int offset, int length, char first, bool latin1, bool hasKey, int child = 0, int sibling = 0, ushort childState = 0) => new(offset, length, first, child, sibling, U16.FromI32Unchecked((I32.FromU16Unchecked(childState) << 2) | (hasKey ? 2 : 0) | (latin1 ? 1 : 0)));
         }
     }
 }

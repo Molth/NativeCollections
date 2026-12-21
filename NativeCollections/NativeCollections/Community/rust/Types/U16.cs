@@ -10,14 +10,6 @@ namespace NativeCollections
     internal static class U16
     {
         /// <summary>
-        ///     Converts an 8-bit unsigned integer to a 16-bit unsigned integer using an unchecked conversion.
-        /// </summary>
-        /// <param name="value">The value to convert.</param>
-        /// <returns>The converted value.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static ushort FromU8Unchecked(byte value) => unchecked(value);
-
-        /// <summary>
         ///     Converts a 16-bit signed integer to a 16-bit unsigned integer using an unchecked conversion.
         /// </summary>
         /// <param name="value">The value to convert.</param>

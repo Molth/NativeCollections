@@ -127,32 +127,34 @@ namespace NativeCollections
         /// <exception cref="OverflowException">
         ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
         /// </exception>
-        public static StackallocHashSet<T> FromBytes([MustBeZeroed] [MustBePinned] Span<byte> buffer, int capacity) => new(buffer, capacity);
+        public static StackallocHashSet<T> FromBytes([MustBeZeroed] [MustBePinned] Span<byte> buffer, int capacity)
+        {
+            ThrowHelpers.ThrowIfLessThan(buffer.Length, GetByteCount(capacity), ExceptionArgument.buffer);
+            var size = HashHelpers.GetPrime(capacity);
+            var alignment = MathHelpers.Max(UnsafeUtilities.AlignOf<int>(), UnsafeUtilities.AlignOf<Entry>());
+            var bucketsByteCount = UnsafeUtilities.AlignUp(Usize.FromI32Unchecked(size) * Usize.FromI32Unchecked(Unsafe.SizeOf<int>()), alignment);
+            var buckets = (int*)NativeArray<byte>.FromBytes(buffer, alignment).Buffer;
+            var entries = UnsafeHelpers.AddByteOffset<Entry>(buckets, Isize.FromUsizeUnchecked(bucketsByteCount));
+            return new StackallocHashSet<T>(buckets, entries, size, HashHelpers.FastModImpl.Create(U32.FromI32Unchecked(size)));
+        }
 
         /// <summary>
         ///     Initializes a new instance of this class.
         /// </summary>
-        /// <param name="buffer">
-        ///     The byte buffer to use as underlying storage.
-        /// </param>
+        /// <param name="buckets">The storage used to find entries by their hash codes.</param>
+        /// <param name="entries">The storage for the set elements.</param>
         /// <param name="capacity">
-        ///     The requested minimum capacity.
+        ///     The capacity of each of the bucket and entry arrays.
         /// </param>
-        /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
-        /// </exception>
-        private StackallocHashSet([MustBeZeroed] [MustBePinned] Span<byte> buffer, int capacity)
+        /// <param name="fastModImpl">A fast modulo implementation used for bucket indexing.</param>
+        private StackallocHashSet(int* buckets, Entry* entries, int capacity, HashHelpers.FastModImpl fastModImpl)
         {
-            ThrowHelpers.ThrowIfLessThan(buffer.Length, GetByteCount(capacity), ExceptionArgument.buffer);
-            var size = HashHelpers.GetPrime(capacity);
             _freeList = -1;
-            var alignment = MathHelpers.Max(UnsafeUtilities.AlignOf<int>(), UnsafeUtilities.AlignOf<Entry>());
-            var bucketsByteCount = UnsafeUtilities.AlignUp(Usize.FromI32Unchecked(size) * Usize.FromI32Unchecked(Unsafe.SizeOf<int>()), alignment);
-            _buckets = (int*)NativeArray<byte>.FromBytes(buffer, alignment).Buffer;
-            _entries = UnsafeHelpers.AddByteOffset<Entry>(_buckets, Isize.FromUsizeUnchecked(bucketsByteCount));
-            _bucketsLength = size;
-            _entriesLength = size;
-            _fastModImpl = HashHelpers.FastModImpl.Create(U32.FromI32Unchecked(size));
+            _buckets = buckets;
+            _entries = entries;
+            _bucketsLength = capacity;
+            _entriesLength = capacity;
+            _fastModImpl = fastModImpl;
             _count = 0;
             _freeCount = 0;
             _version = 0;

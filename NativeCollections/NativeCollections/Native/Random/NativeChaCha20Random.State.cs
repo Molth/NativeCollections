@@ -110,10 +110,10 @@ namespace NativeCollections
                 ThrowHelpers.ThrowIfNotEqual(seed.Length, 32, ExceptionArgument.seed);
 
                 ref var first = ref MemoryMarshal.GetReference(seed);
-                var key0 = BinaryPrimitivesHelpers.ReadU64LittleEndian(ref first);
-                var key1 = BinaryPrimitivesHelpers.ReadU64LittleEndian(ref Unsafe.AddByteOffset(ref first, Isize.FromI32Unchecked(8)));
-                var key2 = BinaryPrimitivesHelpers.ReadU64LittleEndian(ref Unsafe.AddByteOffset(ref first, Isize.FromI32Unchecked(16)));
-                var key3 = BinaryPrimitivesHelpers.ReadU64LittleEndian(ref Unsafe.AddByteOffset(ref first, Isize.FromI32Unchecked(24)));
+                var key0 = BinaryPrimitivesHelpers.ReadU64Le(ref first);
+                var key1 = BinaryPrimitivesHelpers.ReadU64Le(ref Unsafe.AddByteOffset(ref first, Isize.FromI32Unchecked(8)));
+                var key2 = BinaryPrimitivesHelpers.ReadU64Le(ref Unsafe.AddByteOffset(ref first, Isize.FromI32Unchecked(16)));
+                var key3 = BinaryPrimitivesHelpers.ReadU64Le(ref Unsafe.AddByteOffset(ref first, Isize.FromI32Unchecked(24)));
                 return new State(key0, key1, key2, key3, stream);
             }
 
@@ -130,7 +130,7 @@ namespace NativeCollections
 
                 ref var first = ref BufferedStart(ref _block, offset);
                 _cacheOffset = offset.WrappingAdd(4);
-                return BinaryPrimitivesHelpers.ReadU32LittleEndian(ref first);
+                return BinaryPrimitivesHelpers.ReadU32Le(ref first);
             }
 
             /// <summary>
@@ -146,7 +146,7 @@ namespace NativeCollections
 
                 ref var first = ref BufferedStart(ref _block, offset);
                 _cacheOffset = offset.WrappingAdd(8);
-                return BinaryPrimitivesHelpers.ReadU64LittleEndian(ref first);
+                return BinaryPrimitivesHelpers.ReadU64Le(ref first);
             }
 
             /// <summary>
@@ -293,14 +293,14 @@ namespace NativeCollections
                 var prefix = 0U;
                 if (offset != 0)
                 {
-                    prefix = BinaryPrimitivesHelpers.ReadU32LittleEndian(ref BufferedStart(ref _block, -4)) >> (4.WrappingAdd(offset) << 3);
+                    prefix = BinaryPrimitivesHelpers.ReadU32Le(ref BufferedStart(ref _block, -4)) >> (4.WrappingAdd(offset) << 3);
                     _cacheOffset = 0;
                 }
 
                 ref var block = ref Unsafe.As<Block, byte>(ref _block);
                 GenerateBlock(ref block);
                 _cacheOffset = 4.WrappingSub(BLOCK_SIZE).WrappingAdd(offset);
-                return prefix | (BinaryPrimitivesHelpers.ReadU32LittleEndian(ref block) << (offset.WrappingNeg() << 3));
+                return prefix | (BinaryPrimitivesHelpers.ReadU32Le(ref block) << (offset.WrappingNeg() << 3));
             }
 
             /// <summary>
@@ -314,14 +314,14 @@ namespace NativeCollections
                 var prefix = 0UL;
                 if (offset != 0)
                 {
-                    prefix = BinaryPrimitivesHelpers.ReadU64LittleEndian(ref BufferedStart(ref _block, -8)) >> (8.WrappingAdd(offset) << 3);
+                    prefix = BinaryPrimitivesHelpers.ReadU64Le(ref BufferedStart(ref _block, -8)) >> (8.WrappingAdd(offset) << 3);
                     _cacheOffset = 0;
                 }
 
                 ref var block = ref Unsafe.As<Block, byte>(ref _block);
                 GenerateBlock(ref block);
                 _cacheOffset = 8.WrappingSub(BLOCK_SIZE).WrappingAdd(offset);
-                return prefix | (BinaryPrimitivesHelpers.ReadU64LittleEndian(ref block) << (offset.WrappingNeg() << 3));
+                return prefix | (BinaryPrimitivesHelpers.ReadU64Le(ref block) << (offset.WrappingNeg() << 3));
             }
 
             /// <summary>
@@ -466,7 +466,7 @@ namespace NativeCollections
             /// <param name="offset">The output byte offset.</param>
             /// <param name="value">The output word.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            private static void WriteWord(ref byte destination, int offset, uint value) => BinaryPrimitivesHelpers.WriteU32LittleEndian(ref Unsafe.AddByteOffset(ref destination, Isize.FromI32Unchecked(offset)), value);
+            private static void WriteWord(ref byte destination, int offset, uint value) => BinaryPrimitivesHelpers.WriteU32Le(ref Unsafe.AddByteOffset(ref destination, Isize.FromI32Unchecked(offset)), value);
 
             /// <summary>
             ///     Executes one ChaCha quarter round.

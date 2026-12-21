@@ -50,19 +50,15 @@ namespace NativeCollections
         /// </summary>
         /// <param name="buffer">The allocated element buffer.</param>
         /// <param name="capacity">The buffer capacity.</param>
-        /// <param name="head">The index of the head.</param>
-        /// <param name="tail">The index of the tail.</param>
-        /// <param name="count">The number of stored elements.</param>
-        /// <param name="version">The current mutation version.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private UnsafeRingBuffer(T* buffer, int capacity, int head, int tail, int count, int version)
+        private UnsafeRingBuffer(T* buffer, int capacity)
         {
             _buffer = buffer;
             _capacity = capacity;
-            _head = head;
-            _tail = tail;
-            _count = count;
-            _version = version;
+            _head = 0;
+            _tail = 0;
+            _count = 0;
+            _version = 0;
         }
 
         /// <summary>
@@ -84,7 +80,7 @@ namespace NativeCollections
             ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
             capacity = Math.Max(capacity, 2);
             var buffer = NativeMemoryAllocator.AlignedAlloc<T>(Usize.FromI32Unchecked(capacity));
-            return new UnsafeRingBuffer<T>(buffer, capacity, 0, 0, 0, 0);
+            return new UnsafeRingBuffer<T>(buffer, capacity);
         }
 
         /// <summary>

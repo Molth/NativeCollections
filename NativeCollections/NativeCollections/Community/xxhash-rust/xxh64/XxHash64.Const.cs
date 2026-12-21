@@ -20,7 +20,7 @@ namespace NativeCollections
 
             while (len >= 8)
             {
-                input ^= Round(0UL, BinaryPrimitivesHelpers.ReadU64LittleEndian(data, cursor));
+                input ^= Round(0UL, BinaryPrimitivesHelpers.ReadU64Le(data, cursor));
                 cursor = cursor.WrappingAdd(Unsafe.SizeOf<ulong>());
                 len = len.WrappingSub(Unsafe.SizeOf<ulong>());
                 input = BitOperationsHelpers.RotateLeft(input, 27).WrappingMul(PRIME_1).WrappingAdd(PRIME_4);
@@ -28,7 +28,7 @@ namespace NativeCollections
 
             if (len >= 4)
             {
-                input ^= U64.FromU32Unchecked(BinaryPrimitivesHelpers.ReadU32LittleEndian(data, cursor)).WrappingMul(PRIME_1);
+                input ^= U64.FromU32Unchecked(BinaryPrimitivesHelpers.ReadU32Le(data, cursor)).WrappingMul(PRIME_1);
                 cursor = cursor.WrappingAdd(Unsafe.SizeOf<uint>());
                 len = len.WrappingSub(Unsafe.SizeOf<uint>());
                 input = BitOperationsHelpers.RotateLeft(input, 23).WrappingMul(PRIME_2).WrappingAdd(PRIME_3);
@@ -66,13 +66,13 @@ namespace NativeCollections
 
                 while (true)
                 {
-                    v1 = Round(v1, BinaryPrimitivesHelpers.ReadU64LittleEndian(input, cursor));
+                    v1 = Round(v1, BinaryPrimitivesHelpers.ReadU64Le(input, cursor));
                     cursor = cursor.WrappingAdd(Unsafe.SizeOf<ulong>());
-                    v2 = Round(v2, BinaryPrimitivesHelpers.ReadU64LittleEndian(input, cursor));
+                    v2 = Round(v2, BinaryPrimitivesHelpers.ReadU64Le(input, cursor));
                     cursor = cursor.WrappingAdd(Unsafe.SizeOf<ulong>());
-                    v3 = Round(v3, BinaryPrimitivesHelpers.ReadU64LittleEndian(input, cursor));
+                    v3 = Round(v3, BinaryPrimitivesHelpers.ReadU64Le(input, cursor));
                     cursor = cursor.WrappingAdd(Unsafe.SizeOf<ulong>());
-                    v4 = Round(v4, BinaryPrimitivesHelpers.ReadU64LittleEndian(input, cursor));
+                    v4 = Round(v4, BinaryPrimitivesHelpers.ReadU64Le(input, cursor));
                     cursor = cursor.WrappingAdd(Unsafe.SizeOf<ulong>());
 
                     if (input.Length.WrappingSub(cursor) < CHUNK_SIZE)

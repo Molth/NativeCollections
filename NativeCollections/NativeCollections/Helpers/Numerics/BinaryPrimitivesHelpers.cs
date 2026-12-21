@@ -31,7 +31,7 @@ namespace NativeCollections
         ///     undefined behavior and may fault.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static uint ReadU32LittleEndian(ReadOnlySpan<byte> source, int start) => ReadU32LittleEndian(ref MemoryMarshal.GetReference(source.Slice(start)));
+        public static uint ReadU32Le(ReadOnlySpan<byte> source, int start) => ReadU32Le(ref MemoryMarshal.GetReference(source.Slice(start)));
 
         /// <summary>
         ///     Reads a <see cref="UInt64" /> from the specified byte offset in little-endian order.
@@ -52,7 +52,7 @@ namespace NativeCollections
         ///     undefined behavior and may fault.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static ulong ReadU64LittleEndian(ReadOnlySpan<byte> source, int start) => ReadU64LittleEndian(ref MemoryMarshal.GetReference(source.Slice(start)));
+        public static ulong ReadU64Le(ReadOnlySpan<byte> source, int start) => ReadU64Le(ref MemoryMarshal.GetReference(source.Slice(start)));
 
         /// <summary>
         ///     Reads an unaligned <see cref="UInt32" /> in little-endian order.
@@ -64,7 +64,7 @@ namespace NativeCollections
         ///     least 4 readable bytes are available. Otherwise, the result is undefined and the read may fault.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static uint ReadU32LittleEndian(ref byte source)
+        public static uint ReadU32Le(ref byte source)
         {
             var result = Unsafe.ReadUnaligned<uint>(ref source);
             if (BitConverter.IsLittleEndian)
@@ -83,7 +83,7 @@ namespace NativeCollections
         ///     at least 4 writable bytes are available. Otherwise, the result is undefined and the write may fault.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void WriteU32LittleEndian(ref byte destination, uint value) => Unsafe.WriteUnaligned(ref destination, BitConverter.IsLittleEndian ? value : BinaryPrimitives.ReverseEndianness(value));
+        public static void WriteU32Le(ref byte destination, uint value) => Unsafe.WriteUnaligned(ref destination, BitConverter.IsLittleEndian ? value : BinaryPrimitives.ReverseEndianness(value));
 
         /// <summary>
         ///     Reads an unaligned <see cref="UInt64" /> in little-endian order.
@@ -95,7 +95,7 @@ namespace NativeCollections
         ///     least 8 readable bytes are available. Otherwise, the result is undefined and the read may fault.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static ulong ReadU64LittleEndian(ref byte source)
+        public static ulong ReadU64Le(ref byte source)
         {
             var result = Unsafe.ReadUnaligned<ulong>(ref source);
             if (BitConverter.IsLittleEndian)
@@ -118,6 +118,6 @@ namespace NativeCollections
         ///     readable. Otherwise, the result is undefined and the read may fault.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static nuint ReadUsizeLittleEndian(ref byte source) => Environment.Is64BitProcess ? Usize.FromU64Unchecked(ReadU64LittleEndian(ref source)) : Usize.FromU32Unchecked(ReadU32LittleEndian(ref source));
+        public static nuint ReadUsizeLe(ref byte source) => Environment.Is64BitProcess ? Usize.FromU64Unchecked(ReadU64Le(ref source)) : Usize.FromU32Unchecked(ReadU32Le(ref source));
     }
 }

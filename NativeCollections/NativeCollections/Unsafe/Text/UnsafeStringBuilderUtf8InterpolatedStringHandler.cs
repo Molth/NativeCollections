@@ -40,7 +40,7 @@ namespace NativeCollections
             /// </summary>
             /// <param name="builder">The string builder to wrap.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            private StringBuilderHandle(in UnsafeStringBuilder<byte> builder) => _handle = UnsafeHelpers.AsPointer(ref builder.AsRef());
+            private StringBuilderHandle(UnsafeStringBuilder<byte>* builder) => _handle = builder;
 
             /// <summary>
             ///     Creates a new instance of this class that wraps the specified string builder.
@@ -48,7 +48,7 @@ namespace NativeCollections
             /// <param name="builder">The string builder to wrap.</param>
             /// <returns>A new instance of this class.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            public static StringBuilderHandle From(in UnsafeStringBuilder<byte> builder) => new(builder);
+            public static StringBuilderHandle From(in UnsafeStringBuilder<byte> builder) => new(UnsafeHelpers.AsPointer(ref builder.AsRef()));
 
             /// <summary>
             ///     Gets a value that indicates whether this has been allocated or initialized.

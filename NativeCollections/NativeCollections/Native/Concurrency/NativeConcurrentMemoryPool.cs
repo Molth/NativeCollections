@@ -509,10 +509,10 @@ namespace NativeCollections
             /// <param name="bits">The initial free block bits and candidate membership bit.</param>
             /// <param name="previous">The preceding slab owned by the shard.</param>
             /// <param name="nextReady">The next ready candidate, or null if there is none.</param>
-            private Slab(State* owner, nuint bits, Slab* previous, Slab* nextReady)
+            private Slab(State* owner, UnsafeAtomicUsize bits, Slab* previous, Slab* nextReady)
             {
                 Owner = owner;
-                Bits = UnsafeAtomicUsize.Create(bits);
+                Bits = bits;
                 Previous = previous;
                 NextReady = nextReady;
             }
@@ -525,7 +525,7 @@ namespace NativeCollections
             /// <param name="previous">The preceding slab owned by the shard.</param>
             /// <param name="nextReady">The next ready candidate, or null if there is none.</param>
             /// <returns>The initialized slab header.</returns>
-            public static Slab Create(State* owner, nuint bits, Slab* previous, Slab* nextReady) => new(owner, bits, previous, nextReady);
+            public static Slab Create(State* owner, nuint bits, Slab* previous, Slab* nextReady) => new(owner, UnsafeAtomicUsize.Create(bits), previous, nextReady);
         }
 
         /// <summary>

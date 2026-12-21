@@ -63,27 +63,21 @@ namespace NativeCollections
         ///     Initializes a new instance of this class with the specified state.
         /// </summary>
         /// <param name="sentinel">Sentinel node of the linked list of active chunks.</param>
-        /// <param name="freeList">Head of the free list of chunks available for reuse.</param>
-        /// <param name="chunks">The number of chunks currently in use by the stack, excluding free chunks.</param>
-        /// <param name="freeChunks">The number of chunks that are currently free and available for reuse.</param>
         /// <param name="maxFreeChunks">
         ///     The maximum number of free chunks that can be retained before excess chunks are freed.
         /// </param>
         /// <param name="size">The number of elements each chunk can hold.</param>
-        /// <param name="count">The number of elements contained in this.</param>
-        /// <param name="offset">The number of elements from the start.</param>
-        /// <param name="version">The version used to keep the enumerator synchronized with the collection.</param>
-        private UnsafeChunkedStack(MemoryChunk* sentinel, MemoryChunk* freeList, int chunks, int freeChunks, int maxFreeChunks, int size, int count, int offset, int version)
+        private UnsafeChunkedStack(MemoryChunk* sentinel, int maxFreeChunks, int size)
         {
             _sentinel = sentinel;
-            _freeList = freeList;
-            _chunks = chunks;
-            _freeChunks = freeChunks;
+            _freeList = null;
+            _chunks = 1;
+            _freeChunks = 0;
             _maxFreeChunks = maxFreeChunks;
             _size = size;
-            _count = count;
-            _offset = offset;
-            _version = version;
+            _count = 0;
+            _offset = 0;
+            _version = 0;
         }
 
         /// <summary>
@@ -102,7 +96,7 @@ namespace NativeCollections
             ThrowHelpers.ThrowIfNegativeOrZero(size, ExceptionArgument.size);
             ThrowHelpers.ThrowIfNegative(maxFreeChunks, ExceptionArgument.maxFreeChunks);
             var chunk = CreateChunk(size);
-            return new UnsafeChunkedStack<T>(chunk, null, 1, 0, maxFreeChunks, size, 0, 0, 0);
+            return new UnsafeChunkedStack<T>(chunk, maxFreeChunks, size);
         }
 
         /// <summary>

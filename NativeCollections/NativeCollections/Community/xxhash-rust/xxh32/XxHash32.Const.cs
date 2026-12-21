@@ -20,7 +20,7 @@ namespace NativeCollections
 
             while (len >= 4)
             {
-                input = input.WrappingAdd(BinaryPrimitivesHelpers.ReadU32LittleEndian(data, cursor).WrappingMul(PRIME_3));
+                input = input.WrappingAdd(BinaryPrimitivesHelpers.ReadU32Le(data, cursor).WrappingMul(PRIME_3));
                 cursor = cursor.WrappingAdd(Unsafe.SizeOf<uint>());
                 len = len.WrappingSub(Unsafe.SizeOf<uint>());
                 input = BitOperationsHelpers.RotateLeft(input, 17).WrappingMul(PRIME_4);
@@ -57,13 +57,13 @@ namespace NativeCollections
 
                 while (true)
                 {
-                    v1 = Round(v1, BinaryPrimitivesHelpers.ReadU32LittleEndian(input, cursor));
+                    v1 = Round(v1, BinaryPrimitivesHelpers.ReadU32Le(input, cursor));
                     cursor = cursor.WrappingAdd(Unsafe.SizeOf<uint>());
-                    v2 = Round(v2, BinaryPrimitivesHelpers.ReadU32LittleEndian(input, cursor));
+                    v2 = Round(v2, BinaryPrimitivesHelpers.ReadU32Le(input, cursor));
                     cursor = cursor.WrappingAdd(Unsafe.SizeOf<uint>());
-                    v3 = Round(v3, BinaryPrimitivesHelpers.ReadU32LittleEndian(input, cursor));
+                    v3 = Round(v3, BinaryPrimitivesHelpers.ReadU32Le(input, cursor));
                     cursor = cursor.WrappingAdd(Unsafe.SizeOf<uint>());
-                    v4 = Round(v4, BinaryPrimitivesHelpers.ReadU32LittleEndian(input, cursor));
+                    v4 = Round(v4, BinaryPrimitivesHelpers.ReadU32Le(input, cursor));
                     cursor = cursor.WrappingAdd(Unsafe.SizeOf<uint>());
 
                     if (input.Length.WrappingSub(cursor) < CHUNK_SIZE)

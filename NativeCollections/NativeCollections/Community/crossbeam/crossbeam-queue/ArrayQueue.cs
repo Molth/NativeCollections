@@ -178,15 +178,13 @@ namespace NativeCollections
             /// <summary>
             ///     Initializes a new instance of this class with the specified state.
             /// </summary>
-            /// <param name="head">The stamp of the head of the queue.</param>
-            /// <param name="tail">The stamp of the tail of the queue.</param>
             /// <param name="buffer">The buffer holding slots.</param>
             /// <param name="oneLap">A stamp with the value of <c>{ lap: 1, index: 0 }</c>.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            private RawArrayQueue(CachePaddedAtomicUsize head, CachePaddedAtomicUsize tail, NativeArray<Slot<T>> buffer, nuint oneLap)
+            private RawArrayQueue(NativeArray<Slot<T>> buffer, nuint oneLap)
             {
-                _head = head;
-                _tail = tail;
+                _head = default;
+                _tail = default;
                 _buffer = buffer;
                 _oneLap = oneLap;
             }
@@ -198,14 +196,12 @@ namespace NativeCollections
             /// <returns>A new bounded queue with a capacity of <paramref name="capacity" />.</returns>
             public static RawArrayQueue<T> Create(nuint capacity)
             {
-                CachePaddedAtomicUsize head = default;
-                CachePaddedAtomicUsize tail = default;
                 var buffer = NativeArray<Slot<T>>.Create(I32.FromUsizeUnchecked(capacity));
                 for (var i = Usize.FromI32Unchecked(0); i < capacity; i = i.WrappingAdd(Usize.FromI32Unchecked(1)))
                     buffer.GetUnchecked(i)->Stamp = UnsafeAtomicUsize.Create(i);
 
                 var oneLap = BitOperationsHelpers.RoundUpToPowerOf2(capacity.WrappingAdd(Usize.FromI32Unchecked(1)));
-                return new RawArrayQueue<T>(head, tail, buffer, oneLap);
+                return new RawArrayQueue<T>(buffer, oneLap);
             }
 
             /// <summary>

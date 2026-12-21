@@ -119,15 +119,13 @@ namespace NativeCollections
         ///     Initializes a new instance of this class with the specified state.
         /// </summary>
         /// <param name="buffer">The buffer that backs the stream.</param>
-        /// <param name="position">The current position within the stream.</param>
-        /// <param name="length">The number of bytes written to the stream.</param>
         /// <param name="capacity">The total number of bytes the internal data structure can hold.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private UnsafeMemoryStream(byte* buffer, int position, int length, int capacity)
+        private UnsafeMemoryStream(byte* buffer, int capacity)
         {
             _buffer = buffer;
-            _position = position;
-            _length = length;
+            _position = 0;
+            _length = 0;
             _capacity = capacity;
         }
 
@@ -150,7 +148,7 @@ namespace NativeCollections
             ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
             capacity = Math.Max(capacity, 2);
             var buffer = NativeMemoryAllocator.AlignedAlloc<byte>(Usize.FromI32Unchecked(capacity));
-            return new UnsafeMemoryStream(buffer, 0, 0, capacity);
+            return new UnsafeMemoryStream(buffer, capacity);
         }
 
         /// <summary>

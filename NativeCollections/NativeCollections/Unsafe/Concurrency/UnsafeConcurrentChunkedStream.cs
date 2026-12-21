@@ -30,12 +30,11 @@ namespace NativeCollections
         ///     Initializes a new instance of this class with the specified state.
         /// </summary>
         /// <param name="handle">The handle to the underlying object.</param>
-        /// <param name="spinLock">The internal spin lock used to synchronize updates to the shared state.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private UnsafeConcurrentChunkedStream(UnsafeChunkedStream handle, UnsafeConcurrentSpinLock spinLock)
+        private UnsafeConcurrentChunkedStream(UnsafeChunkedStream handle)
         {
             _handle = handle;
-            _spinLock = spinLock;
+            _spinLock = default;
         }
 
         /// <summary>
@@ -51,7 +50,7 @@ namespace NativeCollections
         ///     to zero or <paramref name="maxFreeChunks" /> is negative.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static UnsafeConcurrentChunkedStream Create(int size, int maxFreeChunks) => new(UnsafeChunkedStream.Create(size, maxFreeChunks), default);
+        public static UnsafeConcurrentChunkedStream Create(int size, int maxFreeChunks) => new(UnsafeChunkedStream.Create(size, maxFreeChunks));
 
         /// <summary>
         ///     Gets a value that indicates whether this has been allocated or initialized.

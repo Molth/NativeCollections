@@ -487,14 +487,14 @@ namespace NativeCollections
             ///     Initializes the reference count before the page is used.
             /// </summary>
             /// <param name="references">The initial reference count, including any reserved allocation references.</param>
-            private Page(nuint references) => References = UnsafeAtomicUsize.Create(references);
+            private Page(UnsafeAtomicUsize references) => References = references;
 
             /// <summary>
             ///     Creates a page header with the specified reference count.
             /// </summary>
             /// <param name="references">The initial reference count, including any reserved allocation references.</param>
             /// <returns>The initialized page header.</returns>
-            public static Page Create(nuint references) => new(references);
+            public static Page Create(nuint references) => new(UnsafeAtomicUsize.Create(references));
         }
 
         /// <summary>
@@ -516,11 +516,11 @@ namespace NativeCollections
             /// <summary>
             ///     Initializes an unclaimed shard.
             /// </summary>
-            /// <param name="pageBytes">The size of a standard backing page in bytes, including metadata.</param>
-            private Shard(nuint pageBytes)
+            /// <param name="state">The initialized allocation state.</param>
+            private Shard(State state)
             {
                 Claim = default;
-                State = State.Create(pageBytes);
+                State = state;
             }
 
             /// <summary>
@@ -528,7 +528,7 @@ namespace NativeCollections
             /// </summary>
             /// <param name="pageBytes">The size of a standard backing page in bytes, including metadata.</param>
             /// <returns>The initialized shard.</returns>
-            public static Shard Create(nuint pageBytes) => new(pageBytes);
+            public static Shard Create(nuint pageBytes) => new(State.Create(pageBytes));
         }
     }
 }

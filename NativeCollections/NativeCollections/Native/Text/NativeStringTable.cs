@@ -609,7 +609,7 @@ namespace NativeCollections
             var step = 0;
             while (true)
             {
-                var group = BinaryPrimitivesHelpers.ReadUsizeLittleEndian(ref Unsafe.AddByteOffset(ref controls, Isize.FromI32Unchecked(position)));
+                var group = BinaryPrimitivesHelpers.ReadUsizeLe(ref Unsafe.AddByteOffset(ref controls, Isize.FromI32Unchecked(position)));
                 var difference = group ^ pattern;
                 var matches = difference.WrappingSub(ones) & ~difference & highBits & laneMask;
                 while (matches != Usize.FromI32Unchecked(0))
@@ -648,7 +648,7 @@ namespace NativeCollections
             var step = 0;
             while (true)
             {
-                var group = BinaryPrimitivesHelpers.ReadUsizeLittleEndian(ref Unsafe.AddByteOffset(ref controls, Isize.FromI32Unchecked(position)));
+                var group = BinaryPrimitivesHelpers.ReadUsizeLe(ref Unsafe.AddByteOffset(ref controls, Isize.FromI32Unchecked(position)));
                 var empty = ~group & highBits;
                 if (empty != Usize.FromI32Unchecked(0))
                     return position.WrappingAdd(BitOperationsHelpers.TrailingZeroCount(empty) >> 3) & index.Mask;

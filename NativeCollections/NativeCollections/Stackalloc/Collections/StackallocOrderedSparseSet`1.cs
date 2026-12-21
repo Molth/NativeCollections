@@ -25,7 +25,7 @@ namespace NativeCollections
         private readonly Entry* _dense;
 
         /// <summary>
-        ///     The sparse array mapping keys to dense indices.
+        ///     The sparse array mapping keys to candidate dense indices.
         /// </summary>
         private readonly int* _sparse;
 
@@ -242,28 +242,29 @@ namespace NativeCollections
         /// <exception cref="OverflowException">
         ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
         /// </exception>
-        public static StackallocOrderedSparseSet<TValue> FromBytes([MustBePinned] Span<byte> buffer, int capacity) => new(buffer, capacity);
-
-        /// <summary>
-        ///     Initializes a new instance of this class.
-        /// </summary>
-        /// <param name="buffer">
-        ///     The byte buffer to use as underlying storage.
-        /// </param>
-        /// <param name="capacity">
-        ///     The maximum number of elements the sparse set can hold.
-        /// </param>
-        /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
-        /// </exception>
-        private StackallocOrderedSparseSet([MustBePinned] Span<byte> buffer, int capacity)
+        public static StackallocOrderedSparseSet<TValue> FromBytes([MustBePinned] Span<byte> buffer, int capacity)
         {
             ThrowHelpers.ThrowIfLessThan(buffer.Length, GetByteCount(capacity), ExceptionArgument.buffer);
             var alignment = MathHelpers.Max(UnsafeUtilities.AlignOf<Entry>(), UnsafeUtilities.AlignOf<int>());
             var denseByteCount = UnsafeUtilities.AlignUp(Usize.FromI32Unchecked(capacity) * Usize.FromI32Unchecked(Unsafe.SizeOf<Entry>()), alignment);
-            _dense = (Entry*)NativeArray<byte>.FromBytes(buffer, alignment).Buffer;
-            _sparse = UnsafeHelpers.AddByteOffset<int>(_dense, Isize.FromUsizeUnchecked(denseByteCount));
-            MemoryMarshal.CreateSpan(ref Unsafe.AsRef<int>(_sparse), capacity).Fill(-1);
+            var dense = (Entry*)NativeArray<byte>.FromBytes(buffer, alignment).Buffer;
+            var sparse = UnsafeHelpers.AddByteOffset<int>(dense, Isize.FromUsizeUnchecked(denseByteCount));
+            MemoryMarshal.CreateSpan(ref Unsafe.AsRef<int>(sparse), capacity).Fill(-1);
+            return new StackallocOrderedSparseSet<TValue>(dense, sparse, capacity);
+        }
+
+        /// <summary>
+        ///     Initializes a new instance of this class.
+        /// </summary>
+        /// <param name="dense">The dense array of entries.</param>
+        /// <param name="sparse">The sparse array mapping keys to candidate dense indices.</param>
+        /// <param name="capacity">
+        ///     The maximum number of elements the sparse set can hold.
+        /// </param>
+        private StackallocOrderedSparseSet(Entry* dense, int* sparse, int capacity)
+        {
+            _dense = dense;
+            _sparse = sparse;
             _capacity = capacity;
             _head = -1;
             _tail = -1;
@@ -331,7 +332,6 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Clear()
         {
-            MemoryMarshal.CreateSpan(ref Unsafe.AsRef<int>(_sparse), _capacity).Fill(-1);
             _head = -1;
             _tail = -1;
             _count = 0;
@@ -355,8 +355,7 @@ namespace NativeCollections
         {
             ThrowHelpers.ThrowIfNegative(key, ExceptionArgument.key);
             ThrowHelpers.ThrowIfGreaterThanOrEqual(key, _capacity, ExceptionArgument.key);
-            var index = Unsafe.Add(ref Unsafe.AsRef<int>(_sparse), Isize.FromI32Unchecked(key));
-            if (index != -1)
+            if (IndexOfUnchecked(key) != -1)
                 return false;
 
             ref var count = ref _count;
@@ -401,7 +400,7 @@ namespace NativeCollections
         {
             ThrowHelpers.ThrowIfNegative(key, ExceptionArgument.key);
             ThrowHelpers.ThrowIfGreaterThanOrEqual(key, _capacity, ExceptionArgument.key);
-            var index = Unsafe.Add(ref Unsafe.AsRef<int>(_sparse), Isize.FromI32Unchecked(key));
+            var index = IndexOfUnchecked(key);
             if (index != -1)
             {
                 Unsafe.Add(ref Unsafe.AsRef<Entry>(_dense), Isize.FromI32Unchecked(index)).Value = value;
@@ -445,10 +444,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Remove(int key)
         {
-            if (U32.FromI32Unchecked(key) >= U32.FromI32Unchecked(_capacity))
-                return false;
-
-            var index = Unsafe.Add(ref Unsafe.AsRef<int>(_sparse), Isize.FromI32Unchecked(key));
+            var index = IndexOf(key);
             if (index == -1)
                 return false;
 
@@ -499,13 +495,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Remove(int key, out TValue value)
         {
-            if (U32.FromI32Unchecked(key) >= U32.FromI32Unchecked(_capacity))
-            {
-                value = default;
-                return false;
-            }
-
-            var index = Unsafe.Add(ref Unsafe.AsRef<int>(_sparse), Isize.FromI32Unchecked(key));
+            var index = IndexOf(key);
             if (index == -1)
             {
                 value = default;
@@ -556,7 +546,7 @@ namespace NativeCollections
         ///     the specified key; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public readonly bool ContainsKey(int key) => key >= 0 && key < _capacity && Unsafe.Add(ref Unsafe.AsRef<int>(_sparse), Isize.FromI32Unchecked(key)) != -1;
+        public readonly bool ContainsKey(int key) => IndexOf(key) != -1;
 
         /// <summary>
         ///     Gets the value associated with the specified key.
@@ -574,13 +564,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly bool TryGetValue(int key, out TValue value)
         {
-            if (U32.FromI32Unchecked(key) >= U32.FromI32Unchecked(_capacity))
-            {
-                value = default;
-                return false;
-            }
-
-            var index = Unsafe.Add(ref Unsafe.AsRef<int>(_sparse), Isize.FromI32Unchecked(key));
+            var index = IndexOf(key);
             if (index != -1)
             {
                 value = Unsafe.Add(ref Unsafe.AsRef<Entry>(_dense), Isize.FromI32Unchecked(index)).Value;
@@ -607,13 +591,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly bool TryGetValueReference(int key, out NativePtr<TValue> value)
         {
-            if (U32.FromI32Unchecked(key) >= U32.FromI32Unchecked(_capacity))
-            {
-                value = default;
-                return false;
-            }
-
-            var index = Unsafe.Add(ref Unsafe.AsRef<int>(_sparse), Isize.FromI32Unchecked(key));
+            var index = IndexOf(key);
             if (index != -1)
             {
                 ref var entry = ref Unsafe.Add(ref Unsafe.AsRef<Entry>(_dense), Isize.FromI32Unchecked(index));
@@ -631,7 +609,19 @@ namespace NativeCollections
         /// <param name="key">The key to locate in this.</param>
         /// <returns>The index of <paramref name="key" /> if found; otherwise, -1.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public readonly int IndexOf(int key) => U32.FromI32Unchecked(key) >= U32.FromI32Unchecked(_capacity) ? -1 : Unsafe.Add(ref Unsafe.AsRef<int>(_sparse), Isize.FromI32Unchecked(key));
+        public readonly int IndexOf(int key) => U32.FromI32Unchecked(key) >= U32.FromI32Unchecked(_capacity) ? -1 : IndexOfUnchecked(key);
+
+        /// <summary>
+        ///     Determines the index of a specific key in this.
+        /// </summary>
+        /// <param name="key">The key to locate. Must be non-negative and less than <see cref="Capacity" />.</param>
+        /// <returns>The index of <paramref name="key" /> if found; otherwise, -1.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private readonly int IndexOfUnchecked(int key)
+        {
+            var index = Unsafe.Add(ref Unsafe.AsRef<int>(_sparse), Isize.FromI32Unchecked(key));
+            return U32.FromI32Unchecked(index) < U32.FromI32Unchecked(_count) && Unsafe.Add(ref Unsafe.AsRef<Entry>(_dense), Isize.FromI32Unchecked(index)).Key == key ? index : -1;
+        }
 
         /// <summary>
         ///     Gets the key at the specified index.
@@ -1591,13 +1581,15 @@ namespace NativeCollections
                 ///     Initializes a new instance of this class.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
+                /// <param name="version">The version used to keep the enumerator synchronized with the collection.</param>
+                /// <param name="current">The first entry in insertion order, or null if the set is empty.</param>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
-                private Enumerator(StackallocOrderedSparseSet<TValue>* handle)
+                private Enumerator(StackallocOrderedSparseSet<TValue>* handle, int version, Entry* current)
                 {
                     _handle = handle;
-                    _version = handle->_version;
+                    _version = version;
                     _index = -1;
-                    _current = handle->_head != -1 ? UnsafeHelpers.Add<Entry>(handle->_dense, Isize.FromI32Unchecked(handle->_head)) : null;
+                    _current = current;
                 }
 
                 /// <summary>
@@ -1606,7 +1598,12 @@ namespace NativeCollections
                 /// <param name="handle">The handle to the underlying object.</param>
                 /// <returns>A new instance of this class.</returns>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
-                internal static Enumerator From(StackallocOrderedSparseSet<TValue>* handle) => new(handle);
+                internal static Enumerator From(StackallocOrderedSparseSet<TValue>* handle)
+                {
+                    var version = handle->_version;
+                    var current = handle->_head != -1 ? UnsafeHelpers.Add<Entry>(handle->_dense, Isize.FromI32Unchecked(handle->_head)) : null;
+                    return new Enumerator(handle, version, current);
+                }
 
                 /// <summary>
                 ///     Advances the enumerator to the next element of the collection.
@@ -1803,13 +1800,15 @@ namespace NativeCollections
                 ///     Initializes a new instance of this class.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
+                /// <param name="version">The version used to keep the enumerator synchronized with the collection.</param>
+                /// <param name="current">The first entry in insertion order, or null if the set is empty.</param>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
-                private Enumerator(StackallocOrderedSparseSet<TValue>* handle)
+                private Enumerator(StackallocOrderedSparseSet<TValue>* handle, int version, Entry* current)
                 {
                     _handle = handle;
-                    _version = handle->_version;
+                    _version = version;
                     _index = -1;
-                    _current = handle->_head != -1 ? UnsafeHelpers.Add<Entry>(handle->_dense, Isize.FromI32Unchecked(handle->_head)) : null;
+                    _current = current;
                 }
 
                 /// <summary>
@@ -1818,7 +1817,12 @@ namespace NativeCollections
                 /// <param name="handle">The handle to the underlying object.</param>
                 /// <returns>A new instance of this class.</returns>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
-                internal static Enumerator From(StackallocOrderedSparseSet<TValue>* handle) => new(handle);
+                internal static Enumerator From(StackallocOrderedSparseSet<TValue>* handle)
+                {
+                    var version = handle->_version;
+                    var current = handle->_head != -1 ? UnsafeHelpers.Add<Entry>(handle->_dense, Isize.FromI32Unchecked(handle->_head)) : null;
+                    return new Enumerator(handle, version, current);
+                }
 
                 /// <summary>
                 ///     Advances the enumerator to the next element of the collection.
@@ -2015,13 +2019,15 @@ namespace NativeCollections
                 ///     Initializes a new instance of this class.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
+                /// <param name="version">The version used to keep the enumerator synchronized with the collection.</param>
+                /// <param name="current">The first entry in insertion order, or null if the set is empty.</param>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
-                private Enumerator(StackallocOrderedSparseSet<TValue>* handle)
+                private Enumerator(StackallocOrderedSparseSet<TValue>* handle, int version, Entry* current)
                 {
                     _handle = handle;
-                    _version = handle->_version;
+                    _version = version;
                     _index = -1;
-                    _current = handle->_head != -1 ? UnsafeHelpers.Add<Entry>(handle->_dense, Isize.FromI32Unchecked(handle->_head)) : null;
+                    _current = current;
                 }
 
                 /// <summary>
@@ -2030,7 +2036,12 @@ namespace NativeCollections
                 /// <param name="handle">The handle to the underlying object.</param>
                 /// <returns>A new instance of this class.</returns>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
-                internal static Enumerator From(StackallocOrderedSparseSet<TValue>* handle) => new(handle);
+                internal static Enumerator From(StackallocOrderedSparseSet<TValue>* handle)
+                {
+                    var version = handle->_version;
+                    var current = handle->_head != -1 ? UnsafeHelpers.Add<Entry>(handle->_dense, Isize.FromI32Unchecked(handle->_head)) : null;
+                    return new Enumerator(handle, version, current);
+                }
 
                 /// <summary>
                 ///     Advances the enumerator to the next element of the collection.

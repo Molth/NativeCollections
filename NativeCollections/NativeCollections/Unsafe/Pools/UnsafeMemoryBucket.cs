@@ -76,16 +76,15 @@ namespace NativeCollections
         /// <param name="length">The size (in bytes) of each buffer.</param>
         /// <param name="alignment">The alignment requirement (in bytes) for allocations managed by the bucket.</param>
         /// <param name="buffer">The native buffer that backs the bucket.</param>
-        /// <param name="index">The index of the next free slot within the buffer.</param>
         /// <param name="allocator">The custom memory allocator used for allocating and deallocating buffers.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private UnsafeMemoryBucket(int capacity, int length, int alignment, nuint* buffer, int index, CustomMemoryAllocator allocator)
+        private UnsafeMemoryBucket(int capacity, int length, int alignment, nuint* buffer, CustomMemoryAllocator allocator)
         {
             _capacity = capacity;
             _length = length;
             _alignment = alignment;
             _buffer = buffer;
-            _index = index;
+            _index = 0;
             _allocator = allocator;
         }
 
@@ -142,7 +141,7 @@ namespace NativeCollections
             ThrowHelpers.ThrowIfNegative(alignment, ExceptionArgument.alignment);
             ThrowHelpers.ThrowIfAlignmentNotBePow2(Usize.FromI32Unchecked(alignment), ExceptionArgument.alignment);
             var buffer = NativeMemoryAllocator.AlignedAllocZeroed<nuint>(Usize.FromI32Unchecked(capacity));
-            return new UnsafeMemoryBucket(capacity, length, alignment, buffer, 0, allocator);
+            return new UnsafeMemoryBucket(capacity, length, alignment, buffer, allocator);
         }
 
         /// <summary>

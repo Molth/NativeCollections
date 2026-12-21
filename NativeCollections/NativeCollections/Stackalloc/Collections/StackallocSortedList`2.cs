@@ -121,27 +121,28 @@ namespace NativeCollections
         /// <exception cref="OverflowException">
         ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
         /// </exception>
-        public static StackallocSortedList<TKey, TValue> FromBytes([MustBePinned] Span<byte> buffer, int capacity) => new(buffer, capacity);
-
-        /// <summary>
-        ///     Initializes a new instance of this class.
-        /// </summary>
-        /// <param name="buffer">
-        ///     The byte buffer to use as underlying storage.
-        /// </param>
-        /// <param name="capacity">
-        ///     The maximum number of elements the list can hold.
-        /// </param>
-        /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
-        /// </exception>
-        private StackallocSortedList([MustBePinned] Span<byte> buffer, int capacity)
+        public static StackallocSortedList<TKey, TValue> FromBytes([MustBePinned] Span<byte> buffer, int capacity)
         {
             ThrowHelpers.ThrowIfLessThan(buffer.Length, GetByteCount(capacity), ExceptionArgument.buffer);
             var alignment = MathHelpers.Max(UnsafeUtilities.AlignOf<TKey>(), UnsafeUtilities.AlignOf<TValue>());
             var keysByteCount = UnsafeUtilities.AlignUp(Usize.FromI32Unchecked(capacity) * Usize.FromI32Unchecked(Unsafe.SizeOf<TKey>()), alignment);
-            _keys = (TKey*)NativeArray<byte>.FromBytes(buffer, alignment).Buffer;
-            _values = UnsafeHelpers.AddByteOffset<TValue>(_keys, Isize.FromUsizeUnchecked(keysByteCount));
+            var keys = (TKey*)NativeArray<byte>.FromBytes(buffer, alignment).Buffer;
+            var values = UnsafeHelpers.AddByteOffset<TValue>(keys, Isize.FromUsizeUnchecked(keysByteCount));
+            return new StackallocSortedList<TKey, TValue>(keys, values, capacity);
+        }
+
+        /// <summary>
+        ///     Initializes a new instance of this class.
+        /// </summary>
+        /// <param name="keys">The keys of the sorted list.</param>
+        /// <param name="values">The values of the sorted list.</param>
+        /// <param name="capacity">
+        ///     The maximum number of elements the list can hold.
+        /// </param>
+        private StackallocSortedList(TKey* keys, TValue* values, int capacity)
+        {
+            _keys = keys;
+            _values = values;
             _count = 0;
             _version = 0;
             _capacity = capacity;

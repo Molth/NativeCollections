@@ -28,20 +28,6 @@ namespace NativeCollections
         ///     Initializes a new instance of this class.
         /// </summary>
         /// <param name="user">The user-defined context pointer passed to the memory callbacks.</param>
-        /// <param name="alignedAlloc">The callback used to allocate aligned memory.</param>
-        /// <param name="alignedAllocZeroed">The callback used to allocate zeroed aligned memory.</param>
-        /// <param name="alignedFree">The callback used to free aligned memory.</param>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private CustomMemoryAllocator(void* user, delegate* managed<void*, nuint, nuint, void*> alignedAlloc, delegate* managed<void*, nuint, nuint, void*> alignedAllocZeroed, delegate* managed<void*, void*, void> alignedFree)
-        {
-            _user = user;
-            _callbacks = CustomMemoryCallbacks.From(alignedAlloc, alignedAllocZeroed, alignedFree);
-        }
-
-        /// <summary>
-        ///     Initializes a new instance of this class.
-        /// </summary>
-        /// <param name="user">The user-defined context pointer passed to the memory callbacks.</param>
         /// <param name="callbacks">The memory callbacks used by the allocator.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private CustomMemoryAllocator(void* user, CustomMemoryCallbacks callbacks)
@@ -59,7 +45,7 @@ namespace NativeCollections
         /// <param name="alignedFree">The callback used to free aligned memory.</param>
         /// <returns>An allocator that uses <paramref name="user" /> and the specified callbacks.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static CustomMemoryAllocator From(void* user, delegate* managed<void*, nuint, nuint, void*> alignedAlloc, delegate* managed<void*, nuint, nuint, void*> alignedAllocZeroed, delegate* managed<void*, void*, void> alignedFree) => new(user, alignedAlloc, alignedAllocZeroed, alignedFree);
+        public static CustomMemoryAllocator From(void* user, delegate* managed<void*, nuint, nuint, void*> alignedAlloc, delegate* managed<void*, nuint, nuint, void*> alignedAllocZeroed, delegate* managed<void*, void*, void> alignedFree) => From(user, CustomMemoryCallbacks.From(alignedAlloc, alignedAllocZeroed, alignedFree));
 
         /// <summary>
         ///     Creates an allocator from a user context pointer and callback set.

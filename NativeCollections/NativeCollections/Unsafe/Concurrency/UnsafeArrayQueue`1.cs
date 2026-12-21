@@ -133,12 +133,11 @@ namespace NativeCollections
         /// <summary>
         ///     Initializes a new instance of this class with the specified state.
         /// </summary>
-        /// <param name="padding">The padding used to avoid false sharing with adjacent data.</param>
         /// <param name="handle">The handle to the underlying object.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private UnsafeArrayQueue(CachePadding padding, RawArrayQueue<T> handle)
+        private UnsafeArrayQueue(RawArrayQueue<T> handle)
         {
-            _padding = padding;
+            _padding = default;
             _handle = handle;
         }
 
@@ -154,7 +153,7 @@ namespace NativeCollections
         public static UnsafeArrayQueue<T> Create(int capacity)
         {
             ThrowHelpers.ThrowIfNegativeOrZero(capacity, ExceptionArgument.capacity);
-            return new UnsafeArrayQueue<T>(default, RawArrayQueue<T>.Create(Usize.FromI32Unchecked(capacity)));
+            return new UnsafeArrayQueue<T>(RawArrayQueue<T>.Create(Usize.FromI32Unchecked(capacity)));
         }
 
         /// <summary>

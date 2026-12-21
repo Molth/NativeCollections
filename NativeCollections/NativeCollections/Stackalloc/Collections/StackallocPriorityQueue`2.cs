@@ -128,24 +128,24 @@ namespace NativeCollections
         ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static StackallocPriorityQueue<TElement, TPriority> FromBytes([MustBePinned] Span<byte> buffer, int capacity) => new(buffer, capacity);
+        public static StackallocPriorityQueue<TElement, TPriority> FromBytes([MustBePinned] Span<byte> buffer, int capacity)
+        {
+            ThrowHelpers.ThrowIfLessThan(buffer.Length, GetByteCount(capacity), ExceptionArgument.buffer);
+            return new StackallocPriorityQueue<TElement, TPriority>(NativeArray<(TElement Element, TPriority Priority)>.FromBytes(buffer).Buffer, capacity);
+        }
 
         /// <summary>
         ///     Initializes a new instance of this class.
         /// </summary>
         /// <param name="buffer">
-        ///     The byte buffer to use as underlying storage.
+        ///     The buffer to use as underlying storage.
         /// </param>
         /// <param name="capacity">
         ///     The maximum number of elements the priority queue can hold.
         /// </param>
-        /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
-        /// </exception>
-        private StackallocPriorityQueue([MustBePinned] Span<byte> buffer, int capacity)
+        private StackallocPriorityQueue((TElement Element, TPriority Priority)* buffer, int capacity)
         {
-            ThrowHelpers.ThrowIfLessThan(buffer.Length, GetByteCount(capacity), ExceptionArgument.buffer);
-            _buffer = NativeArray<(TElement Element, TPriority Priority)>.FromBytes(buffer).Buffer;
+            _buffer = buffer;
             _capacity = capacity;
             _count = 0;
             _version = 0;

@@ -43,14 +43,12 @@ namespace NativeCollections
         ///     Initializes a new instance of this class.
         /// </summary>
         /// <param name="buffer">The source to be split.</param>
-        /// <param name="bufferLength">The length of the source buffer.</param>
         /// <param name="separator">The separator.</param>
-        /// <param name="separatorLength">The length of the separator buffer.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private NativeSplitAny([MustBePinned] ref T buffer, int bufferLength, [MustBePinned] ref T separator, int separatorLength)
+        private NativeSplitAny([MustBePinned] ReadOnlySpan<T> buffer, [MustBePinned] ReadOnlySpan<T> separator)
         {
-            _buffer = MemoryMarshal.CreateReadOnlySpan(ref buffer, bufferLength);
-            _separator = MemoryMarshal.CreateReadOnlySpan(ref separator, separatorLength);
+            _buffer = buffer;
+            _separator = separator;
         }
 
         /// <summary>
@@ -62,7 +60,7 @@ namespace NativeCollections
         /// <param name="separatorLength">The length of the separator buffer.</param>
         /// <returns>A new instance of this class.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal static NativeSplitAny<T> From([MustBePinned] ref T buffer, int bufferLength, [MustBePinned] ref T separator, int separatorLength) => new(ref buffer, bufferLength, ref separator, separatorLength);
+        internal static NativeSplitAny<T> From([MustBePinned] ref T buffer, int bufferLength, [MustBePinned] ref T separator, int separatorLength) => new(MemoryMarshal.CreateReadOnlySpan(ref buffer, bufferLength), MemoryMarshal.CreateReadOnlySpan(ref separator, separatorLength));
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -146,16 +144,14 @@ namespace NativeCollections
             ///     Initializes a new instance of this class.
             /// </summary>
             /// <param name="buffer">The source to be split.</param>
-            /// <param name="bufferLength">The length of the source buffer.</param>
             /// <param name="separator">The separator.</param>
-            /// <param name="separatorLength">The length of the separator buffer.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            private Enumerator([MustBePinned] ref T buffer, int bufferLength, [MustBePinned] ref T separator, int separatorLength)
+            private Enumerator([MustBePinned] ReadOnlySpan<T> buffer, [MustBePinned] ReadOnlySpan<T> separator)
             {
                 _current = default;
                 _next = 0;
-                _buffer = MemoryMarshal.CreateReadOnlySpan(ref buffer, bufferLength);
-                _separator = MemoryMarshal.CreateReadOnlySpan(ref separator, separatorLength);
+                _buffer = buffer;
+                _separator = separator;
             }
 
             /// <summary>
@@ -167,7 +163,7 @@ namespace NativeCollections
             /// <param name="separatorLength">The length of the separator buffer.</param>
             /// <returns>A new instance of this class.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            internal static Enumerator From([MustBePinned] ref T buffer, int bufferLength, [MustBePinned] ref T separator, int separatorLength) => new(ref buffer, bufferLength, ref separator, separatorLength);
+            internal static Enumerator From([MustBePinned] ref T buffer, int bufferLength, [MustBePinned] ref T separator, int separatorLength) => new(MemoryMarshal.CreateReadOnlySpan(ref buffer, bufferLength), MemoryMarshal.CreateReadOnlySpan(ref separator, separatorLength));
 
             /// <summary>
             ///     Advances the enumerator to the next element of the collection.

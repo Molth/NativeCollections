@@ -101,16 +101,17 @@ namespace NativeCollections
         /// <param name="buffer">The byte buffer to use as underlying storage.</param>
         /// <returns>A memory stream that uses <paramref name="buffer" /> as its storage.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static StackallocMemoryStream FromBytes([MustBePinned] Span<byte> buffer) => new(buffer);
+        public static StackallocMemoryStream FromBytes([MustBePinned] Span<byte> buffer) => new(UnsafeHelpers.AsPointer(ref MemoryMarshal.GetReference(buffer)), buffer.Length);
 
         /// <summary>
         ///     Initializes a new instance of this class.
         /// </summary>
         /// <param name="buffer">The byte buffer to use as underlying storage.</param>
-        private StackallocMemoryStream([MustBePinned] Span<byte> buffer)
+        /// <param name="capacity">The total number of bytes the internal data structure can hold.</param>
+        private StackallocMemoryStream(byte* buffer, int capacity)
         {
-            _buffer = UnsafeHelpers.AsPointer(ref MemoryMarshal.GetReference(buffer));
-            _capacity = buffer.Length;
+            _buffer = buffer;
+            _capacity = capacity;
             _position = 0;
             _length = 0;
         }

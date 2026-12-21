@@ -127,28 +127,16 @@ namespace NativeCollections
         ///     exceeds <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static StackallocSortedSet<T> FromBytes([MustBePinned] Span<byte> buffer, int capacity) => new(buffer, capacity);
+        public static StackallocSortedSet<T> FromBytes([MustBePinned] Span<byte> buffer, int capacity) => new(StackallocFixedSizeMemoryPool<Node<T>>.FromBytes(buffer, capacity));
 
         /// <summary>
         ///     Initializes a new instance of this class.
         /// </summary>
-        /// <param name="buffer">
-        ///     The byte buffer to use as underlying storage.
+        /// <param name="nodePool">
+        ///     The memory pool that provides reusable fixed-size memory blocks for the tree nodes.
         /// </param>
-        /// <param name="capacity">
-        ///     The maximum number of elements the set can hold.
-        /// </param>
-        /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="buffer" /> is too small to hold the required number of
-        ///     elements (including alignment padding).
-        /// </exception>
-        /// <exception cref="OverflowException">
-        ///     Thrown when <paramref name="capacity" /> is negative or the required byte count
-        ///     exceeds <see cref="int.MaxValue" />.
-        /// </exception>
-        private StackallocSortedSet([MustBePinned] Span<byte> buffer, int capacity)
+        private StackallocSortedSet(StackallocFixedSizeMemoryPool<Node<T>> nodePool)
         {
-            var nodePool = StackallocFixedSizeMemoryPool<Node<T>>.FromBytes(buffer, capacity);
             _root = null;
             _count = 0;
             _version = 0;
@@ -855,20 +843,15 @@ namespace NativeCollections
             ///     Initializes a new instance of this class.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
-            private Enumerator(StackallocSortedSet<T>* handle)
+            /// <param name="version">The version used to keep the enumerator synchronized with the collection.</param>
+            /// <param name="nodeStack">The initialized traversal stack.</param>
+            private Enumerator(StackallocSortedSet<T>* handle, int version, NativeStack<NativePtr<Node<T>>> nodeStack)
             {
                 _handle = handle;
-                _version = handle->_version;
-                _nodeStack = NativeStack<NativePtr<Node<T>>>.Create(2.WrappingMul(BitOperationsHelpers.Log2(U32.FromI32Unchecked(handle->_count.WrappingAdd(1)))));
+                _version = version;
+                _nodeStack = nodeStack;
                 _currentNode = null;
                 _current = default;
-                var node = handle->_root;
-                while (node != null)
-                {
-                    var next = node->Left;
-                    _nodeStack.Push(NativePtr<Node<T>>.From(node));
-                    node = next;
-                }
             }
 
             /// <summary>
@@ -877,7 +860,20 @@ namespace NativeCollections
             /// <param name="handle">The handle to the underlying object.</param>
             /// <returns>A new instance of this class.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            internal static Enumerator From(StackallocSortedSet<T>* handle) => new(handle);
+            internal static Enumerator From(StackallocSortedSet<T>* handle)
+            {
+                var version = handle->_version;
+                var nodeStack = NativeStack<NativePtr<Node<T>>>.Create(2.WrappingMul(BitOperationsHelpers.Log2(U32.FromI32Unchecked(handle->_count.WrappingAdd(1)))));
+                var node = handle->_root;
+                while (node != null)
+                {
+                    var next = node->Left;
+                    nodeStack.Push(NativePtr<Node<T>>.From(node));
+                    node = next;
+                }
+
+                return new Enumerator(handle, version, nodeStack);
+            }
 
             /// <summary>
             ///     Advances the enumerator to the next element of the collection.

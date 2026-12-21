@@ -50,14 +50,6 @@ namespace NativeCollections
         public static uint FromU64Unchecked(ulong value) => unchecked((uint)value);
 
         /// <summary>
-        ///     Converts a native-sized signed integer to a 32-bit unsigned integer using an unchecked conversion.
-        /// </summary>
-        /// <param name="value">The value to convert.</param>
-        /// <returns>The converted value.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static uint FromIsizeUnchecked(nint value) => unchecked((uint)value);
-
-        /// <summary>
         ///     Converts a native-sized unsigned integer to a 32-bit unsigned integer using an unchecked conversion.
         /// </summary>
         /// <param name="value">The value to convert.</param>

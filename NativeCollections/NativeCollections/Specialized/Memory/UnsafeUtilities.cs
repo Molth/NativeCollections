@@ -153,14 +153,15 @@ namespace NativeCollections
             if (Unsafe.IsNullRef(ref left) || Unsafe.IsNullRef(ref right))
                 ThrowHelpers.ThrowArgumentNullException(Unsafe.IsNullRef(ref left) ? ExceptionArgument.left : ExceptionArgument.right);
 
-            var comparison = 0;
-            for (int count; byteCount > Usize.FromI32Unchecked(0) && comparison == 0; byteCount = byteCount.WrappingSub(Usize.FromI32Unchecked(count)), left = ref Unsafe.AddByteOffset(ref left, Isize.FromI32Unchecked(count)), right = ref Unsafe.AddByteOffset(ref right, Isize.FromI32Unchecked(count)))
+            for (int count; byteCount > Usize.FromI32Unchecked(0); byteCount = byteCount.WrappingSub(Usize.FromI32Unchecked(count)), left = ref Unsafe.AddByteOffset(ref left, Isize.FromI32Unchecked(count)), right = ref Unsafe.AddByteOffset(ref right, Isize.FromI32Unchecked(count)))
             {
                 count = byteCount > Usize.FromI32Unchecked(int.MaxValue) ? int.MaxValue : I32.FromUsizeUnchecked(byteCount);
-                comparison = MemoryMarshal.CreateReadOnlySpan(ref left, count).SequenceCompareTo(MemoryMarshal.CreateReadOnlySpan(ref right, count));
+                var comparison = MemoryMarshal.CreateReadOnlySpan(ref left, count).SequenceCompareTo(MemoryMarshal.CreateReadOnlySpan(ref right, count));
+                if (comparison != 0)
+                    return comparison;
             }
 
-            return comparison;
+            return 0;
         }
 
         /// <summary>

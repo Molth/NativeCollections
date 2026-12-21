@@ -612,10 +612,10 @@ namespace NativeCollections
             /// </summary>
             /// <param name="free">The initial free-child bits or the preferred leaf hint.</param>
             /// <param name="packedLeaves">The packed occupancy storage for the first leaf, or null.</param>
-            private Node(nuint free, UnsafeAtomicUsize* packedLeaves)
+            private Node(UnsafeAtomicUsize free, UnsafeAtomicUsize* packedLeaves)
             {
                 Occupied = default;
-                Free = UnsafeAtomicUsize.Create(free);
+                Free = free;
                 PackedLeaves = packedLeaves;
             }
 
@@ -625,7 +625,7 @@ namespace NativeCollections
             /// <param name="free">The initial free-child bits or the preferred leaf hint.</param>
             /// <param name="packedLeaves">The packed occupancy storage for the first leaf, or null.</param>
             /// <returns>The initialized node.</returns>
-            public static Node Create(nuint free, UnsafeAtomicUsize* packedLeaves) => new(free, packedLeaves);
+            public static Node Create(nuint free, UnsafeAtomicUsize* packedLeaves) => new(UnsafeAtomicUsize.Create(free), packedLeaves);
         }
     }
 }

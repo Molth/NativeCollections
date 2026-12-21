@@ -787,10 +787,10 @@ namespace NativeCollections
             /// </summary>
             /// <param name="bits">The initial bitmap of available indices or directory children.</param>
             /// <param name="recent">The initial alternate-word hint, or zero for a directory word.</param>
-            private Word(nuint bits, nuint recent)
+            private Word(UnsafeAtomicUsize bits, UnsafeAtomicUsize recent)
             {
-                Bits = UnsafeAtomicUsize.Create(bits);
-                Recent = UnsafeAtomicUsize.Create(recent);
+                Bits = bits;
+                Recent = recent;
             }
 
             /// <summary>
@@ -799,7 +799,7 @@ namespace NativeCollections
             /// <param name="bits">The initial bitmap of available indices or directory children.</param>
             /// <param name="recent">The initial alternate-word hint, or zero for a directory word.</param>
             /// <returns>The initialized bitmap word.</returns>
-            public static Word Create(nuint bits, nuint recent) => new(bits, recent);
+            public static Word Create(nuint bits, nuint recent) => new(UnsafeAtomicUsize.Create(bits), UnsafeAtomicUsize.Create(recent));
         }
     }
 }

@@ -58,15 +58,13 @@ namespace NativeCollections
         ///     Initializes a new instance of this class with the specified state.
         /// </summary>
         /// <param name="items">The items of the sorted list.</param>
-        /// <param name="count">The number of elements contained in this.</param>
-        /// <param name="version">Used to keep the enumerator synchronized with the collection.</param>
         /// <param name="capacity">The total number of elements the internal data structure can hold.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private UnsafeSortedList(T* items, int count, int version, int capacity)
+        private UnsafeSortedList(T* items, int capacity)
         {
             _items = items;
-            _count = count;
-            _version = version;
+            _count = 0;
+            _version = 0;
             _capacity = capacity;
         }
 
@@ -89,7 +87,7 @@ namespace NativeCollections
             ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
             capacity = Math.Max(capacity, 2);
             var items = NativeMemoryAllocator.AlignedAlloc<T>(Usize.FromI32Unchecked(capacity));
-            return new UnsafeSortedList<T>(items, 0, 0, capacity);
+            return new UnsafeSortedList<T>(items, capacity);
         }
 
         /// <summary>

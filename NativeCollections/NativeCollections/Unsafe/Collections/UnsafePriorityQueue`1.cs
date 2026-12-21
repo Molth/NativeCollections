@@ -60,15 +60,13 @@ namespace NativeCollections
         /// </summary>
         /// <param name="buffer">The buffer containing the elements of the queue.</param>
         /// <param name="capacity">The total number of elements the internal data structure can hold.</param>
-        /// <param name="count">The number of elements contained in this.</param>
-        /// <param name="version">Used to keep the enumerator synchronized with the collection.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private UnsafePriorityQueue(TPriority* buffer, int capacity, int count, int version)
+        private UnsafePriorityQueue(TPriority* buffer, int capacity)
         {
             _buffer = buffer;
             _capacity = capacity;
-            _count = count;
-            _version = version;
+            _count = 0;
+            _version = 0;
         }
 
         /// <summary>
@@ -90,7 +88,7 @@ namespace NativeCollections
             ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
             capacity = Math.Max(capacity, 2);
             var buffer = NativeMemoryAllocator.AlignedAlloc<TPriority>(Usize.FromI32Unchecked(capacity));
-            return new UnsafePriorityQueue<TPriority>(buffer, capacity, 0, 0);
+            return new UnsafePriorityQueue<TPriority>(buffer, capacity);
         }
 
         /// <summary>

@@ -118,15 +118,13 @@ namespace NativeCollections
         /// </summary>
         /// <param name="keys">The keys of the sorted list.</param>
         /// <param name="values">The values of the sorted list.</param>
-        /// <param name="count">The number of elements contained in this.</param>
-        /// <param name="version">Used to keep the enumerator synchronized with the collection.</param>
         /// <param name="capacity">The total number of elements the internal data structure can hold.</param>
-        private UnsafeSortedList(TKey* keys, TValue* values, int count, int version, int capacity)
+        private UnsafeSortedList(TKey* keys, TValue* values, int capacity)
         {
             _keys = keys;
             _values = values;
-            _count = count;
-            _version = version;
+            _count = 0;
+            _version = 0;
             _capacity = capacity;
         }
 
@@ -152,7 +150,7 @@ namespace NativeCollections
             var keysByteCount = UnsafeUtilities.AlignUp(Usize.FromI32Unchecked(capacity) * Usize.FromI32Unchecked(Unsafe.SizeOf<TKey>()), alignment);
             var keys = (TKey*)NativeMemoryAllocator.AlignedAlloc(keysByteCount + Usize.FromI32Unchecked(capacity) * Usize.FromI32Unchecked(Unsafe.SizeOf<TValue>()), alignment);
             var values = UnsafeHelpers.AddByteOffset<TValue>(keys, Isize.FromUsizeUnchecked(keysByteCount));
-            return new UnsafeSortedList<TKey, TValue>(keys, values, 0, 0, capacity);
+            return new UnsafeSortedList<TKey, TValue>(keys, values, capacity);
         }
 
         /// <summary>

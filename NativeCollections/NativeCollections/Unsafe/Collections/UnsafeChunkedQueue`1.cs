@@ -73,31 +73,23 @@ namespace NativeCollections
         ///     Initializes a new instance of this class with the specified state.
         /// </summary>
         /// <param name="head">Pointer to the first chunk.</param>
-        /// <param name="tail">Pointer to the last chunk.</param>
-        /// <param name="freeList">Head of the free list of chunks available for reuse.</param>
-        /// <param name="chunks">The number of chunks currently in use by the queue, excluding free chunks.</param>
-        /// <param name="freeChunks">The number of chunks that are currently free and available for reuse.</param>
         /// <param name="maxFreeChunks">
         ///     The maximum number of free chunks that can be retained before excess chunks are freed.
         /// </param>
         /// <param name="size">The number of elements each chunk can hold.</param>
-        /// <param name="readOffset">Current read position offset within the head chunk.</param>
-        /// <param name="writeOffset">Current write position offset within the tail chunk.</param>
-        /// <param name="count">The number of elements contained in this.</param>
-        /// <param name="version">The version used to keep the enumerator synchronized with the collection.</param>
-        private UnsafeChunkedQueue(MemoryChunk* head, MemoryChunk* tail, MemoryChunk* freeList, int chunks, int freeChunks, int maxFreeChunks, int size, int readOffset, int writeOffset, int count, int version)
+        private UnsafeChunkedQueue(MemoryChunk* head, int maxFreeChunks, int size)
         {
             _head = head;
-            _tail = tail;
-            _freeList = freeList;
-            _chunks = chunks;
-            _freeChunks = freeChunks;
+            _tail = head;
+            _freeList = null;
+            _chunks = 1;
+            _freeChunks = 0;
             _maxFreeChunks = maxFreeChunks;
             _size = size;
-            _readOffset = readOffset;
-            _writeOffset = writeOffset;
-            _count = count;
-            _version = version;
+            _readOffset = 0;
+            _writeOffset = 0;
+            _count = 0;
+            _version = 0;
         }
 
         /// <summary>
@@ -116,7 +108,7 @@ namespace NativeCollections
             ThrowHelpers.ThrowIfNegativeOrZero(size, ExceptionArgument.size);
             ThrowHelpers.ThrowIfNegative(maxFreeChunks, ExceptionArgument.maxFreeChunks);
             var chunk = CreateChunk(size);
-            return new UnsafeChunkedQueue<T>(chunk, chunk, null, 1, 0, maxFreeChunks, size, 0, 0, 0, 0);
+            return new UnsafeChunkedQueue<T>(chunk, maxFreeChunks, size);
         }
 
         /// <summary>
