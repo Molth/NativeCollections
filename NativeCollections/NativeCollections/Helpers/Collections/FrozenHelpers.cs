@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Buffers;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using static NativeCollections.PaddingHelpers;
@@ -111,47 +110,48 @@ namespace NativeCollections
             {
                 var num1 = CalculateNumBuckets(hashCodes, hashCodesAreUnique);
                 var fastModImpl = HashHelpers.FastModImpl.Create(U32.FromI32Unchecked(num1));
-                var array = ArrayPool<int>.Shared.Rent(num1.WrappingAdd(hashCodes.Length));
-                var span1 = array.AsSpan(0, num1);
-                var span2 = array.AsSpan(num1, hashCodes.Length);
-                span1.Fill(-1);
-                for (var index1 = 0; index1 < hashCodes.Length; index1 = index1.WrappingAdd(1))
+                using (var array = NativeArray<int>.Create(num1.WrappingAdd(hashCodes.Length)))
                 {
-                    var index2 = I32.FromU32Unchecked(fastModImpl.GetRemainder(U32.FromI32Unchecked(hashCodes[index1]), U32.FromI32Unchecked(span1.Length)));
-                    ref var local = ref span1[index2];
-                    span2[index1] = local;
-                    local = index1;
-                }
-
-                var hashCodesByteCount = UnsafeUtilities.AlignUp(Usize.FromI32Unchecked(hashCodes.Length) * Usize.FromI32Unchecked(Unsafe.SizeOf<int>()), Usize.FromI32Unchecked(CACHE_LINE_SIZE));
-                var hashCodes1Ptr = (int*)NativeMemoryAllocator.AlignedAllocZeroed(hashCodesByteCount + Usize.FromI32Unchecked(span1.Length) * Usize.FromI32Unchecked(Unsafe.SizeOf<Bucket>()), Usize.FromI32Unchecked(CACHE_LINE_SIZE));
-                var bucketsPtr = UnsafeHelpers.AddByteOffset<Bucket>(hashCodes1Ptr, Isize.FromUsizeUnchecked(hashCodesByteCount));
-                var hashCodes1 = NativeArray<int>.From(hashCodes1Ptr, hashCodes.Length);
-                var buckets = NativeArray<Bucket>.From(bucketsPtr, span1.Length);
-                var index3 = 0;
-                for (var index4 = 0; index4 < buckets.Length; index4 = index4.WrappingAdd(1))
-                {
-                    var num2 = span1[index4];
-                    if (num2 >= 0)
+                    var span1 = array.AsSpan().Slice(0, num1);
+                    var span2 = array.AsSpan().Slice(num1, hashCodes.Length);
+                    span1.Fill(-1);
+                    for (var index1 = 0; index1 < hashCodes.Length; index1 = index1.WrappingAdd(1))
                     {
-                        var count = 0;
-                        var index5 = num2;
-                        var startIndex = index3;
-                        for (; index5 >= 0; index5 = span2[index5])
-                        {
-                            ref var local = ref hashCodes[index5];
-                            hashCodes1[index3] = local;
-                            local = index3;
-                            index3 = index3.WrappingAdd(1);
-                            count = count.WrappingAdd(1);
-                        }
-
-                        buckets[index4] = Bucket.Create(startIndex, count);
+                        var index2 = I32.FromU32Unchecked(fastModImpl.GetRemainder(U32.FromI32Unchecked(hashCodes[index1]), U32.FromI32Unchecked(span1.Length)));
+                        ref var local = ref span1[index2];
+                        span2[index1] = local;
+                        local = index1;
                     }
-                }
 
-                ArrayPool<int>.Shared.Return(array);
-                return new FrozenHashTable(hashCodes1, buckets, fastModImpl);
+                    var hashCodesByteCount = UnsafeUtilities.AlignUp(Usize.FromI32Unchecked(hashCodes.Length) * Usize.FromI32Unchecked(Unsafe.SizeOf<int>()), Usize.FromI32Unchecked(CACHE_LINE_SIZE));
+                    var hashCodes1Ptr = (int*)NativeMemoryAllocator.AlignedAllocZeroed(hashCodesByteCount + Usize.FromI32Unchecked(span1.Length) * Usize.FromI32Unchecked(Unsafe.SizeOf<Bucket>()), Usize.FromI32Unchecked(CACHE_LINE_SIZE));
+                    var bucketsPtr = UnsafeHelpers.AddByteOffset<Bucket>(hashCodes1Ptr, Isize.FromUsizeUnchecked(hashCodesByteCount));
+                    var hashCodes1 = NativeArray<int>.From(hashCodes1Ptr, hashCodes.Length);
+                    var buckets = NativeArray<Bucket>.From(bucketsPtr, span1.Length);
+                    var index3 = 0;
+                    for (var index4 = 0; index4 < buckets.Length; index4 = index4.WrappingAdd(1))
+                    {
+                        var num2 = span1[index4];
+                        if (num2 >= 0)
+                        {
+                            var count = 0;
+                            var index5 = num2;
+                            var startIndex = index3;
+                            for (; index5 >= 0; index5 = span2[index5])
+                            {
+                                ref var local = ref hashCodes[index5];
+                                hashCodes1[index3] = local;
+                                local = index3;
+                                index3 = index3.WrappingAdd(1);
+                                count = count.WrappingAdd(1);
+                            }
+
+                            buckets[index4] = Bucket.Create(startIndex, count);
+                        }
+                    }
+
+                    return new FrozenHashTable(hashCodes1, buckets, fastModImpl);
+                }
             }
 
             /// <summary>
@@ -241,61 +241,62 @@ namespace NativeCollections
                     if (index2 < primes.Length)
                         num2 = primes[index2.WrappingSub(1)];
 
-                    var seenBuckets = ArrayPool<int>.Shared.Rent((num2 / 32).WrappingAdd(1));
-                    var num3 = num2;
-                    var bestNumCollisions = min;
-                    int numBuckets;
-                    int numCollisions;
-                    for (var index3 = index1; index3 < index2; index3 = index3.WrappingAdd(1))
+                    using (var seenBuckets = NativeArray<int>.Create((num2 / 32).WrappingAdd(1)))
                     {
-                        numBuckets = primes[index3];
-                        Array.Clear(seenBuckets, 0, Math.Min(numBuckets, seenBuckets.Length));
-                        numCollisions = 0;
-                        if (intSet.IsCreated && min != hashCodes.Length)
+                        var num3 = num2;
+                        var bestNumCollisions = min;
+                        int numBuckets;
+                        int numCollisions;
+                        for (var index3 = index1; index3 < index2; index3 = index3.WrappingAdd(1))
                         {
-                            foreach (var code in intSet)
+                            numBuckets = primes[index3];
+                            seenBuckets.Clear();
+                            numCollisions = 0;
+                            if (intSet.IsCreated && min != hashCodes.Length)
                             {
-                                if (!IsBucketFirstVisit(code))
+                                foreach (var code in intSet)
+                                {
+                                    if (!IsBucketFirstVisit(code))
+                                        break;
+                                }
+                            }
+                            else
+                            {
+                                readOnlySpan = hashCodes;
+                                var index4 = 0;
+                                while (index4 < readOnlySpan.Length && IsBucketFirstVisit(readOnlySpan[index4]))
+                                    index4 = index4.WrappingAdd(1);
+                            }
+
+                            if (numCollisions < bestNumCollisions)
+                            {
+                                num3 = numBuckets;
+                                if (F64.FromI32Unchecked(numCollisions) / F64.FromI32Unchecked(min) > 0.05D)
+                                    bestNumCollisions = numCollisions;
+                                else
                                     break;
                             }
                         }
-                        else
-                        {
-                            readOnlySpan = hashCodes;
-                            var index4 = 0;
-                            while (index4 < readOnlySpan.Length && IsBucketFirstVisit(readOnlySpan[index4]))
-                                index4 = index4.WrappingAdd(1);
-                        }
 
-                        if (numCollisions < bestNumCollisions)
+                        return num3;
+
+                        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+                        bool IsBucketFirstVisit(int code)
                         {
-                            num3 = numBuckets;
-                            if (F64.FromI32Unchecked(numCollisions) / F64.FromI32Unchecked(min) > 0.05D)
-                                bestNumCollisions = numCollisions;
+                            var num = U32.FromI32Unchecked(code) % U32.FromI32Unchecked(numBuckets);
+                            if ((seenBuckets[I32.FromU32Unchecked(num / 32U)] & (1 << I32.FromU32Unchecked(num))) != 0)
+                            {
+                                numCollisions = numCollisions.WrappingAdd(1);
+                                if (numCollisions >= bestNumCollisions)
+                                    return false;
+                            }
                             else
-                                break;
-                        }
-                    }
+                            {
+                                seenBuckets[I32.FromU32Unchecked(num / 32U)] |= 1 << I32.FromU32Unchecked(num);
+                            }
 
-                    ArrayPool<int>.Shared.Return(seenBuckets);
-                    return num3;
-
-                    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-                    bool IsBucketFirstVisit(int code)
-                    {
-                        var num = U32.FromI32Unchecked(code) % U32.FromI32Unchecked(numBuckets);
-                        if ((seenBuckets[I32.FromU32Unchecked(num / 32U)] & (1 << I32.FromU32Unchecked(num))) != 0)
-                        {
-                            numCollisions = numCollisions.WrappingAdd(1);
-                            if (numCollisions >= bestNumCollisions)
-                                return false;
+                            return true;
                         }
-                        else
-                        {
-                            seenBuckets[I32.FromU32Unchecked(num / 32U)] |= 1 << I32.FromU32Unchecked(num);
-                        }
-
-                        return true;
                     }
                 }
             }

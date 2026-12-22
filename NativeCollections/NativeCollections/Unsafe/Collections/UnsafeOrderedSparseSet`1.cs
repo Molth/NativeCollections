@@ -1591,13 +1591,12 @@ namespace NativeCollections
                 ///     Initializes a new instance of this class.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
-                /// <param name="version">The version used to keep the enumerator synchronized with the collection.</param>
                 /// <param name="current">The first entry in insertion order, or null if the set is empty.</param>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
-                private Enumerator(UnsafeOrderedSparseSet<TValue>* handle, int version, Entry* current)
+                private Enumerator(UnsafeOrderedSparseSet<TValue>* handle, Entry* current)
                 {
                     _handle = handle;
-                    _version = version;
+                    _version = handle->_version;
                     _index = -1;
                     _current = current;
                 }
@@ -1610,9 +1609,8 @@ namespace NativeCollections
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 internal static Enumerator From(UnsafeOrderedSparseSet<TValue>* handle)
                 {
-                    var version = handle->_version;
                     var current = handle->_head != -1 ? UnsafeHelpers.Add<Entry>(handle->_dense, Isize.FromI32Unchecked(handle->_head)) : null;
-                    return new Enumerator(handle, version, current);
+                    return new Enumerator(handle, current);
                 }
 
                 /// <summary>
@@ -1810,13 +1808,12 @@ namespace NativeCollections
                 ///     Initializes a new instance of this class.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
-                /// <param name="version">The version used to keep the enumerator synchronized with the collection.</param>
                 /// <param name="current">The first entry in insertion order, or null if the set is empty.</param>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
-                private Enumerator(UnsafeOrderedSparseSet<TValue>* handle, int version, Entry* current)
+                private Enumerator(UnsafeOrderedSparseSet<TValue>* handle, Entry* current)
                 {
                     _handle = handle;
-                    _version = version;
+                    _version = handle->_version;
                     _index = -1;
                     _current = current;
                 }
@@ -1829,9 +1826,8 @@ namespace NativeCollections
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 internal static Enumerator From(UnsafeOrderedSparseSet<TValue>* handle)
                 {
-                    var version = handle->_version;
                     var current = handle->_head != -1 ? UnsafeHelpers.Add<Entry>(handle->_dense, Isize.FromI32Unchecked(handle->_head)) : null;
-                    return new Enumerator(handle, version, current);
+                    return new Enumerator(handle, current);
                 }
 
                 /// <summary>
@@ -2029,13 +2025,12 @@ namespace NativeCollections
                 ///     Initializes a new instance of this class.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
-                /// <param name="version">The version used to keep the enumerator synchronized with the collection.</param>
                 /// <param name="current">The first entry in insertion order, or null if the set is empty.</param>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
-                private Enumerator(UnsafeOrderedSparseSet<TValue>* handle, int version, Entry* current)
+                private Enumerator(UnsafeOrderedSparseSet<TValue>* handle, Entry* current)
                 {
                     _handle = handle;
-                    _version = version;
+                    _version = handle->_version;
                     _index = -1;
                     _current = current;
                 }
@@ -2048,9 +2043,8 @@ namespace NativeCollections
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 internal static Enumerator From(UnsafeOrderedSparseSet<TValue>* handle)
                 {
-                    var version = handle->_version;
                     var current = handle->_head != -1 ? UnsafeHelpers.Add<Entry>(handle->_dense, Isize.FromI32Unchecked(handle->_head)) : null;
-                    return new Enumerator(handle, version, current);
+                    return new Enumerator(handle, current);
                 }
 
                 /// <summary>

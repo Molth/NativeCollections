@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Buffers;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -606,12 +605,13 @@ namespace NativeCollections
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public static Int32FrozenSet Create(ReadOnlySpan<int> source)
             {
-                var array = ArrayPool<int>.Shared.Rent(source.Length);
-                var hashCodes = array.AsSpan(0, source.Length);
-                source.CopyTo(hashCodes);
-                var hashTable = FrozenHashTable.Create(hashCodes, true);
-                ArrayPool<int>.Shared.Return(array);
-                return new Int32FrozenSet(hashTable);
+                using (var array = NativeArray<int>.Create(source.Length))
+                {
+                    var hashCodes = array.AsSpan();
+                    source.CopyTo(hashCodes);
+                    var hashTable = FrozenHashTable.Create(hashCodes, true);
+                    return new Int32FrozenSet(hashTable);
+                }
             }
 
             /// <summary>
@@ -704,20 +704,21 @@ namespace NativeCollections
             {
                 var keysAreHashCodes = KeysAreHashCodes<T>();
                 var items = NativeArray<T>.Create(source.Length);
-                var array = ArrayPool<int>.Shared.Rent(source.Length);
-                var hashCodes = array.AsSpan(0, source.Length);
-                for (var i = 0; i < source.Length; i = i.WrappingAdd(1))
-                    hashCodes[i] = source[i].GetHashCode();
-
-                var hashTable = FrozenHashTable.Create(hashCodes, keysAreHashCodes);
-                for (var index1 = 0; index1 < hashCodes.Length; index1 = index1.WrappingAdd(1))
+                using (var array = NativeArray<int>.Create(source.Length))
                 {
-                    var index2 = hashCodes[index1];
-                    items[index2] = source[index1];
-                }
+                    var hashCodes = array.AsSpan();
+                    for (var i = 0; i < source.Length; i = i.WrappingAdd(1))
+                        hashCodes[i] = source[i].GetHashCode();
 
-                ArrayPool<int>.Shared.Return(array);
-                return new DefaultFrozenSet<T>(hashTable, items);
+                    var hashTable = FrozenHashTable.Create(hashCodes, keysAreHashCodes);
+                    for (var index1 = 0; index1 < hashCodes.Length; index1 = index1.WrappingAdd(1))
+                    {
+                        var index2 = hashCodes[index1];
+                        items[index2] = source[index1];
+                    }
+
+                    return new DefaultFrozenSet<T>(hashTable, items);
+                }
             }
 
             /// <summary>

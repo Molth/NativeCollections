@@ -705,12 +705,9 @@ namespace NativeCollections
                 for (var node = _root; node != null; node = node->Left)
                     nodeStack.Push(NativePtr<Node<T>>.From(node));
 
-                while (nodeStack.Count != 0)
+                while (index < count && nodeStack.TryPop(out var result))
                 {
-                    if (index >= count)
-                        break;
-
-                    var node1 = nodeStack.Pop().Handle;
+                    var node1 = result.Handle;
                     UnsafeHelpers.WriteUnaligned(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked((index = index.WrappingAdd(1)).WrappingSub(1))), node1->Item);
                     for (var node2 = node1->Right; node2 != null; node2 = node2->Left)
                         nodeStack.Push(NativePtr<Node<T>>.From(node2));
@@ -765,9 +762,9 @@ namespace NativeCollections
                 for (var node = _root; node != null; node = node->Left)
                     nodeStack.Push(NativePtr<Node<T>>.From(node));
 
-                while (nodeStack.Count != 0)
+                while (nodeStack.TryPop(out var result))
                 {
-                    var node1 = nodeStack.Pop().Handle;
+                    var node1 = result.Handle;
                     UnsafeHelpers.WriteUnaligned(ref Unsafe.Add(ref reference, Isize.FromI32Unchecked((index = index.WrappingAdd(1)).WrappingSub(1))), node1->Item);
                     for (var node2 = node1->Right; node2 != null; node2 = node2->Left)
                         nodeStack.Push(NativePtr<Node<T>>.From(node2));
@@ -843,12 +840,11 @@ namespace NativeCollections
             ///     Initializes a new instance of this class.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
-            /// <param name="version">The version used to keep the enumerator synchronized with the collection.</param>
             /// <param name="nodeStack">The initialized traversal stack.</param>
-            private Enumerator(StackallocSortedSet<T>* handle, int version, NativeStack<NativePtr<Node<T>>> nodeStack)
+            private Enumerator(StackallocSortedSet<T>* handle, NativeStack<NativePtr<Node<T>>> nodeStack)
             {
                 _handle = handle;
-                _version = version;
+                _version = handle->_version;
                 _nodeStack = nodeStack;
                 _currentNode = null;
                 _current = default;
@@ -862,7 +858,6 @@ namespace NativeCollections
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             internal static Enumerator From(StackallocSortedSet<T>* handle)
             {
-                var version = handle->_version;
                 var nodeStack = NativeStack<NativePtr<Node<T>>>.Create(2.WrappingMul(BitOperationsHelpers.Log2(U32.FromI32Unchecked(handle->_count.WrappingAdd(1)))));
                 var node = handle->_root;
                 while (node != null)
@@ -872,7 +867,7 @@ namespace NativeCollections
                     node = next;
                 }
 
-                return new Enumerator(handle, version, nodeStack);
+                return new Enumerator(handle, nodeStack);
             }
 
             /// <summary>

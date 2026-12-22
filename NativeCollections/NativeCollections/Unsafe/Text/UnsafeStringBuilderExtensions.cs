@@ -1,11 +1,8 @@
 using System;
-using System.Buffers;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
-
-#pragma warning disable CS9080 // Use of variable in this context may expose referenced variables outside of their declaration scope.
 
 // ReSharper disable ALL
 
@@ -780,18 +777,11 @@ namespace NativeCollections
         {
             ref var builderRef = ref builder.AsRef();
             var byteCount = Encoding.UTF8.GetByteCount(buffer);
-            byte[]? array = null;
-            var bytes = byteCount <= 1024 ? stackalloc byte[byteCount] : (array = ArrayPool<byte>.Shared.Rent(byteCount)).AsSpan(0, byteCount);
-            try
+            using (var bytes = byteCount <= 1024 ? UnsafeListBuilder<byte>.From(stackalloc byte[byteCount], byteCount) : UnsafeListBuilder<byte>.Create(byteCount, byteCount))
             {
-                Encoding.UTF8.GetBytes(buffer, bytes);
-                var byteIndex = builderRef.IndexOf(bytes);
+                Encoding.UTF8.GetBytes(buffer, bytes.AsSpan());
+                var byteIndex = builderRef.IndexOf(bytes.AsReadOnlySpan());
                 return byteIndex < 0 ? -1 : Encoding.UTF8.GetCharCount(builderRef.Text.Slice(0, byteIndex));
-            }
-            finally
-            {
-                if (array != null)
-                    ArrayPool<byte>.Shared.Return(array);
             }
         }
 
@@ -812,18 +802,11 @@ namespace NativeCollections
         {
             ref var builderRef = ref builder.AsRef();
             var byteCount = Encoding.UTF8.GetByteCount(buffer);
-            byte[]? array = null;
-            var bytes = byteCount <= 1024 ? stackalloc byte[byteCount] : (array = ArrayPool<byte>.Shared.Rent(byteCount)).AsSpan(0, byteCount);
-            try
+            using (var bytes = byteCount <= 1024 ? UnsafeListBuilder<byte>.From(stackalloc byte[byteCount], byteCount) : UnsafeListBuilder<byte>.Create(byteCount, byteCount))
             {
-                Encoding.UTF8.GetBytes(buffer, bytes);
-                var byteIndex = builderRef.LastIndexOf(bytes);
+                Encoding.UTF8.GetBytes(buffer, bytes.AsSpan());
+                var byteIndex = builderRef.LastIndexOf(bytes.AsReadOnlySpan());
                 return byteIndex < 0 ? -1 : Encoding.UTF8.GetCharCount(builderRef.Text.Slice(0, byteIndex));
-            }
-            finally
-            {
-                if (array != null)
-                    ArrayPool<byte>.Shared.Return(array);
             }
         }
 
@@ -858,17 +841,10 @@ namespace NativeCollections
             ref var builderRef = ref builder.AsRef();
             var text = builderRef.Text;
             var charCount = Encoding.UTF8.GetCharCount(text);
-            char[]? array = null;
-            var chars = charCount <= 512 ? stackalloc char[charCount] : (array = ArrayPool<char>.Shared.Rent(charCount)).AsSpan(0, charCount);
-            try
+            using (var chars = charCount <= 512 ? UnsafeListBuilder<char>.From(stackalloc char[charCount], charCount) : UnsafeListBuilder<char>.Create(charCount, charCount))
             {
-                Encoding.UTF8.GetChars(text, chars);
-                return chars.IndexOfAny(buffer);
-            }
-            finally
-            {
-                if (array != null)
-                    ArrayPool<char>.Shared.Return(array);
+                Encoding.UTF8.GetChars(text, chars.AsSpan());
+                return chars.AsReadOnlySpan().IndexOfAny(buffer);
             }
         }
 
@@ -903,17 +879,10 @@ namespace NativeCollections
             ref var builderRef = ref builder.AsRef();
             var text = builderRef.Text;
             var charCount = Encoding.UTF8.GetCharCount(text);
-            char[]? array = null;
-            var chars = charCount <= 512 ? stackalloc char[charCount] : (array = ArrayPool<char>.Shared.Rent(charCount)).AsSpan(0, charCount);
-            try
+            using (var chars = charCount <= 512 ? UnsafeListBuilder<char>.From(stackalloc char[charCount], charCount) : UnsafeListBuilder<char>.Create(charCount, charCount))
             {
-                Encoding.UTF8.GetChars(text, chars);
-                return chars.LastIndexOfAny(buffer);
-            }
-            finally
-            {
-                if (array != null)
-                    ArrayPool<char>.Shared.Return(array);
+                Encoding.UTF8.GetChars(text, chars.AsSpan());
+                return chars.AsReadOnlySpan().LastIndexOfAny(buffer);
             }
         }
 
@@ -932,17 +901,10 @@ namespace NativeCollections
         {
             ref var builderRef = ref builder.AsRef();
             var byteCount = Encoding.UTF8.GetByteCount(buffer);
-            byte[]? array = null;
-            var bytes = byteCount <= 1024 ? stackalloc byte[byteCount] : (array = ArrayPool<byte>.Shared.Rent(byteCount)).AsSpan(0, byteCount);
-            try
+            using (var bytes = byteCount <= 1024 ? UnsafeListBuilder<byte>.From(stackalloc byte[byteCount], byteCount) : UnsafeListBuilder<byte>.Create(byteCount, byteCount))
             {
-                Encoding.UTF8.GetBytes(buffer, bytes);
-                return builderRef.Contains(bytes);
-            }
-            finally
-            {
-                if (array != null)
-                    ArrayPool<byte>.Shared.Return(array);
+                Encoding.UTF8.GetBytes(buffer, bytes.AsSpan());
+                return builderRef.Contains(bytes.AsReadOnlySpan());
             }
         }
 
@@ -956,18 +918,10 @@ namespace NativeCollections
         {
             ref var builderRef = ref builder.AsRef();
             var byteCount = Encoding.UTF8.GetByteCount(buffer);
-            byte[]? array = null;
-            var bytes1 = byteCount <= 1024 ? stackalloc byte[byteCount] : (array = ArrayPool<byte>.Shared.Rent(byteCount)).AsSpan(0, byteCount);
-            try
+            using (var bytes = byteCount <= 1024 ? UnsafeListBuilder<byte>.From(stackalloc byte[byteCount], byteCount) : UnsafeListBuilder<byte>.Create(byteCount, byteCount))
             {
-                Encoding.UTF8.GetBytes(buffer, bytes1);
-                var bytes2 = MemoryMarshal.CreateReadOnlySpan(ref MemoryMarshal.GetReference(bytes1), bytes1.Length);
-                builderRef.Remove(bytes2);
-            }
-            finally
-            {
-                if (array != null)
-                    ArrayPool<byte>.Shared.Return(array);
+                Encoding.UTF8.GetBytes(buffer, bytes.AsSpan());
+                builderRef.Remove(bytes.AsReadOnlySpan());
             }
         }
 
@@ -989,44 +943,30 @@ namespace NativeCollections
         {
             ref var builderRef = ref builder.AsRef();
             var byteCount = Encoding.UTF8.GetByteCount(buffer);
-            byte[]? array = null;
-            var bytes1 = byteCount <= 1024 ? stackalloc byte[byteCount] : (array = ArrayPool<byte>.Shared.Rent(byteCount)).AsSpan(0, byteCount);
-            try
+            var text = builderRef.Text;
+            var charCount = Encoding.UTF8.GetCharCount(text);
+            if (U32.FromI32Unchecked(startIndex) > U32.FromI32Unchecked(charCount))
+                return false;
+
+            int byteIndex;
+            using (var chars = charCount <= 512 ? UnsafeListBuilder<char>.From(stackalloc char[charCount], charCount) : UnsafeListBuilder<char>.Create(charCount, charCount))
             {
-                Encoding.UTF8.GetBytes(buffer, bytes1);
-                var bytes2 = MemoryMarshal.CreateReadOnlySpan(ref MemoryMarshal.GetReference(bytes1), bytes1.Length);
-                var text = builderRef.Text;
-                var charCount = Encoding.UTF8.GetCharCount(text);
-                if (U32.FromI32Unchecked(startIndex) > U32.FromI32Unchecked(charCount))
+                var decoded = chars.AsSpan();
+                Encoding.UTF8.GetChars(text, decoded);
+                if (startIndex < charCount && char.IsLowSurrogate(decoded[startIndex]))
                     return false;
 
-                char[]? array1 = null;
-                var chars = charCount <= 512 ? stackalloc char[charCount] : (array1 = ArrayPool<char>.Shared.Rent(charCount)).AsSpan(0, charCount);
-                try
-                {
-                    Encoding.UTF8.GetChars(text, chars);
-                    if (startIndex < charCount && char.IsLowSurrogate(chars[startIndex]))
-                        return false;
-
-                    var prefix = chars.Slice(0, startIndex);
-                    int byteIndex;
-                    if (prefix.IndexOf('\uFFFD') >= 0)
-                        Encoding.UTF8.GetDecoder().Convert(text, prefix, true, out byteIndex, out _, out _);
-                    else
-                        byteIndex = Encoding.UTF8.GetByteCount(prefix);
-
-                    return builderRef.Insert(byteIndex, bytes2);
-                }
-                finally
-                {
-                    if (array1 != null)
-                        ArrayPool<char>.Shared.Return(array1);
-                }
+                var prefix = decoded.Slice(0, startIndex);
+                if (prefix.IndexOf('\uFFFD') >= 0)
+                    Encoding.UTF8.GetDecoder().Convert(text, prefix, true, out byteIndex, out _, out _);
+                else
+                    byteIndex = Encoding.UTF8.GetByteCount(prefix);
             }
-            finally
+
+            using (var bytes = byteCount <= 1024 ? UnsafeListBuilder<byte>.From(stackalloc byte[byteCount], byteCount) : UnsafeListBuilder<byte>.Create(byteCount, byteCount))
             {
-                if (array != null)
-                    ArrayPool<byte>.Shared.Return(array);
+                Encoding.UTF8.GetBytes(buffer, bytes.AsSpan());
+                return builderRef.Insert(byteIndex, bytes.AsReadOnlySpan());
             }
         }
 
@@ -1047,24 +987,16 @@ namespace NativeCollections
         public static bool Replace(in this UnsafeStringBuilder<byte> builder, [MustNotSelfAlias] ReadOnlySpan<char> oldValue, [MustNotSelfAlias] ReadOnlySpan<char> newValue)
         {
             ref var builderRef = ref builder.AsRef();
-            var byteCount1 = Encoding.UTF8.GetByteCount(oldValue);
-            var byteCount2 = Encoding.UTF8.GetByteCount(newValue);
-            var byteCount = byteCount1.WrappingAdd(byteCount2);
-            byte[]? array = null;
-            var bytes1 = byteCount <= 1024 ? stackalloc byte[byteCount1] : (array = ArrayPool<byte>.Shared.Rent(byteCount)).AsSpan(0, byteCount1);
-            var bytes2 = byteCount <= 1024 ? stackalloc byte[byteCount2] : array.AsSpan(byteCount1, byteCount2);
-            try
+            var oldByteCount = Encoding.UTF8.GetByteCount(oldValue);
+            var newByteCount = Encoding.UTF8.GetByteCount(newValue);
+            var byteCount = oldByteCount + newByteCount;
+            using (var bytes = byteCount <= 1024 ? UnsafeListBuilder<byte>.From(stackalloc byte[byteCount], byteCount) : UnsafeListBuilder<byte>.Create(byteCount, byteCount))
             {
-                Encoding.UTF8.GetBytes(oldValue, bytes1);
-                Encoding.UTF8.GetBytes(newValue, bytes2);
-                var bytes3 = MemoryMarshal.CreateReadOnlySpan(ref MemoryMarshal.GetReference(bytes1), bytes1.Length);
-                var bytes4 = MemoryMarshal.CreateReadOnlySpan(ref MemoryMarshal.GetReference(bytes2), bytes2.Length);
-                return builderRef.Replace(bytes3, bytes4);
-            }
-            finally
-            {
-                if (array != null)
-                    ArrayPool<byte>.Shared.Return(array);
+                var oldBytes = bytes.AsSpan().Slice(0, oldByteCount);
+                var newBytes = bytes.AsSpan().Slice(oldByteCount);
+                Encoding.UTF8.GetBytes(oldValue, oldBytes);
+                Encoding.UTF8.GetBytes(newValue, newBytes);
+                return builderRef.Replace(oldBytes, newBytes);
             }
         }
 
@@ -1081,17 +1013,10 @@ namespace NativeCollections
         {
             ref var builderRef = ref builder.AsRef();
             var byteCount = Encoding.UTF8.GetByteCount(buffer);
-            byte[]? array = null;
-            var bytes = byteCount <= 1024 ? stackalloc byte[byteCount] : (array = ArrayPool<byte>.Shared.Rent(byteCount)).AsSpan(0, byteCount);
-            try
+            using (var bytes = byteCount <= 1024 ? UnsafeListBuilder<byte>.From(stackalloc byte[byteCount], byteCount) : UnsafeListBuilder<byte>.Create(byteCount, byteCount))
             {
-                Encoding.UTF8.GetBytes(buffer, bytes);
-                return builderRef.StartsWith(bytes);
-            }
-            finally
-            {
-                if (array != null)
-                    ArrayPool<byte>.Shared.Return(array);
+                Encoding.UTF8.GetBytes(buffer, bytes.AsSpan());
+                return builderRef.StartsWith(bytes.AsReadOnlySpan());
             }
         }
 
@@ -1108,17 +1033,10 @@ namespace NativeCollections
         {
             ref var builderRef = ref builder.AsRef();
             var byteCount = Encoding.UTF8.GetByteCount(buffer);
-            byte[]? array = null;
-            var bytes = byteCount <= 1024 ? stackalloc byte[byteCount] : (array = ArrayPool<byte>.Shared.Rent(byteCount)).AsSpan(0, byteCount);
-            try
+            using (var bytes = byteCount <= 1024 ? UnsafeListBuilder<byte>.From(stackalloc byte[byteCount], byteCount) : UnsafeListBuilder<byte>.Create(byteCount, byteCount))
             {
-                Encoding.UTF8.GetBytes(buffer, bytes);
-                return builderRef.EndsWith(bytes);
-            }
-            finally
-            {
-                if (array != null)
-                    ArrayPool<byte>.Shared.Return(array);
+                Encoding.UTF8.GetBytes(buffer, bytes.AsSpan());
+                return builderRef.EndsWith(bytes.AsReadOnlySpan());
             }
         }
 
@@ -1134,17 +1052,10 @@ namespace NativeCollections
         {
             ref var builderRef = ref builder.AsRef();
             var byteCount = Encoding.UTF8.GetByteCount(buffer);
-            byte[]? array = null;
-            var bytes = byteCount <= 1024 ? stackalloc byte[byteCount] : (array = ArrayPool<byte>.Shared.Rent(byteCount)).AsSpan(0, byteCount);
-            try
+            using (var bytes = byteCount <= 1024 ? UnsafeListBuilder<byte>.From(stackalloc byte[byteCount], byteCount) : UnsafeListBuilder<byte>.Create(byteCount, byteCount))
             {
-                Encoding.UTF8.GetBytes(buffer, bytes);
-                return builderRef.Compare(bytes);
-            }
-            finally
-            {
-                if (array != null)
-                    ArrayPool<byte>.Shared.Return(array);
+                Encoding.UTF8.GetBytes(buffer, bytes.AsSpan());
+                return builderRef.Compare(bytes.AsReadOnlySpan());
             }
         }
 

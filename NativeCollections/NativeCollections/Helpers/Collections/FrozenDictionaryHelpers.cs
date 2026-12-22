@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Buffers;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -842,17 +841,18 @@ namespace NativeCollections
             public static Int32FrozenDictionary<TValue> Create(ReadOnlySpan<KeyValuePair<int, TValue>> source)
             {
                 var values = NativeArray<TValue>.Create(source.Length);
-                var array = ArrayPool<int>.Shared.Rent(source.Length);
-                var hashCodes = array.AsSpan(0, source.Length);
-                for (var index = 0; index < source.Length; index = index.WrappingAdd(1))
-                    hashCodes[index] = source[index].Key;
+                using (var array = NativeArray<int>.Create(source.Length))
+                {
+                    var hashCodes = array.AsSpan();
+                    for (var index = 0; index < source.Length; index = index.WrappingAdd(1))
+                        hashCodes[index] = source[index].Key;
 
-                var hashTable = FrozenHashTable.Create(hashCodes, true);
-                for (var index = 0; index < hashCodes.Length; index = index.WrappingAdd(1))
-                    values[hashCodes[index]] = source[index].Value;
+                    var hashTable = FrozenHashTable.Create(hashCodes, true);
+                    for (var index = 0; index < hashCodes.Length; index = index.WrappingAdd(1))
+                        values[hashCodes[index]] = source[index].Value;
 
-                ArrayPool<int>.Shared.Return(array);
-                return new Int32FrozenDictionary<TValue>(hashTable, values);
+                    return new Int32FrozenDictionary<TValue>(hashTable, values);
+                }
             }
 
             /// <summary>
@@ -975,21 +975,22 @@ namespace NativeCollections
                 var valuesPtr = UnsafeHelpers.AddByteOffset<TValue>(keysPtr, Isize.FromUsizeUnchecked(bucketsByteCount));
                 var keys = NativeArray<TKey>.From(keysPtr, source.Length);
                 var values = NativeArray<TValue>.From(valuesPtr, source.Length);
-                var array = ArrayPool<int>.Shared.Rent(source.Length);
-                var hashCodes = array.AsSpan(0, source.Length);
-                for (var index = 0; index < source.Length; index = index.WrappingAdd(1))
-                    hashCodes[index] = source[index].Key.GetHashCode();
-
-                var hashTable = FrozenHashTable.Create(hashCodes, keysAreHashCodes);
-                for (var index1 = 0; index1 < hashCodes.Length; index1 = index1.WrappingAdd(1))
+                using (var array = NativeArray<int>.Create(source.Length))
                 {
-                    var index2 = hashCodes[index1];
-                    keys[index2] = source[index1].Key;
-                    values[index2] = source[index1].Value;
-                }
+                    var hashCodes = array.AsSpan();
+                    for (var index = 0; index < source.Length; index = index.WrappingAdd(1))
+                        hashCodes[index] = source[index].Key.GetHashCode();
 
-                ArrayPool<int>.Shared.Return(array);
-                return new DefaultFrozenDictionary<TKey, TValue>(hashTable, keys, values);
+                    var hashTable = FrozenHashTable.Create(hashCodes, keysAreHashCodes);
+                    for (var index1 = 0; index1 < hashCodes.Length; index1 = index1.WrappingAdd(1))
+                    {
+                        var index2 = hashCodes[index1];
+                        keys[index2] = source[index1].Key;
+                        values[index2] = source[index1].Value;
+                    }
+
+                    return new DefaultFrozenDictionary<TKey, TValue>(hashTable, keys, values);
+                }
             }
 
             /// <summary>
