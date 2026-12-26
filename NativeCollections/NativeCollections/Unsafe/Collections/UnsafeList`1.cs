@@ -497,10 +497,8 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RemoveRange(int index, int count)
         {
-            ThrowHelpers.ThrowIfNegative(index, ExceptionArgument.index);
-            ThrowHelpers.ThrowIfNegative(count, ExceptionArgument.count);
-            var offset = _count.WrappingSub(index);
-            ThrowHelpers.ThrowIfGreaterThan(count, offset, ExceptionArgument.count);
+            ThrowHelpers.ThrowIfGreaterThan(U32.FromI32Unchecked(index), U32.FromI32Unchecked(_count), ExceptionArgument.index);
+            ThrowHelpers.ThrowIfGreaterThan(U32.FromI32Unchecked(count), U32.FromI32Unchecked(_count.WrappingSub(index)), ExceptionArgument.count);
             if (count > 0)
             {
                 _count = _count.WrappingSub(count);
@@ -574,9 +572,11 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void SetCount(int count)
         {
-            ThrowHelpers.ThrowIfNegative(count, ExceptionArgument.count);
-            if (_capacity < count)
+            if (U32.FromI32Unchecked(count) > U32.FromI32Unchecked(_capacity))
+            {
+                ThrowHelpers.ThrowIfNegative(count, ExceptionArgument.count);
                 Grow(count);
+            }
 
             _count = count;
             _version = _version.WrappingAdd(1);
@@ -595,9 +595,11 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int EnsureCapacity(int capacity)
         {
-            ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
-            if (_capacity < capacity)
+            if (U32.FromI32Unchecked(capacity) > U32.FromI32Unchecked(_capacity))
+            {
+                ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
                 Grow(capacity);
+            }
 
             return _capacity;
         }
@@ -642,9 +644,11 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int TrimExcess(int capacity)
         {
-            ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
-            if (capacity < _count || capacity >= _capacity)
+            if (U32.FromI32Unchecked(capacity.WrappingSub(_count)) >= U32.FromI32Unchecked(_capacity.WrappingSub(_count)))
+            {
+                ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
                 return _capacity;
+            }
 
             SetCapacity(capacity);
             return _capacity;

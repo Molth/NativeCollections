@@ -140,8 +140,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeListBuilder<T> From(Span<T> buffer, int length)
         {
-            ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
-            ThrowHelpers.ThrowIfGreaterThan(length, buffer.Length, ExceptionArgument.length);
+            ThrowHelpers.ThrowIfGreaterThan(U32.FromI32Unchecked(length), U32.FromI32Unchecked(buffer.Length), ExceptionArgument.length);
             return new UnsafeListBuilder<T>(buffer, length);
         }
 
@@ -182,8 +181,7 @@ namespace NativeCollections
         public static UnsafeListBuilder<T> Create(int capacity, int length)
         {
             ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
-            ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
-            ThrowHelpers.ThrowIfGreaterThan(length, capacity, ExceptionArgument.length);
+            ThrowHelpers.ThrowIfGreaterThan(U32.FromI32Unchecked(length), U32.FromI32Unchecked(capacity), ExceptionArgument.length);
             var array = ArrayPool<T>.Shared.Rent(capacity);
             return new UnsafeListBuilder<T>(array, length);
         }
@@ -852,9 +850,11 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int EnsureCapacity(int capacity)
         {
-            ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
-            if (Capacity < capacity)
+            if (U32.FromI32Unchecked(capacity) > U32.FromI32Unchecked(Capacity))
+            {
+                ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
                 Grow(capacity.WrappingSub(Capacity));
+            }
 
             return Capacity;
         }
@@ -905,9 +905,11 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int TrimExcess(int capacity)
         {
-            ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
-            if (capacity < _length || capacity >= Capacity)
+            if (U32.FromI32Unchecked(capacity.WrappingSub(_length)) >= U32.FromI32Unchecked(Capacity.WrappingSub(_length)))
+            {
+                ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
                 return Capacity;
+            }
 
             SetCapacity(capacity);
             return Capacity;

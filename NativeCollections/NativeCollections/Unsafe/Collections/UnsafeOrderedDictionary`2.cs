@@ -960,9 +960,9 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int EnsureCapacity(int capacity)
         {
-            ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
-            if (_entriesLength < capacity)
+            if (U32.FromI32Unchecked(capacity) > U32.FromI32Unchecked(_entriesLength))
             {
+                ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
                 Resize(HashHelpers.GetPrime(capacity));
                 _version = _version.WrappingAdd(1);
             }
@@ -991,13 +991,12 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int TrimExcess(int capacity)
         {
-            ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
             var length = _entriesLength;
-            if (capacity < _count)
+            if (U32.FromI32Unchecked(capacity.WrappingSub(_count)) >= U32.FromI32Unchecked(length.WrappingSub(_count)))
+            {
+                ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
                 return length;
-
-            if (capacity >= length)
-                return length;
+            }
 
             capacity = HashHelpers.GetPrime(capacity);
             if (capacity >= length)

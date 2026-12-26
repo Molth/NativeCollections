@@ -69,16 +69,16 @@ namespace NativeCollections
         /// <summary>
         ///     Creates a new instance that references the specified span.
         /// </summary>
-        /// <param name="value">The span to reference as the allocator buffer.</param>
+        /// <param name="buffer">The span to reference as the allocator buffer.</param>
         /// <returns>
-        ///     An allocator over <paramref name="value" /> whose total
+        ///     An allocator over <paramref name="buffer" /> whose total
         ///     size is the span length and whose current position is zero.
         /// </returns>
         /// <remarks>
         ///     Do not call <see cref="Dispose" /> on the returned allocator.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static UnsafeLinearAllocator From([MustBePinned] Span<byte> value) => From(UnsafeHelpers.AsPointer(ref MemoryMarshal.GetReference(value)), value.Length);
+        public static UnsafeLinearAllocator From([MustBePinned] Span<byte> buffer) => From(UnsafeHelpers.AsPointer(ref MemoryMarshal.GetReference(buffer)), buffer.Length);
 
         /// <summary>
         ///     Performs application-defined tasks associated with
@@ -183,10 +183,8 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Advance(int count)
         {
-            ThrowHelpers.ThrowIfNegative(count, ExceptionArgument.count);
-            var newPosition = _position.WrappingAdd(count);
-            ThrowHelpers.ThrowIfGreaterThan(U32.FromI32Unchecked(newPosition), U32.FromI32Unchecked(Length), ExceptionArgument.count);
-            _position = newPosition;
+            ThrowHelpers.ThrowIfGreaterThan(U32.FromI32Unchecked(count), U32.FromI32Unchecked(Remaining), ExceptionArgument.count);
+            _position = _position.WrappingAdd(count);
         }
 
         /// <summary>
@@ -203,14 +201,10 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryAdvance(int count)
         {
-            if (count < 0)
+            if (U32.FromI32Unchecked(count) > U32.FromI32Unchecked(Remaining))
                 return false;
 
-            var newPosition = _position.WrappingAdd(count);
-            if (U32.FromI32Unchecked(newPosition) > U32.FromI32Unchecked(Length))
-                return false;
-
-            _position = newPosition;
+            _position = _position.WrappingAdd(count);
             return true;
         }
 

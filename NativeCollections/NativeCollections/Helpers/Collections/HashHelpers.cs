@@ -71,7 +71,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if <paramref name="candidate" /> is prime; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool IsPrime(int candidate)
+        private static bool IsPrime(int candidate)
         {
             if ((candidate & 1) != 0)
             {

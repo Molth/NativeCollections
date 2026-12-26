@@ -501,9 +501,9 @@ namespace NativeCollections
         /// </remarks>
         public int Read(int length)
         {
-            ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
-            if (length >= _length)
+            if (U32.FromI32Unchecked(length) >= U32.FromI32Unchecked(_length))
             {
+                ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
                 length = _length;
                 if (length == 0)
                     return 0;
@@ -637,12 +637,14 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Write(int length)
         {
-            ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
             if (length == 0)
                 return;
 
             if (U32.FromI32Unchecked(length) > U32.FromI32Unchecked(int.MaxValue.WrappingSub(_length)))
+            {
+                ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
                 ThrowHelpers.ThrowStreamTooLongException();
+            }
 
             _version = _version.WrappingAdd(1);
             var size = _size;

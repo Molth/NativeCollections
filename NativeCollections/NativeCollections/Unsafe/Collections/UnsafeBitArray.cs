@@ -101,9 +101,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeBitArray From([MustBePinned] Span<int> buffer, int length)
         {
-            ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
-            var intCount = GetInt32ArrayLengthFromBitLength(length);
-            ThrowHelpers.ThrowIfLessThan(buffer.Length, intCount, ExceptionArgument.buffer);
+            ThrowHelpers.ThrowIfGreaterThan(U64.FromI32Unchecked(length), U64.FromI32Unchecked(buffer.Length) << 5, ExceptionArgument.length);
             return new UnsafeBitArray(NativeArray<int>.From(buffer), length);
         }
 
@@ -131,16 +129,13 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeBitArray From([MustBePinned] Span<int> buffer, int length, bool defaultValue)
         {
-            ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
-            var intCount = GetInt32ArrayLengthFromBitLength(length);
-            ThrowHelpers.ThrowIfLessThan(buffer.Length, intCount, ExceptionArgument.buffer);
-            var value = new UnsafeBitArray(NativeArray<int>.From(buffer), length);
+            var value = From(buffer, length);
             if (defaultValue)
             {
                 value._buffer.AsSpan().Fill(-1);
                 Div32Rem(length, out var extraBits);
                 if (extraBits > 0)
-                    value._buffer[intCount.WrappingSub(1)] = (1 << extraBits).WrappingSub(1);
+                    value._buffer[GetInt32ArrayLengthFromBitLength(length).WrappingSub(1)] = (1 << extraBits).WrappingSub(1);
             }
             else
             {
@@ -530,13 +525,12 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RightShift(int count)
         {
-            ThrowHelpers.ThrowIfNegative(count, ExceptionArgument.count);
             if (count == 0)
                 return;
 
             var toIndex = 0;
             var length = GetInt32ArrayLengthFromBitLength(_bitLength);
-            if (count < _bitLength)
+            if (U32.FromI32Unchecked(count) < U32.FromI32Unchecked(_bitLength))
             {
                 var fromIndex = Div32Rem(count, out var shiftCount);
                 Div32Rem(_bitLength, out var extraBits);
@@ -569,6 +563,10 @@ namespace NativeCollections
                     _buffer[(toIndex = toIndex.WrappingAdd(1)).WrappingSub(1)] = I32.FromU32Unchecked(mask >> shiftCount);
                 }
             }
+            else
+            {
+                ThrowHelpers.ThrowIfNegative(count, ExceptionArgument.count);
+            }
 
             _buffer.AsSpan().Slice(toIndex, length.WrappingSub(toIndex)).Clear();
         }
@@ -580,12 +578,11 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="count" /> is negative.</exception>
         public void LeftShift(int count)
         {
-            ThrowHelpers.ThrowIfNegative(count, ExceptionArgument.count);
             if (count == 0)
                 return;
 
             int lengthToClear;
-            if (count < _bitLength)
+            if (U32.FromI32Unchecked(count) < U32.FromI32Unchecked(_bitLength))
             {
                 var lastIndex = _bitLength.WrappingSub(1) >> 5;
                 lengthToClear = Div32Rem(count, out var shiftCount);
@@ -609,6 +606,7 @@ namespace NativeCollections
             }
             else
             {
+                ThrowHelpers.ThrowIfNegative(count, ExceptionArgument.count);
                 lengthToClear = GetInt32ArrayLengthFromBitLength(_bitLength);
             }
 

@@ -254,9 +254,11 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool SetLength(int length)
         {
-            ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
-            if (length > Capacity)
+            if (U32.FromI32Unchecked(length) > U32.FromI32Unchecked(Capacity))
+            {
+                ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
                 return false;
+            }
 
             if (length > _length)
                 UnsafeUtilities.Set(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), Isize.FromI32Unchecked(_length)), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(length.WrappingSub(_length)));

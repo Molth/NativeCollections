@@ -54,9 +54,9 @@ namespace NativeCollections
         {
             _spinLock.Reset();
             _isWriter = false;
-            _readSequenceNumber = UnsafeAtomicU32.Create(0U);
+            _readSequenceNumber = default;
             _sequenceNumber = 0U;
-            _nextSequenceNumber = UnsafeAtomicU32.Create(0U);
+            _nextSequenceNumber = default;
         }
 
         /// <summary>

@@ -485,9 +485,9 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int EnsureCapacity(int capacity)
         {
-            ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
-            if (_capacity < capacity)
+            if (U32.FromI32Unchecked(capacity) > U32.FromI32Unchecked(_capacity))
             {
+                ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
                 Grow(capacity);
                 _version = _version.WrappingAdd(1);
             }
@@ -527,9 +527,11 @@ namespace NativeCollections
         /// </remarks>
         public int TrimExcess(int capacity)
         {
-            ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
-            if (capacity < _count || capacity >= _capacity)
+            if (U32.FromI32Unchecked(capacity.WrappingSub(_count)) >= U32.FromI32Unchecked(_capacity.WrappingSub(_count)))
+            {
+                ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
                 return _capacity;
+            }
 
             var nodes = NativeMemoryAllocator.AlignedAlloc<TPriority>(Usize.FromI32Unchecked(capacity));
             UnsafeUtilities.Copy(ref Unsafe.AsRef<byte>(nodes), ref Unsafe.AsRef<byte>(_buffer), Usize.FromI32Unchecked(_count).WrappingMul(Usize.FromI32Unchecked(Unsafe.SizeOf<TPriority>())));

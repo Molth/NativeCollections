@@ -111,7 +111,7 @@ namespace NativeCollections
             public void SpinOnce(int sleep1Threshold)
             {
                 ThrowHelpers.ThrowIfLessThan(sleep1Threshold, -1, ExceptionArgument.sleep1Threshold);
-                if (sleep1Threshold >= 0 && sleep1Threshold < YIELD_THRESHOLD)
+                if (U32.FromI32Unchecked(sleep1Threshold) < U32.FromI32Unchecked(YIELD_THRESHOLD))
                     sleep1Threshold = YIELD_THRESHOLD;
 
                 SpinOnceCore(sleep1Threshold);
@@ -127,9 +127,9 @@ namespace NativeCollections
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             private void SpinOnceCore(int sleep1Threshold)
             {
-                if ((_count >= YIELD_THRESHOLD && ((_count >= sleep1Threshold && sleep1Threshold >= 0) || _count.WrappingSub(YIELD_THRESHOLD) % 2 == 0)) || EnvironmentHelpers.IsSingleProcessor)
+                if ((_count >= YIELD_THRESHOLD && (U32.FromI32Unchecked(_count) >= U32.FromI32Unchecked(sleep1Threshold) || _count.WrappingSub(YIELD_THRESHOLD) % 2 == 0)) || EnvironmentHelpers.IsSingleProcessor)
                 {
-                    if (_count >= sleep1Threshold && sleep1Threshold >= 0)
+                    if (U32.FromI32Unchecked(_count) >= U32.FromI32Unchecked(sleep1Threshold))
                     {
                         Thread.Sleep(1);
                     }

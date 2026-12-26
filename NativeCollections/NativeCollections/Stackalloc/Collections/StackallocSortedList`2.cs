@@ -347,8 +347,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RemoveAt(int index)
         {
-            ThrowHelpers.ThrowIfNegative(index, ExceptionArgument.index);
-            ThrowHelpers.ThrowIfGreaterThanOrEqual(index, _count, ExceptionArgument.index);
+            ThrowHelpers.ThrowIfGreaterThanOrEqual(U32.FromI32Unchecked(index), U32.FromI32Unchecked(_count), ExceptionArgument.index);
             _count = _count.WrappingSub(1);
             if (index < _count)
             {
@@ -370,8 +369,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RemoveAt(int index, out KeyValuePair<TKey, TValue> keyValuePair)
         {
-            ThrowHelpers.ThrowIfNegative(index, ExceptionArgument.index);
-            ThrowHelpers.ThrowIfGreaterThanOrEqual(index, _count, ExceptionArgument.index);
+            ThrowHelpers.ThrowIfGreaterThanOrEqual(U32.FromI32Unchecked(index), U32.FromI32Unchecked(_count), ExceptionArgument.index);
             keyValuePair = new KeyValuePair<TKey, TValue>(Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index)), Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index)));
             _count = _count.WrappingSub(1);
             if (index < _count)
@@ -453,15 +451,11 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RemoveRange(int index, int count)
         {
-            ThrowHelpers.ThrowIfNegative(index, ExceptionArgument.index);
-            ThrowHelpers.ThrowIfNegative(count, ExceptionArgument.count);
+            ThrowHelpers.ThrowIfGreaterThan(U32.FromI32Unchecked(index), U32.FromI32Unchecked(_count), ExceptionArgument.index);
+            ThrowHelpers.ThrowIfGreaterThan(U32.FromI32Unchecked(count), U32.FromI32Unchecked(_count.WrappingSub(index)), ExceptionArgument.count);
             if (count == 0)
-            {
-                ThrowHelpers.ThrowIfGreaterThan(index, _count, ExceptionArgument.index);
                 return;
-            }
 
-            ThrowHelpers.ThrowIfGreaterThan(count, _count.WrappingSub(index), ExceptionArgument.count);
             _count = _count.WrappingSub(count);
             if (index < _count)
             {
@@ -483,8 +477,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly TKey GetKeyAt(int index)
         {
-            ThrowHelpers.ThrowIfNegative(index, ExceptionArgument.index);
-            ThrowHelpers.ThrowIfGreaterThanOrEqual(index, _count, ExceptionArgument.index);
+            ThrowHelpers.ThrowIfGreaterThanOrEqual(U32.FromI32Unchecked(index), U32.FromI32Unchecked(_count), ExceptionArgument.index);
             return Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index));
         }
 
@@ -499,8 +492,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly ref TValue GetValueAt(int index)
         {
-            ThrowHelpers.ThrowIfNegative(index, ExceptionArgument.index);
-            ThrowHelpers.ThrowIfGreaterThanOrEqual(index, _count, ExceptionArgument.index);
+            ThrowHelpers.ThrowIfGreaterThanOrEqual(U32.FromI32Unchecked(index), U32.FromI32Unchecked(_count), ExceptionArgument.index);
             return ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index));
         }
 
@@ -515,8 +507,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void SetValueAt(int index, TValue value)
         {
-            ThrowHelpers.ThrowIfNegative(index, ExceptionArgument.index);
-            ThrowHelpers.ThrowIfGreaterThanOrEqual(index, _count, ExceptionArgument.index);
+            ThrowHelpers.ThrowIfGreaterThanOrEqual(U32.FromI32Unchecked(index), U32.FromI32Unchecked(_count), ExceptionArgument.index);
             Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index)) = value;
             _version = _version.WrappingAdd(1);
         }
@@ -675,8 +666,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly KeyValuePair<TKey, TValue> GetAt(int index)
         {
-            ThrowHelpers.ThrowIfNegative(index, ExceptionArgument.index);
-            ThrowHelpers.ThrowIfGreaterThanOrEqual(index, _count, ExceptionArgument.index);
+            ThrowHelpers.ThrowIfGreaterThanOrEqual(U32.FromI32Unchecked(index), U32.FromI32Unchecked(_count), ExceptionArgument.index);
             return new KeyValuePair<TKey, TValue>(Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index)), Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index)));
         }
 
@@ -691,8 +681,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly KeyValuePair<TKey, NativePtr<TValue>> GetReferenceAt(int index)
         {
-            ThrowHelpers.ThrowIfNegative(index, ExceptionArgument.index);
-            ThrowHelpers.ThrowIfGreaterThanOrEqual(index, _count, ExceptionArgument.index);
+            ThrowHelpers.ThrowIfGreaterThanOrEqual(U32.FromI32Unchecked(index), U32.FromI32Unchecked(_count), ExceptionArgument.index);
             return new KeyValuePair<TKey, NativePtr<TValue>>(Unsafe.Add(ref Unsafe.AsRef<TKey>(_keys), Isize.FromI32Unchecked(index)), NativePtr<TValue>.From(UnsafeHelpers.AsPointer(ref Unsafe.Add(ref Unsafe.AsRef<TValue>(_values), Isize.FromI32Unchecked(index)))));
         }
 

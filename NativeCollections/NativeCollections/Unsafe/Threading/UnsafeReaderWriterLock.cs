@@ -34,7 +34,7 @@ namespace NativeCollections
         /// <summary>
         ///     Resets this to the state of a newly created lock.
         /// </summary>
-        public void Reset() => _state = UnsafeAtomicU32.Create(0U);
+        public void Reset() => _state = default;
 
         /// <summary>
         ///     Enters the lock in read mode and returns a <see cref="NativeReaderWriterLockScope" />.

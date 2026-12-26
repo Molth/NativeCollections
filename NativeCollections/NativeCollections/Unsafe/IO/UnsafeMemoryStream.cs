@@ -306,8 +306,12 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void SetLength(int length)
         {
-            ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
-            EnsureCapacity(length);
+            if (U32.FromI32Unchecked(length) > U32.FromI32Unchecked(_capacity))
+            {
+                ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
+                Grow(length);
+            }
+
             if (length > _length)
                 UnsafeUtilities.Set(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), Isize.FromI32Unchecked(_length)), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(length.WrappingSub(_length)));
 
@@ -394,7 +398,7 @@ namespace NativeCollections
             {
                 var mustZero = _position > _length;
                 if (i > _capacity)
-                    EnsureCapacity(i);
+                    Grow(i);
 
                 if (mustZero)
                     UnsafeUtilities.Set(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), Isize.FromI32Unchecked(_length)), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(i.WrappingSub(_length)));
@@ -424,7 +428,7 @@ namespace NativeCollections
                 var newLength = _position.WrappingAdd(1);
                 var mustZero = _position > _length;
                 if (newLength > _capacity)
-                    EnsureCapacity(newLength);
+                    Grow(newLength);
 
                 if (mustZero)
                     UnsafeUtilities.Set(ref Unsafe.AddByteOffset(ref Unsafe.AsRef<byte>(_buffer), Isize.FromI32Unchecked(_length)), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(_position.WrappingSub(_length)));
@@ -459,27 +463,11 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Ensures that the stream's internal buffer is large enough to accommodate
-        ///     the specified capacity, reallocating and copying data if necessary.
+        ///     Increases the capacity of this to a new size that is at least the specified minimum capacity.
         /// </summary>
-        /// <param name="capacity">The minimum required capacity in bytes.</param>
-        /// <returns>
-        ///     <see langword="true" /> if the buffer was reallocated to a larger size; otherwise,
-        ///     <see langword="false" /> if the current capacity already satisfies the request.
-        /// </returns>
+        /// <param name="capacity">The minimum capacity to ensure, in bytes.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private bool EnsureCapacity(int capacity)
-        {
-            ThrowHelpers.ThrowIfStreamTooLong(capacity);
-            if (capacity > _capacity)
-            {
-                var newCapacity = CollectionHelpers.GrowCapacity(_capacity, capacity);
-                SetCapacity(newCapacity);
-                return true;
-            }
-
-            return false;
-        }
+        private void Grow(int capacity) => SetCapacity(CollectionHelpers.GrowCapacity(_capacity, capacity));
 
         /// <summary>
         ///     Returns a span over the entire contents of this.

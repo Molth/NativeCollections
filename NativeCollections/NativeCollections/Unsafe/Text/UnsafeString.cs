@@ -154,8 +154,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeString From([MustBePinned] Span<char> buffer, int length)
         {
-            ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
-            ThrowHelpers.ThrowIfGreaterThan(length, buffer.Length, ExceptionArgument.length);
+            ThrowHelpers.ThrowIfGreaterThan(U32.FromI32Unchecked(length), U32.FromI32Unchecked(buffer.Length), ExceptionArgument.length);
             return new UnsafeString(NativeArray<char>.From(buffer), length);
         }
 
@@ -473,8 +472,11 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Append(char value, int repeatCount)
         {
-            if (I64.FromI32Unchecked(_length).WrappingAdd(I64.FromI32Unchecked(repeatCount)) > I64.FromI32Unchecked(Capacity))
+            if (U32.FromI32Unchecked(repeatCount) > U32.FromI32Unchecked(Capacity.WrappingSub(_length)))
+            {
+                ThrowHelpers.ThrowIfNegative(repeatCount, ExceptionArgument.repeatCount);
                 return false;
+            }
 
             _buffer.Slice(_length, repeatCount).AsSpan().Fill(value);
             _length = _length.WrappingAdd(repeatCount);
@@ -1091,10 +1093,8 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Advance(int count)
         {
-            ThrowHelpers.ThrowIfNegative(count, ExceptionArgument.count);
-            var newLength = _length.WrappingAdd(count);
-            ThrowHelpers.ThrowIfGreaterThan(U32.FromI32Unchecked(newLength), U32.FromI32Unchecked(Capacity), ExceptionArgument.count);
-            _length = newLength;
+            ThrowHelpers.ThrowIfGreaterThan(U32.FromI32Unchecked(count), U32.FromI32Unchecked(Capacity.WrappingSub(_length)), ExceptionArgument.count);
+            _length = _length.WrappingAdd(count);
         }
 
         /// <summary>

@@ -220,7 +220,6 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public NativeArray<T> Rent(int minimumLength)
         {
-            ThrowHelpers.ThrowIfNegative(minimumLength, ExceptionArgument.minimumLength);
             var index = SelectBucketIndex(minimumLength);
             ThrowHelpers.ThrowIfGreaterThanOrEqual(index, _length, ExceptionArgument.minimumLength);
             return Unsafe.Add(ref Unsafe.AsRef<NativeArrayPoolBucket>(_buckets), Isize.FromI32Unchecked(index)).Rent(_capacity, _allocator);
@@ -240,12 +239,6 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryRent(int minimumLength, out NativeArray<T> nativeArray)
         {
-            if (minimumLength < 0)
-            {
-                nativeArray = default;
-                return false;
-            }
-
             var index = SelectBucketIndex(minimumLength);
             if (index < _length)
             {
@@ -333,7 +326,7 @@ namespace NativeCollections
         ///     size. Buckets correspond to powers of two, starting from 16.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static int SelectBucketIndex(int bufferSize) => BitOperationsHelpers.Log2(U32.FromI32Unchecked(Math.Max(bufferSize, 1)).WrappingSub(1U) | 15U).WrappingSub(3);
+        private static int SelectBucketIndex(int bufferSize) => BitOperationsHelpers.Log2(Math.Max(U32.FromI32Unchecked(bufferSize), 1U).WrappingSub(1U) | 15U).WrappingSub(3);
 
         /// <summary>
         ///     Represents a bucket that stores free buffers of a fixed size (a power of two).

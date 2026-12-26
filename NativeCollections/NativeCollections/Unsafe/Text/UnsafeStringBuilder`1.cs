@@ -161,8 +161,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeStringBuilder<T> From([MustBePinned] Span<T> buffer, int length)
         {
-            ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
-            ThrowHelpers.ThrowIfGreaterThan(length, buffer.Length, ExceptionArgument.length);
+            ThrowHelpers.ThrowIfGreaterThan(U32.FromI32Unchecked(length), U32.FromI32Unchecked(buffer.Length), ExceptionArgument.length);
             return new UnsafeStringBuilder<T>(NativeArray<T>.From(buffer), default, length);
         }
 
@@ -203,8 +202,7 @@ namespace NativeCollections
         public static UnsafeStringBuilder<T> Create(int capacity, int length)
         {
             ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
-            ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
-            ThrowHelpers.ThrowIfGreaterThan(length, capacity, ExceptionArgument.length);
+            ThrowHelpers.ThrowIfGreaterThan(U32.FromI32Unchecked(length), U32.FromI32Unchecked(capacity), ExceptionArgument.length);
             var array = NativeArray<T>.Create(capacity);
             return new UnsafeStringBuilder<T>(array, array, length);
         }
@@ -493,8 +491,12 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Append(T value, int repeatCount)
         {
-            ThrowHelpers.ThrowIfNegative(repeatCount, ExceptionArgument.repeatCount);
-            EnsureCapacity(_length.WrappingAdd(repeatCount));
+            if (U32.FromI32Unchecked(repeatCount) > U32.FromI32Unchecked(Capacity.WrappingSub(_length)))
+            {
+                ThrowHelpers.ThrowIfNegative(repeatCount, ExceptionArgument.repeatCount);
+                EnsureCapacity(_length.WrappingAdd(repeatCount));
+            }
+
             _buffer.Slice(_length, repeatCount).AsSpan().Fill(value);
             _length = _length.WrappingAdd(repeatCount);
         }
@@ -1038,10 +1040,8 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Advance(int count)
         {
-            ThrowHelpers.ThrowIfNegative(count, ExceptionArgument.count);
-            var newLength = _length.WrappingAdd(count);
-            ThrowHelpers.ThrowIfGreaterThan(U32.FromI32Unchecked(newLength), U32.FromI32Unchecked(Capacity), ExceptionArgument.count);
-            _length = newLength;
+            ThrowHelpers.ThrowIfGreaterThan(U32.FromI32Unchecked(count), U32.FromI32Unchecked(Capacity.WrappingSub(_length)), ExceptionArgument.count);
+            _length = _length.WrappingAdd(count);
         }
 
         /// <summary>
@@ -1203,9 +1203,11 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int EnsureCapacity(int capacity)
         {
-            ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
-            if (Capacity < capacity)
+            if (U32.FromI32Unchecked(capacity) > U32.FromI32Unchecked(Capacity))
+            {
+                ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
                 Grow(capacity.WrappingSub(Capacity));
+            }
 
             return Capacity;
         }
@@ -1254,9 +1256,11 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int TrimExcess(int capacity)
         {
-            ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
-            if (capacity < _length || capacity >= Capacity)
+            if (U32.FromI32Unchecked(capacity.WrappingSub(_length)) >= U32.FromI32Unchecked(Capacity.WrappingSub(_length)))
+            {
+                ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
                 return Capacity;
+            }
 
             SetCapacity(capacity);
             return Capacity;

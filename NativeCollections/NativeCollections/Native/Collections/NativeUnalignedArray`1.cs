@@ -346,7 +346,7 @@ namespace NativeCollections
             /// <summary>
             ///     Gets the handle to the underlying object.
             /// </summary>
-            private readonly NativeUnalignedArray<T> _nativeArray;
+            private readonly NativeUnalignedArray<T> _handle;
 
             /// <summary>
             ///     The current index.
@@ -356,21 +356,21 @@ namespace NativeCollections
             /// <summary>
             ///     Initializes a new instance of this class.
             /// </summary>
-            /// <param name="nativeUnalignedArray">The unaligned array to enumerate.</param>
+            /// <param name="handle">The handle to the underlying object.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            private Enumerator(NativeUnalignedArray<T> nativeUnalignedArray)
+            private Enumerator(NativeUnalignedArray<T> handle)
             {
-                _nativeArray = nativeUnalignedArray;
+                _handle = handle;
                 _index = -1;
             }
 
             /// <summary>
             ///     Creates a new instance of this class.
             /// </summary>
-            /// <param name="nativeUnalignedArray">The unaligned array to enumerate.</param>
+            /// <param name="handle">The handle to the underlying object.</param>
             /// <returns>A new instance of this class.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            internal static Enumerator From(NativeUnalignedArray<T> nativeUnalignedArray) => new(nativeUnalignedArray);
+            internal static Enumerator From(NativeUnalignedArray<T> handle) => new(handle);
 
             /// <summary>
             ///     Advances the enumerator to the next element of the collection.
@@ -383,7 +383,7 @@ namespace NativeCollections
             public bool MoveNext()
             {
                 var index = _index.WrappingAdd(1);
-                if (index < _nativeArray._length)
+                if (index < _handle._length)
                 {
                     _index = index;
                     return true;
@@ -404,7 +404,7 @@ namespace NativeCollections
             public readonly T Current
             {
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
-                get => _nativeArray[_index];
+                get => _handle[_index];
             }
         }
     }

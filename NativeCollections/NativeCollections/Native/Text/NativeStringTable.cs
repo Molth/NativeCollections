@@ -104,8 +104,7 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static NativeStringTable Create(int capacity = 0)
         {
-            ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
-            ThrowHelpers.ThrowIfGreaterThan(capacity, MAX_CAPACITY, ExceptionArgument.capacity);
+            ThrowHelpers.ThrowIfGreaterThan(U32.FromI32Unchecked(capacity), U32.FromI32Unchecked(MAX_CAPACITY), ExceptionArgument.capacity);
 
             var reserved = Math.Max(capacity, PAGE_LENGTH);
             var stateBytes = Usize.FromI32Unchecked(Unsafe.SizeOf<State>());
