@@ -32,7 +32,7 @@ namespace NativeCollections
         ///     Creates a bit array with the specified number of bits, initially cleared.
         /// </summary>
         /// <param name="length">The number of bits to store. Must be non-negative.</param>
-        /// <returns>A native bit array with <paramref name="length" /> bits.</returns>
+        /// <returns>A bit array with <paramref name="length" /> bits.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="length" /> is negative.
         /// </exception>
@@ -48,7 +48,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="length">The number of bits to store. Must be non-negative.</param>
         /// <param name="defaultValue">The value to assign to all bits.</param>
-        /// <returns>A native bit array with <paramref name="length" /> bits.</returns>
+        /// <returns>A bit array with <paramref name="length" /> bits.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="length" /> is negative.
         /// </exception>

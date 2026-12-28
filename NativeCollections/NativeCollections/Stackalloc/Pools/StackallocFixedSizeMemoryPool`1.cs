@@ -68,10 +68,14 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Gets the required buffer size, including worst-case alignment padding.
+        ///     Calculates the minimum number of bytes required to store a specified number of
+        ///     blocks, taking into account alignment requirements for the underlying buffer.
         /// </summary>
-        /// <param name="capacity">The number of blocks.</param>
-        /// <returns>The required size in bytes.</returns>
+        /// <param name="capacity">The number of blocks to store. Must be non-negative.</param>
+        /// <returns>
+        ///     The minimum byte count needed to allocate a buffer capable of
+        ///     holding <paramref name="capacity" /> blocks with proper alignment.
+        /// </returns>
         /// <exception cref="OverflowException">
         ///     Thrown when <paramref name="capacity" /> is negative or the required size exceeds
         ///     <see cref="int.MaxValue" />.

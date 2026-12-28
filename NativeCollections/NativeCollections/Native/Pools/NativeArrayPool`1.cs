@@ -332,7 +332,7 @@ namespace NativeCollections
         ///     Represents a bucket that stores free buffers of a fixed size (a power of two).
         /// </summary>
         /// <remarks>
-        ///     Each bucket is responsible for managing up to <c>capacity</c> buffers of the same
+        ///     Each bucket is responsible for managing up to <see cref="NativeArrayPool{T}.Capacity" /> buffers of the same
         ///     length. The bucket uses a <see cref="SpinLock" /> to synchronize concurrent access.
         /// </remarks>
         [StructLayout(LayoutKind.Sequential)]

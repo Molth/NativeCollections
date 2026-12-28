@@ -338,7 +338,7 @@ namespace NativeCollections
         /// <param name="builder">The string builder to which to append the formatted value.</param>
         /// <param name="handler">The interpolated string handler to append.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendInterpolated(in this UnsafeStringBuilder<char> builder, [InterpolatedStringHandlerArgument("builder")] ref UnsafeStringBuilderUtf16InterpolatedStringHandler handler)
+        public static void AppendInterpolated([MustBePinned] in this UnsafeStringBuilder<char> builder, [InterpolatedStringHandlerArgument("builder")] ref UnsafeStringBuilderUtf16InterpolatedStringHandler handler)
         {
         }
 
@@ -349,7 +349,7 @@ namespace NativeCollections
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="handler">The interpolated string handler to append.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendInterpolated(in this UnsafeStringBuilder<char> builder, IFormatProvider? provider, [InterpolatedStringHandlerArgument("builder", "provider")] ref UnsafeStringBuilderUtf16InterpolatedStringHandler handler)
+        public static void AppendInterpolated([MustBePinned] in this UnsafeStringBuilder<char> builder, IFormatProvider? provider, [InterpolatedStringHandlerArgument("builder", "provider")] ref UnsafeStringBuilderUtf16InterpolatedStringHandler handler)
         {
         }
 
@@ -362,7 +362,7 @@ namespace NativeCollections
         ///     <see langword="true" /> to clear the handler; otherwise, <see langword="false" />.
         /// </param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormatted(in this UnsafeStringBuilder<char> builder, ref DefaultInterpolatedStringHandler handler, bool clear = true)
+        public static void AppendFormatted(in this UnsafeStringBuilder<char> builder, [MustNotSelfAlias] ref DefaultInterpolatedStringHandler handler, bool clear = true)
         {
             ref var builderRef = ref builder.AsRef();
 
@@ -386,7 +386,7 @@ namespace NativeCollections
         ///     <see langword="true" /> to clear the handler; otherwise, <see langword="false" />.
         /// </param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormatted(in this UnsafeStringBuilder<char> builder, IFormatProvider? provider, [InterpolatedStringHandlerArgument("provider")] ref DefaultInterpolatedStringHandler handler, bool clear = true)
+        public static void AppendFormatted(in this UnsafeStringBuilder<char> builder, IFormatProvider? provider, [MustNotSelfAlias] [InterpolatedStringHandlerArgument("provider")] ref DefaultInterpolatedStringHandler handler, bool clear = true)
         {
             ref var builderRef = ref builder.AsRef();
 
@@ -1295,7 +1295,7 @@ namespace NativeCollections
         /// <param name="builder">The string builder to which to append the formatted value.</param>
         /// <param name="handler">The interpolated string handler to append.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendInterpolated(in this UnsafeStringBuilder<byte> builder, [InterpolatedStringHandlerArgument("builder")] ref UnsafeStringBuilderUtf8InterpolatedStringHandler handler)
+        public static void AppendInterpolated([MustBePinned] in this UnsafeStringBuilder<byte> builder, [InterpolatedStringHandlerArgument("builder")] ref UnsafeStringBuilderUtf8InterpolatedStringHandler handler)
         {
         }
 
@@ -1306,7 +1306,7 @@ namespace NativeCollections
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <param name="handler">The interpolated string handler to append.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendInterpolated(in this UnsafeStringBuilder<byte> builder, IFormatProvider? provider, [InterpolatedStringHandlerArgument("builder", "provider")] ref UnsafeStringBuilderUtf8InterpolatedStringHandler handler)
+        public static void AppendInterpolated([MustBePinned] in this UnsafeStringBuilder<byte> builder, IFormatProvider? provider, [InterpolatedStringHandlerArgument("builder", "provider")] ref UnsafeStringBuilderUtf8InterpolatedStringHandler handler)
         {
         }
 
@@ -1319,7 +1319,7 @@ namespace NativeCollections
         ///     <see langword="true" /> to clear the handler; otherwise, <see langword="false" />.
         /// </param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormatted(in this UnsafeStringBuilder<byte> builder, ref DefaultInterpolatedStringHandler handler, bool clear = true)
+        public static void AppendFormatted(in this UnsafeStringBuilder<byte> builder, [MustNotSelfAlias] ref DefaultInterpolatedStringHandler handler, bool clear = true)
         {
             ref var builderRef = ref builder.AsRef();
 
@@ -1343,7 +1343,7 @@ namespace NativeCollections
         ///     <see langword="true" /> to clear the handler; otherwise, <see langword="false" />.
         /// </param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void AppendFormatted(in this UnsafeStringBuilder<byte> builder, IFormatProvider? provider, [InterpolatedStringHandlerArgument("provider")] ref DefaultInterpolatedStringHandler handler, bool clear = true)
+        public static void AppendFormatted(in this UnsafeStringBuilder<byte> builder, IFormatProvider? provider, [MustNotSelfAlias] [InterpolatedStringHandlerArgument("provider")] ref DefaultInterpolatedStringHandler handler, bool clear = true)
         {
             ref var builderRef = ref builder.AsRef();
 

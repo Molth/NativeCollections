@@ -17,6 +17,7 @@ namespace NativeCollections
 #if NET6_0_OR_GREATER
     [InterpolatedStringHandler]
 #endif
+    [IsReferenceOrContainsReferences]
     [IsAssignableTo(typeof(IIsCreated))]
     public readonly unsafe ref struct UnsafeStringBuilderUtf16InterpolatedStringHandler
 #if NET9_0_OR_GREATER
@@ -47,7 +48,7 @@ namespace NativeCollections
             /// <param name="builder">The string builder to wrap.</param>
             /// <returns>A new instance of this class.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            public static StringBuilderHandle From(in UnsafeStringBuilder<char> builder) => new(UnsafeHelpers.AsPointer(ref builder.AsRef()));
+            public static StringBuilderHandle From([MustBePinned] in UnsafeStringBuilder<char> builder) => new(UnsafeHelpers.AsPointer(ref builder.AsRef()));
 
             /// <summary>
             ///     Gets a value that indicates whether this has been allocated or initialized.
@@ -97,7 +98,7 @@ namespace NativeCollections
         ///     not validated as they'd otherwise be for members intended to be used directly.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public UnsafeStringBuilderUtf16InterpolatedStringHandler(int literalLength, int formattedCount, in UnsafeStringBuilder<char> stringBuilder)
+        public UnsafeStringBuilderUtf16InterpolatedStringHandler(int literalLength, int formattedCount, [MustBePinned] in UnsafeStringBuilder<char> stringBuilder)
         {
             _stringBuilder = StringBuilderHandle.From(stringBuilder);
             _provider = null;
@@ -118,7 +119,7 @@ namespace NativeCollections
         ///     not validated as they'd otherwise be for members intended to be used directly.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public UnsafeStringBuilderUtf16InterpolatedStringHandler(int literalLength, int formattedCount, in UnsafeStringBuilder<char> stringBuilder, IFormatProvider? provider)
+        public UnsafeStringBuilderUtf16InterpolatedStringHandler(int literalLength, int formattedCount, [MustBePinned] in UnsafeStringBuilder<char> stringBuilder, IFormatProvider? provider)
         {
             _stringBuilder = StringBuilderHandle.From(stringBuilder);
             _provider = provider;

@@ -497,7 +497,7 @@ namespace NativeCollections
         ///     Thrown when <paramref name="length" /> is negative.
         /// </exception>
         /// <remarks>
-        ///     Removed chunks are cached or freed. An empty stream retains one active chunk.
+        ///     An empty stream retains one active chunk.
         /// </remarks>
         public int Read(int length)
         {

@@ -68,9 +68,8 @@ namespace NativeCollections
         /// <summary>
         ///     Returns a reference to the underlying atomic pointer.
         /// </summary>
-        /// <returns>A reference to the atomic value.</returns>
+        /// <returns>A reference to the atomic pointer.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        [MustBePinned(SR.parameter_this)]
         public ref T* AsRef() => ref Unsafe.As<UnsafeAtomicUsize, RawPtr<T>>(ref _value).Handle;
 
         /// <summary>

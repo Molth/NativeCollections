@@ -1057,6 +1057,7 @@ namespace NativeCollections
             ///     Thrown when <paramref name="index" /> is negative or
             ///     greater than or equal to <see cref="FL_INDEX_COUNT" />.
             /// </exception>
+            [MustBePinned(SR.parameter_this)]
             public BlockHeaderPtr* this[int index]
             {
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]

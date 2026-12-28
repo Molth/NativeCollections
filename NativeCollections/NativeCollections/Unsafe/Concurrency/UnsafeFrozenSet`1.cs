@@ -72,7 +72,7 @@ namespace NativeCollections
         ///     The source comparer is not retained. Elements must remain distinct under
         ///     the equality rules of the frozen collection.
         /// </remarks>
-        public static UnsafeFrozenSet<T> Create(HashSet<T> source)
+        public static UnsafeFrozenSet<T> Create([MustBeDistinct] HashSet<T> source)
         {
             using (var items = NativeArray<T>.Create(source.Count))
             {
@@ -194,7 +194,7 @@ namespace NativeCollections
         /// <param name="source">The span of items to initialize from.</param>
         /// <returns>A handle to the frozen set that represents <paramref name="source" />.</returns>
         [MethodImpl(MethodImplOptions.NoInlining)]
-        private static UnsafeFrozenSetHandle<T> Initialize(ReadOnlySpan<T> source)
+        private static UnsafeFrozenSetHandle<T> Initialize([MustBeDistinct] ReadOnlySpan<T> source)
         {
             UnsafeFrozenSetHandle<T> handle;
             if (source.IsEmpty)

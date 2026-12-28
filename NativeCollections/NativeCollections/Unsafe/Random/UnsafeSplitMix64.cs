@@ -26,14 +26,8 @@ namespace NativeCollections
         ///     Gets a value that indicates whether this has been allocated or initialized.
         /// </summary>
         /// <remarks>
-        ///     A zero state is a valid state for this generator, so this property always returns
-        ///     <see langword="true" />. The
-        ///     thread-static seeding helper in this library uses this property to decide whether an
-        ///     instance still needs a seed, so the thread-local <see cref="ThreadSafeSplitMix64" /> instance is
-        ///     never seeded and every thread starts from the same zero state, producing the same sequence.
-        ///     This type is therefore only suitable for seeding other pseudo-random number generators;
-        ///     use <see cref="Create()" /> or <see cref="Create(ulong)" /> when an explicitly seeded
-        ///     instance is required.
+        ///     Every value of the state word, including zero, is a valid SplitMix64 state,
+        ///     so this property is unconditionally <see langword="true" />.
         /// </remarks>
         public readonly bool IsCreated => _state.IsCreated;
 
@@ -535,9 +529,9 @@ namespace NativeCollections
         public bool NextBool(double trueProbability) => _state.NextBool(trueProbability);
 
         /// <summary>
-        ///     Generates a random value of blittable type.
+        ///     Generates a random value of an unmanaged type.
         /// </summary>
-        /// <typeparam name="T">The blittable type.</typeparam>
+        /// <typeparam name="T">The unmanaged type.</typeparam>
         /// <returns>The randomly generated value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T Next<T>() where T : unmanaged
@@ -547,10 +541,10 @@ namespace NativeCollections
             => _state.Next<State, T>();
 
         /// <summary>
-        ///     Fills the specified reference with a random value of the specified blittable type.
+        ///     Fills the specified reference with a random value of the specified unmanaged type.
         /// </summary>
         /// <param name="destination">The reference to the memory location to fill with random data.</param>
-        /// <typeparam name="T">The blittable type.</typeparam>
+        /// <typeparam name="T">The unmanaged type.</typeparam>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Next<T>(ref T destination) where T : unmanaged
 #if NET9_0_OR_GREATER
@@ -582,8 +576,7 @@ namespace NativeCollections
             /// </summary>
             /// <remarks>
             ///     Every value of the state word, including zero, is a valid SplitMix64 state,
-            ///     so this property is unconditionally <see langword="true" />. See
-            ///     <see cref="UnsafeSplitMix64.IsCreated" /> for the seeding implications.
+            ///     so this property is unconditionally <see langword="true" />.
             /// </remarks>
             public readonly bool IsCreated => true;
 

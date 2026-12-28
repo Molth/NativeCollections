@@ -12,14 +12,11 @@ namespace NativeCollections
     internal sealed class IsAssignableToAttribute : Attribute
     {
         /// <summary>
-        ///     Gets the specified one or more types.
-        /// </summary>
-        public readonly Type[]? Types;
-
-        /// <summary>
         ///     Initializes a new instance of this class.
         /// </summary>
         /// <param name="types">The types to which the decorated struct is assignable.</param>
-        public IsAssignableToAttribute(params Type[]? types) => Types = types;
+        public IsAssignableToAttribute(params Type[]? types)
+        {
+        }
     }
 }

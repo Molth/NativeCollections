@@ -233,6 +233,7 @@ namespace NativeCollections
         /// <summary>
         ///     Supports a simple iteration over a generic collection.
         /// </summary>
+        [IsReferenceOrContainsReferences]
         [StructLayout(LayoutKind.Sequential)]
         public struct Enumerator : IRefIterator<T>
         {

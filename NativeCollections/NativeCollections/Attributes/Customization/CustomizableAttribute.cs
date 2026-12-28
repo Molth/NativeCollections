@@ -12,11 +12,6 @@ namespace NativeCollections
     internal sealed class CustomizableAttribute : Attribute
     {
         /// <summary>
-        ///     Gets the signatures of the specified one or more methods.
-        /// </summary>
-        public readonly string[]? Methods;
-
-        /// <summary>
         ///     Initializes a new instance of this class.
         /// </summary>
         public CustomizableAttribute()
@@ -27,6 +22,8 @@ namespace NativeCollections
         ///     Initializes a new instance of this class.
         /// </summary>
         /// <param name="methods">The signatures of the methods that can be customized.</param>
-        public CustomizableAttribute(params string[]? methods) => Methods = methods;
+        public CustomizableAttribute(params string[]? methods)
+        {
+        }
     }
 }

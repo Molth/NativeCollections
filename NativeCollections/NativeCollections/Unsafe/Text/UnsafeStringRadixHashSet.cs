@@ -349,7 +349,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="plan">The live state and the destination-to-source traversal queue.</param>
         /// <param name="target">The replacement set.</param>
-        private readonly void CopyLiveTree(TrimEntry* plan, ref UnsafeStringRadixHashSet target)
+        private readonly void CopyLiveTree(TrimEntry* plan, [MustNotSelfAlias] ref UnsafeStringRadixHashSet target)
         {
             ref var entries = ref Unsafe.AsRef<TrimEntry>(plan);
             ref var sourceNodes = ref Unsafe.AsRef<Node>(_nodes);
@@ -406,7 +406,7 @@ namespace NativeCollections
         /// <param name="target">The replacement set.</param>
         /// <param name="destination">The destination node index.</param>
         /// <returns>The source node at the end of the copied edge.</returns>
-        private readonly int CopyLiveEdge(TrimEntry* plan, int source, ref UnsafeStringRadixHashSet target, int destination)
+        private readonly int CopyLiveEdge(TrimEntry* plan, int source, [MustNotSelfAlias] ref UnsafeStringRadixHashSet target, int destination)
         {
             ref var sourceNodes = ref Unsafe.AsRef<Node>(_nodes);
             ref var sourceLabels = ref Unsafe.AsRef<byte>(_labels);
@@ -692,7 +692,7 @@ namespace NativeCollections
         ///     Thrown when the required node or index storage size exceeds the maximum native-sized value,
         ///     or the encoded label size or total label storage size exceeds <see cref="int.MaxValue" /> bytes.
         /// </exception>
-        private bool Insert(ReadOnlySpan<char> key)
+        private bool Insert([MustNotSelfAlias] ReadOnlySpan<char> key)
         {
             ref var nodes = ref Unsafe.AsRef<Node>(_nodes);
             ref var input = ref MemoryMarshal.GetReference(key);
@@ -740,7 +740,7 @@ namespace NativeCollections
         ///     Thrown when the required node or index storage size exceeds the maximum native-sized value,
         ///     or the encoded label size or total label storage size exceeds <see cref="int.MaxValue" /> bytes.
         /// </exception>
-        private void AddLeaf(int parentIndex, ReadOnlySpan<char> label)
+        private void AddLeaf(int parentIndex, [MustNotSelfAlias] ReadOnlySpan<char> label)
         {
             var index = _nodeCount;
             EnsureNodes(_nodeCount + 1);
@@ -834,7 +834,7 @@ namespace NativeCollections
         ///     Thrown when the required node storage size exceeds the maximum native-sized value,
         ///     or the encoded label size or total label storage size exceeds <see cref="int.MaxValue" /> bytes.
         /// </exception>
-        private void SplitEdge(int index, int common, ReadOnlySpan<char> suffix)
+        private void SplitEdge(int index, int common, [MustNotSelfAlias] ReadOnlySpan<char> suffix)
         {
             var movedIndex = _nodeCount;
             var addedNodes = suffix.IsEmpty ? 1 : 2;
@@ -921,7 +921,7 @@ namespace NativeCollections
         /// <exception cref="OverflowException">
         ///     Thrown when the encoded label size or total label storage size exceeds <see cref="int.MaxValue" /> bytes.
         /// </exception>
-        private int AppendLabel(ReadOnlySpan<char> label, out bool latin1)
+        private int AppendLabel([MustNotSelfAlias] ReadOnlySpan<char> label, out bool latin1)
         {
             latin1 = IsLatin1(label);
             var bytes = latin1 ? label.Length : label.Length * 2;

@@ -205,7 +205,6 @@ namespace NativeCollections
         /// </summary>
         /// <returns>A span over the entire contents of this.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        [MustBePinned(SR.parameter_this)]
         public Span<byte> AsSpan() => MemoryMarshalHelpers.AsBytes(ref Value);
 
         /// <summary>
@@ -213,7 +212,6 @@ namespace NativeCollections
         /// </summary>
         /// <returns>A read-only span over the entire contents of this.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        [MustBePinned(SR.parameter_this)]
         public readonly ReadOnlySpan<byte> AsReadOnlySpan() => MemoryMarshalHelpers.AsReadOnlyBytes(ref Unsafe.AsRef(in Value));
 
         /// <summary>

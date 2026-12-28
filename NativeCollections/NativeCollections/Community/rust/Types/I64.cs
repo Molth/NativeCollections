@@ -5,7 +5,8 @@ using System.Runtime.CompilerServices;
 namespace NativeCollections
 {
     /// <summary>
-    ///     Provides conversions from signed and unsigned integer values to 64-bit signed integers.
+    ///     Provides conversions from signed and unsigned integers and double-precision floating-point numbers to 64-bit signed
+    ///     integers.
     /// </summary>
     internal static class I64
     {

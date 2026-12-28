@@ -161,7 +161,7 @@ namespace NativeCollections
         ///     The capacity of each of the bucket and entry arrays.
         /// </param>
         /// <param name="fastModImpl">A fast modulo implementation used for bucket indexing.</param>
-        private StackallocDictionary(int* buckets, Entry* entries, int capacity, HashHelpers.FastModImpl fastModImpl)
+        private StackallocDictionary([MustBeZeroed] int* buckets, Entry* entries, int capacity, HashHelpers.FastModImpl fastModImpl)
         {
             _freeList = -1;
             _buckets = buckets;

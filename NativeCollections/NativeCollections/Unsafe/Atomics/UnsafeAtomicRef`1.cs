@@ -40,7 +40,7 @@ namespace NativeCollections
         /// <param name="reference">The value used to create the instance.</param>
         /// <returns>A new instance initialized with <paramref name="reference" />.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static UnsafeAtomicRef<T> From([MustBePinned] T? reference) => new(reference);
+        public static UnsafeAtomicRef<T> From(T? reference) => new(reference);
 
         /// <summary>
         ///     Creates a new instance.
@@ -48,14 +48,13 @@ namespace NativeCollections
         /// <param name="buffer">A nonempty span whose first element supplies the initial reference.</param>
         /// <returns>A new instance initialized with the first element of <paramref name="buffer" />.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static UnsafeAtomicRef<T> From([MustBePinned] Span<T> buffer) => new(MemoryMarshal.GetReference(buffer));
+        public static UnsafeAtomicRef<T> From(Span<T> buffer) => new(MemoryMarshal.GetReference(buffer));
 
         /// <summary>
         ///     Returns a reference to the underlying atomic value.
         /// </summary>
         /// <returns>A reference to the atomic value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        [MustBePinned(SR.parameter_this)]
         public ref T? AsRef() => ref Unsafe.As<object?, T?>(ref _value);
 
         /// <summary>

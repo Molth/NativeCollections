@@ -428,7 +428,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="label">The validated label.</param>
         /// <param name="target">The first byte of the destination.</param>
-        public static void WriteLatin1(ReadOnlySpan<char> label, ref byte target)
+        public static void WriteLatin1([MustNotSelfAlias] ReadOnlySpan<char> label, ref byte target)
         {
             var i = 0;
             if (Vector.IsHardwareAccelerated && label.Length >= Vector<byte>.Count)

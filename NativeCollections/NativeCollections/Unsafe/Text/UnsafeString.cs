@@ -1614,7 +1614,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if the formatted value was appended; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool AppendFormatted(ref DefaultInterpolatedStringHandler handler, bool clear = true)
+        public bool AppendFormatted([MustNotSelfAlias] ref DefaultInterpolatedStringHandler handler, bool clear = true)
         {
 #if NET10_0_OR_GREATER
             var result = Append(handler.Text);
@@ -1640,7 +1640,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if the formatted value was appended; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool AppendFormatted(IFormatProvider? provider, [InterpolatedStringHandlerArgument("provider")] ref DefaultInterpolatedStringHandler handler, bool clear = true)
+        public bool AppendFormatted(IFormatProvider? provider, [MustNotSelfAlias] [InterpolatedStringHandlerArgument("provider")] ref DefaultInterpolatedStringHandler handler, bool clear = true)
         {
 #if NET10_0_OR_GREATER
             var result = Append(handler.Text);

@@ -14,6 +14,7 @@ namespace NativeCollections
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
     [NativeCollection(FromType.None)]
+    [IsReferenceOrContainsReferences]
     [IsAssignableTo(typeof(IIsCreated), typeof(IDisposable))]
     public readonly ref struct NativeConcurrentReaderWriterLockRefScope
 #if NET9_0_OR_GREATER

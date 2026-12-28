@@ -57,7 +57,7 @@ namespace NativeCollections
         /// <typeparam name="TKey">The type of the keys.</typeparam>
         /// <typeparam name="TValue">The type of the values.</typeparam>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static void CopyTo<TKey, TValue>(ReadOnlySpan<KeyValuePair<TKey, TValue>> source, Span<TKey> keys, Span<TValue> values)
+        private static void CopyTo<TKey, TValue>([MustNotSelfAlias] ReadOnlySpan<KeyValuePair<TKey, TValue>> source, Span<TKey> keys, Span<TValue> values)
         {
             for (var i = 0; i < source.Length; i = i.WrappingAdd(1))
             {

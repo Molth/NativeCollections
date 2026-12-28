@@ -102,6 +102,7 @@ namespace NativeCollections
             /// <param name="index">The zero-based slot index.</param>
             /// <returns>A pointer to the slot at <paramref name="index" />.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            [MustBePinned(SR.parameter_this)]
             public Slot<T>* GetUnchecked(nuint index) => UnsafeHelpers.Add(ref _slot00, Isize.FromUsizeUnchecked(index));
         }
 

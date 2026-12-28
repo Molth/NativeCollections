@@ -6,7 +6,8 @@ using System.Runtime.CompilerServices;
 namespace NativeCollections
 {
     /// <summary>
-    ///     Provides conversions from signed and unsigned integers and characters to 32-bit signed integers.
+    ///     Provides conversions from signed and unsigned integers, characters, and double-precision floating-point numbers to
+    ///     32-bit signed integers.
     /// </summary>
     internal static class I32
     {

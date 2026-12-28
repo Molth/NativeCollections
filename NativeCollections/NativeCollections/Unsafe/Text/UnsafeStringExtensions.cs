@@ -20,7 +20,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if the formatted value was appended; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool AppendInterpolated(ref this UnsafeString builder, [InterpolatedStringHandlerArgument("builder")] ref UnsafeStringInterpolatedStringHandler handler) => handler.TryCopyTo(ref builder.AsRef());
+        public static bool AppendInterpolated([MustBePinned] ref this UnsafeString builder, [InterpolatedStringHandlerArgument("builder")] ref UnsafeStringInterpolatedStringHandler handler) => handler.TryCopyTo(ref builder.AsRef());
 
         /// <summary>
         ///     Appends the interpolated string produced by the specified handler to this instance.
@@ -32,7 +32,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if the formatted value was appended; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool AppendInterpolated(ref this UnsafeString builder, IFormatProvider? provider, [InterpolatedStringHandlerArgument("builder", "provider")] ref UnsafeStringInterpolatedStringHandler handler) => handler.TryCopyTo(ref builder.AsRef());
+        public static bool AppendInterpolated([MustBePinned] ref this UnsafeString builder, IFormatProvider? provider, [InterpolatedStringHandlerArgument("builder", "provider")] ref UnsafeStringInterpolatedStringHandler handler) => handler.TryCopyTo(ref builder.AsRef());
     }
 }
 #endif

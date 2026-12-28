@@ -62,10 +62,14 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Gets the required buffer size, including worst-case alignment padding.
+        ///     Calculates the minimum number of bytes required to store a specified number of
+        ///     indices, taking into account alignment requirements for the underlying buffer.
         /// </summary>
-        /// <param name="capacity">The number of indices.</param>
-        /// <returns>The required size in bytes.</returns>
+        /// <param name="capacity">The number of indices to store. Must be non-negative.</param>
+        /// <returns>
+        ///     The minimum byte count needed to allocate a buffer capable of
+        ///     holding <paramref name="capacity" /> indices with proper alignment.
+        /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>

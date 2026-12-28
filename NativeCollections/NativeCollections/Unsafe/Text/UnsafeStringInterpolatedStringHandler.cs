@@ -17,6 +17,7 @@ namespace NativeCollections
 #if NET6_0_OR_GREATER
     [InterpolatedStringHandler]
 #endif
+    [IsReferenceOrContainsReferences]
     [IsAssignableTo(typeof(IIsCreated))]
     public unsafe ref struct UnsafeStringInterpolatedStringHandler
 #if NET9_0_OR_GREATER
@@ -67,7 +68,7 @@ namespace NativeCollections
         ///     This is intended to be called only by compiler-generated code. Arguments are
         ///     not validated as they'd otherwise be for members intended to be used directly.
         /// </remarks>
-        public UnsafeStringInterpolatedStringHandler(int literalLength, int formattedCount, in UnsafeString stringBuilder)
+        public UnsafeStringInterpolatedStringHandler(int literalLength, int formattedCount, [MustBePinned] in UnsafeString stringBuilder)
         {
             _handle = UnsafeHelpers.AsPointer(ref stringBuilder.AsRef());
             _stringBuilder = stringBuilder;
@@ -89,7 +90,7 @@ namespace NativeCollections
         ///     This is intended to be called only by compiler-generated code. Arguments are
         ///     not validated as they'd otherwise be for members intended to be used directly.
         /// </remarks>
-        public UnsafeStringInterpolatedStringHandler(int literalLength, int formattedCount, in UnsafeString stringBuilder, IFormatProvider? provider)
+        public UnsafeStringInterpolatedStringHandler(int literalLength, int formattedCount, [MustBePinned] in UnsafeString stringBuilder, IFormatProvider? provider)
         {
             _handle = UnsafeHelpers.AsPointer(ref stringBuilder.AsRef());
             _stringBuilder = stringBuilder;
@@ -112,7 +113,7 @@ namespace NativeCollections
         ///     This is intended to be called only by compiler-generated code. Arguments are
         ///     not validated as they'd otherwise be for members intended to be used directly.
         /// </remarks>
-        public UnsafeStringInterpolatedStringHandler(int literalLength, int formattedCount, ref UnsafeString stringBuilder, out bool shouldAppend) : this(literalLength, formattedCount, in stringBuilder) => shouldAppend = true;
+        public UnsafeStringInterpolatedStringHandler(int literalLength, int formattedCount, [MustBePinned] ref UnsafeString stringBuilder, out bool shouldAppend) : this(literalLength, formattedCount, in stringBuilder) => shouldAppend = true;
 
         /// <summary>
         ///     Creates a handler used to append an interpolated string into an <see cref="UnsafeString" />.
@@ -128,7 +129,7 @@ namespace NativeCollections
         ///     This is intended to be called only by compiler-generated code. Arguments are
         ///     not validated as they'd otherwise be for members intended to be used directly.
         /// </remarks>
-        public UnsafeStringInterpolatedStringHandler(int literalLength, int formattedCount, ref UnsafeString stringBuilder, IFormatProvider? provider, out bool shouldAppend) : this(literalLength, formattedCount, in stringBuilder, provider) => shouldAppend = true;
+        public UnsafeStringInterpolatedStringHandler(int literalLength, int formattedCount, [MustBePinned] ref UnsafeString stringBuilder, IFormatProvider? provider, out bool shouldAppend) : this(literalLength, formattedCount, in stringBuilder, provider) => shouldAppend = true;
 #endif
 
         /// <summary>
@@ -185,7 +186,7 @@ namespace NativeCollections
         ///     Thrown when <paramref name="builder" /> is not the string builder this handler was created for.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal readonly bool TryCopyTo(ref UnsafeString builder)
+        internal readonly bool TryCopyTo([MustBePinned] ref UnsafeString builder)
         {
             if (UnsafeHelpers.AsPointer(ref builder) != _handle)
                 ThrowHelpers.ThrowNotSupportedException();

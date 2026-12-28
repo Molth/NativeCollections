@@ -189,6 +189,7 @@ namespace NativeCollections
             /// <param name="rotation">The type of rotation to perform.</param>
             /// <returns>The new root of the rotated subtree.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            [MustBePinned(SR.parameter_this)]
             public Node<T>* Rotate(TreeRotation rotation)
             {
                 Node<T>* removeRed;
@@ -220,6 +221,7 @@ namespace NativeCollections
             /// </summary>
             /// <returns>The new root of the subtree.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            [MustBePinned(SR.parameter_this)]
             public Node<T>* RotateLeft()
             {
                 var child = Right;
@@ -233,6 +235,7 @@ namespace NativeCollections
             /// </summary>
             /// <returns>The new root of the subtree.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            [MustBePinned(SR.parameter_this)]
             public Node<T>* RotateLeftRight()
             {
                 var child = Left;
@@ -249,6 +252,7 @@ namespace NativeCollections
             /// </summary>
             /// <returns>The new root of the subtree.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            [MustBePinned(SR.parameter_this)]
             public Node<T>* RotateRight()
             {
                 var child = Left;
@@ -262,6 +266,7 @@ namespace NativeCollections
             /// </summary>
             /// <returns>The new root of the subtree.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            [MustBePinned(SR.parameter_this)]
             public Node<T>* RotateRightLeft()
             {
                 var child = Right;
@@ -440,6 +445,7 @@ namespace NativeCollections
             /// <param name="rotation">The type of rotation to perform.</param>
             /// <returns>The new root of the rotated subtree.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            [MustBePinned(SR.parameter_this)]
             public Node<TKey, TValue>* Rotate(TreeRotation rotation)
             {
                 Node<TKey, TValue>* removeRed;
@@ -471,6 +477,7 @@ namespace NativeCollections
             /// </summary>
             /// <returns>The new root of the subtree.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            [MustBePinned(SR.parameter_this)]
             public Node<TKey, TValue>* RotateLeft()
             {
                 var child = Right;
@@ -484,6 +491,7 @@ namespace NativeCollections
             /// </summary>
             /// <returns>The new root of the subtree.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            [MustBePinned(SR.parameter_this)]
             public Node<TKey, TValue>* RotateLeftRight()
             {
                 var child = Left;
@@ -500,6 +508,7 @@ namespace NativeCollections
             /// </summary>
             /// <returns>The new root of the subtree.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            [MustBePinned(SR.parameter_this)]
             public Node<TKey, TValue>* RotateRight()
             {
                 var child = Left;
@@ -513,6 +522,7 @@ namespace NativeCollections
             /// </summary>
             /// <returns>The new root of the subtree.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            [MustBePinned(SR.parameter_this)]
             public Node<TKey, TValue>* RotateRightLeft()
             {
                 var child = Right;

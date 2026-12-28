@@ -12,11 +12,6 @@ namespace NativeCollections
     internal sealed class MustBePinnedAttribute : Attribute
     {
         /// <summary>
-        ///     Gets the name of the parameter.
-        /// </summary>
-        public readonly string? Parameter;
-
-        /// <summary>
         ///     Initializes a new instance of this class.
         /// </summary>
         public MustBePinnedAttribute()
@@ -27,6 +22,8 @@ namespace NativeCollections
         ///     Initializes a new instance of this class.
         /// </summary>
         /// <param name="parameter">The name of the parameter.</param>
-        public MustBePinnedAttribute(string parameter) => Parameter = parameter;
+        public MustBePinnedAttribute(string parameter)
+        {
+        }
     }
 }

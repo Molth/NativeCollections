@@ -21,8 +21,7 @@ namespace NativeCollections
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 The source and destination ranges must not overlap; use <see cref="Move" /> to copy
-        ///                 between overlapping ranges.
+        ///                 Use <see cref="Move" /> to copy between overlapping ranges.
         ///             </description>
         ///         </item>
         ///         <item>

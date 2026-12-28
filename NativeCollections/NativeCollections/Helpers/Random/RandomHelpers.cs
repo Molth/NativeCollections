@@ -682,11 +682,11 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Generates a random value of blittable type.
+        ///     Generates a random value of an unmanaged type.
         /// </summary>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
-        /// <typeparam name="T">The blittable type.</typeparam>
+        /// <typeparam name="T">The unmanaged type.</typeparam>
         /// <returns>The randomly generated value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [SkipLocalsInit]
@@ -702,12 +702,12 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Fills the specified reference with a random value of the specified blittable type.
+        ///     Fills the specified reference with a random value of the specified unmanaged type.
         /// </summary>
         /// <param name="random">The pseudo-random number generator.</param>
         /// <param name="destination">The reference to the memory location to fill with random data.</param>
         /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
-        /// <typeparam name="T">The blittable type.</typeparam>
+        /// <typeparam name="T">The unmanaged type.</typeparam>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Next<TState, T>(ref this TState random, ref T destination) where TState : unmanaged, IRandomState
             where T : unmanaged

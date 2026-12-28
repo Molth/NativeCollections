@@ -137,7 +137,7 @@ namespace NativeCollections
         ///     The capacity of each of the bucket and entry arrays.
         /// </param>
         /// <param name="fastModImpl">A fast modulo implementation used for bucket indexing.</param>
-        private StackallocOrderedHashSet(int* buckets, Entry* entries, int capacity, HashHelpers.FastModImpl fastModImpl)
+        private StackallocOrderedHashSet([MustBeZeroed] int* buckets, Entry* entries, int capacity, HashHelpers.FastModImpl fastModImpl)
         {
             _buckets = buckets;
             _entries = entries;

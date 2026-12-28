@@ -46,7 +46,7 @@ namespace NativeCollections
         ///     <paramref name="alignment" /> is not validated; callers must pass a non-zero power of two value.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static nuint OpportunisticMisalignment<T>(ref T address, nuint alignment) where T : unmanaged => UnsafeUtilities.AddressOf(ref address) & alignment.WrappingSub(Usize.FromI32Unchecked(1));
+        public static nuint OpportunisticMisalignment<T>([MustBePinned] ref T address, nuint alignment) where T : unmanaged => UnsafeUtilities.AddressOf(ref address) & alignment.WrappingSub(Usize.FromI32Unchecked(1));
 
         /// <summary>
         ///     Returns a pointer to the specified by-ref parameter.
@@ -59,7 +59,7 @@ namespace NativeCollections
         ///     <paramref name="value" /> refers to a location that is alive and is not relocated.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static T* AsPointer<T>(ref T value) where T : unmanaged => (T*)Unsafe.AsPointer(ref value);
+        public static T* AsPointer<T>([MustBePinned] ref T value) where T : unmanaged => (T*)Unsafe.AsPointer(ref value);
 
         /// <summary>
         ///     Reads a value of type <typeparamref name="T" /> from the given location.
@@ -101,7 +101,7 @@ namespace NativeCollections
         ///     address is not validated against the bounds of any allocation.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static T* Add<T>(ref T source, nint elementOffset) where T : unmanaged => AsPointer(ref Unsafe.Add(ref source, elementOffset));
+        public static T* Add<T>([MustBePinned] ref T source, nint elementOffset) where T : unmanaged => AsPointer(ref Unsafe.Add(ref source, elementOffset));
 
         /// <summary>
         ///     Adds an element offset to the given pointer.

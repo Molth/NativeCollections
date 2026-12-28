@@ -44,7 +44,6 @@ namespace NativeCollections
         /// </summary>
         /// <returns>A reference to the atomic value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        [MustBePinned(SR.parameter_this)]
         public ref sbyte AsRef() => ref Unsafe.As<UnsafeAtomicU8, sbyte>(ref _value);
 
         /// <summary>

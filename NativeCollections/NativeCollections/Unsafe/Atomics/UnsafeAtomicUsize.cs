@@ -13,7 +13,7 @@ using System.Threading;
 namespace NativeCollections
 {
     /// <summary>
-    ///     Provides atomic operations on a native-sized unsigned integer (<see cref="UIntPtr" />).
+    ///     Provides atomic operations on a native-sized unsigned integer (<see cref="nuint" />).
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
     [UnsafeCollection(FromType.Standard | FromType.Rust)]
@@ -44,7 +44,6 @@ namespace NativeCollections
         /// </summary>
         /// <returns>A reference to the atomic value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        [MustBePinned(SR.parameter_this)]
         public ref nuint AsRef() => ref _value;
 
         /// <summary>

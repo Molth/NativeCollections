@@ -45,7 +45,7 @@ namespace NativeCollections
         /// <param name="buffer">The source to be split.</param>
         /// <param name="separator">The separator.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private NativeSplitAny([MustBePinned] ReadOnlySpan<T> buffer, [MustBePinned] ReadOnlySpan<T> separator)
+        private NativeSplitAny(ReadOnlySpan<T> buffer, ReadOnlySpan<T> separator)
         {
             _buffer = buffer;
             _separator = separator;
@@ -60,7 +60,7 @@ namespace NativeCollections
         /// <param name="separatorLength">The length of the separator buffer.</param>
         /// <returns>A new instance of this class.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal static NativeSplitAny<T> From([MustBePinned] ref T buffer, int bufferLength, [MustBePinned] ref T separator, int separatorLength) => new(MemoryMarshal.CreateReadOnlySpan(ref buffer, bufferLength), MemoryMarshal.CreateReadOnlySpan(ref separator, separatorLength));
+        internal static NativeSplitAny<T> From(ref T buffer, int bufferLength, ref T separator, int separatorLength) => new(MemoryMarshal.CreateReadOnlySpan(ref buffer, bufferLength), MemoryMarshal.CreateReadOnlySpan(ref separator, separatorLength));
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -114,6 +114,7 @@ namespace NativeCollections
         ///     Supports a simple iteration over a generic collection.
         /// </summary>
         [StructLayout(LayoutKind.Sequential)]
+        [IsReferenceOrContainsReferences]
         [IsAssignableTo(typeof(IIterator<>))]
         public ref struct Enumerator
 #if NET9_0_OR_GREATER
@@ -146,7 +147,7 @@ namespace NativeCollections
             /// <param name="buffer">The source to be split.</param>
             /// <param name="separator">The separator.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            private Enumerator([MustBePinned] ReadOnlySpan<T> buffer, [MustBePinned] ReadOnlySpan<T> separator)
+            private Enumerator(ReadOnlySpan<T> buffer, ReadOnlySpan<T> separator)
             {
                 _current = default;
                 _next = 0;
@@ -163,7 +164,7 @@ namespace NativeCollections
             /// <param name="separatorLength">The length of the separator buffer.</param>
             /// <returns>A new instance of this class.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            internal static Enumerator From([MustBePinned] ref T buffer, int bufferLength, [MustBePinned] ref T separator, int separatorLength) => new(MemoryMarshal.CreateReadOnlySpan(ref buffer, bufferLength), MemoryMarshal.CreateReadOnlySpan(ref separator, separatorLength));
+            internal static Enumerator From(ref T buffer, int bufferLength, ref T separator, int separatorLength) => new(MemoryMarshal.CreateReadOnlySpan(ref buffer, bufferLength), MemoryMarshal.CreateReadOnlySpan(ref separator, separatorLength));
 
             /// <summary>
             ///     Advances the enumerator to the next element of the collection.

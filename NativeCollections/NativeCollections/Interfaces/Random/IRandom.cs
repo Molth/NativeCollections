@@ -379,9 +379,9 @@ namespace NativeCollections
         bool NextBool(double trueProbability);
 
         /// <summary>
-        ///     Generates a random value of blittable type.
+        ///     Generates a random value of an unmanaged type.
         /// </summary>
-        /// <typeparam name="T">The blittable type.</typeparam>
+        /// <typeparam name="T">The unmanaged type.</typeparam>
         /// <returns>The randomly generated value.</returns>
         T Next<T>() where T : unmanaged
 #if NET9_0_OR_GREATER
@@ -390,10 +390,10 @@ namespace NativeCollections
         ;
 
         /// <summary>
-        ///     Fills the specified reference with a random value of the specified blittable type.
+        ///     Fills the specified reference with a random value of the specified unmanaged type.
         /// </summary>
         /// <param name="destination">The reference to the memory location to fill with random data.</param>
-        /// <typeparam name="T">The blittable type.</typeparam>
+        /// <typeparam name="T">The unmanaged type.</typeparam>
         void Next<T>(ref T destination) where T : unmanaged
 #if NET9_0_OR_GREATER
             , allows ref struct

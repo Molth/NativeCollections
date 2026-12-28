@@ -166,7 +166,7 @@ namespace NativeCollections
         ///     The source comparer is not retained. Keys must remain distinct under
         ///     the equality rules of the frozen collection.
         /// </remarks>
-        public static NativeFrozenDictionary<TKey, TValue> Create(Dictionary<TKey, TValue> source)
+        public static NativeFrozenDictionary<TKey, TValue> Create([MustBeDistinct] Dictionary<TKey, TValue> source)
         {
             using (var keyValuePairs = NativeArray<KeyValuePair<TKey, TValue>>.Create(source.Count))
             {
@@ -234,7 +234,7 @@ namespace NativeCollections
         /// <param name="source">The span of key/value pairs to initialize from.</param>
         /// <returns>A pointer to the newly allocated frozen dictionary handle.</returns>
         [MethodImpl(MethodImplOptions.NoInlining)]
-        private static NativeFrozenDictionaryHandle<TKey, TValue>* Initialize(ReadOnlySpan<KeyValuePair<TKey, TValue>> source)
+        private static NativeFrozenDictionaryHandle<TKey, TValue>* Initialize([MustBeDistinct] ReadOnlySpan<KeyValuePair<TKey, TValue>> source)
         {
             NativeFrozenDictionaryHandle<TKey, TValue>* handle;
             if (source.IsEmpty)

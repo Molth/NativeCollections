@@ -5222,7 +5222,7 @@ namespace NativeCollections
         ///     <see langword="false" /> if the end of the string was reached.
         /// </returns>
         /// <exception cref="FormatException">Thrown when the format string is malformed.</exception>
-        private static bool ParseFormat(ref UnsafeStringBuilder<char> builderRef, ReadOnlySpan<char> format, ref int position, out int width, out bool leftJustify, out ReadOnlySpan<char> itemFormatSpan1, out int index)
+        private static bool ParseFormat(ref UnsafeStringBuilder<char> builderRef, [MustNotSelfAlias] ReadOnlySpan<char> format, ref int position, out int width, out bool leftJustify, out ReadOnlySpan<char> itemFormatSpan1, out int index)
         {
             index = default;
             leftJustify = default;
@@ -5348,7 +5348,7 @@ namespace NativeCollections
         /// </param>
         /// <typeparam name="T">The type of the argument.</typeparam>
         [SkipLocalsInit]
-        private static void Append<T>(ref UnsafeStringBuilder<char> builderRef, ReadOnlySpan<char> itemFormatSpan1, T? arg, int width, bool leftJustify)
+        private static void Append<T>(ref UnsafeStringBuilder<char> builderRef, [MustNotSelfAlias] ReadOnlySpan<char> itemFormatSpan1, T? arg, int width, bool leftJustify)
         {
             int charsWritten;
             if (leftJustify)
@@ -5430,7 +5430,7 @@ namespace NativeCollections
         ///     <see cref="IFormattable" />, and finally <see cref="object.ToString()" />.
         /// </remarks>
         [SkipLocalsInit]
-        private static void Append<T>(ref UnsafeStringBuilder<char> builderRef, IFormatProvider? provider, ICustomFormatter? customFormatter, ref string? itemFormat, ReadOnlySpan<char> itemFormatSpan1, T? arg, int width, bool leftJustify)
+        private static void Append<T>(ref UnsafeStringBuilder<char> builderRef, IFormatProvider? provider, ICustomFormatter? customFormatter, ref string? itemFormat, [MustNotSelfAlias] ReadOnlySpan<char> itemFormatSpan1, T? arg, int width, bool leftJustify)
         {
             if (customFormatter != null)
             {
@@ -5555,7 +5555,7 @@ namespace NativeCollections
         ///     <see langword="false" /> if the end of the string was reached.
         /// </returns>
         /// <exception cref="FormatException">Thrown when the format string is malformed.</exception>
-        private static bool ParseFormat(ref UnsafeStringBuilder<byte> builderRef, ReadOnlySpan<char> format, ref int position, out int width, out bool leftJustify, out ReadOnlySpan<char> itemFormatSpan1, out int index)
+        private static bool ParseFormat(ref UnsafeStringBuilder<byte> builderRef, [MustNotSelfAlias] ReadOnlySpan<char> format, ref int position, out int width, out bool leftJustify, out ReadOnlySpan<char> itemFormatSpan1, out int index)
         {
             index = default;
             leftJustify = default;
@@ -5681,7 +5681,7 @@ namespace NativeCollections
         /// </param>
         /// <typeparam name="T">The type of the argument.</typeparam>
         [SkipLocalsInit]
-        private static void Append<T>(ref UnsafeStringBuilder<byte> builderRef, ReadOnlySpan<char> itemFormatSpan1, T? arg, int width, bool leftJustify)
+        private static void Append<T>(ref UnsafeStringBuilder<byte> builderRef, [MustNotSelfAlias] ReadOnlySpan<char> itemFormatSpan1, T? arg, int width, bool leftJustify)
         {
             int bytesWritten;
             int charsWritten;
@@ -5766,7 +5766,7 @@ namespace NativeCollections
         ///     <see cref="IFormattable" />, and finally <see cref="object.ToString()" />.
         /// </remarks>
         [SkipLocalsInit]
-        private static void Append<T>(ref UnsafeStringBuilder<byte> builderRef, IFormatProvider? provider, ICustomFormatter? customFormatter, ref string? itemFormat, ReadOnlySpan<char> itemFormatSpan1, T? arg, int width, bool leftJustify)
+        private static void Append<T>(ref UnsafeStringBuilder<byte> builderRef, IFormatProvider? provider, ICustomFormatter? customFormatter, ref string? itemFormat, [MustNotSelfAlias] ReadOnlySpan<char> itemFormatSpan1, T? arg, int width, bool leftJustify)
         {
             if (customFormatter != null)
             {

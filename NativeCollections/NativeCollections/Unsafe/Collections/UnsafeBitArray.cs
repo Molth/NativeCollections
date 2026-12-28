@@ -282,7 +282,8 @@ namespace NativeCollections
         ///     This instance is reallocated, and the previous buffer is released, only when the required
         ///     number of integers exceeds the current buffer length or is more than 256 integers smaller
         ///     than it. Otherwise, the existing buffer is modified in place. Avoid reallocation
-        ///     if this instance was created from a caller-supplied span using <c>From</c>.
+        ///     if this instance was created from a caller-supplied span using <see cref="From(Span{int}, int)" /> or
+        ///     <see cref="From(Span{int}, int, bool)" />.
         /// </remarks>
         public void SetLength(int length)
         {

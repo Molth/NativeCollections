@@ -44,7 +44,6 @@ namespace NativeCollections
         /// </summary>
         /// <returns>A reference to the atomic value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        [MustBePinned(SR.parameter_this)]
         public ref ulong AsRef() => ref Unsafe.As<UnsafeAtomicI64, ulong>(ref _value);
 
         /// <summary>

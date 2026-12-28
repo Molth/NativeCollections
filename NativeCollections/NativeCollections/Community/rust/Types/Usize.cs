@@ -6,7 +6,7 @@ using System.Runtime.CompilerServices;
 namespace NativeCollections
 {
     /// <summary>
-    ///     Provides conversions from signed and unsigned integer values to native-sized unsigned integers.
+    ///     Provides conversions from signed and unsigned integers and pointers to native-sized unsigned integers.
     /// </summary>
     internal static unsafe class Usize
     {
