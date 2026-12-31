@@ -28,7 +28,7 @@ namespace NativeCollections
         public readonly bool IsCreated => _state.IsCreated;
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified state.
+        ///     Initializes a new instance with the specified state.
         /// </summary>
         /// <param name="state">The state of the pseudo-random number generator.</param>
         private UnsafeXoshiro128PlusPlus(State state) => _state = state;
@@ -107,24 +107,22 @@ namespace NativeCollections
         public readonly override string ToString() => "UnsafeXoshiro128PlusPlus";
 
         /// <summary>
-        ///     Indicates whether the current object is equal to another object.
+        ///     Indicates whether the instances are equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator ==(UnsafeXoshiro128PlusPlus left, UnsafeXoshiro128PlusPlus right) => left.Equals(right);
 
         /// <summary>
-        ///     Indicates whether the current object is not equal to another object.
+        ///     Indicates whether the instances are not equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is not equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are not equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator !=(UnsafeXoshiro128PlusPlus left, UnsafeXoshiro128PlusPlus right) => !left.Equals(right);
 
@@ -587,7 +585,7 @@ namespace NativeCollections
             public readonly bool IsCreated => (_s0 | _s1 | _s2 | _s3) != 0U;
 
             /// <summary>
-            ///     Initializes a new instance of this class from states.
+            ///     Initializes a new instance from states.
             /// </summary>
             /// <param name="s0">The value of the first state word.</param>
             /// <param name="s1">The value of the second state word.</param>
@@ -622,7 +620,7 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Creates a new instance of this class from bytes.
+            ///     Creates a new instance from bytes.
             /// </summary>
             /// <param name="buffer">The byte span containing the serialized state data.</param>
             /// <returns>A newly created state.</returns>

@@ -1083,7 +1083,7 @@ namespace NativeCollections
             public readonly BlockHeader* Value;
 
             /// <summary>
-            ///     Initializes a new instance of this class with the specified block-header pointer.
+            ///     Initializes a new instance with the specified block-header pointer.
             /// </summary>
             /// <param name="value">The block-header pointer to wrap.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]

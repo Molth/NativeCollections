@@ -32,7 +32,7 @@ namespace NativeCollections
         public T Value;
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified value.
+        ///     Initializes a new instance with the specified value.
         /// </summary>
         /// <param name="value">The initial value.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -216,112 +216,102 @@ namespace NativeCollections
         public readonly ReadOnlySpan<byte> AsReadOnlySpan() => MemoryMarshalHelpers.AsReadOnlyBytes(ref Unsafe.AsRef(in Value));
 
         /// <summary>
-        ///     Indicates whether the current object is equal to another object.
+        ///     Indicates whether the instances are equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator ==(UnsafeBitwise<T> left, UnsafeBitwise<T> right) => left.Equals(right);
 
         /// <summary>
-        ///     Indicates whether the current object is not equal to another object.
+        ///     Indicates whether the instances are not equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is not equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are not equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator !=(UnsafeBitwise<T> left, UnsafeBitwise<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Indicates whether the current object is equal to another object.
+        ///     Indicates whether the instances are equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator ==(UnsafeBitwise<T> left, T right) => left.Equals(right);
 
         /// <summary>
-        ///     Indicates whether the current object is not equal to another object.
+        ///     Indicates whether the instances are not equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is not equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are not equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator !=(UnsafeBitwise<T> left, T right) => !left.Equals(right);
 
         /// <summary>
-        ///     Indicates whether the current object is equal to another object.
+        ///     Indicates whether the instances are equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator ==(T left, UnsafeBitwise<T> right) => right.Equals(left);
 
         /// <summary>
-        ///     Indicates whether the current object is not equal to another object.
+        ///     Indicates whether the instances are not equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is not equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are not equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator !=(T left, UnsafeBitwise<T> right) => !right.Equals(left);
 
         /// <summary>
-        ///     Indicates whether the current object is equal to another object.
+        ///     Indicates whether the instances are equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator ==(UnsafeBitwise<T> left, ReadOnlySpan<byte> right) => left.Equals(right);
 
         /// <summary>
-        ///     Indicates whether the current object is not equal to another object.
+        ///     Indicates whether the instances are not equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is not equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are not equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator !=(UnsafeBitwise<T> left, ReadOnlySpan<byte> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Indicates whether the current object is equal to another object.
+        ///     Indicates whether the instances are equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator ==(ReadOnlySpan<byte> left, UnsafeBitwise<T> right) => right.Equals(left);
 
         /// <summary>
-        ///     Indicates whether the current object is not equal to another object.
+        ///     Indicates whether the instances are not equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is not equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are not equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator !=(ReadOnlySpan<byte> left, UnsafeBitwise<T> right) => !right.Equals(left);
     }

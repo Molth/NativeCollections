@@ -126,7 +126,7 @@ namespace NativeCollections
         public static int GetByteCount(int capacity) => StackallocFixedSizeMemoryPool<Node<TKey, TValue>>.GetByteCount(capacity);
 
         /// <summary>
-        ///     Creates a new instance of this class that uses a caller-provided byte buffer as storage.
+        ///     Creates a new instance that uses a caller-provided byte buffer as storage.
         /// </summary>
         /// <param name="buffer">
         ///     The byte buffer to use as underlying storage. It must be large enough
@@ -158,7 +158,7 @@ namespace NativeCollections
         public static StackallocSortedDictionary<TKey, TValue> FromBytes([MustBePinned] Span<byte> buffer, int capacity) => new(StackallocFixedSizeMemoryPool<Node<TKey, TValue>>.FromBytes(buffer, capacity));
 
         /// <summary>
-        ///     Initializes a new instance of this class.
+        ///     Initializes a new instance.
         /// </summary>
         /// <param name="nodePool">
         ///     The memory pool that provides reusable fixed-size memory blocks for the tree nodes.
@@ -205,24 +205,22 @@ namespace NativeCollections
         public readonly override string ToString() => SR.Format("StackallocSortedDictionary<{0}, {1}>", SR.GetTypeName(typeof(TKey)), SR.GetTypeName(typeof(TValue)));
 
         /// <summary>
-        ///     Indicates whether the current object is equal to another object.
+        ///     Indicates whether the instances are equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator ==(StackallocSortedDictionary<TKey, TValue> left, StackallocSortedDictionary<TKey, TValue> right) => left.Equals(right);
 
         /// <summary>
-        ///     Indicates whether the current object is not equal to another object.
+        ///     Indicates whether the instances are not equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is not equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are not equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator !=(StackallocSortedDictionary<TKey, TValue> left, StackallocSortedDictionary<TKey, TValue> right) => !left.Equals(right);
 
@@ -953,8 +951,7 @@ namespace NativeCollections
         /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     This method temporarily allocates native memory to hold the traversal stack and frees it
-        ///     before returning. The allocation is observable for the duration of the call, which is a
-        ///     deviation from the no-allocation contract of the Stackalloc flavor.
+        ///     before returning.
         /// </remarks>
         public readonly int CopyTo([MustNotSelfAlias] Span<KeyValuePair<TKey, TValue>> buffer, int count)
         {
@@ -996,8 +993,7 @@ namespace NativeCollections
         /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     This method temporarily allocates native memory to hold the traversal stack and frees it
-        ///     before returning. The allocation is observable for the duration of the call, which is a
-        ///     deviation from the no-allocation contract of the Stackalloc flavor.
+        ///     before returning.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly int CopyTo([MustNotSelfAlias] Span<byte> buffer, int count) => CopyTo(MemoryMarshal.Cast<byte, KeyValuePair<TKey, TValue>>(buffer), count);
@@ -1013,8 +1009,7 @@ namespace NativeCollections
         /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     This method temporarily allocates native memory to hold the traversal stack and frees it
-        ///     before returning. The allocation is observable for the duration of the call, which is a
-        ///     deviation from the no-allocation contract of the Stackalloc flavor.
+        ///     before returning.
         /// </remarks>
         public readonly void CopyTo([MustNotSelfAlias] Span<KeyValuePair<TKey, TValue>> buffer)
         {
@@ -1050,8 +1045,7 @@ namespace NativeCollections
         /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     This method temporarily allocates native memory to hold the traversal stack and frees it
-        ///     before returning. The allocation is observable for the duration of the call, which is a
-        ///     deviation from the no-allocation contract of the Stackalloc flavor.
+        ///     before returning.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly void CopyTo([MustNotSelfAlias] Span<byte> buffer) => CopyTo(MemoryMarshal.Cast<byte, KeyValuePair<TKey, TValue>>(buffer));
@@ -1073,9 +1067,8 @@ namespace NativeCollections
         /// </summary>
         /// <remarks>
         ///     The enumerator allocates native memory for a traversal stack when it is created and
-        ///     releases it when <see cref="Dispose" /> is called. The allocation is observable for the
-        ///     lifetime of the enumerator, which is a deviation from the no-allocation contract of the
-        ///     Stackalloc flavor. An enumerator that is not disposed leaks this native memory.
+        ///     releases it when <see cref="Dispose" /> is called. An enumerator that is not disposed
+        ///     leaks this native memory.
         /// </remarks>
         [StructLayout(LayoutKind.Sequential)]
         public struct Enumerator : IIterator<KeyValuePair<TKey, TValue>>, IDisposable
@@ -1106,7 +1099,7 @@ namespace NativeCollections
             private KeyValuePair<TKey, TValue> _current;
 
             /// <summary>
-            ///     Initializes a new instance of this class.
+            ///     Initializes a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
             /// <param name="nodeStack">The initialized traversal stack.</param>
@@ -1120,10 +1113,10 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Creates a new instance of this class.
+            ///     Creates a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
-            /// <returns>A new instance of this class.</returns>
+            /// <returns>A new instance.</returns>
             /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             internal static Enumerator From(StackallocSortedDictionary<TKey, TValue>* handle)
@@ -1232,17 +1225,17 @@ namespace NativeCollections
             public int Count => _handle->Count;
 
             /// <summary>
-            ///     Initializes a new instance of this class.
+            ///     Initializes a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             private KeyCollection(StackallocSortedDictionary<TKey, TValue>* handle) => _handle = handle;
 
             /// <summary>
-            ///     Creates a new instance of this class.
+            ///     Creates a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
-            /// <returns>A new instance of this class.</returns>
+            /// <returns>A new instance.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             internal static KeyCollection From(StackallocSortedDictionary<TKey, TValue>* handle) => new(handle);
 
@@ -1259,8 +1252,7 @@ namespace NativeCollections
             /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             /// <remarks>
             ///     This method temporarily allocates native memory to hold the traversal stack and frees it
-            ///     before returning. The allocation is observable for the duration of the call, which is a
-            ///     deviation from the no-allocation contract of the Stackalloc flavor.
+            ///     before returning.
             /// </remarks>
             public int CopyTo([MustNotSelfAlias] Span<TKey> buffer, int count)
             {
@@ -1302,8 +1294,7 @@ namespace NativeCollections
             /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             /// <remarks>
             ///     This method temporarily allocates native memory to hold the traversal stack and frees it
-            ///     before returning. The allocation is observable for the duration of the call, which is a
-            ///     deviation from the no-allocation contract of the Stackalloc flavor.
+            ///     before returning.
             /// </remarks>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public int CopyTo([MustNotSelfAlias] Span<byte> buffer, int count) => CopyTo(MemoryMarshal.Cast<byte, TKey>(buffer), count);
@@ -1319,8 +1310,7 @@ namespace NativeCollections
             /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             /// <remarks>
             ///     This method temporarily allocates native memory to hold the traversal stack and frees it
-            ///     before returning. The allocation is observable for the duration of the call, which is a
-            ///     deviation from the no-allocation contract of the Stackalloc flavor.
+            ///     before returning.
             /// </remarks>
             public void CopyTo([MustNotSelfAlias] Span<TKey> buffer)
             {
@@ -1356,8 +1346,7 @@ namespace NativeCollections
             /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             /// <remarks>
             ///     This method temporarily allocates native memory to hold the traversal stack and frees it
-            ///     before returning. The allocation is observable for the duration of the call, which is a
-            ///     deviation from the no-allocation contract of the Stackalloc flavor.
+            ///     before returning.
             /// </remarks>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public void CopyTo([MustNotSelfAlias] Span<byte> buffer) => CopyTo(MemoryMarshal.Cast<byte, TKey>(buffer));
@@ -1405,7 +1394,7 @@ namespace NativeCollections
                 private TKey _current;
 
                 /// <summary>
-                ///     Initializes a new instance of this class.
+                ///     Initializes a new instance.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
                 /// <param name="nodeStack">The initialized traversal stack.</param>
@@ -1419,10 +1408,10 @@ namespace NativeCollections
                 }
 
                 /// <summary>
-                ///     Creates a new instance of this class.
+                ///     Creates a new instance.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
-                /// <returns>A new instance of this class.</returns>
+                /// <returns>A new instance.</returns>
                 /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 internal static Enumerator From(StackallocSortedDictionary<TKey, TValue>* handle)
@@ -1533,17 +1522,17 @@ namespace NativeCollections
             public int Count => _handle->Count;
 
             /// <summary>
-            ///     Initializes a new instance of this class.
+            ///     Initializes a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             private ValueCollection(StackallocSortedDictionary<TKey, TValue>* handle) => _handle = handle;
 
             /// <summary>
-            ///     Creates a new instance of this class.
+            ///     Creates a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
-            /// <returns>A new instance of this class.</returns>
+            /// <returns>A new instance.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             internal static ValueCollection From(StackallocSortedDictionary<TKey, TValue>* handle) => new(handle);
 
@@ -1560,8 +1549,7 @@ namespace NativeCollections
             /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             /// <remarks>
             ///     This method temporarily allocates native memory to hold the traversal stack and frees it
-            ///     before returning. The allocation is observable for the duration of the call, which is a
-            ///     deviation from the no-allocation contract of the Stackalloc flavor.
+            ///     before returning.
             /// </remarks>
             public int CopyTo([MustNotSelfAlias] Span<TValue> buffer, int count)
             {
@@ -1603,8 +1591,7 @@ namespace NativeCollections
             /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             /// <remarks>
             ///     This method temporarily allocates native memory to hold the traversal stack and frees it
-            ///     before returning. The allocation is observable for the duration of the call, which is a
-            ///     deviation from the no-allocation contract of the Stackalloc flavor.
+            ///     before returning.
             /// </remarks>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public int CopyTo([MustNotSelfAlias] Span<byte> buffer, int count) => CopyTo(MemoryMarshal.Cast<byte, TValue>(buffer), count);
@@ -1620,8 +1607,7 @@ namespace NativeCollections
             /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             /// <remarks>
             ///     This method temporarily allocates native memory to hold the traversal stack and frees it
-            ///     before returning. The allocation is observable for the duration of the call, which is a
-            ///     deviation from the no-allocation contract of the Stackalloc flavor.
+            ///     before returning.
             /// </remarks>
             public void CopyTo([MustNotSelfAlias] Span<TValue> buffer)
             {
@@ -1657,8 +1643,7 @@ namespace NativeCollections
             /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             /// <remarks>
             ///     This method temporarily allocates native memory to hold the traversal stack and frees it
-            ///     before returning. The allocation is observable for the duration of the call, which is a
-            ///     deviation from the no-allocation contract of the Stackalloc flavor.
+            ///     before returning.
             /// </remarks>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public void CopyTo([MustNotSelfAlias] Span<byte> buffer) => CopyTo(MemoryMarshal.Cast<byte, TValue>(buffer));
@@ -1706,7 +1691,7 @@ namespace NativeCollections
                 private TValue _current;
 
                 /// <summary>
-                ///     Initializes a new instance of this class.
+                ///     Initializes a new instance.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
                 /// <param name="nodeStack">The initialized traversal stack.</param>
@@ -1720,10 +1705,10 @@ namespace NativeCollections
                 }
 
                 /// <summary>
-                ///     Creates a new instance of this class.
+                ///     Creates a new instance.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
-                /// <returns>A new instance of this class.</returns>
+                /// <returns>A new instance.</returns>
                 /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 internal static Enumerator From(StackallocSortedDictionary<TKey, TValue>* handle)

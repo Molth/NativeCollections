@@ -32,7 +32,7 @@ namespace NativeCollections
         private T _value;
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified value.
+        ///     Initializes a new instance with the specified value.
         /// </summary>
         /// <param name="value">The initial value.</param>
         private UnsafeAtomicEnum(T value) => _value = value;

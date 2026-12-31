@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+
 #if !NET5_0_OR_GREATER
 using System.Numerics;
 #else
@@ -236,6 +237,7 @@ namespace NativeCollections
         {
 #if NET5_0_OR_GREATER
             var offset = 0U;
+
 #if NET8_0_OR_GREATER
             if (Vector512.IsHardwareAccelerated && count >= U32.FromI32Unchecked(Vector512<int>.Count))
             {

@@ -232,7 +232,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Creates a new instance of this class that uses a caller-provided byte buffer as storage.
+        ///     Creates a new instance that uses a caller-provided byte buffer as storage.
         /// </summary>
         /// <param name="buffer">
         ///     The byte buffer to use as underlying storage. It must be large enough
@@ -272,7 +272,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Initializes a new instance of this class.
+        ///     Initializes a new instance.
         /// </summary>
         /// <param name="dense">The dense array of entries.</param>
         /// <param name="sparse">The sparse array mapping keys to candidate dense indices.</param>
@@ -324,24 +324,22 @@ namespace NativeCollections
         public readonly override string ToString() => SR.Format("StackallocOrderedSparseSet<{0}>", SR.GetTypeName(typeof(TValue)));
 
         /// <summary>
-        ///     Indicates whether the current object is equal to another object.
+        ///     Indicates whether the instances are equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator ==(StackallocOrderedSparseSet<TValue> left, StackallocOrderedSparseSet<TValue> right) => left.Equals(right);
 
         /// <summary>
-        ///     Indicates whether the current object is not equal to another object.
+        ///     Indicates whether the instances are not equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is not equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are not equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator !=(StackallocOrderedSparseSet<TValue> left, StackallocOrderedSparseSet<TValue> right) => !left.Equals(right);
 
@@ -1128,7 +1126,7 @@ namespace NativeCollections
             private int _index;
 
             /// <summary>
-            ///     Initializes a new instance of this class.
+            ///     Initializes a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1140,10 +1138,10 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Creates a new instance of this class.
+            ///     Creates a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
-            /// <returns>A new instance of this class.</returns>
+            /// <returns>A new instance.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             internal static Enumerator From(StackallocOrderedSparseSet<TValue>* handle) => new(handle);
 
@@ -1198,17 +1196,17 @@ namespace NativeCollections
             private readonly StackallocOrderedSparseSet<TValue>* _handle;
 
             /// <summary>
-            ///     Initializes a new instance of this class.
+            ///     Initializes a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             private KeyCollection(StackallocOrderedSparseSet<TValue>* handle) => _handle = handle;
 
             /// <summary>
-            ///     Creates a new instance of this class.
+            ///     Creates a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
-            /// <returns>A new instance of this class.</returns>
+            /// <returns>A new instance.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             internal static KeyCollection From(StackallocOrderedSparseSet<TValue>* handle) => new(handle);
 
@@ -1271,7 +1269,7 @@ namespace NativeCollections
                 private int _index;
 
                 /// <summary>
-                ///     Initializes a new instance of this class.
+                ///     Initializes a new instance.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1283,10 +1281,10 @@ namespace NativeCollections
                 }
 
                 /// <summary>
-                ///     Creates a new instance of this class.
+                ///     Creates a new instance.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
-                /// <returns>A new instance of this class.</returns>
+                /// <returns>A new instance.</returns>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 internal static Enumerator From(StackallocOrderedSparseSet<TValue>* handle) => new(handle);
 
@@ -1343,17 +1341,17 @@ namespace NativeCollections
             private readonly StackallocOrderedSparseSet<TValue>* _handle;
 
             /// <summary>
-            ///     Initializes a new instance of this class.
+            ///     Initializes a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             private ValueCollection(StackallocOrderedSparseSet<TValue>* handle) => _handle = handle;
 
             /// <summary>
-            ///     Creates a new instance of this class.
+            ///     Creates a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
-            /// <returns>A new instance of this class.</returns>
+            /// <returns>A new instance.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             internal static ValueCollection From(StackallocOrderedSparseSet<TValue>* handle) => new(handle);
 
@@ -1416,7 +1414,7 @@ namespace NativeCollections
                 private int _index;
 
                 /// <summary>
-                ///     Initializes a new instance of this class.
+                ///     Initializes a new instance.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1428,10 +1426,10 @@ namespace NativeCollections
                 }
 
                 /// <summary>
-                ///     Creates a new instance of this class.
+                ///     Creates a new instance.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
-                /// <returns>A new instance of this class.</returns>
+                /// <returns>A new instance.</returns>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 internal static Enumerator From(StackallocOrderedSparseSet<TValue>* handle) => new(handle);
 
@@ -1488,17 +1486,17 @@ namespace NativeCollections
             private readonly StackallocOrderedSparseSet<TValue>* _handle;
 
             /// <summary>
-            ///     Initializes a new instance of this class.
+            ///     Initializes a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             private OrderedKeyValuePairCollection(StackallocOrderedSparseSet<TValue>* handle) => _handle = handle;
 
             /// <summary>
-            ///     Creates a new instance of this class.
+            ///     Creates a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
-            /// <returns>A new instance of this class.</returns>
+            /// <returns>A new instance.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             internal static OrderedKeyValuePairCollection From(StackallocOrderedSparseSet<TValue>* handle) => new(handle);
 
@@ -1619,7 +1617,7 @@ namespace NativeCollections
                 private Entry* _current;
 
                 /// <summary>
-                ///     Initializes a new instance of this class.
+                ///     Initializes a new instance.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
                 /// <param name="current">The first entry in insertion order, or null if the set is empty.</param>
@@ -1633,10 +1631,10 @@ namespace NativeCollections
                 }
 
                 /// <summary>
-                ///     Creates a new instance of this class.
+                ///     Creates a new instance.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
-                /// <returns>A new instance of this class.</returns>
+                /// <returns>A new instance.</returns>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 internal static Enumerator From(StackallocOrderedSparseSet<TValue>* handle)
                 {
@@ -1705,17 +1703,17 @@ namespace NativeCollections
             private readonly StackallocOrderedSparseSet<TValue>* _handle;
 
             /// <summary>
-            ///     Initializes a new instance of this class.
+            ///     Initializes a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             private OrderedKeyCollection(StackallocOrderedSparseSet<TValue>* handle) => _handle = handle;
 
             /// <summary>
-            ///     Creates a new instance of this class.
+            ///     Creates a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
-            /// <returns>A new instance of this class.</returns>
+            /// <returns>A new instance.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             internal static OrderedKeyCollection From(StackallocOrderedSparseSet<TValue>* handle) => new(handle);
 
@@ -1836,7 +1834,7 @@ namespace NativeCollections
                 private Entry* _current;
 
                 /// <summary>
-                ///     Initializes a new instance of this class.
+                ///     Initializes a new instance.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
                 /// <param name="current">The first entry in insertion order, or null if the set is empty.</param>
@@ -1850,10 +1848,10 @@ namespace NativeCollections
                 }
 
                 /// <summary>
-                ///     Creates a new instance of this class.
+                ///     Creates a new instance.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
-                /// <returns>A new instance of this class.</returns>
+                /// <returns>A new instance.</returns>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 internal static Enumerator From(StackallocOrderedSparseSet<TValue>* handle)
                 {
@@ -1922,17 +1920,17 @@ namespace NativeCollections
             private readonly StackallocOrderedSparseSet<TValue>* _handle;
 
             /// <summary>
-            ///     Initializes a new instance of this class.
+            ///     Initializes a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             private OrderedValueCollection(StackallocOrderedSparseSet<TValue>* handle) => _handle = handle;
 
             /// <summary>
-            ///     Creates a new instance of this class.
+            ///     Creates a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
-            /// <returns>A new instance of this class.</returns>
+            /// <returns>A new instance.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             internal static OrderedValueCollection From(StackallocOrderedSparseSet<TValue>* handle) => new(handle);
 
@@ -2053,7 +2051,7 @@ namespace NativeCollections
                 private Entry* _current;
 
                 /// <summary>
-                ///     Initializes a new instance of this class.
+                ///     Initializes a new instance.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
                 /// <param name="current">The first entry in insertion order, or null if the set is empty.</param>
@@ -2067,10 +2065,10 @@ namespace NativeCollections
                 }
 
                 /// <summary>
-                ///     Creates a new instance of this class.
+                ///     Creates a new instance.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
-                /// <returns>A new instance of this class.</returns>
+                /// <returns>A new instance.</returns>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 internal static Enumerator From(StackallocOrderedSparseSet<TValue>* handle)
                 {

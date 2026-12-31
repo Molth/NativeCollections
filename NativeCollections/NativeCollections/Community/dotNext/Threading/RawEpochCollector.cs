@@ -93,24 +93,22 @@ namespace NativeCollections
         public readonly override string ToString() => "RawEpochCollector";
 
         /// <summary>
-        ///     Indicates whether the current object is equal to another object.
+        ///     Indicates whether the instances are equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator ==(RawEpochCollector left, RawEpochCollector right) => left.Equals(right);
 
         /// <summary>
-        ///     Indicates whether the current object is not equal to another object.
+        ///     Indicates whether the instances are not equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is not equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are not equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator !=(RawEpochCollector left, RawEpochCollector right) => !left.Equals(right);
 
@@ -309,7 +307,7 @@ namespace NativeCollections
             private readonly delegate* managed<void*, void> _call;
 
             /// <summary>
-            ///     Initializes a new instance of this class with the specified resource pointer and deallocation function.
+            ///     Initializes a new instance with the specified resource pointer and deallocation function.
             /// </summary>
             /// <param name="data">The resource pointer.</param>
             /// <param name="call">The deallocation function.</param>

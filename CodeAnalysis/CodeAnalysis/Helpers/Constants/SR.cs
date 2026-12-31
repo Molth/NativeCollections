@@ -1,3 +1,4 @@
+using System;
 using System.Runtime.CompilerServices;
 
 // ReSharper disable ALL
@@ -44,7 +45,7 @@ namespace Roslyn
         public const string UNSAFE_HELPERS_TYPE_NAME = NATIVE_COLLECTIONS_NAMESPACE + ".UnsafeHelpers";
 
         /// <summary>
-        ///     The metadata name of the <c>System.Buffer</c> type.
+        ///     The metadata name of the <see cref="Buffer" /> type.
         /// </summary>
         public const string MEMORY_TYPE_NAME = "System.Buffer";
 

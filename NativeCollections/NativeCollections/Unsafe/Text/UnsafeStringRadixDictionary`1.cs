@@ -162,7 +162,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Creates a new instance of the class with the specified initial capacity.
+        ///     Creates a new instance with the specified initial capacity.
         /// </summary>
         /// <param name="capacity">
         ///     The initial number of nodes that the instance can hold, including the root node. Must be non-negative.
@@ -1431,24 +1431,22 @@ namespace NativeCollections
         public readonly override string ToString() => SR.Format("UnsafeStringRadixDictionary<{0}>", SR.GetTypeName(typeof(TValue)));
 
         /// <summary>
-        ///     Indicates whether the current object is equal to another object.
+        ///     Indicates whether the instances are equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator ==(UnsafeStringRadixDictionary<TValue> left, UnsafeStringRadixDictionary<TValue> right) => left.Equals(right);
 
         /// <summary>
-        ///     Indicates whether the current object is not equal to another object.
+        ///     Indicates whether the instances are not equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is not equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are not equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator !=(UnsafeStringRadixDictionary<TValue> left, UnsafeStringRadixDictionary<TValue> right) => !left.Equals(right);
 

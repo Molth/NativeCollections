@@ -425,10 +425,10 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Formats the specified value as UTF-8 using the fallback formatting paths. Formatting
-        ///     is attempted with the UTF-8 span-formattable (.NET 8+ targets) and span-formattable (.NET 6+ targets) interfaces,
-        ///     then with
-        ///     <see cref="IFormattable" />, and finally with the string representation of the value.
+        ///     Formats the specified value as UTF-8 using its available formatting interfaces.
+        ///     The selection order is the UTF-8 span-formattable (.NET 8+ targets) interface,
+        ///     the span-formattable (.NET 6+ targets) interface, <see cref="IFormattable" />,
+        ///     and finally the string representation of the value.
         /// </summary>
         /// <param name="value">The value to format.</param>
         /// <param name="destination">The buffer to receive the formatted bytes.</param>

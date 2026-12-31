@@ -32,17 +32,17 @@ namespace NativeCollections
         public bool IsCreated => _handle.IsCreated;
 
         /// <summary>
-        ///     Initializes a new instance of this class.
+        ///     Initializes a new instance.
         /// </summary>
         /// <param name="handle">The handle to the underlying object.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private NativeConcurrentReaderWriterLockRefScope(NativeRef<UnsafeConcurrentReaderWriterLock> handle) => _handle = handle;
 
         /// <summary>
-        ///     Creates a new instance of this class.
+        ///     Creates a new instance.
         /// </summary>
         /// <param name="handle">The handle to the underlying object.</param>
-        /// <returns>A new instance of this class.</returns>
+        /// <returns>A new instance.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static NativeConcurrentReaderWriterLockRefScope From(NativeRef<UnsafeConcurrentReaderWriterLock> handle) => new(handle);
 

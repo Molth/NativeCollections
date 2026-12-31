@@ -106,7 +106,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Creates a new instance of this class that uses a caller-provided byte buffer as storage.
+        ///     Creates a new instance that uses a caller-provided byte buffer as storage.
         /// </summary>
         /// <param name="buffer">
         ///     The byte buffer to use as underlying storage. It must be large enough
@@ -150,7 +150,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Initializes a new instance of this class.
+        ///     Initializes a new instance.
         /// </summary>
         /// <param name="buckets">The storage used to find entries by their hash codes.</param>
         /// <param name="entries">The storage for the set elements.</param>
@@ -203,24 +203,22 @@ namespace NativeCollections
         public readonly override string ToString() => SR.Format("StackallocOrderedHashSet<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>
-        ///     Indicates whether the current object is equal to another object.
+        ///     Indicates whether the instances are equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator ==(StackallocOrderedHashSet<T> left, StackallocOrderedHashSet<T> right) => left.Equals(right);
 
         /// <summary>
-        ///     Indicates whether the current object is not equal to another object.
+        ///     Indicates whether the instances are not equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is not equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are not equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator !=(StackallocOrderedHashSet<T> left, StackallocOrderedHashSet<T> right) => !left.Equals(right);
 
@@ -920,7 +918,7 @@ namespace NativeCollections
             private T _current;
 
             /// <summary>
-            ///     Initializes a new instance of this class.
+            ///     Initializes a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -933,10 +931,10 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Creates a new instance of this class.
+            ///     Creates a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
-            /// <returns>A new instance of this class.</returns>
+            /// <returns>A new instance.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             internal static Enumerator From(StackallocOrderedHashSet<T>* handle) => new(handle);
 

@@ -141,7 +141,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified state.
+        ///     Initializes a new instance with the specified state.
         /// </summary>
         /// <param name="nodePool">
         ///     The memory pool that provides reusable fixed-size memory blocks for the tree nodes.
@@ -224,24 +224,22 @@ namespace NativeCollections
         public readonly override string ToString() => SR.Format("UnsafeSortedDictionary<{0}, {1}>", SR.GetTypeName(typeof(TKey)), SR.GetTypeName(typeof(TValue)));
 
         /// <summary>
-        ///     Indicates whether the current object is equal to another object.
+        ///     Indicates whether the instances are equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator ==(UnsafeSortedDictionary<TKey, TValue> left, UnsafeSortedDictionary<TKey, TValue> right) => left.Equals(right);
 
         /// <summary>
-        ///     Indicates whether the current object is not equal to another object.
+        ///     Indicates whether the instances are not equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is not equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are not equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator !=(UnsafeSortedDictionary<TKey, TValue> left, UnsafeSortedDictionary<TKey, TValue> right) => !left.Equals(right);
 
@@ -1026,7 +1024,7 @@ namespace NativeCollections
             private KeyValuePair<TKey, TValue> _current;
 
             /// <summary>
-            ///     Initializes a new instance of this class.
+            ///     Initializes a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
             /// <param name="nodeStack">The initialized traversal stack.</param>
@@ -1040,10 +1038,10 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Creates a new instance of this class.
+            ///     Creates a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
-            /// <returns>A new instance of this class.</returns>
+            /// <returns>A new instance.</returns>
             /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             internal static Enumerator From(UnsafeSortedDictionary<TKey, TValue>* handle)
@@ -1152,17 +1150,17 @@ namespace NativeCollections
             public int Count => _handle->Count;
 
             /// <summary>
-            ///     Initializes a new instance of this class.
+            ///     Initializes a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             private KeyCollection(UnsafeSortedDictionary<TKey, TValue>* handle) => _handle = handle;
 
             /// <summary>
-            ///     Creates a new instance of this class.
+            ///     Creates a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
-            /// <returns>A new instance of this class.</returns>
+            /// <returns>A new instance.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             internal static KeyCollection From(UnsafeSortedDictionary<TKey, TValue>* handle) => new(handle);
 
@@ -1305,7 +1303,7 @@ namespace NativeCollections
                 private TKey _current;
 
                 /// <summary>
-                ///     Initializes a new instance of this class.
+                ///     Initializes a new instance.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
                 /// <param name="nodeStack">The initialized traversal stack.</param>
@@ -1319,10 +1317,10 @@ namespace NativeCollections
                 }
 
                 /// <summary>
-                ///     Creates a new instance of this class.
+                ///     Creates a new instance.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
-                /// <returns>A new instance of this class.</returns>
+                /// <returns>A new instance.</returns>
                 /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 internal static Enumerator From(UnsafeSortedDictionary<TKey, TValue>* handle)
@@ -1433,17 +1431,17 @@ namespace NativeCollections
             public int Count => _handle->Count;
 
             /// <summary>
-            ///     Initializes a new instance of this class.
+            ///     Initializes a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             private ValueCollection(UnsafeSortedDictionary<TKey, TValue>* handle) => _handle = handle;
 
             /// <summary>
-            ///     Creates a new instance of this class.
+            ///     Creates a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
-            /// <returns>A new instance of this class.</returns>
+            /// <returns>A new instance.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             internal static ValueCollection From(UnsafeSortedDictionary<TKey, TValue>* handle) => new(handle);
 
@@ -1586,7 +1584,7 @@ namespace NativeCollections
                 private TValue _current;
 
                 /// <summary>
-                ///     Initializes a new instance of this class.
+                ///     Initializes a new instance.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
                 /// <param name="nodeStack">The initialized traversal stack.</param>
@@ -1600,10 +1598,10 @@ namespace NativeCollections
                 }
 
                 /// <summary>
-                ///     Creates a new instance of this class.
+                ///     Creates a new instance.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
-                /// <returns>A new instance of this class.</returns>
+                /// <returns>A new instance.</returns>
                 /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 internal static Enumerator From(UnsafeSortedDictionary<TKey, TValue>* handle)

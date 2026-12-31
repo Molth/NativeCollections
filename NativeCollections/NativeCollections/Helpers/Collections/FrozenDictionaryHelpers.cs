@@ -2,8 +2,8 @@
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using static NativeCollections.PaddingHelpers;
 using static NativeCollections.FrozenHelpers;
+using static NativeCollections.PaddingHelpers;
 
 // ReSharper disable ALL
 
@@ -341,7 +341,7 @@ namespace NativeCollections
             public readonly delegate* managed<void*, void> Dispose;
 
             /// <summary>
-            ///     Initializes a new instance of this class.
+            ///     Initializes a new instance.
             /// </summary>
             /// <param name="getValueRefOrNullRef">
             ///     The function pointer that gets a reference to the value associated with the specified key.
@@ -434,7 +434,7 @@ namespace NativeCollections
             public FrozenDictionaryValue Value;
 
             /// <summary>
-            ///     Initializes a new instance of this class.
+            ///     Initializes a new instance.
             /// </summary>
             /// <param name="getValueRefOrNullRef">
             ///     The function pointer that gets a reference to the value associated with the specified key.
@@ -591,7 +591,7 @@ namespace NativeCollections
             private readonly NativeArray<TValue> _values;
 
             /// <summary>
-            ///     Initializes a new instance of this class with the specified state.
+            ///     Initializes a new instance with the specified state.
             /// </summary>
             /// <param name="keys">The keys in the dictionary.</param>
             /// <param name="values">The values in the dictionary.</param>
@@ -704,7 +704,7 @@ namespace NativeCollections
             private TKey Max => _keys[^1];
 
             /// <summary>
-            ///     Initializes a new instance of this class with the specified state.
+            ///     Initializes a new instance with the specified state.
             /// </summary>
             /// <param name="keys">The keys in the dictionary.</param>
             /// <param name="values">The values in the dictionary.</param>
@@ -826,7 +826,7 @@ namespace NativeCollections
             private readonly NativeArray<TValue> _values;
 
             /// <summary>
-            ///     Initializes a new instance of this class with the specified state.
+            ///     Initializes a new instance with the specified state.
             /// </summary>
             /// <param name="hashTable">The frozen hash table that stores hash codes.</param>
             /// <param name="values">The values in the dictionary.</param>
@@ -959,7 +959,7 @@ namespace NativeCollections
             private readonly NativeArray<TValue> _values;
 
             /// <summary>
-            ///     Initializes a new instance of this class with the specified state.
+            ///     Initializes a new instance with the specified state.
             /// </summary>
             /// <param name="hashTable">The frozen hash table that stores hash codes.</param>
             /// <param name="keys">The keys in the dictionary.</param>

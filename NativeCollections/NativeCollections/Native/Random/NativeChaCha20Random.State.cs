@@ -173,6 +173,7 @@ namespace NativeCollections
                 var result = BinaryNumberHelpers.IsOddInteger(BufferedStart(ref _block, _cacheOffset));
                 _cacheOffset = _cacheOffset.WrappingAdd(1);
 #endif
+
                 return result;
             }
 
@@ -259,6 +260,7 @@ namespace NativeCollections
                     {
                         var counter = ReserveCounters(2UL);
                         ref var start = ref Unsafe.AddByteOffset(ref destination, Isize.FromI32Unchecked(offset));
+
 #if NET9_0_OR_GREATER
                         if (!Vector256.IsHardwareAccelerated)
                             GenerateNarrowVectorPair(ref start, counter);

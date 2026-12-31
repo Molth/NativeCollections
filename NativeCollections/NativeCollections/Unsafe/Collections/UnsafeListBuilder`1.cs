@@ -104,7 +104,7 @@ namespace NativeCollections
         public readonly bool IsEmpty => _length == 0;
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified span and length.
+        ///     Initializes a new instance with the specified span and length.
         /// </summary>
         /// <param name="buffer">The buffer to use as storage.</param>
         /// <param name="length">The initial number of elements in the builder.</param>
@@ -117,7 +117,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Initializes a new instance of this class with a rented array and length.
+        ///     Initializes a new instance with a rented array and length.
         /// </summary>
         /// <param name="array">The array to use as storage.</param>
         /// <param name="length">The initial number of elements in the builder.</param>

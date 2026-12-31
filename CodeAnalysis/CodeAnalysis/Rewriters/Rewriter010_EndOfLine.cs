@@ -9,7 +9,8 @@ namespace Roslyn
     ///     Normalizes line breaks in trivia and documentation comments to <c>\r\n</c>.
     /// </summary>
     /// <remarks>
-    ///     The rewriter replaces only the <c>EndOfLine</c> trivia and the <c>XmlTextLiteralNewLine</c>
+    ///     The rewriter replaces only the <see cref="SyntaxKind.EndOfLineTrivia" /> trivia and the
+    ///     <see cref="SyntaxKind.XmlTextLiteralNewLineToken" />
     ///     tokens of the documentation comments, which exist at real line breaks. The raw line breaks
     ///     inside a multi-line verbatim or raw string literal belong to the literal token instead, so
     ///     they are preserved; rewriting them would change the value that the program computes. The

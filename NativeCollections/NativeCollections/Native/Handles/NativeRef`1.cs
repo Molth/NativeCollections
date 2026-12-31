@@ -33,7 +33,7 @@ namespace NativeCollections
         public bool IsCreated => !Unsafe.IsNullRef(ref AsRef());
 
         /// <summary>
-        ///     Initializes a new instance of this class.
+        ///     Initializes a new instance.
         /// </summary>
         /// <param name="handle">The span to wrap.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

@@ -105,7 +105,7 @@ namespace NativeCollections
         public readonly int AlignedLength => _alignedLength;
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified state.
+        ///     Initializes a new instance with the specified state.
         /// </summary>
         /// <param name="sentinel">Sentinel node of the linked list of active slabs.</param>
         /// <param name="maxFreeSlabs">The maximum number of free slabs retained by the pool.</param>
@@ -166,6 +166,7 @@ namespace NativeCollections
         ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         /// <remarks>
+        ///     Each slab contains exactly 32 nodes, as the allocation bitmap is stored as a <see cref="uint" />.
         ///     The total size of a slab can exceed <see cref="int.MaxValue" /> bytes on 64-bit runtimes.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -219,24 +220,22 @@ namespace NativeCollections
         public readonly override string ToString() => "UnsafeU32MemoryPool";
 
         /// <summary>
-        ///     Indicates whether the current object is equal to another object.
+        ///     Indicates whether the instances are equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator ==(UnsafeU32MemoryPool left, UnsafeU32MemoryPool right) => left.Equals(right);
 
         /// <summary>
-        ///     Indicates whether the current object is not equal to another object.
+        ///     Indicates whether the instances are not equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is not equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are not equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator !=(UnsafeU32MemoryPool left, UnsafeU32MemoryPool right) => !left.Equals(right);
 

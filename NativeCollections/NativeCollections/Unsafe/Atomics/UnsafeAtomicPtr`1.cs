@@ -27,7 +27,7 @@ namespace NativeCollections
         private UnsafeAtomicUsize _value;
 
         /// <summary>
-        ///     Initializes a new instance of this class.
+        ///     Initializes a new instance.
         /// </summary>
         /// <param name="handle">The initial value.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

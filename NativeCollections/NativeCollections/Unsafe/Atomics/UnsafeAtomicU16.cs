@@ -18,7 +18,7 @@ namespace NativeCollections
     /// <remarks>
     ///     The underlying value must be naturally aligned to 2 bytes. Builds targeting .NET 9 or
     ///     later forward exchange and compare-exchange to <see cref="Interlocked" />; earlier
-    ///     targets check alignment in the fallback implementation.
+    ///     targets check alignment in their own implementation.
     /// </remarks>
     [StructLayout(LayoutKind.Sequential)]
     [UnsafeCollection(FromType.Standard | FromType.Rust)]
@@ -31,7 +31,7 @@ namespace NativeCollections
         private ushort _value;
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified value.
+        ///     Initializes a new instance with the specified value.
         /// </summary>
         /// <param name="value">The initial value.</param>
         private UnsafeAtomicU16(ushort value) => _value = value;

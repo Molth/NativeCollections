@@ -38,7 +38,7 @@ namespace NativeCollections
         public bool IsCreated => _handle.IsCreated;
 
         /// <summary>
-        ///     Initializes a new instance of this class.
+        ///     Initializes a new instance.
         /// </summary>
         /// <param name="handle">The handle to the underlying object.</param>
         /// <param name="isReader">
@@ -53,14 +53,14 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Creates a new instance of this class.
+        ///     Creates a new instance.
         /// </summary>
         /// <param name="handle">The handle to the underlying object.</param>
         /// <param name="isReader">
         ///     Indicates whether the lock was acquired in read mode
         ///     (<see langword="true" />) or write mode (<see langword="false" />).
         /// </param>
-        /// <returns>A new instance of this class.</returns>
+        /// <returns>A new instance.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static NativeReaderWriterLockRefScope From(NativeRef<UnsafeReaderWriterLock> handle, bool isReader) => new(handle, isReader);
 

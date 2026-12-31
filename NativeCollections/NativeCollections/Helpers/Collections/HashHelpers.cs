@@ -154,7 +154,7 @@ namespace NativeCollections
             private readonly ulong _fastModMultiplier;
 
             /// <summary>
-            ///     Initializes a new instance of this class with the specified multiplier.
+            ///     Initializes a new instance with the specified multiplier.
             /// </summary>
             /// <param name="fastModMultiplier">The pre-computed multiplier used for fast modulo operations.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]

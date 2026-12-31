@@ -56,7 +56,7 @@ namespace NativeCollections
         public readonly int AlignedLength => _handle.AlignedLength;
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified handle.
+        ///     Initializes a new instance with the specified handle.
         /// </summary>
         /// <param name="handle">The handle to the underlying object.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -179,24 +179,22 @@ namespace NativeCollections
         public readonly override string ToString() => SR.Format("UnsafeU64MemoryPool<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>
-        ///     Indicates whether the current object is equal to another object.
+        ///     Indicates whether the instances are equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator ==(UnsafeU64MemoryPool<T> left, UnsafeU64MemoryPool<T> right) => left.Equals(right);
 
         /// <summary>
-        ///     Indicates whether the current object is not equal to another object.
+        ///     Indicates whether the instances are not equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is not equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are not equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator !=(UnsafeU64MemoryPool<T> left, UnsafeU64MemoryPool<T> right) => !left.Equals(right);
 

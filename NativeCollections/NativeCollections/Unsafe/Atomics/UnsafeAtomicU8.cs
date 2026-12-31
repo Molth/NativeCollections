@@ -26,7 +26,7 @@ namespace NativeCollections
         private byte _value;
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified value.
+        ///     Initializes a new instance with the specified value.
         /// </summary>
         /// <param name="value">The initial value.</param>
         private UnsafeAtomicU8(byte value) => _value = value;

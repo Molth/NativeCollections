@@ -30,7 +30,7 @@ namespace NativeCollections
         private readonly int _y;
 
         /// <summary>
-        ///     Creates a new instance of this class with the specified dimensions, using the natural
+        ///     Creates a new instance with the specified dimensions, using the natural
         ///     alignment of <typeparamref name="T" /> and without zero-initializing the allocated memory.
         /// </summary>
         /// <param name="x">The size of the first dimension.</param>
@@ -73,7 +73,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Creates a new instance of this class with the specified dimensions, using the natural
+        ///     Creates a new instance with the specified dimensions, using the natural
         ///     alignment of <typeparamref name="T" /> and optionally zero-initializing the memory.
         /// </summary>
         /// <param name="x">The size of the first dimension.</param>
@@ -120,7 +120,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Creates a new instance of this class with the specified dimensions
+        ///     Creates a new instance with the specified dimensions
         ///     and alignment, without zero-initializing the allocated memory.
         /// </summary>
         /// <param name="x">The size of the first dimension.</param>
@@ -179,7 +179,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Creates a new instance of this class with the specified
+        ///     Creates a new instance with the specified
         ///     dimensions, alignment, and zero-initialization option.
         /// </summary>
         /// <param name="x">The size of the first dimension.</param>
@@ -242,7 +242,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Initializes a new instance of this class that wraps an existing native memory buffer.
+        ///     Initializes a new instance that wraps an existing native memory buffer.
         /// </summary>
         /// <param name="buffer">A pointer to the existing native memory buffer.</param>
         /// <param name="x">The number of rows (first dimension).</param>
@@ -409,24 +409,22 @@ namespace NativeCollections
         public override string ToString() => SR.Format("NativeArray2<{0}>[{1}, {2}]", SR.GetTypeName(typeof(T)), _x, _y);
 
         /// <summary>
-        ///     Indicates whether the current object is equal to another object.
+        ///     Indicates whether the instances are equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator ==(NativeArray2<T> left, NativeArray2<T> right) => left.Equals(right);
 
         /// <summary>
-        ///     Indicates whether the current object is not equal to another object.
+        ///     Indicates whether the instances are not equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is not equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are not equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator !=(NativeArray2<T> left, NativeArray2<T> right) => !left.Equals(right);
 

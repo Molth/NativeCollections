@@ -82,7 +82,7 @@ namespace NativeCollections
             private readonly HashHelpers.FastModImpl _fastModImpl;
 
             /// <summary>
-            ///     Initializes a new instance of this class.
+            ///     Initializes a new instance.
             /// </summary>
             /// <param name="hashCodes">An array containing the reordered hash codes.</param>
             /// <param name="buckets">An array of bucket descriptors.</param>
@@ -337,7 +337,7 @@ namespace NativeCollections
                 public readonly int EndIndex;
 
                 /// <summary>
-                ///     Initializes a new instance of this class with the specified range.
+                ///     Initializes a new instance with the specified range.
                 /// </summary>
                 /// <param name="startIndex">The starting index of the range within the hash codes array.</param>
                 /// <param name="endIndex">The ending index of the range (inclusive).</param>

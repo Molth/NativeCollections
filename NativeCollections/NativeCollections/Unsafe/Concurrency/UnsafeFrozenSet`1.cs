@@ -58,7 +58,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified handle.
+        ///     Initializes a new instance with the specified handle.
         /// </summary>
         /// <param name="handle">The handle to the underlying object.</param>
         private UnsafeFrozenSet(UnsafeFrozenSetHandle<T> handle) => _handle = handle;
@@ -196,29 +196,27 @@ namespace NativeCollections
         public override string ToString() => SR.Format("UnsafeFrozenSet<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>
-        ///     Indicates whether the current object is equal to another object.
+        ///     Indicates whether the instances are equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator ==(UnsafeFrozenSet<T> left, UnsafeFrozenSet<T> right) => left.Equals(right);
 
         /// <summary>
-        ///     Indicates whether the current object is not equal to another object.
+        ///     Indicates whether the instances are not equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is not equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are not equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator !=(UnsafeFrozenSet<T> left, UnsafeFrozenSet<T> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Initializes a new instance of this class.
+        ///     Creates a new instance.
         /// </summary>
         /// <param name="source">The span of items to initialize from.</param>
         /// <returns>A handle to the frozen set that represents <paramref name="source" />.</returns>

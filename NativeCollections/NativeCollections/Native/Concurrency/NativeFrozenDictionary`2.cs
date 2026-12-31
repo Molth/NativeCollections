@@ -2,8 +2,8 @@
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using static NativeCollections.PaddingHelpers;
 using static NativeCollections.FrozenDictionaryHelpers;
+using static NativeCollections.PaddingHelpers;
 
 // ReSharper disable ALL
 
@@ -134,29 +134,27 @@ namespace NativeCollections
         public override string ToString() => SR.Format("NativeFrozenDictionary<{0}, {1}>", SR.GetTypeName(typeof(TKey)), SR.GetTypeName(typeof(TValue)));
 
         /// <summary>
-        ///     Indicates whether the current object is equal to another object.
+        ///     Indicates whether the instances are equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator ==(NativeFrozenDictionary<TKey, TValue> left, NativeFrozenDictionary<TKey, TValue> right) => left.Equals(right);
 
         /// <summary>
-        ///     Indicates whether the current object is not equal to another object.
+        ///     Indicates whether the instances are not equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is not equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are not equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator !=(NativeFrozenDictionary<TKey, TValue> left, NativeFrozenDictionary<TKey, TValue> right) => !left.Equals(right);
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified handle.
+        ///     Initializes a new instance with the specified handle.
         /// </summary>
         /// <param name="handle">The handle to the underlying object.</param>
         private NativeFrozenDictionary(NativeFrozenDictionaryHandle<TKey, TValue>* handle) => _handle = handle;
@@ -261,7 +259,7 @@ namespace NativeCollections
         public static NativeFrozenDictionary<TKey, TValue> Create([MustBeDistinct] ReadOnlySpan<KeyValuePair<TKey, TValue>> source) => new(Initialize(source));
 
         /// <summary>
-        ///     Initializes a new instance of this class.
+        ///     Creates a new instance.
         /// </summary>
         /// <param name="source">The span of key/value pairs to initialize from.</param>
         /// <returns>A pointer to the newly allocated frozen dictionary handle.</returns>
@@ -429,7 +427,7 @@ namespace NativeCollections
             private int _index;
 
             /// <summary>
-            ///     Initializes a new instance of this class.
+            ///     Initializes a new instance.
             /// </summary>
             /// <param name="keys">The native array that contains the keys.</param>
             /// <param name="values">The native array that contains the values.</param>
@@ -442,11 +440,11 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Creates a new instance of this class.
+            ///     Creates a new instance.
             /// </summary>
             /// <param name="keys">The native array that contains the keys.</param>
             /// <param name="values">The native array that contains the values.</param>
-            /// <returns>A new instance of this class.</returns>
+            /// <returns>A new instance.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             internal static Enumerator From(NativeArray<TKey> keys, NativeArray<TValue> values) => new(keys, values);
 

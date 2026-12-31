@@ -30,7 +30,7 @@ namespace NativeCollections
         private UnsafeAtomicU16 _value;
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified value.
+        ///     Initializes a new instance with the specified value.
         /// </summary>
         /// <param name="value">The initial value.</param>
         private UnsafeAtomicI16(UnsafeAtomicU16 value) => _value = value;

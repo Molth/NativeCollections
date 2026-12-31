@@ -42,7 +42,7 @@ namespace NativeCollections
         public uint Epoch => _epoch;
 
         /// <summary>
-        ///     Initializes a new instance of this class.
+        ///     Initializes a new instance.
         /// </summary>
         /// <param name="handle">The handle to the underlying object.</param>
         /// <param name="epoch">The current epoch number that the caller is pinned to.</param>
@@ -54,11 +54,11 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Creates a new instance of this class.
+        ///     Creates a new instance.
         /// </summary>
         /// <param name="handle">The handle to the underlying object.</param>
         /// <param name="epoch">The current epoch number that the caller is pinned to.</param>
-        /// <returns>A new instance of this class.</returns>
+        /// <returns>A new instance.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static NativeEpochCollectorRefScope From(NativeRef<RawEpochCollector> handle, uint epoch) => new(handle, epoch);
 

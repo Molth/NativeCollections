@@ -65,7 +65,7 @@ namespace Roslyn
         /// <remarks>
         ///     Both calls are resolved semantically, so a user-declared type named
         ///     <see cref="Unsafe" /> is
-        ///     not matched. Only the single-argument <c>AsRef</c> overload can form this pattern.
+        ///     not matched. Only the single-argument <see cref="Unsafe.AsRef{T}(void*)" /> overload can form this pattern.
         /// </remarks>
         private static void AnalyzeInvocation(SyntaxNodeAnalysisContext context)
         {

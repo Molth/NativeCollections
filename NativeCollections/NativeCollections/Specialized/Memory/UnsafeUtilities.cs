@@ -267,9 +267,11 @@ namespace NativeCollections
 #endif
         {
             var alignment = Unsafe.SizeOf<AlignOfHelper1<T>>().WrappingSub(Unsafe.SizeOf<AlignOfHelper2<T>>());
+
 #if !NET7_0_OR_GREATER
             alignment &= ~(alignment >> 1);
 #endif
+
             return Usize.FromI32Unchecked(alignment);
         }
 

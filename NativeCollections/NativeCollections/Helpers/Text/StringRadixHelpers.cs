@@ -322,6 +322,7 @@ namespace NativeCollections
                 return index.WrappingAdd(CommonPrefixLatin1Vector128(ref Unsafe.AddByteOffset(ref stored, offset), ref Unsafe.Add(ref key, offset), length.WrappingSub(index)));
             }
 #endif
+
             while (index < length && Char.FromU8Unchecked(Unsafe.AddByteOffset(ref stored, Isize.FromI32Unchecked(index))).Equals(Unsafe.Add(ref key, Isize.FromI32Unchecked(index))))
                 index = index.WrappingAdd(1);
 

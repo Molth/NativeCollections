@@ -1,12 +1,13 @@
-﻿#if NET5_0_OR_GREATER
+﻿using System.Runtime.CompilerServices;
+
+#if !NET7_0_OR_GREATER
+using System;
+#endif
+#if NET5_0_OR_GREATER
 using System.Numerics;
 #else
 using System.Runtime.InteropServices;
 #endif
-#if !NET7_0_OR_GREATER
-using System;
-#endif
-using System.Runtime.CompilerServices;
 
 // ReSharper disable ALL
 
@@ -14,7 +15,7 @@ namespace NativeCollections
 {
     /// <summary>
     ///     Utility methods for intrinsic bit-twiddling operations. The methods use hardware intrinsics
-    ///     when available on the underlying platform, otherwise they use optimized software fallbacks.
+    ///     when available on the underlying platform and optimized software implementations otherwise.
     /// </summary>
     internal static class BitOperationsHelpers
     {

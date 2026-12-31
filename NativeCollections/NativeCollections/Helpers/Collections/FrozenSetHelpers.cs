@@ -2,8 +2,8 @@
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using static NativeCollections.PaddingHelpers;
 using static NativeCollections.FrozenHelpers;
+using static NativeCollections.PaddingHelpers;
 
 // ReSharper disable ALL
 
@@ -220,7 +220,7 @@ namespace NativeCollections
             public readonly delegate* managed<void*, void> Dispose;
 
             /// <summary>
-            ///     Initializes a new instance of this class.
+            ///     Initializes a new instance.
             /// </summary>
             /// <param name="findItemIndex">The function pointer that finds the index of the specified item.</param>
             /// <param name="items">The function pointer that gets the items of the set.</param>
@@ -293,7 +293,7 @@ namespace NativeCollections
             public FrozenSetValue Value;
 
             /// <summary>
-            ///     Initializes a new instance of this class.
+            ///     Initializes a new instance.
             /// </summary>
             /// <param name="findItemIndex">The function pointer that finds the index of the specified item.</param>
             /// <param name="items">The function pointer that gets the items of the set.</param>
@@ -421,7 +421,7 @@ namespace NativeCollections
             private readonly NativeArray<T> _items;
 
             /// <summary>
-            ///     Initializes a new instance of this class with the specified state.
+            ///     Initializes a new instance with the specified state.
             /// </summary>
             /// <param name="items">The underlying elements.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -501,7 +501,7 @@ namespace NativeCollections
             private T Max => _items[^1];
 
             /// <summary>
-            ///     Initializes a new instance of this class with the specified state.
+            ///     Initializes a new instance with the specified state.
             /// </summary>
             /// <param name="items">The underlying elements.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -595,7 +595,7 @@ namespace NativeCollections
             private readonly FrozenHashTable _hashTable;
 
             /// <summary>
-            ///     Initializes a new instance of this class with the specified state.
+            ///     Initializes a new instance with the specified state.
             /// </summary>
             /// <param name="hashTable">The frozen hash table that stores hash codes.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -694,7 +694,7 @@ namespace NativeCollections
             private readonly NativeArray<T> _items;
 
             /// <summary>
-            ///     Initializes a new instance of this class with the specified state.
+            ///     Initializes a new instance with the specified state.
             /// </summary>
             /// <param name="hashTable">The frozen hash table that stores hash codes.</param>
             /// <param name="items">The underlying elements.</param>

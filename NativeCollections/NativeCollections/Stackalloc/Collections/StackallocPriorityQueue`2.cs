@@ -115,7 +115,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Creates a new instance of this class that uses a caller-provided byte buffer as storage.
+        ///     Creates a new instance that uses a caller-provided byte buffer as storage.
         /// </summary>
         /// <param name="buffer">
         ///     The byte buffer to use as underlying storage. It must be large enough
@@ -151,7 +151,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Initializes a new instance of this class.
+        ///     Initializes a new instance.
         /// </summary>
         /// <param name="buffer">
         ///     The buffer to use as underlying storage.
@@ -201,24 +201,22 @@ namespace NativeCollections
         public readonly override string ToString() => SR.Format("StackallocPriorityQueue<{0}, {1}>", SR.GetTypeName(typeof(TElement)), SR.GetTypeName(typeof(TPriority)));
 
         /// <summary>
-        ///     Indicates whether the current object is equal to another object.
+        ///     Indicates whether the instances are equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator ==(StackallocPriorityQueue<TElement, TPriority> left, StackallocPriorityQueue<TElement, TPriority> right) => left.Equals(right);
 
         /// <summary>
-        ///     Indicates whether the current object is not equal to another object.
+        ///     Indicates whether the instances are not equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is not equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are not equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator !=(StackallocPriorityQueue<TElement, TPriority> left, StackallocPriorityQueue<TElement, TPriority> right) => !left.Equals(right);
 
@@ -652,17 +650,17 @@ namespace NativeCollections
             public int Count => _handle->Count;
 
             /// <summary>
-            ///     Initializes a new instance of this class.
+            ///     Initializes a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             private UnorderedItemsCollection(StackallocPriorityQueue<TElement, TPriority>* handle) => _handle = handle;
 
             /// <summary>
-            ///     Creates a new instance of this class.
+            ///     Creates a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
-            /// <returns>A new instance of this class.</returns>
+            /// <returns>A new instance.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             internal static UnorderedItemsCollection From(StackallocPriorityQueue<TElement, TPriority>* handle) => new(handle);
 
@@ -706,7 +704,7 @@ namespace NativeCollections
                 private (TElement Element, TPriority Priority) _current;
 
                 /// <summary>
-                ///     Initializes a new instance of this class.
+                ///     Initializes a new instance.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -719,10 +717,10 @@ namespace NativeCollections
                 }
 
                 /// <summary>
-                ///     Creates a new instance of this class.
+                ///     Creates a new instance.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
-                /// <returns>A new instance of this class.</returns>
+                /// <returns>A new instance.</returns>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 internal static Enumerator From(StackallocPriorityQueue<TElement, TPriority>* handle) => new(handle);
 

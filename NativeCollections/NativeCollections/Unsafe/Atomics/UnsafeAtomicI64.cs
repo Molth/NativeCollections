@@ -26,7 +26,7 @@ namespace NativeCollections
         private long _value;
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified value.
+        ///     Initializes a new instance with the specified value.
         /// </summary>
         /// <param name="value">The initial value.</param>
         private UnsafeAtomicI64(long value) => _value = value;

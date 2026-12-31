@@ -402,7 +402,8 @@ namespace NativeCollections
         ///         <item>
         ///             <description>
         ///                 <paramref name="location" /> must be naturally aligned to 2 bytes. On targets earlier than .NET 9,
-        ///                 the fallback checks alignment and operates on the naturally aligned 4-byte word containing the value.
+        ///                 the implementation for those targets checks alignment and operates on the naturally aligned 4-byte word
+        ///                 containing the value.
         ///             </description>
         ///         </item>
         ///         <item>
@@ -464,7 +465,8 @@ namespace NativeCollections
         ///         <item>
         ///             <description>
         ///                 <paramref name="location" /> must be naturally aligned to 2 bytes. On targets earlier than .NET 9,
-        ///                 the fallback checks alignment and operates on the naturally aligned 4-byte word containing the value.
+        ///                 the implementation for those targets checks alignment and operates on the naturally aligned 4-byte word
+        ///                 containing the value.
         ///             </description>
         ///         </item>
         ///         <item>

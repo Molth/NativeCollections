@@ -135,7 +135,7 @@ namespace NativeCollections
         public readonly int Capacity => _capacity;
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified state.
+        ///     Initializes a new instance with the specified state.
         /// </summary>
         /// <param name="keys">The keys of the sorted list.</param>
         /// <param name="values">The values of the sorted list.</param>
@@ -223,24 +223,22 @@ namespace NativeCollections
         public readonly override string ToString() => SR.Format("UnsafeSortedList<{0}, {1}>", SR.GetTypeName(typeof(TKey)), SR.GetTypeName(typeof(TValue)));
 
         /// <summary>
-        ///     Indicates whether the current object is equal to another object.
+        ///     Indicates whether the instances are equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator ==(UnsafeSortedList<TKey, TValue> left, UnsafeSortedList<TKey, TValue> right) => left.Equals(right);
 
         /// <summary>
-        ///     Indicates whether the current object is not equal to another object.
+        ///     Indicates whether the instances are not equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is not equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are not equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator !=(UnsafeSortedList<TKey, TValue> left, UnsafeSortedList<TKey, TValue> right) => !left.Equals(right);
 
@@ -1042,7 +1040,7 @@ namespace NativeCollections
             private readonly int _version;
 
             /// <summary>
-            ///     Initializes a new instance of this class.
+            ///     Initializes a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1055,10 +1053,10 @@ namespace NativeCollections
             }
 
             /// <summary>
-            ///     Creates a new instance of this class.
+            ///     Creates a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
-            /// <returns>A new instance of this class.</returns>
+            /// <returns>A new instance.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             internal static Enumerator From(UnsafeSortedList<TKey, TValue>* handle) => new(handle);
 
@@ -1130,17 +1128,17 @@ namespace NativeCollections
             public int Count => _handle->Count;
 
             /// <summary>
-            ///     Initializes a new instance of this class.
+            ///     Initializes a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             private KeyCollection(UnsafeSortedList<TKey, TValue>* handle) => _handle = handle;
 
             /// <summary>
-            ///     Creates a new instance of this class.
+            ///     Creates a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
-            /// <returns>A new instance of this class.</returns>
+            /// <returns>A new instance.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             internal static KeyCollection From(UnsafeSortedList<TKey, TValue>* handle) => new(handle);
 
@@ -1188,7 +1186,7 @@ namespace NativeCollections
                 private readonly int _version;
 
                 /// <summary>
-                ///     Initializes a new instance of this class.
+                ///     Initializes a new instance.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1201,10 +1199,10 @@ namespace NativeCollections
                 }
 
                 /// <summary>
-                ///     Creates a new instance of this class.
+                ///     Creates a new instance.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
-                /// <returns>A new instance of this class.</returns>
+                /// <returns>A new instance.</returns>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 internal static Enumerator From(UnsafeSortedList<TKey, TValue>* handle) => new(handle);
 
@@ -1278,17 +1276,17 @@ namespace NativeCollections
             public int Count => _handle->Count;
 
             /// <summary>
-            ///     Initializes a new instance of this class.
+            ///     Initializes a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             private ValueCollection(UnsafeSortedList<TKey, TValue>* handle) => _handle = handle;
 
             /// <summary>
-            ///     Creates a new instance of this class.
+            ///     Creates a new instance.
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
-            /// <returns>A new instance of this class.</returns>
+            /// <returns>A new instance.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             internal static ValueCollection From(UnsafeSortedList<TKey, TValue>* handle) => new(handle);
 
@@ -1347,7 +1345,7 @@ namespace NativeCollections
                 private readonly int _version;
 
                 /// <summary>
-                ///     Initializes a new instance of this class.
+                ///     Initializes a new instance.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1360,10 +1358,10 @@ namespace NativeCollections
                 }
 
                 /// <summary>
-                ///     Creates a new instance of this class.
+                ///     Creates a new instance.
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
-                /// <returns>A new instance of this class.</returns>
+                /// <returns>A new instance.</returns>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 internal static Enumerator From(UnsafeSortedList<TKey, TValue>* handle) => new(handle);
 

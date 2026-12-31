@@ -32,7 +32,7 @@ namespace NativeCollections
         public readonly bool IsCreated => _state.IsCreated;
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified state.
+        ///     Initializes a new instance with the specified state.
         /// </summary>
         /// <param name="state">The state of the pseudo-random number generator.</param>
         private UnsafeSplitMix64(State state) => _state = state;
@@ -102,24 +102,22 @@ namespace NativeCollections
         public readonly override string ToString() => "UnsafeSplitMix64";
 
         /// <summary>
-        ///     Indicates whether the current object is equal to another object.
+        ///     Indicates whether the instances are equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator ==(UnsafeSplitMix64 left, UnsafeSplitMix64 right) => left.Equals(right);
 
         /// <summary>
-        ///     Indicates whether the current object is not equal to another object.
+        ///     Indicates whether the instances are not equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is not equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are not equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator !=(UnsafeSplitMix64 left, UnsafeSplitMix64 right) => !left.Equals(right);
 
@@ -589,7 +587,7 @@ namespace NativeCollections
             public readonly bool IsCreated => true;
 
             /// <summary>
-            ///     Initializes a new instance of this class from states.
+            ///     Initializes a new instance from states.
             /// </summary>
             /// <param name="s0">The value of the state word.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -604,7 +602,7 @@ namespace NativeCollections
             public static State Create(ulong s0) => new(s0);
 
             /// <summary>
-            ///     Creates a new instance of this class from bytes.
+            ///     Creates a new instance from bytes.
             /// </summary>
             /// <param name="buffer">The byte span containing the serialized state data.</param>
             /// <returns>A newly created state.</returns>

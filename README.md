@@ -94,6 +94,8 @@ Apply these rules to types whose representation or storage the selected library 
 
 ### Handle results and failures
 
+- The library provides no silent fallback or other undisclosed recovery from failed operations and does not substitute an unrequested result, resource, or behavior in place of the documented outcome. Observe the selected API's actual failure contract and do not assume that an unsuccessful operation is automatically repaired. Do not attribute a failure to the library merely because it does not provide recovery that its contract never promises. Documented conditional behavior, target-specific implementations, ordinary algorithmic search and growth, and explicit caller-selected policies are part of the operation's contract, not silent failure recovery.
+
 - Resolve the return type, status channel, and validity of each output from the selected overload. Check exceptions separately from returned failures. A status result or a `Try` prefix does not exclude exceptions from validation, size calculations, or delegated operations. If a call throws, it supplies no return status.
 - To reduce branches, a range check may use one unsigned comparison for both bounds. `ArgumentOutOfRangeException.ActualValue` may then contain the converted operand. Its numeric value and runtime type can differ from the original argument. Some checks report a derived value even when the type matches. `ParamName` does not specify how `ActualValue` is represented. Unless the overload guarantees that representation, do not cast it based on the parameter type or use it to reconstruct the input.
 - Before continuing after a failure, establish which outputs remain valid and what state the operation leaves behind. Do not assume that failure preserves the original state.

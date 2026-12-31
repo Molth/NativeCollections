@@ -36,17 +36,17 @@ namespace NativeCollections
             private readonly UnsafeStringBuilder<char>* _handle;
 
             /// <summary>
-            ///     Initializes a new instance of this class.
+            ///     Initializes a new instance.
             /// </summary>
             /// <param name="builder">The string builder to wrap.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             private StringBuilderHandle(UnsafeStringBuilder<char>* builder) => _handle = builder;
 
             /// <summary>
-            ///     Creates a new instance of this class that wraps the specified string builder.
+            ///     Creates a new instance that wraps the specified string builder.
             /// </summary>
             /// <param name="builder">The string builder to wrap.</param>
-            /// <returns>A new instance of this class.</returns>
+            /// <returns>A new instance.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public static StringBuilderHandle From([MustBePinned] in UnsafeStringBuilder<char> builder) => new(UnsafeHelpers.AsPointer(ref builder.AsRef()));
 

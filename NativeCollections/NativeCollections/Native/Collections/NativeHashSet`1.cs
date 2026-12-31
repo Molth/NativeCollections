@@ -21,14 +21,14 @@ namespace NativeCollections
         private readonly UnsafeHashSet<T>* _handle;
 
         /// <summary>
-        ///     Initializes a new instance of this class with the specified handle.
+        ///     Initializes a new instance with the specified handle.
         /// </summary>
         /// <param name="handle">The handle to the underlying object.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private NativeHashSet(UnsafeHashSet<T>* handle) => _handle = handle;
 
         /// <summary>
-        ///     Creates a new instance of the class with the specified initial capacity.
+        ///     Creates a new instance with the specified initial capacity.
         /// </summary>
         /// <param name="capacity">
         ///     The initial number of elements that the instance can hold. Must be non-negative.
@@ -122,24 +122,22 @@ namespace NativeCollections
         public override string ToString() => SR.Format("NativeHashSet<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>
-        ///     Indicates whether the current object is equal to another object.
+        ///     Indicates whether the instances are equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator ==(NativeHashSet<T> left, NativeHashSet<T> right) => left.Equals(right);
 
         /// <summary>
-        ///     Indicates whether the current object is not equal to another object.
+        ///     Indicates whether the instances are not equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is not equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are not equal; otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator !=(NativeHashSet<T> left, NativeHashSet<T> right) => !left.Equals(right);
 

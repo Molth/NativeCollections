@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.Runtime.CompilerServices;
+
 #if NET8_0_OR_GREATER
 using System.Text;
 #endif
@@ -424,10 +425,10 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Formats the specified value using the fallback formatting paths. Formatting is
-        ///     attempted with the span-formattable (.NET 6+ targets) and UTF-8 span-formattable (.NET 8+ targets) interfaces, then
-        ///     with
-        ///     <see cref="IFormattable" />, and finally with the string representation of the value.
+        ///     Formats the specified value using its available formatting interfaces.
+        ///     The selection order is the span-formattable (.NET 6+ targets) interface,
+        ///     the UTF-8 span-formattable (.NET 8+ targets) interface, <see cref="IFormattable" />,
+        ///     and finally the string representation of the value.
         /// </summary>
         /// <param name="value">The value to format.</param>
         /// <param name="destination">The buffer to receive the formatted characters.</param>
