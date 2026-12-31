@@ -113,6 +113,7 @@ namespace NativeCollections
         /// <exception cref="KeyNotFoundException">
         ///     Thrown when the property is retrieved and <paramref name="key" /> does not exist in the collection.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public TValue this[TKey key]
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -160,9 +161,32 @@ namespace NativeCollections
         /// <param name="maxFreeSlabs">The maximum number of free slabs to retain. Must be non-negative.</param>
         /// <returns>A newly allocated sorted dictionary.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="size" /> is less than or equal to zero or
-        ///     <paramref name="maxFreeSlabs" /> is negative.
+        ///     Thrown when <paramref name="size" /> is negative.
         /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="size" /> is zero.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="maxFreeSlabs" /> is negative.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the aligned node size exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when calculating the combined size of the slab header and nodes overflows a native
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required byte count including alignment padding and allocation metadata exceeds the maximum native-sized
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required allocation size is representable as a native-sized unsigned integer but exceeds the maximum
+        ///     native-sized signed integer.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeSortedDictionary<TKey, TValue> Create(int size, int maxFreeSlabs) => new(UnsafeMemoryPool<Node<TKey, TValue>>.Create(size, maxFreeSlabs));
 
@@ -196,6 +220,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public readonly override string ToString() => SR.Format("UnsafeSortedDictionary<{0}, {1}>", SR.GetTypeName(typeof(TKey)), SR.GetTypeName(typeof(TValue)));
 
         /// <summary>
@@ -247,6 +272,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if the key/value pair was successfully
         ///     added to this; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Add(TKey key, TValue value)
         {
@@ -618,6 +644,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="key">The key used for lookup.</param>
         /// <returns>A reference to the value associated with the specified key.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     Items should not be added to or removed from this
         ///     while the ref <typeparamref name="TValue" /> is in use.
@@ -692,6 +719,7 @@ namespace NativeCollections
         /// <param name="key">The key used for lookup.</param>
         /// <param name="exists">Whether or not the given key already existed in this.</param>
         /// <returns>A reference to the value associated with the specified key.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     Items should not be added to or removed from this
         ///     while the ref <typeparamref name="TValue" /> is in use.
@@ -870,6 +898,7 @@ namespace NativeCollections
         /// <param name="count">The maximum number of elements to copy. Must be non-negative.</param>
         /// <returns>The actual number of elements copied from this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="count" /> is negative.</exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public readonly int CopyTo([MustNotSelfAlias] Span<KeyValuePair<TKey, TValue>> buffer, int count)
         {
             ThrowHelpers.ThrowIfNegative(count, ExceptionArgument.count);
@@ -905,6 +934,7 @@ namespace NativeCollections
         /// <param name="count">The maximum number of elements to copy. Must be non-negative.</param>
         /// <returns>The actual number of elements copied from this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="count" /> is negative.</exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly int CopyTo([MustNotSelfAlias] Span<byte> buffer, int count) => CopyTo(MemoryMarshal.Cast<byte, KeyValuePair<TKey, TValue>>(buffer), count);
 
@@ -916,6 +946,7 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public readonly void CopyTo([MustNotSelfAlias] Span<KeyValuePair<TKey, TValue>> buffer)
         {
             ThrowHelpers.ThrowIfLessThan(buffer.Length, Count, ExceptionArgument.buffer);
@@ -947,6 +978,7 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly void CopyTo([MustNotSelfAlias] Span<byte> buffer) => CopyTo(MemoryMarshal.Cast<byte, KeyValuePair<TKey, TValue>>(buffer));
 
@@ -954,6 +986,7 @@ namespace NativeCollections
         ///     Returns an enumerator that iterates through the collection.
         /// </summary>
         /// <returns>An enumerator that iterates through the collection.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     The returned enumerator allocates native memory that must be released by calling
         ///     <see cref="Enumerator.Dispose" />.
@@ -1011,6 +1044,7 @@ namespace NativeCollections
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
             /// <returns>A new instance of this class.</returns>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             internal static Enumerator From(UnsafeSortedDictionary<TKey, TValue>* handle)
             {
@@ -1036,6 +1070,7 @@ namespace NativeCollections
             /// <exception cref="InvalidOperationException">
             ///     Thrown when the collection version has changed after the enumerator was created.
             /// </exception>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public bool MoveNext()
             {
@@ -1063,6 +1098,7 @@ namespace NativeCollections
             /// <summary>
             ///     Sets the enumerator to its initial position, which is before the first element in the collection.
             /// </summary>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             public void Reset()
             {
                 _nodeStack.Clear();
@@ -1140,6 +1176,7 @@ namespace NativeCollections
             /// <exception cref="ArgumentOutOfRangeException">
             ///     Thrown when <paramref name="count" /> is negative.
             /// </exception>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             public int CopyTo([MustNotSelfAlias] Span<TKey> buffer, int count)
             {
                 ThrowHelpers.ThrowIfNegative(count, ExceptionArgument.count);
@@ -1177,6 +1214,7 @@ namespace NativeCollections
             /// <exception cref="ArgumentOutOfRangeException">
             ///     Thrown when <paramref name="count" /> is negative.
             /// </exception>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public int CopyTo([MustNotSelfAlias] Span<byte> buffer, int count) => CopyTo(MemoryMarshal.Cast<byte, TKey>(buffer), count);
 
@@ -1188,6 +1226,7 @@ namespace NativeCollections
             /// <exception cref="ArgumentOutOfRangeException">
             ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
             /// </exception>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             public void CopyTo([MustNotSelfAlias] Span<TKey> buffer)
             {
                 ThrowHelpers.ThrowIfLessThan(buffer.Length, Count, ExceptionArgument.buffer);
@@ -1219,6 +1258,7 @@ namespace NativeCollections
             /// <exception cref="ArgumentOutOfRangeException">
             ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
             /// </exception>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public void CopyTo([MustNotSelfAlias] Span<byte> buffer) => CopyTo(MemoryMarshal.Cast<byte, TKey>(buffer));
 
@@ -1226,6 +1266,7 @@ namespace NativeCollections
             ///     Returns an enumerator that iterates through the collection.
             /// </summary>
             /// <returns>An enumerator that iterates through the collection.</returns>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             /// <remarks>
             ///     The returned enumerator allocates native memory that must be released by calling
             ///     <see cref="Enumerator.Dispose" />.
@@ -1282,6 +1323,7 @@ namespace NativeCollections
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
                 /// <returns>A new instance of this class.</returns>
+                /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 internal static Enumerator From(UnsafeSortedDictionary<TKey, TValue>* handle)
                 {
@@ -1307,6 +1349,7 @@ namespace NativeCollections
                 /// <exception cref="InvalidOperationException">
                 ///     Thrown when the collection version has changed after the enumerator was created.
                 /// </exception>
+                /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 public bool MoveNext()
                 {
@@ -1335,6 +1378,7 @@ namespace NativeCollections
                 ///     Sets the enumerator to its initial position, which
                 ///     is before the first element in the collection.
                 /// </summary>
+                /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
                 public void Reset()
                 {
                     _nodeStack.Clear();
@@ -1413,6 +1457,7 @@ namespace NativeCollections
             /// <exception cref="ArgumentOutOfRangeException">
             ///     Thrown when <paramref name="count" /> is negative.
             /// </exception>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             public int CopyTo([MustNotSelfAlias] Span<TValue> buffer, int count)
             {
                 ThrowHelpers.ThrowIfNegative(count, ExceptionArgument.count);
@@ -1450,6 +1495,7 @@ namespace NativeCollections
             /// <exception cref="ArgumentOutOfRangeException">
             ///     Thrown when <paramref name="count" /> is negative.
             /// </exception>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public int CopyTo([MustNotSelfAlias] Span<byte> buffer, int count) => CopyTo(MemoryMarshal.Cast<byte, TValue>(buffer), count);
 
@@ -1461,6 +1507,7 @@ namespace NativeCollections
             /// <exception cref="ArgumentOutOfRangeException">
             ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
             /// </exception>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             public void CopyTo([MustNotSelfAlias] Span<TValue> buffer)
             {
                 ThrowHelpers.ThrowIfLessThan(buffer.Length, Count, ExceptionArgument.buffer);
@@ -1492,6 +1539,7 @@ namespace NativeCollections
             /// <exception cref="ArgumentOutOfRangeException">
             ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
             /// </exception>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public void CopyTo([MustNotSelfAlias] Span<byte> buffer) => CopyTo(MemoryMarshal.Cast<byte, TValue>(buffer));
 
@@ -1499,6 +1547,7 @@ namespace NativeCollections
             ///     Returns an enumerator that iterates through the collection.
             /// </summary>
             /// <returns>An enumerator that iterates through the collection.</returns>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             /// <remarks>
             ///     The returned enumerator allocates native memory that must be released by calling
             ///     <see cref="Enumerator.Dispose" />.
@@ -1555,6 +1604,7 @@ namespace NativeCollections
                 /// </summary>
                 /// <param name="handle">The handle to the underlying object.</param>
                 /// <returns>A new instance of this class.</returns>
+                /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 internal static Enumerator From(UnsafeSortedDictionary<TKey, TValue>* handle)
                 {
@@ -1580,6 +1630,7 @@ namespace NativeCollections
                 /// <exception cref="InvalidOperationException">
                 ///     Thrown when the collection version has changed after the enumerator was created.
                 /// </exception>
+                /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
                 public bool MoveNext()
                 {
@@ -1608,6 +1659,7 @@ namespace NativeCollections
                 ///     Sets the enumerator to its initial position, which
                 ///     is before the first element in the collection.
                 /// </summary>
+                /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
                 public void Reset()
                 {
                     _nodeStack.Clear();

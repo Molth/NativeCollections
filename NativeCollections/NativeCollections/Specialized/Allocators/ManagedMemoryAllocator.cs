@@ -11,13 +11,10 @@ namespace NativeCollections
     ///     This class contains methods that are mainly used to manage pinned-managed memory.
     /// </summary>
     /// <remarks>
-    ///     Every block is rented from a shared <see cref="ArrayPool{T}" /> of managed arrays and pinned with a
-    ///     <see cref="GCHandle" /> that is stored in front of the returned pointer. A pointer is therefore only
-    ///     valid until it is passed back to <see cref="AlignedFree" />, and it must never be passed to
-    ///     <see cref="NativeMemoryAllocator.AlignedFree" />. The reverse also holds: a block that
-    ///     <see cref="NativeMemoryAllocator" /> allocated must never be freed here, because this class would
-    ///     read a <see cref="GCHandle" /> that the block does not contain. The two allocators cannot be mixed by
-    ///     default; a type must use the same allocator for every block that it owns.
+    ///     Blocks are rented from a shared <see cref="ArrayPool{T}" /> of managed arrays and pinned with a
+    ///     <see cref="GCHandle" />. The built-in implementation of <see cref="NativeMemoryAllocator.AlignedFree" />
+    ///     cannot release these blocks, nor can this allocator release blocks allocated by the built-in native
+    ///     allocator.
     /// </remarks>
     [BindingType(typeof(ArrayPool<DummyByteHelper>))]
     public static unsafe class ManagedMemoryAllocator
@@ -29,7 +26,16 @@ namespace NativeCollections
         /// <typeparam name="T">The unmanaged element type of the block to allocate.</typeparam>
         /// <returns>A pointer to the allocated aligned block of memory.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required allocation size exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when the byte count required for <paramref name="elementCount" /> elements exceeds the maximum native-sized
+        ///     unsigned value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum native-sized
+        ///     unsigned value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     <see cref="int.MaxValue" />.
         /// </exception>
         /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -46,7 +52,16 @@ namespace NativeCollections
         /// <typeparam name="T">The unmanaged element type of the block to allocate.</typeparam>
         /// <returns>A pointer to the allocated and zeroed aligned block of memory.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required allocation size exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when the byte count required for <paramref name="elementCount" /> elements exceeds the maximum native-sized
+        ///     unsigned value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum native-sized
+        ///     unsigned value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     <see cref="int.MaxValue" />.
         /// </exception>
         /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -68,7 +83,12 @@ namespace NativeCollections
         ///     Thrown when <paramref name="alignment" /> is not a power of two.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required allocation size exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum native-sized
+        ///     unsigned value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     <see cref="int.MaxValue" />.
         /// </exception>
         /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -98,7 +118,12 @@ namespace NativeCollections
         ///     Thrown when <paramref name="alignment" /> is not a power of two.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required allocation size exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum native-sized
+        ///     unsigned value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     <see cref="int.MaxValue" />.
         /// </exception>
         /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -113,6 +138,9 @@ namespace NativeCollections
         ///     Frees an aligned block of memory.
         /// </summary>
         /// <param name="ptr">A pointer to the aligned block of memory that should be freed.</param>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while returning the pooled storage.
+        /// </exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void AlignedFree(void* ptr)
         {

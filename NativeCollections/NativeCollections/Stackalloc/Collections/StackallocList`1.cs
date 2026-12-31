@@ -40,7 +40,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">The zero-based index of the element to access.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
         /// </exception>
         public readonly ref T this[int index]
         {
@@ -85,7 +88,12 @@ namespace NativeCollections
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown on 32-bit processes when the required byte count including alignment padding exceeds the maximum
+        ///     native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count including alignment padding is representable as a native-sized
+        ///     unsigned integer but exceeds <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int GetByteCount(int capacity)
@@ -111,11 +119,19 @@ namespace NativeCollections
         ///     and holds up to <paramref name="capacity" /> elements.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="capacity" /> is negative or <paramref name="buffer" />
-        ///     is too small to hold the required number of elements (including alignment padding).
+        ///     Thrown when <paramref name="capacity" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="buffer" /> is too small to hold the required number of elements (including alignment
+        ///     padding).
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown on 32-bit processes when the required byte count including alignment padding exceeds the maximum
+        ///     native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count including alignment padding is representable as a native-sized
+        ///     unsigned integer but exceeds <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static StackallocList<T> FromBytes([MustBePinned] Span<byte> buffer, int capacity)
@@ -171,6 +187,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public readonly override string ToString() => SR.Format("StackallocList<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>
@@ -267,7 +284,10 @@ namespace NativeCollections
         ///     if the list is already full and the object could not be added.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public InsertResult TryInsert(int index, T item)
@@ -297,7 +317,10 @@ namespace NativeCollections
         ///     could not be added.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public InsertResult TryInsertRange(int index, [MustNotSelfAlias] ReadOnlySpan<T> buffer)
@@ -372,7 +395,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">The zero-based index of the item to remove.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RemoveAt(int index)
@@ -392,7 +418,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">The zero-based index of the element to remove.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
         /// </exception>
         /// <remarks>
         ///     This method is more efficient than <see cref="RemoveAt" /> when
@@ -415,9 +444,17 @@ namespace NativeCollections
         /// <param name="index">The zero-based starting index of the range of elements to remove.</param>
         /// <param name="count">The number of elements to remove.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> or <paramref name="count" /> is negative,
-        ///     or <paramref name="index" /> and <paramref name="count" />
-        ///     do not denote a valid range of elements in this.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="count" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than <see cref="Count" />.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is valid and <paramref name="count" /> exceeds the number of
+        ///     elements remaining from <paramref name="index" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RemoveRange(int index, int count)
@@ -450,7 +487,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">The zero-based starting index.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Reverse(int index)
@@ -466,9 +506,17 @@ namespace NativeCollections
         /// <param name="index">The zero-based starting index.</param>
         /// <param name="count">The number of elements.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> or <paramref name="count" /> is negative,
-        ///     or <paramref name="index" /> and <paramref name="count" />
-        ///     do not denote a valid range of elements in this.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="count" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than <see cref="Count" />.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is valid and <paramref name="count" /> exceeds the number of
+        ///     elements remaining from <paramref name="index" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Reverse(int index, int count)
@@ -528,7 +576,10 @@ namespace NativeCollections
         /// <param name="index">The zero-based starting index of the search.</param>
         /// <returns>The index of <paramref name="item" /> if found; otherwise, -1.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly int IndexOf(T item, int index)
@@ -545,9 +596,17 @@ namespace NativeCollections
         /// <param name="count">The number of elements to search.</param>
         /// <returns>The index of <paramref name="item" /> if found; otherwise, -1.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> or <paramref name="count" /> is negative,
-        ///     or <paramref name="index" /> and <paramref name="count" />
-        ///     do not denote a valid range of elements in this.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="count" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than <see cref="Count" />.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is valid and <paramref name="count" /> exceeds the number of
+        ///     elements remaining from <paramref name="index" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly int IndexOf(T item, int index, int count)
@@ -571,7 +630,10 @@ namespace NativeCollections
         /// <param name="index">The zero-based starting index of the backward search.</param>
         /// <returns>The index of <paramref name="item" /> if found; otherwise, -1.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly int LastIndexOf(T item, int index)
@@ -588,9 +650,16 @@ namespace NativeCollections
         /// <param name="count">The number of elements in the section to search.</param>
         /// <returns>The index of <paramref name="item" /> if found; otherwise, -1.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> or <paramref name="count" /> is negative, or when
-        ///     this is not empty and <paramref name="index" /> and <paramref name="count" />
-        ///     do not denote a valid range of elements in this.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="count" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when this is not empty and <paramref name="index" /> is greater than or equal to <see cref="Count" />.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when this is not empty and <paramref name="count" /> is greater than <paramref name="index" /> plus one.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly int LastIndexOf(T item, int index, int count)

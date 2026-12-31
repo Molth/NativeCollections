@@ -432,6 +432,7 @@ namespace NativeCollections
             /// </summary>
             /// <param name="source">The source items.</param>
             /// <returns>A frozen set initialized from <paramref name="source" />.</returns>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public static SmallFrozenSet<T> Create(ReadOnlySpan<T> source)
             {
@@ -496,6 +497,7 @@ namespace NativeCollections
             /// <summary>
             ///     Gets the maximum value in this.
             /// </summary>
+            /// <exception cref="ArgumentOutOfRangeException">Thrown when this is empty.</exception>
             private T Max => _items[^1];
 
             /// <summary>
@@ -510,6 +512,7 @@ namespace NativeCollections
             /// </summary>
             /// <param name="source">The source items.</param>
             /// <returns>A frozen set initialized from <paramref name="source" />.</returns>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public static SmallComparableFrozenSet<T> Create(ReadOnlySpan<T> source)
             {
@@ -524,6 +527,7 @@ namespace NativeCollections
             /// </summary>
             /// <param name="item">The item to locate in this.</param>
             /// <returns>The zero-based index of the specified item if found; otherwise, -1.</returns>
+            /// <exception cref="ArgumentOutOfRangeException">Thrown when this is empty.</exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public int FindItemIndex(T item)
             {
@@ -602,6 +606,12 @@ namespace NativeCollections
             /// </summary>
             /// <param name="source">The source items.</param>
             /// <returns>A frozen set initialized from <paramref name="source" />.</returns>
+            /// <exception cref="IndexOutOfRangeException">Thrown when <paramref name="source" /> is empty.</exception>
+            /// <exception cref="OverflowException">
+            ///     Thrown on 32-bit processes when calculating the combined size of the hash codes and buckets overflows a native
+            ///     unsigned integer.
+            /// </exception>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public static Int32FrozenSet Create(ReadOnlySpan<int> source)
             {
@@ -700,6 +710,18 @@ namespace NativeCollections
             /// </summary>
             /// <param name="source">The source items.</param>
             /// <returns>A frozen set initialized from <paramref name="source" />.</returns>
+            /// <exception cref="IndexOutOfRangeException">Thrown when <paramref name="source" /> is empty.</exception>
+            /// <exception cref="OverflowException">
+            ///     Thrown on 32-bit processes when calculating the combined size of the hash codes and buckets overflows a native
+            ///     unsigned integer.
+            /// </exception>
+            /// <exception cref="OverflowException">
+            ///     Thrown on 32-bit processes when <typeparamref name="T" /> is none of <see cref="byte" />,
+            ///     <see cref="sbyte" />, <see cref="short" />, <see cref="ushort" />, <see cref="int" />,
+            ///     <see cref="uint" />, <see cref="nint" />, <see cref="nuint" />, and calculating the size of the
+            ///     temporary distinct-hash-code index overflows a native unsigned integer.
+            /// </exception>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             public static DefaultFrozenSet<T> Create(ReadOnlySpan<T> source)
             {
                 var keysAreHashCodes = KeysAreHashCodes<T>();

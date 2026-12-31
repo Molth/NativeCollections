@@ -68,6 +68,7 @@ namespace NativeCollections
         ///     Creates a new instance of this class.
         /// </summary>
         /// <returns>A new instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeConcurrentStack<T> Create() => new(NativeObject<ConcurrentStack<T>>.CreateAndFrom(new ConcurrentStack<T>()));
 
@@ -101,6 +102,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public override string ToString() => SR.Format("NativeConcurrentStack<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>
@@ -143,6 +145,7 @@ namespace NativeCollections
         /// <param name="item">
         ///     The object to push onto this.
         /// </param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Push(T item) => Handle.Push(item);
 

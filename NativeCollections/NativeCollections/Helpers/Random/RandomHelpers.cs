@@ -167,8 +167,9 @@ namespace NativeCollections
         /// <returns>A string populated with items selected at random from <paramref name="source" />.</returns>
         /// <exception cref="ArgumentException">Thrown when <paramref name="source" /> is empty.</exception>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="stringLength" /> is not zero or a positive number.
+        ///     Thrown when <paramref name="stringLength" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <seealso cref="GetItems{TState, T}(ref TState, ReadOnlySpan{T}, Span{T})" />
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static string GetString<TState>(ref this TState random, ReadOnlySpan<char> source, int stringLength) where TState : unmanaged, IRandomState
@@ -199,6 +200,7 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="stringLength" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static string GetHexString<TState>(ref this TState random, int stringLength, bool lowercase = false) where TState : unmanaged, IRandomState => random.GetString(GetHexChoices(lowercase), stringLength);
 
@@ -672,7 +674,13 @@ namespace NativeCollections
         /// <typeparam name="TState">The type of pseudo-random number generator.</typeparam>
         /// <returns><see langword="true" /> or <see langword="false" />.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="trueProbability" /> is outside the range [0.0, 1.0].
+        ///     Thrown when <paramref name="trueProbability" /> is less than zero.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="trueProbability" /> is greater than one.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="trueProbability" /> is <see cref="double.NaN" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool NextBool<TState>(ref this TState random, double trueProbability) where TState : unmanaged, IRandomState

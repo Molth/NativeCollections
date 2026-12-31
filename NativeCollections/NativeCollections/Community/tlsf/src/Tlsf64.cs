@@ -30,7 +30,7 @@ namespace NativeCollections
         public const int ALIGN_SIZE = 1 << ALIGN_SIZE_LOG2;
 
         /// <summary>
-        ///     The maximum first-level index supported by the allocator.
+        ///     The base-2 logarithm of the exclusive upper bound on block size.
         /// </summary>
         public const int FL_INDEX_MAX = 32;
 
@@ -40,7 +40,7 @@ namespace NativeCollections
         public const int SL_INDEX_COUNT = 1 << SL_INDEX_COUNT_LOG2;
 
         /// <summary>
-        ///     The number of low-order size bits shifted when mapping a large block.
+        ///     The base-2 logarithm of the small-block size threshold.
         /// </summary>
         public const int FL_INDEX_SHIFT = SL_INDEX_COUNT_LOG2 + ALIGN_SIZE_LOG2;
 
@@ -65,7 +65,7 @@ namespace NativeCollections
         public const ulong BLOCK_HEADER_PREV_FREE_BIT = 1UL << 1;
 
         /// <summary>
-        ///     The size of block header metadata, in bytes.
+        ///     The per-allocation block overhead, in bytes.
         /// </summary>
         public const ulong BLOCK_HEADER_OVERHEAD = 8UL;
 
@@ -619,7 +619,7 @@ namespace NativeCollections
         /// <param name="control">The allocator control structure.</param>
         /// <param name="block">The free block to trim.</param>
         /// <param name="size">The size of the leading space to remove.</param>
-        /// <returns>The remaining block after the leading space is removed.</returns>
+        /// <returns>The remaining block if split succeeds, or the original block if it cannot be split.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static BlockHeader* BlockTrimFreeLeading(Control* control, BlockHeader* block, ulong size)
         {
@@ -768,8 +768,8 @@ namespace NativeCollections
         /// <param name="mem">The memory to use for the pool.</param>
         /// <param name="bytes">The size of the memory region, in bytes.</param>
         /// <returns>
-        ///     The start of the added pool, or <see langword="null" />
-        ///     when the memory is invalid or the pool size is unsupported.
+        ///     The start of the added pool, or <see langword="null" /> when the address is not aligned to
+        ///     <see cref="ALIGN_SIZE" /> or the aligned pool size is outside the supported block-size range.
         /// </returns>
         /// <remarks>
         ///     The aligned pool size must be strictly less than <see cref="BLOCK_SIZE_MAX" />
@@ -803,7 +803,7 @@ namespace NativeCollections
         ///     Removes a memory pool from an allocator.
         /// </summary>
         /// <param name="tlsf">The allocator control structure.</param>
-        /// <param name="pool">The start of the pool to remove.</param>
+        /// <param name="pool">The start of an empty pool.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void TlsfRemovePool(void* tlsf, void* pool)
         {
@@ -1058,8 +1058,10 @@ namespace NativeCollections
             /// <param name="index">The first-level index.</param>
             /// <value>A pointer to the free-list head for <paramref name="index" />.</value>
             /// <exception cref="ArgumentOutOfRangeException">
-            ///     Thrown when <paramref name="index" /> is negative or
-            ///     greater than or equal to <see cref="FL_INDEX_COUNT" />.
+            ///     Thrown when <paramref name="index" /> is negative.
+            /// </exception>
+            /// <exception cref="ArgumentOutOfRangeException">
+            ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="FL_INDEX_COUNT" />.
             /// </exception>
             [MustBePinned(SR.parameter_this)]
             public BlockHeaderPtr* this[int index]

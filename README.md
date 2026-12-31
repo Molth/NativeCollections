@@ -28,11 +28,11 @@ Apply each rule where its conditions hold. For a question limited to documented 
 
 ### Verify the exact call
 
-- Use the current source for the relevant target. Distinguish the declaration selected at compile time from the path selected at runtime. Limit execution claims to the build and paths actually exercised.
+- Use the current source of the library and the dependencies that determine the result for the selected target. Distinguish the declaration selected at compile time from the path selected at runtime. Limit execution claims to the build and paths actually exercised.
 - Resolve the receiver type, generic arguments, overload, conversions, and omitted arguments. Read that member's declaration, constraints, annotations, and XML documentation.
 - Trace the implementation only as far as needed to establish the behavior the caller depends on. Include forwarding members, helpers, and reachable branches that can change the result.
 - Use the implementation to establish what the selected build does. Use the public contract to establish what callers may rely on. An internal check does not waive a precondition. An observed implementation detail does not establish a guarantee.
-- If relevant evidence is missing, distinguish documented guarantees from unverified behavior. If the implementation conflicts with a required guarantee, report the conflict and avoid relying on the disputed behavior. Continue independent work.
+- If evidence is missing or conflicting, identify the unresolved condition. Do not rely on disputed behavior or silently impose an extra caller obligation. Continue independent work.
 
 ### Cover the caller's input domain
 
@@ -42,11 +42,19 @@ Apply each rule where its conditions hold. For a question limited to documented 
 
 ### Assess safety at the call boundary
 
-- Identify the conditions required for each access. Trace what types, construction, validation, and delegated operations establish. An unchecked operation may rely on an earlier guarantee only while it holds on every path to the access.
-- Establish the caller's documented obligations before use and preserve them through the last dependent operation. Neither an `unsafe` context, an `Unsafe` identifier, nor native storage determines whether a call is safe.
+- Identify the conditions required for each access and which party establishes and maintains them. Trace what types, construction, validation, and delegated operations guarantee. An unchecked operation may rely on an earlier guarantee only while it holds on every path to the access.
+- Establish the caller's documented obligations before use and preserve them through the last dependent operation. Safety depends on these obligations and the implementation's guarantees, not on whether the operation uses an `unsafe` context, an `Unsafe` identifier, or native storage.
 - Treat analyzer results as evidence only for the rules and code paths actually checked. When relying on a diagnostic or its absence, verify which analyzers ran in the consuming build. A package reference, clean build, or passing tests alone cannot establish that a borrowed address remains valid through its last use.
 - Trace values through argument preparation, implicit conversions, and wrappers. Verify units, signedness, range, and overflow behavior at each step that can change the result. A later conversion cannot recover discarded bits. Account for the caller's build settings and the target pointer width.
 - If neither the implementation nor the caller contract establishes a necessary condition, report the gap. Do not invent a precondition. The frequency of low-level operations alone cannot establish failure probability.
+
+### Type layout
+
+Apply these rules to types whose representation or storage the selected library operation relies on when you define or modify those types. Using an existing type does not authorize changing its declaration or unrelated consuming code.
+
+- In structs, never use `LayoutKind.Auto` or properties with compiler-generated backing fields. Declare stored fields explicitly. Computed properties without backing fields are permitted.
+- Never apply `StructLayout` to a class. The property restriction does not apply to classes or interfaces.
+- Check required size, alignment, offsets, initialization, and byte order against the selected API. A layout attribute alone cannot establish compatibility.
 
 ### Compare values and use keys
 
@@ -56,18 +64,20 @@ Apply each rule where its conditions hold. For a question limited to documented 
 
 ### Diagnose unexpected behavior
 
-- Compare the observed result with the exact overload's contract for the supplied inputs, state, and environment. A documented error can occur on a valid call. Check how the caller interpreted the result before inferring a defect.
-- Trace the relevant state across the call boundary. Attribute a fault only when a violated condition or guarantee explains the symptom. Leave unresolved causes open.
+- Compare the inputs, state, environment, and interpretation of the result with the selected overload's contract. Check each wrapper against the contract of the operation it calls.
+- Attribute a symptom to caller misuse only when a violated caller obligation explains it. Do not report caller misuse as a library defect or require the library to prevent or document it.
+- For a library defect, show a reachable violation of a guarantee, including any promised rejection. A documented failure alone proves neither misuse nor a defect. Leave unresolved causes open.
 - Use review findings only within their verified scope. The number of reviews alone establishes neither the cause of a failure nor the correctness of the implementation.
 
 ### Manage storage and lifetime
 
 - When preparing storage, use the applicable sizing operation and check what padding its result includes. Meet the overload's capacity, alignment, and initialization requirements.
+- Match each allocation to its allocator and release operation. `ManagedMemoryAllocator` rents and pins managed storage. Its blocks and those from the built-in native allocator require different release mechanisms. Alignment alone cannot make them interchangeable.
 - Identify who owns the storage. Release owned resources through the matching operation. Leave borrowed storage to its owner. Distinguish the start of a view from the base address required for release.
 - For the selected factory overload, check which resources it creates and which supplied dependencies it keeps using. Verify each dependency's required lifetime and release rules separately, including any context used by allocator callbacks.
-- `NativeArray<T>.From` retains the supplied address. `FromBytes` can advance it for alignment. `NativeArray<T>.Dispose` passes the stored address to `NativeMemoryAllocator.AlignedFree`. Use that release path only when the array owns an allocation that can be freed at that exact address. Pinning alone cannot establish this.
+- `NativeArray<T>.From` retains the supplied address. `FromBytes` can advance it for alignment. `NativeArray<T>.Dispose` passes the stored address to `NativeMemoryAllocator.AlignedFree`. Use that release path only when the array owns an allocation that can be freed at that exact address. For borrowed storage, preserve the owner's release path. Pinning alone cannot establish ownership or allocator compatibility.
 - Keep storage and required pins valid through the last use of dependent pointers, references, spans, views, and enumerators. Trace operations on the same backing storage, including calls through aliases. End dependent use before release or invalidation.
-- A span captures a region and length. It does not follow an owner to replacement storage or expand with the owner's count. Across a potential reallocation, retain a view only if the contract and actual path establish continued validity. Otherwise reacquire the required range from the owner before further access. Pinning cannot prevent an owner from replacing storage.
+- A span captures a region and length. It does not follow an owner to replacement storage or expand with the owner's count. After an operation that can replace storage or change the valid range, reuse a view only if the contract and the selected path preserve both its storage and the required range. Otherwise reacquire the range from the owner before further access. Pinning cannot prevent storage replacement. An unchanged address alone cannot establish that the view still refers to the intended elements.
 
 ### Establish argument validity
 
@@ -84,17 +94,20 @@ Apply each rule where its conditions hold. For a question limited to documented 
 
 ### Handle results and failures
 
-- Resolve the return type, status channel, and validity of each output from the selected overload. A method name or prefix does not establish which outcomes are returned or thrown. Check the status before consuming dependent outputs.
+- Resolve the return type, status channel, and validity of each output from the selected overload. Check exceptions separately from returned failures. A status result or a `Try` prefix does not exclude exceptions from validation, size calculations, or delegated operations. If a call throws, it supplies no return status.
 - To reduce branches, a range check may use one unsigned comparison for both bounds. `ArgumentOutOfRangeException.ActualValue` may then contain the converted operand. Its numeric value and runtime type can differ from the original argument. Some checks report a derived value even when the type matches. `ParamName` does not specify how `ActualValue` is represented. Unless the overload guarantees that representation, do not cast it based on the parameter type or use it to reconstruct the input.
 - Before continuing after a failure, establish which outputs remain valid and what state the operation leaves behind. Do not assume that failure preserves the original state.
 - Preserve the distinctions the caller needs when translating or forwarding results. Check a result before using an output or taking an action that depends on it. Where the contract permits propagation, forward the status and any required outputs together so the next caller can check them. A discarded value or an unused assignment does not satisfy either obligation.
-- Treat managed and native out-of-memory conditions as unrecoverable. Use successful allocation results directly. Do not add checks, retries, fallbacks, rollback, or cleanup specifically for out-of-memory conditions. Preserve cleanup required on ordinary failure paths. Do not add handlers that can catch `OutOfMemoryException`, even if they rethrow.
+- `NativeMemoryAllocator` and `ManagedMemoryAllocator` can propagate exceptions through the calling API. Check the actual overload and target. Check alignment requirements and size conversions separately. `ManagedMemoryAllocator` requires the total allocation size, including alignment space and handle storage, to fit in `int`. The native path depends on the target and pointer width. A payload length alone cannot establish that the allocation fits.
+- `NativeMemoryAllocator` invokes its abort callback when the built-in allocation throws `OutOfMemoryException` or an allocation callback installed through `NativeMemoryAllocator.Custom` returns null. The default abort callback terminates the process. If the abort callback returns, the allocator throws `OutOfMemoryException`. An exception thrown directly by a custom allocation callback bypasses the null-result check. `ManagedMemoryAllocator` does not use this abort callback.
+- Treat managed and native out-of-memory conditions as unrecoverable. Let `OutOfMemoryException` propagate. Use successful allocation results directly. Do not add handlers that can catch it, even to rethrow it. Do not add checks, retries, fallbacks, rollback, or cleanup specifically for memory exhaustion. Preserve cleanup required for normal operation and other failures.
 - Distinguish capacity exhaustion, size overflow, and allocation failure. For `InsertResult`, check the documented effect of each reachable outcome on contents and count. Preserve any distinction between insertion, replacement, and rejection that the caller needs.
 
 ### Coordinate shared access and callbacks
 
 - Allow operations on shared state or storage to overlap only when the contract permits that combination. Where access must be exclusive, use existing ordering guarantees if they suffice. Respect the documented memory ordering and limits on concurrent observations.
 - If using custom callbacks through `NativeMemoryAllocator.Custom`, `NativeHashCode.Custom`, or `UnsafeString.Custom`, configure each one before its first dependent operation. Keep it stable while operations depend on it.
+- `CustomMemoryAllocator.Default` delegates to `NativeMemoryAllocator`. `CustomMemoryAllocator.From` uses the supplied callbacks directly. Check their failure and release contracts before relying on the default allocator's behavior.
 - Keep the matching free callback and its context available through release of each live allocation. Preserve hash behavior for the lifetime of indexes that depend on it, including intervals between calls.
 
 ### Preserve behavior and cost

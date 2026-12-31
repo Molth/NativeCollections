@@ -25,7 +25,10 @@ namespace NativeCollections
         /// <summary>
         ///     Configures custom get hash code handler.
         /// </summary>
-        /// <param name="getHashCode">The function used to compute hash codes from byte spans.</param>
+        /// <param name="getHashCode">
+        ///     The function used to compute hash codes from byte spans, or <see langword="null" /> to restore the
+        ///     built-in hash function.
+        /// </param>
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void Custom(delegate* managed<ReadOnlySpan<byte>, int> getHashCode) => _getHashCode = getHashCode;
 
@@ -53,6 +56,9 @@ namespace NativeCollections
         /// <param name="buffer">The elements to hash.</param>
         /// <typeparam name="T">The unmanaged type of the elements to hash.</typeparam>
         /// <returns>The hash code for <paramref name="buffer" />.</returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte length of <paramref name="buffer" /> exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int GetHashCode<T>(ReadOnlySpan<T> buffer) where T : unmanaged => GetHashCode(MemoryMarshal.AsBytes(buffer));
 

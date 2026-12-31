@@ -1,4 +1,3 @@
-#pragma warning disable CS8019
 using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
 using Microsoft.CodeAnalysis;
@@ -79,11 +78,12 @@ namespace Roslyn
         /// </summary>
         /// <param name="context">The syntax context of the invocation.</param>
         /// <remarks>
-        ///     The comparison only applies when both arguments address the same base expression; different
-        ///     allocations cannot overlap. A constant count of zero is skipped. A proven greater destination is
-        ///     reported as an error unless an intervening argument may change the base or an offset.
-        ///     The same address, a lower destination, and an unprovable relation are reported as potential
-        ///     overlap because the copy contract forbids overlapping ranges in either direction.
+        ///     The comparison only applies when both arguments can be traced to the same base expression. Different
+        ///     base expressions are not analyzed; this does not establish that their memory ranges are disjoint. A
+        ///     constant count of zero is skipped. A proven greater destination is reported as an error unless an
+        ///     intervening argument may change the base or an offset. The same address, a lower destination, and an
+        ///     unprovable relation are reported as potential overlap because the copy contract forbids overlapping
+        ///     ranges in either direction.
         /// </remarks>
         private static void AnalyzeInvocation(SyntaxNodeAnalysisContext context)
         {

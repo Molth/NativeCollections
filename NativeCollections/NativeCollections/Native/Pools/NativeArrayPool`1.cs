@@ -66,8 +66,38 @@ namespace NativeCollections
         /// </param>
         /// <returns>A newly allocated array pool.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="capacity" /> is less than or
-        ///     equal to zero or <paramref name="maxLength" /> is negative.
+        ///     Thrown when <paramref name="capacity" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="capacity" /> is zero.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="maxLength" /> is negative.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when the byte count required for one bucket's cached buffer pointers exceeds
+        ///     the maximum native-sized unsigned value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when the byte count required for all buckets' cached buffer pointers exceeds
+        ///     the maximum native-sized unsigned value, while one bucket's pointer storage is representable.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when adding the aligned bucket table size to the representable cached-buffer
+        ///     pointer storage exceeds the maximum native-sized unsigned value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required byte count plus alignment
+        ///     and allocation metadata exceeds the maximum native-sized unsigned value in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required allocation size is representable as a
+        ///     native-sized unsigned value but exceeds the maximum native-sized signed value in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeArrayPool<T> Create(int capacity, int maxLength) => CreateAndFrom(capacity, maxLength, CustomMemoryAllocator.Default);
@@ -86,15 +116,44 @@ namespace NativeCollections
         ///     parameter.
         /// </param>
         /// <param name="allocator">
-        ///     The custom memory allocator used to allocate and free the per-bucket element buffers.
-        ///     The pool's own metadata, including the bucket table and the bucket storage that backs
-        ///     those buffers, is allocated and freed with the static <see cref="NativeMemoryAllocator" />
-        ///     instead.
+        ///     The custom memory allocator used to allocate and free the per-bucket element buffers. The pool's own
+        ///     metadata, including the bucket table and its storage for cached buffer pointers, is allocated and freed
+        ///     with the static <see cref="NativeMemoryAllocator" /> instead.
         /// </param>
         /// <returns>A newly allocated array pool.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="capacity" /> is less than or
-        ///     equal to zero or <paramref name="maxLength" /> is negative.
+        ///     Thrown when <paramref name="capacity" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="capacity" /> is zero.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="maxLength" /> is negative.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when the byte count required for one bucket's cached buffer pointers exceeds
+        ///     the maximum native-sized unsigned value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when the byte count required for all buckets' cached buffer pointers exceeds
+        ///     the maximum native-sized unsigned value, while one bucket's pointer storage is representable.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when adding the aligned bucket table size to the representable cached-buffer
+        ///     pointer storage exceeds the maximum native-sized unsigned value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required byte count plus alignment
+        ///     and allocation metadata exceeds the maximum native-sized unsigned value in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required allocation size is representable as a
+        ///     native-sized unsigned value but exceeds the maximum native-sized signed value in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeArrayPool<T> CreateAndFrom(int capacity, int maxLength, CustomMemoryAllocator allocator)
@@ -168,6 +227,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public override string ToString() => SR.Format("NativeArrayPool<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>
@@ -214,8 +274,23 @@ namespace NativeCollections
         /// <param name="minimumLength">The minimum number of elements in the returned buffer.</param>
         /// <returns>A rented buffer whose length is at least <paramref name="minimumLength" />.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="minimumLength" /> is negative
-        ///     or greater than the maximum length supported by this pool.
+        ///     Thrown when <paramref name="minimumLength" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="minimumLength" /> is greater than the maximum length supported by this pool.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when a new buffer is required and multiplying the selected bucket length by the element size
+        ///     overflows a native unsigned integer on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when a new buffer is required, the selected allocator uses the built-in native allocation path,
+        ///     and the required allocation size exceeds the maximum native-sized signed value in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when a new buffer is required, the default allocator is selected, native memory allocation fails,
+        ///     and the configured abort callback returns.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public NativeArray<T> Rent(int minimumLength)
@@ -236,6 +311,19 @@ namespace NativeCollections
         /// <returns>
         ///     <see langword="true" /> if a buffer was successfully retrieved; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown when a new buffer is required and multiplying the selected bucket length by the element size
+        ///     overflows a native unsigned integer on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when a new buffer is required, the selected allocator uses the built-in native allocation path,
+        ///     and the required allocation size exceeds the maximum native-sized signed value in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when a new buffer is required, the default allocator is selected, native memory allocation fails,
+        ///     and the configured abort callback returns.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryRent(int minimumLength, out NativeArray<T> nativeArray)
         {
@@ -255,6 +343,16 @@ namespace NativeCollections
         ///     same instance.
         /// </summary>
         /// <param name="nativeArray">The array to return to the pool.</param>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the length of <paramref name="nativeArray" /> is less than <c>16</c>.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the length of <paramref name="nativeArray" /> is at least <c>16</c> and is not a power of two.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the length of <paramref name="nativeArray" /> is greater than the maximum length supported by this
+        ///     pool.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Return(NativeArray<T> nativeArray) => Return(nativeArray.Buffer, nativeArray.Length);
 
@@ -277,8 +375,13 @@ namespace NativeCollections
         /// <param name="buffer">A pointer to the buffer to return to the pool.</param>
         /// <param name="length">The number of elements in the buffer.</param>
         /// <exception cref="ArgumentException">
-        ///     Thrown when <paramref name="length" /> is less than <c>16</c>, is not a
-        ///     power of two, or is greater than the maximum length supported by this pool.
+        ///     Thrown when <paramref name="length" /> is less than <c>16</c>.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when <paramref name="length" /> is at least <c>16</c> and is not a power of two.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when <paramref name="length" /> is greater than the maximum length supported by this pool.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Return(T* buffer, int length)
@@ -408,6 +511,19 @@ namespace NativeCollections
             ///     The allocator used to allocate a new buffer when no cached buffer is available.
             /// </param>
             /// <returns>A rented buffer of the bucket's configured length.</returns>
+            /// <exception cref="OverflowException">
+            ///     Thrown when a new buffer is required and multiplying the selected bucket length by the element size
+            ///     overflows a native unsigned integer on a 32-bit process.
+            /// </exception>
+            /// <exception cref="OverflowException">
+            ///     Thrown when a new buffer is required, the selected allocator uses the built-in native allocation
+            ///     path, and the required allocation size exceeds the maximum native-sized signed value in the .NET
+            ///     Standard 2.1 or .NET 5 builds on a 32-bit process.
+            /// </exception>
+            /// <exception cref="OutOfMemoryException">
+            ///     Thrown when a new buffer is required, the default allocator is selected, native memory allocation fails,
+            ///     and the configured abort callback returns.
+            /// </exception>
             public NativeArray<T> Rent(int capacity, CustomMemoryAllocator allocator)
             {
                 void* ptr = null;

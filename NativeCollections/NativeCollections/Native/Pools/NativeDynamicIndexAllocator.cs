@@ -38,6 +38,9 @@ namespace NativeCollections
         ///     Creates an allocator with all indices available.
         /// </summary>
         /// <returns>The initialized allocator.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
         public static NativeDynamicIndexAllocator Create() => new(NativeMemoryAllocator.AlignedAllocZeroed<uint>(Usize.FromI32Unchecked(1)));
 
         /// <summary>

@@ -40,6 +40,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="buffer">The native array to wrap.</param>
         /// <returns>A memory manager over <paramref name="buffer" />.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeMemoryManager<T> CreateAndFrom(NativeArray<T> buffer) => new(buffer);
 
@@ -47,6 +48,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public override string ToString() => SR.Format("NativeMemoryManager<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>
@@ -77,8 +79,10 @@ namespace NativeCollections
         /// </param>
         /// <returns>A handle to the memory that has been pinned.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="elementIndex" /> is negative
-        ///     or greater than the length of <see cref="Buffer" />.
+        ///     Thrown when <paramref name="elementIndex" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="elementIndex" /> is greater than the length of <see cref="Buffer" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override MemoryHandle Pin(int elementIndex = 0) => new(_buffer.Slice(elementIndex).Buffer);

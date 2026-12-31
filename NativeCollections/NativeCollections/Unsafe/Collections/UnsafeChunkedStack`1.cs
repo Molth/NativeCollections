@@ -87,9 +87,29 @@ namespace NativeCollections
         /// <param name="maxFreeChunks">The maximum number of free chunks to retain. Must be non-negative.</param>
         /// <returns>A newly allocated chunked stack.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="size" /> is less than or equal
-        ///     to zero or <paramref name="maxFreeChunks" /> is negative.
+        ///     Thrown when <paramref name="size" /> is negative.
         /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="size" /> is zero.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="maxFreeChunks" /> is negative.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when calculating the size of a chunk header and its elements overflows a native unsigned
+        ///     integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required byte count including alignment padding and allocation metadata exceeds the maximum native-sized
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required allocation size is representable as a native-sized unsigned integer but exceeds the maximum
+        ///     native-sized signed integer.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeChunkedStack<T> Create(int size, int maxFreeChunks)
         {
@@ -164,6 +184,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public readonly override string ToString() => SR.Format("UnsafeChunkedStack<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>
@@ -245,6 +266,7 @@ namespace NativeCollections
         /// <param name="item">
         ///     The object to push onto this.
         /// </param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Push(T item)
         {
@@ -347,6 +369,7 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int EnsureCapacity(int capacity)
         {
@@ -531,6 +554,21 @@ namespace NativeCollections
         /// <returns>
         ///     A pointer to the newly allocated chunk whose data region holds <paramref name="size" /> elements.
         /// </returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when calculating the size of a chunk header and its elements overflows a native unsigned
+        ///     integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required byte count including alignment padding and allocation metadata exceeds the maximum native-sized
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required allocation size is representable as a native-sized unsigned integer but exceeds the maximum
+        ///     native-sized signed integer.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static MemoryChunk* CreateChunk(int size)
         {

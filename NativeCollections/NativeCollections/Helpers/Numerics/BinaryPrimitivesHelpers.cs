@@ -22,7 +22,10 @@ namespace NativeCollections
         /// <param name="start">The zero-based byte offset of the value to read.</param>
         /// <returns>The value read in little-endian order.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="start" /> is negative or greater than the length of <paramref name="source" />.
+        ///     Thrown when <paramref name="start" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="start" /> is greater than the length of <paramref name="source" />.
         /// </exception>
         /// <remarks>
         ///     The bytes are interpreted as little-endian on every platform, and the read does not require
@@ -43,7 +46,10 @@ namespace NativeCollections
         /// <param name="start">The zero-based byte offset of the value to read.</param>
         /// <returns>The value read in little-endian order.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="start" /> is negative or greater than the length of <paramref name="source" />.
+        ///     Thrown when <paramref name="start" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="start" /> is greater than the length of <paramref name="source" />.
         /// </exception>
         /// <remarks>
         ///     The bytes are interpreted as little-endian on every platform, and the read does not require
@@ -105,7 +111,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Reads an unaligned <see cref="UIntPtr" /> in little-endian order.
+        ///     Reads an unaligned <see cref="nuint" /> in little-endian order.
         /// </summary>
         /// <param name="source">
         ///     The first byte of the value to read. Four bytes are read on a 32-bit process and eight bytes on a

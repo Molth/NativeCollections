@@ -67,8 +67,8 @@ namespace NativeCollections
         /// </summary>
         /// <param name="capacity">The number of indices to store. Must be non-negative.</param>
         /// <returns>
-        ///     The minimum byte count needed to allocate a buffer capable of
-        ///     holding <paramref name="capacity" /> indices with proper alignment.
+        ///     The required buffer byte count, including worst-case alignment padding, for storing
+        ///     <paramref name="capacity" /> indices with proper alignment.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
@@ -82,8 +82,10 @@ namespace NativeCollections
         /// <param name="capacity">The number of indices.</param>
         /// <returns>The initialized pool.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="capacity" /> is negative or <paramref name="buffer" />
-        ///     is shorter than the size returned by <see cref="GetByteCount" />.
+        ///     Thrown when <paramref name="capacity" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="buffer" /> is shorter than the size returned by <see cref="GetByteCount" />.
         /// </exception>
         public static StackallocIndexPool FromBytes([MustBePinned] Span<byte> buffer, int capacity)
         {

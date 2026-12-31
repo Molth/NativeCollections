@@ -149,7 +149,7 @@ namespace Roslyn
                 long value => value < 0L,
                 short value => I32.FromI16Unchecked(value) < 0,
                 sbyte value => I32.FromI8Unchecked(value) < 0,
-                IntPtr value => value.ToInt64() < 0L,
+                nint value => value < Isize.FromI32Unchecked(0),
                 _ => false
             };
         }

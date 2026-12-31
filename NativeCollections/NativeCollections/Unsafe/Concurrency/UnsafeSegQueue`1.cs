@@ -115,6 +115,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public readonly override string ToString() => SR.Format("UnsafeSegQueue<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>
@@ -151,6 +152,9 @@ namespace NativeCollections
         /// <param name="item">
         ///     The object to add to the end of this.
         /// </param>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Enqueue(T item) => _handle.Enqueue(item);
 

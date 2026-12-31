@@ -110,8 +110,12 @@ namespace NativeCollections
         /// <param name="byteCount">The number of bytes to compare.</param>
         /// <returns><see langword="true" /> if the sequences are equal; otherwise, <see langword="false" />.</returns>
         /// <exception cref="ArgumentNullException">
-        ///     Thrown when <paramref name="left" /> or <paramref name="right" /> is
-        ///     <see langword="null" /> and the other is not <see langword="null" />.
+        ///     Thrown when <paramref name="left" /> is <see langword="null" /> and <paramref name="right" /> is not
+        ///     <see langword="null" />.
+        /// </exception>
+        /// <exception cref="ArgumentNullException">
+        ///     Thrown when <paramref name="right" /> is <see langword="null" /> and <paramref name="left" /> is not
+        ///     <see langword="null" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool Equals(ref byte left, ref byte right, nuint byteCount)
@@ -140,8 +144,12 @@ namespace NativeCollections
         /// <param name="byteCount">The number of bytes to compare.</param>
         /// <returns>A value that indicates the relative order of the sequences.</returns>
         /// <exception cref="ArgumentNullException">
-        ///     Thrown when <paramref name="left" /> or <paramref name="right" /> is
-        ///     <see langword="null" /> and the other is not <see langword="null" />.
+        ///     Thrown when <paramref name="left" /> is <see langword="null" /> and <paramref name="right" /> is not
+        ///     <see langword="null" />.
+        /// </exception>
+        /// <exception cref="ArgumentNullException">
+        ///     Thrown when <paramref name="right" /> is <see langword="null" /> and <paramref name="left" /> is not
+        ///     <see langword="null" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int Compare(ref byte left, ref byte right, nuint byteCount)
@@ -166,7 +174,7 @@ namespace NativeCollections
         /// <summary>
         ///     Fills the specified buffer with the given value.
         /// </summary>
-        /// <param name="startAddress">A reference to the first element of the memory to fill.</param>
+        /// <param name="startAddress">A reference to the first byte of the memory to fill.</param>
         /// <param name="value">The value to assign to each element.</param>
         /// <param name="elementCount">The number of elements to fill.</param>
         /// <typeparam name="T">The unmanaged element type of the values to write.</typeparam>
@@ -257,7 +265,13 @@ namespace NativeCollections
 #if NET9_0_OR_GREATER
             , allows ref struct
 #endif
-            => Usize.FromI32Unchecked(Unsafe.SizeOf<AlignOfHelper1<T>>().WrappingSub(Unsafe.SizeOf<AlignOfHelper2<T>>()));
+        {
+            var alignment = Unsafe.SizeOf<AlignOfHelper1<T>>().WrappingSub(Unsafe.SizeOf<AlignOfHelper2<T>>());
+#if !NET7_0_OR_GREATER
+            alignment &= ~(alignment >> 1);
+#endif
+            return Usize.FromI32Unchecked(alignment);
+        }
 
         /// <summary>
         ///     Determines whether the specified unmanaged type <typeparamref name="T" /> is

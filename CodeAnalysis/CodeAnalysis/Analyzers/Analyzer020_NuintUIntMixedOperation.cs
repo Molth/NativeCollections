@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -10,7 +9,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Roslyn
 {
     /// <summary>
-    ///     Prohibits mixing <see cref="UIntPtr" /> and <see cref="uint" />
+    ///     Prohibits mixing <see cref="nuint" /> and <see cref="uint" />
     ///     operands in a single binary or compound assignment operation.
     /// </summary>
     /// <remarks>
@@ -38,7 +37,7 @@ namespace Roslyn
 
         /// <summary>
         ///     Flags a binary or compound assignment operation with one
-        ///     <see cref="UIntPtr" /> and one <see cref="uint" /> operand.
+        ///     <see cref="nuint" /> and one <see cref="uint" /> operand.
         /// </summary>
         private static readonly DiagnosticDescriptor Rule = new(DIAGNOSTIC_ID, Title, MessageFormat, SR.CATEGORY_SAFETY, DiagnosticSeverity.Error, true);
 
@@ -121,7 +120,7 @@ namespace Roslyn
 
         /// <summary>
         ///     Reports the operation when one operand is typed
-        ///     <see cref="UIntPtr" /> and the other is typed <see cref="uint" />.
+        ///     <see cref="nuint" /> and the other is typed <see cref="uint" />.
         /// </summary>
         /// <param name="left">The left operand.</param>
         /// <param name="right">The right operand.</param>
@@ -130,7 +129,7 @@ namespace Roslyn
         /// <remarks>
         ///     The types are taken from the syntax of each operand rather than
         ///     from the operation, because the converted type of both operands is
-        ///     <see cref="UIntPtr" /> and would hide the original <see cref="uint" /> operand.
+        ///     <see cref="nuint" /> and would hide the original <see cref="uint" /> operand.
         /// </remarks>
         private static void CheckOperands(ExpressionSyntax left, ExpressionSyntax right, SyntaxNodeAnalysisContext context, Location location)
         {

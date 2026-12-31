@@ -187,6 +187,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="type">The type whose name to return.</param>
         /// <returns>The name of <paramref name="type" />.</returns>
+        /// <exception cref="NullReferenceException">Thrown if <paramref name="type" /> is null.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static string GetTypeName(Type type) => type.Name;
 
@@ -200,9 +201,12 @@ namespace NativeCollections
         /// <typeparam name="T0">The type of the first argument to format.</typeparam>
         /// <returns>The formatted string.</returns>
         /// <exception cref="FormatException">
-        ///     Thrown when <paramref name="format" /> is malformed or a format
-        ///     item refers to an argument index that has no corresponding argument.
+        ///     Thrown when <paramref name="format" /> is malformed.
         /// </exception>
+        /// <exception cref="FormatException">
+        ///     Thrown when a format item refers to an argument index that has no corresponding argument.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [SkipLocalsInit]
         public static string Format<T0>([StringSyntax(StringSyntaxAttribute.CompositeFormat)] string format, T0 arg0)
         {
@@ -225,9 +229,12 @@ namespace NativeCollections
         /// <typeparam name="T1">The type of the second argument to format.</typeparam>
         /// <returns>The formatted string.</returns>
         /// <exception cref="FormatException">
-        ///     Thrown when <paramref name="format" /> is malformed or a format
-        ///     item refers to an argument index that has no corresponding argument.
+        ///     Thrown when <paramref name="format" /> is malformed.
         /// </exception>
+        /// <exception cref="FormatException">
+        ///     Thrown when a format item refers to an argument index that has no corresponding argument.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [SkipLocalsInit]
         public static string Format<T0, T1>([StringSyntax(StringSyntaxAttribute.CompositeFormat)] string format, T0 arg0, T1 arg1)
         {
@@ -252,9 +259,12 @@ namespace NativeCollections
         /// <typeparam name="T2">The type of the third argument to format.</typeparam>
         /// <returns>The formatted string.</returns>
         /// <exception cref="FormatException">
-        ///     Thrown when <paramref name="format" /> is malformed or a format
-        ///     item refers to an argument index that has no corresponding argument.
+        ///     Thrown when <paramref name="format" /> is malformed.
         /// </exception>
+        /// <exception cref="FormatException">
+        ///     Thrown when a format item refers to an argument index that has no corresponding argument.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [SkipLocalsInit]
         public static string Format<T0, T1, T2>([StringSyntax(StringSyntaxAttribute.CompositeFormat)] string format, T0 arg0, T1 arg1, T2 arg2)
         {
@@ -281,9 +291,12 @@ namespace NativeCollections
         /// <typeparam name="T3">The type of the fourth argument to format.</typeparam>
         /// <returns>The formatted string.</returns>
         /// <exception cref="FormatException">
-        ///     Thrown when <paramref name="format" /> is malformed or a format
-        ///     item refers to an argument index that has no corresponding argument.
+        ///     Thrown when <paramref name="format" /> is malformed.
         /// </exception>
+        /// <exception cref="FormatException">
+        ///     Thrown when a format item refers to an argument index that has no corresponding argument.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [SkipLocalsInit]
         public static string Format<T0, T1, T2, T3>([StringSyntax(StringSyntaxAttribute.CompositeFormat)] string format, T0 arg0, T1 arg1, T2 arg2, T3 arg3)
         {

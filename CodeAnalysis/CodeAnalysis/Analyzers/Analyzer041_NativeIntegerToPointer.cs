@@ -13,9 +13,9 @@ namespace Roslyn
     /// </summary>
     /// <remarks>
     ///     Raw addresses are represented by the native-sized unsigned type in the analyzed library. A direct
-    ///     conversion from <see cref="IntPtr" /> or a call to <see cref="IntPtr.ToPointer()" /> bypasses that
+    ///     conversion from <see cref="nint" /> or a call to <see cref="IntPtr.ToPointer()" /> bypasses that
     ///     representation and makes signed address storage easy to reintroduce. Code that receives a legacy
-    ///     <see cref="IntPtr" /> from a framework boundary must first preserve its bits in <see cref="nuint" /> and
+    ///     <see cref="nint" /> from a framework boundary must first preserve its bits in <see cref="nuint" /> and
     ///     then convert that unsigned address to a pointer.
     /// </remarks>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
@@ -34,10 +34,10 @@ namespace Roslyn
         /// <summary>
         ///     The message of the rule.
         /// </summary>
-        private static readonly LocalizableString MessageFormat = "Convert the address through 'nuint'/'UIntPtr' before converting it to a pointer";
+        private static readonly LocalizableString MessageFormat = "Convert the address through 'nuint' before converting it to a pointer";
 
         /// <summary>
-        ///     Flags direct conversions from <see cref="IntPtr" /> to a pointer or function pointer and calls
+        ///     Flags direct conversions from <see cref="nint" /> to a pointer or function pointer and calls
         ///     to <see cref="IntPtr.ToPointer()" />.
         /// </summary>
         private static readonly DiagnosticDescriptor Rule = new(DIAGNOSTIC_ID, Title, MessageFormat, SR.CATEGORY_SAFETY, DiagnosticSeverity.Error, true);

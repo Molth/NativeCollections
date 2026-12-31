@@ -80,7 +80,10 @@ namespace NativeCollections
         ///     to the head element.
         /// </param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
         /// </exception>
         public readonly ref T this[int index]
         {
@@ -105,7 +108,12 @@ namespace NativeCollections
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown on 32-bit processes when the required byte count including alignment padding exceeds the maximum
+        ///     native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count including alignment padding is representable as a native-sized
+        ///     unsigned integer but exceeds <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int GetByteCount(int capacity)
@@ -131,11 +139,19 @@ namespace NativeCollections
         ///     storage and holds up to <paramref name="capacity" /> elements.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="capacity" /> is negative or <paramref name="buffer" />
-        ///     is too small to hold the required number of elements (including alignment padding).
+        ///     Thrown when <paramref name="capacity" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="buffer" /> is too small to hold the required number of elements (including alignment
+        ///     padding).
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown on 32-bit processes when the required byte count including alignment padding exceeds the maximum
+        ///     native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count including alignment padding is representable as a native-sized
+        ///     unsigned integer but exceeds <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static StackallocRingBuffer<T> FromBytes([MustBePinned] Span<byte> buffer, int capacity)
@@ -193,6 +209,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public readonly override string ToString() => SR.Format("StackallocRingBuffer<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>

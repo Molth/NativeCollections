@@ -66,6 +66,9 @@ namespace NativeCollections
         ///     Performs application-defined tasks associated with
         ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
         public void Dispose()
         {
             var handle = _handle;
@@ -79,6 +82,9 @@ namespace NativeCollections
         ///     Retires a pointer to be freed when it is safe to do so.
         /// </summary>
         /// <param name="data">The pointer to be freed.</param>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
         /// <remarks>
         ///     The pointer will be deallocated using <see cref="NativeMemoryAllocator.AlignedFree" />.
         ///     This method is thread-safe. Enqueuing can wait for another thread to finish linking a segment.
@@ -95,6 +101,9 @@ namespace NativeCollections
         /// </param>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="call" /> is <see langword="null" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         /// <remarks>
         ///     This method is thread-safe. Enqueuing can wait for another thread to finish linking a segment.

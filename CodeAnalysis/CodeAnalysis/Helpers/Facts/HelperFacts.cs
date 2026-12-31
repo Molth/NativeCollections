@@ -24,7 +24,7 @@ namespace Roslyn
         ///     Checks the resolved type against the framework or the standalone Unsafe reference.
         /// </summary>
         /// <param name="type">The declaring type of the operation.</param>
-        /// <param name="name">The expected metadata name.</param>
+        /// <param name="name">The expected fully qualified type display name.</param>
         /// <returns>
         ///     <see langword="true" /> when the symbol denotes the requested framework type; otherwise,
         ///     <see langword="false" />.
@@ -63,7 +63,7 @@ namespace Roslyn
         /// <param name="right">The second operation.</param>
         /// <param name="allowProperty">Whether identical property references count as the same assignment target.</param>
         /// <returns>
-        ///     <see langword="true" /> when the operations denote the same target or stable offset; otherwise,
+        ///     <see langword="true" /> when the operations match the supported semantic reference structure; otherwise,
         ///     <see langword="false" />.
         /// </returns>
         public static bool SameReference(IOperation? left, IOperation? right, bool allowProperty)

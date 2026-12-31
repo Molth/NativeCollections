@@ -18,7 +18,7 @@ namespace Roslyn
     ///     would let a member bypass the helper matrix and silently change the overflow policy of the
     ///     surrounding checked compilation. The exemption selects the <c>Types</c> and <c>Extensions</c>
     ///     folders below the <c>rust</c> or <c>Wrapping</c> folder of the repository, because the wrapper
-    ///     helpers live there in both projects that consume this analyzer.
+    ///     helpers live there in the projects that consume this analyzer.
     /// </remarks>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     internal sealed class Analyzer038_CheckedKeywordScope : DiagnosticAnalyzer

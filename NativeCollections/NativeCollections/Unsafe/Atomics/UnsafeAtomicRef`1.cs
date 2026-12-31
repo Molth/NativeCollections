@@ -84,7 +84,8 @@ namespace NativeCollections
         public T? Exchange(T? value) => (T?)Interlocked.Exchange(ref _value, value);
 
         /// <summary>
-        ///     Compares two values for equality and, if they are equal, replaces the first value, as an atomic operation.
+        ///     Compares two references for equality and, if they are equal, replaces the first value, as an atomic
+        ///     operation.
         /// </summary>
         /// <param name="value">
         ///     The value that replaces the destination value if the comparison results in equality.
@@ -128,6 +129,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public readonly override string ToString() => SR.Format("UnsafeAtomicRef<{0}>", SR.GetTypeName(typeof(T)));
     }
 }

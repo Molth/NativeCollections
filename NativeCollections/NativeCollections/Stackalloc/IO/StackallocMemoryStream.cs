@@ -83,7 +83,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">The byte offset from the start of the buffer at which to access a byte.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Capacity" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Capacity" />.
         /// </exception>
         public readonly ref byte this[int index]
         {
@@ -192,8 +195,17 @@ namespace NativeCollections
         ///     The new position within the stream, calculated by combining the initial reference point and the offset.
         /// </returns>
         /// <exception cref="IOException">
-        ///     Thrown when seeking is attempted before the beginning of the stream, including
-        ///     when <paramref name="offset" /> overflows the 32-bit position and wraps below zero.
+        ///     Thrown when the requested position is before the beginning of the stream.
+        /// </exception>
+        /// <exception cref="IOException">
+        ///     Thrown when <paramref name="loc" /> is <see cref="SeekOrigin.Current" /> and adding
+        ///     <paramref name="offset" /> to the current position overflows the 32-bit signed position
+        ///     and wraps below zero.
+        /// </exception>
+        /// <exception cref="IOException">
+        ///     Thrown when <paramref name="loc" /> is <see cref="SeekOrigin.End" /> and adding
+        ///     <paramref name="offset" /> to the stream length overflows the 32-bit signed position and wraps below
+        ///     zero.
         /// </exception>
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="loc" /> is not a valid <see cref="SeekOrigin" />.

@@ -56,6 +56,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to combine with the current value.</param>
         /// <returns>The original value.</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the underlying value is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public char Nand(char value) => Char.FromU16Unchecked(_value.Nand(U16.FromCharUnchecked(value)));
 
@@ -65,6 +68,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to combine with the current value.</param>
         /// <returns>The original value.</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the underlying value is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public char And(char value) => Char.FromU16Unchecked(_value.And(U16.FromCharUnchecked(value)));
 
@@ -74,6 +80,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to combine with the current value.</param>
         /// <returns>The original value.</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the underlying value is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public char Or(char value) => Char.FromU16Unchecked(_value.Or(U16.FromCharUnchecked(value)));
 
@@ -83,6 +92,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to combine with the current value.</param>
         /// <returns>The original value.</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the underlying value is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public char Xor(char value) => Char.FromU16Unchecked(_value.Xor(U16.FromCharUnchecked(value)));
 
@@ -91,6 +103,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to add to the current value.</param>
         /// <returns>The new value stored.</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the underlying value is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public char Add(char value) => Char.FromU16Unchecked(_value.Add(U16.FromCharUnchecked(value)));
 
@@ -99,6 +114,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to subtract from the current value.</param>
         /// <returns>The new value stored.</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the underlying value is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public char Sub(char value) => Char.FromU16Unchecked(_value.Sub(U16.FromCharUnchecked(value)));
 
@@ -108,6 +126,10 @@ namespace NativeCollections
         /// <param name="order">The memory ordering constraint applied to the load operation.</param>
         /// <returns>The loaded value.</returns>
         /// <exception cref="NotSupportedException">Thrown when <paramref name="order" /> is not supported.</exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when <paramref name="order" /> is <see cref="Ordering.SeqCst" />
+        ///     and the underlying value is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public char Load(Ordering order) => Char.FromU16Unchecked(_value.Load(order));
 
@@ -117,6 +139,10 @@ namespace NativeCollections
         /// <param name="value">The value to store.</param>
         /// <param name="order">The memory ordering constraint applied to the store operation.</param>
         /// <exception cref="NotSupportedException">Thrown when <paramref name="order" /> is not supported.</exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when <paramref name="order" /> is <see cref="Ordering.SeqCst" />
+        ///     and the underlying value is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Store(char value, Ordering order) => _value.Store(U16.FromCharUnchecked(value), order);
 

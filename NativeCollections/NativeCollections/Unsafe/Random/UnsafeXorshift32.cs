@@ -53,7 +53,7 @@ namespace NativeCollections
         ///     Thrown when <paramref name="buffer" /> is shorter than the size of the state.
         /// </exception>
         /// <exception cref="ArgumentNullException">
-        ///     Thrown when the deserialized state represents an uninitialized (all‑zero) state.
+        ///     Thrown when the deserialized state represents an uninitialized (all-zero) state.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeXorshift32 Create(ReadOnlySpan<byte> buffer) => new(State.Create(buffer));
@@ -133,8 +133,9 @@ namespace NativeCollections
         /// <returns>A string populated with items selected at random from <paramref name="source" />.</returns>
         /// <exception cref="ArgumentException">Thrown when <paramref name="source" /> is empty.</exception>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="stringLength" /> is not zero or a positive number.
+        ///     Thrown when <paramref name="stringLength" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <seealso cref="GetItems{T}(ReadOnlySpan{T}, Span{T})" />
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public string GetString(ReadOnlySpan<char> source, int stringLength) => _state.GetString(source, stringLength);
@@ -151,6 +152,7 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="stringLength" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public string GetHexString(int stringLength, bool lowercase = false) => _state.GetHexString(stringLength, lowercase);
 
@@ -525,7 +527,13 @@ namespace NativeCollections
         /// </param>
         /// <returns><see langword="true" /> or <see langword="false" />.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="trueProbability" /> is outside the range [0.0, 1.0].
+        ///     Thrown when <paramref name="trueProbability" /> is less than zero.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="trueProbability" /> is greater than one.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="trueProbability" /> is <see cref="double.NaN" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool NextBool(double trueProbability) => _state.NextBool(trueProbability);
@@ -607,7 +615,7 @@ namespace NativeCollections
             ///     Thrown when <paramref name="buffer" /> is shorter than the size of the state.
             /// </exception>
             /// <exception cref="ArgumentNullException">
-            ///     Thrown when the deserialized state represents an uninitialized (all‑zero) state.
+            ///     Thrown when the deserialized state represents an uninitialized (all-zero) state.
             /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public static State Create(ReadOnlySpan<byte> buffer) => RandomHelpers.ReadUnaligned<State>(buffer);

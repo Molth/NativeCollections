@@ -1,6 +1,4 @@
-﻿using System.Runtime.CompilerServices;
-
-#if NET5_0_OR_GREATER
+﻿#if NET5_0_OR_GREATER
 using System.Numerics;
 #else
 using System.Runtime.InteropServices;
@@ -8,6 +6,7 @@ using System.Runtime.InteropServices;
 #if !NET7_0_OR_GREATER
 using System;
 #endif
+using System.Runtime.CompilerServices;
 
 // ReSharper disable ALL
 

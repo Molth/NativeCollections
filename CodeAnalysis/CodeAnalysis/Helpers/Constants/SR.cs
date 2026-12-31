@@ -1,4 +1,3 @@
-#pragma warning disable CS8019
 using System.Runtime.CompilerServices;
 
 // ReSharper disable ALL
@@ -26,7 +25,7 @@ namespace Roslyn
         public const string CATEGORY_SAFETY = "Safety";
 
         /// <summary>
-        ///     The metadata name of the <c>System.Runtime.CompilerServices.Unsafe</c> helper type.
+        ///     The metadata name of the <see cref="Unsafe" /> helper type.
         /// </summary>
         /// <remarks>
         ///     Matching is done on the resolved symbol, never on syntax, so a

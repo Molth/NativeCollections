@@ -11,7 +11,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Roslyn
 {
     /// <summary>
-    ///     Requires a public type to override <see cref="object.ToString()" /> with its own implementation.
+    ///     Requires applicable public classes and structs to provide a usable
+    ///     <see cref="object.ToString()" /> override. A compiler-generated record override is accepted.
     /// </summary>
     /// <remarks>
     ///     The default implementation on <see cref="object" /> prints the type name, which can make logs and failure

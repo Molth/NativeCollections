@@ -59,6 +59,7 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     Only the shared state is allocated here; the bitmap words are allocated on the first rent. The
         ///     requested count is rounded up to whole words and then to the next power of two, with a minimum of
@@ -85,6 +86,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">The rented index on success, or zero on failure.</param>
         /// <returns>Whether an index was rented.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when allocating or growing the word table fails and the configured abort
+        ///     callback returns.
+        /// </exception>
         /// <remarks>
         ///     Returns <see langword="false" /> when every non-negative index is rented. The lowest free slot
         ///     of the selected word is used, so rental order is unspecified. Returned indices can be rented again.
@@ -97,6 +102,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">The rented index on success, or zero on failure.</param>
         /// <returns>Whether an index was rented.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when allocating or growing the word table fails and the configured abort
+        ///     callback returns.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private bool TryRentCached(out int index)
         {
@@ -115,6 +124,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">The rented index on success, or zero on failure.</param>
         /// <returns>Whether an index was rented.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when allocating or growing the word table fails and the configured abort
+        ///     callback returns.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private bool TryRentUncached(out int index)
         {
@@ -155,6 +168,10 @@ namespace NativeCollections
         /// <param name="state">The shared pool state.</param>
         /// <param name="index">The rented index on success, or zero on failure.</param>
         /// <returns>Whether an index was rented.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when allocating or growing the word table fails and the configured abort
+        ///     callback returns.
+        /// </exception>
         /// <remarks>
         ///     A queued word becomes the cached word, and its table entry is cleared so that its free slots live
         ///     in <see cref="State.CurrentFree" />. This path is used on 64-bit targets, where the cached word
@@ -281,6 +298,10 @@ namespace NativeCollections
         /// <param name="state">The shared pool state.</param>
         /// <param name="index">The rented index on success, or zero on failure.</param>
         /// <returns>Whether an index was rented.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when allocating or growing the word table fails and the configured abort
+        ///     callback returns.
+        /// </exception>
         /// <remarks>
         ///     The allocation stores the bitmap words followed by a stack of queued non-full words. It is
         ///     allocated on the first rent and doubled when all allocated words are occupied. A large table
@@ -335,6 +356,7 @@ namespace NativeCollections
         /// <param name="capacity">The new number of bitmap words.</param>
         /// <param name="issuedWords">The number of earlier bitmap words, all occupied.</param>
         /// <returns>The base address of the new table.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     The remaining words and the stack slots are initialized before they are first read.
         /// </remarks>
@@ -436,7 +458,7 @@ namespace NativeCollections
             public uint* Words;
 
             /// <summary>
-            ///     The number of allocated bitmap words.
+            ///     The capacity of the word table in words.
             /// </summary>
             public int Capacity;
 

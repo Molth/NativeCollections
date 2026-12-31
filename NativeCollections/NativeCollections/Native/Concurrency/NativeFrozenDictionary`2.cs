@@ -39,6 +39,9 @@ namespace NativeCollections
         /// <exception cref="KeyNotFoundException">
         ///     Thrown when the property is retrieved and <paramref name="key" /> does not exist in the collection.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when the property is retrieved and memory allocation fails while formatting a missing key.
+        /// </exception>
         public ref readonly TValue this[TKey key]
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -127,6 +130,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public override string ToString() => SR.Format("NativeFrozenDictionary<{0}, {1}>", SR.GetTypeName(typeof(TKey)), SR.GetTypeName(typeof(TValue)));
 
         /// <summary>
@@ -162,6 +166,19 @@ namespace NativeCollections
         /// </summary>
         /// <param name="source">The dictionary from which to create this.</param>
         /// <returns>A new instance initialized from <paramref name="source" />.</returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when <paramref name="source" /> contains more than 10 elements
+        ///     and calculating the combined size of the hash codes and buckets overflows a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when <paramref name="source" /> contains more than 10 elements,
+        ///     <typeparamref name="TKey" /> is none of <see cref="byte" />, <see cref="sbyte" />, <see cref="short" />,
+        ///     <see cref="ushort" />, <see cref="int" />, <see cref="uint" />, <see cref="nint" />,
+        ///     <see cref="nuint" />, and calculating the size of the temporary distinct-hash-code index overflows a
+        ///     native unsigned integer.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="NullReferenceException">Thrown if <paramref name="source" /> is null.</exception>
         /// <remarks>
         ///     The source comparer is not retained. Keys must remain distinct under
         ///     the equality rules of the frozen collection.
@@ -183,6 +200,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="source">The dictionary from which to create this.</param>
         /// <returns>A new instance initialized from <paramref name="source" />.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public static NativeFrozenDictionary<TKey, TValue> Create(NativeDictionary<TKey, TValue> source)
         {
             using (var keyValuePairs = NativeArray<KeyValuePair<TKey, TValue>>.Create(source.Count))
@@ -197,6 +215,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="source">The dictionary from which to create this.</param>
         /// <returns>A new instance initialized from <paramref name="source" />.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public static NativeFrozenDictionary<TKey, TValue> Create(UnsafeDictionary<TKey, TValue> source)
         {
             using (var keyValuePairs = NativeArray<KeyValuePair<TKey, TValue>>.Create(source.Count))
@@ -211,6 +230,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="source">The dictionary from which to create this.</param>
         /// <returns>A new instance initialized from <paramref name="source" />.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public static NativeFrozenDictionary<TKey, TValue> Create(StackallocDictionary<TKey, TValue> source)
         {
             using (var keyValuePairs = NativeArray<KeyValuePair<TKey, TValue>>.Create(source.Count))
@@ -225,6 +245,18 @@ namespace NativeCollections
         /// </summary>
         /// <param name="source">The key-value pairs from which to create this.</param>
         /// <returns>A new instance initialized from <paramref name="source" />.</returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when <paramref name="source" /> contains more than 10 elements
+        ///     and calculating the combined size of the hash codes and buckets overflows a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when <paramref name="source" /> contains more than 10 elements,
+        ///     <typeparamref name="TKey" /> is none of <see cref="byte" />, <see cref="sbyte" />, <see cref="short" />,
+        ///     <see cref="ushort" />, <see cref="int" />, <see cref="uint" />, <see cref="nint" />,
+        ///     <see cref="nuint" />, and calculating the size of the temporary distinct-hash-code index overflows a
+        ///     native unsigned integer.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeFrozenDictionary<TKey, TValue> Create([MustBeDistinct] ReadOnlySpan<KeyValuePair<TKey, TValue>> source) => new(Initialize(source));
 
@@ -233,6 +265,18 @@ namespace NativeCollections
         /// </summary>
         /// <param name="source">The span of key/value pairs to initialize from.</param>
         /// <returns>A pointer to the newly allocated frozen dictionary handle.</returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when <paramref name="source" /> contains more than 10 elements
+        ///     and calculating the combined size of the hash codes and buckets overflows a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when <paramref name="source" /> contains more than 10 elements,
+        ///     <typeparamref name="TKey" /> is none of <see cref="byte" />, <see cref="sbyte" />, <see cref="short" />,
+        ///     <see cref="ushort" />, <see cref="int" />, <see cref="uint" />, <see cref="nint" />,
+        ///     <see cref="nuint" />, and calculating the size of the temporary distinct-hash-code index overflows a
+        ///     native unsigned integer.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static NativeFrozenDictionaryHandle<TKey, TValue>* Initialize([MustBeDistinct] ReadOnlySpan<KeyValuePair<TKey, TValue>> source)
         {
@@ -433,6 +477,12 @@ namespace NativeCollections
             ///     Gets the element in the collection at the current position of the enumerator.
             /// </summary>
             /// <value>The element in the collection at the current position of the enumerator.</value>
+            /// <exception cref="InvalidOperationException">
+            ///     Thrown when the enumerator is positioned before the first element.
+            /// </exception>
+            /// <exception cref="InvalidOperationException">
+            ///     Thrown when the enumerator is positioned after the last element.
+            /// </exception>
             public readonly KeyValuePair<TKey, TValue> Current
             {
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]

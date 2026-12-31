@@ -98,8 +98,15 @@ namespace NativeCollections
         ///     holding <paramref name="capacity" /> elements with proper alignment.
         /// </returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when <paramref name="capacity" /> is negative or the required byte count
-        ///     exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when <paramref name="capacity" /> is negative.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when the required byte count including alignment padding exceeds the maximum
+        ///     native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count including alignment padding is representable as a native-sized
+        ///     unsigned integer but exceeds <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int GetByteCount(int capacity) => StackallocFixedSizeMemoryPool<Node<T>>.GetByteCount(capacity);
@@ -123,8 +130,15 @@ namespace NativeCollections
         ///     elements (including alignment padding).
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when <paramref name="capacity" /> is negative or the required byte count
-        ///     exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when <paramref name="capacity" /> is negative.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when the required byte count including alignment padding exceeds the maximum
+        ///     native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count including alignment padding is representable as a native-sized
+        ///     unsigned integer but exceeds <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static StackallocSortedSet<T> FromBytes([MustBePinned] Span<byte> buffer, int capacity) => new(StackallocFixedSizeMemoryPool<Node<T>>.FromBytes(buffer, capacity));
@@ -173,6 +187,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public readonly override string ToString() => SR.Format("StackallocSortedSet<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>
@@ -686,6 +701,7 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="count" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     This method temporarily allocates native memory to hold the traversal stack and frees it
         ///     before returning. The allocation is observable for the duration of the call, which is a
@@ -728,6 +744,7 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="count" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     This method temporarily allocates native memory to hold the traversal stack and frees it
         ///     before returning. The allocation is observable for the duration of the call, which is a
@@ -744,6 +761,7 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     This method temporarily allocates native memory to hold the traversal stack and frees it
         ///     before returning. The allocation is observable for the duration of the call, which is a
@@ -780,6 +798,7 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     This method temporarily allocates native memory to hold the traversal stack and frees it
         ///     before returning. The allocation is observable for the duration of the call, which is a
@@ -792,6 +811,7 @@ namespace NativeCollections
         ///     Returns an enumerator that iterates through the collection.
         /// </summary>
         /// <returns>An enumerator that iterates through the collection.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     The returned enumerator allocates native memory that must be released by calling
         ///     <see cref="Enumerator.Dispose" />.
@@ -855,6 +875,7 @@ namespace NativeCollections
             /// </summary>
             /// <param name="handle">The handle to the underlying object.</param>
             /// <returns>A new instance of this class.</returns>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             internal static Enumerator From(StackallocSortedSet<T>* handle)
             {
@@ -880,6 +901,7 @@ namespace NativeCollections
             /// <exception cref="InvalidOperationException">
             ///     Thrown when the collection version has changed after the enumerator was created.
             /// </exception>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public bool MoveNext()
             {
@@ -907,6 +929,7 @@ namespace NativeCollections
             /// <summary>
             ///     Sets the enumerator to its initial position, which is before the first element in the collection.
             /// </summary>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             public void Reset()
             {
                 _nodeStack.Clear();

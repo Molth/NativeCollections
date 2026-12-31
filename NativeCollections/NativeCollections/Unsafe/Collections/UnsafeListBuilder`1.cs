@@ -44,7 +44,10 @@ namespace NativeCollections
         ///     Gets or sets the number of elements in this.
         /// </summary>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when the value is negative or greater than <see cref="Capacity" />.
+        ///     Thrown when the value is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the value is greater than <see cref="Capacity" />.
         /// </exception>
         public int Length
         {
@@ -63,6 +66,9 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when the value is less than <see cref="Length" />.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when the property is set to a different valid capacity and memory allocation fails.
+        /// </exception>
         public int Capacity
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -76,7 +82,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">The zero-based index of the element to access.</param>
         /// <exception cref="IndexOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is outside the bounds of the underlying buffer.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="IndexOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to the length of the underlying buffer.
         /// </exception>
         /// <remarks>
         ///     The index is validated against <see cref="Capacity" /> by the underlying
@@ -135,7 +144,10 @@ namespace NativeCollections
         /// <param name="length">The initial number of elements considered in use.</param>
         /// <returns>A builder that uses <paramref name="buffer" /> as its storage.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="length" /> is negative or exceeds the length of <paramref name="buffer" />.
+        ///     Thrown when <paramref name="length" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="length" /> exceeds the length of <paramref name="buffer" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeListBuilder<T> From(Span<T> buffer, int length)
@@ -154,6 +166,7 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeListBuilder<T> Create(int capacity)
         {
@@ -174,9 +187,15 @@ namespace NativeCollections
         /// </param>
         /// <returns>A newly allocated builder.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="capacity" /> or <paramref name="length" /> is
-        ///     negative or <paramref name="length" /> exceeds <paramref name="capacity" />.
+        ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="length" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="length" /> exceeds <paramref name="capacity" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeListBuilder<T> Create(int capacity, int length)
         {
@@ -191,6 +210,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="buffer">The values to copy into this.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeListBuilder<T> Create(ReadOnlySpan<T> buffer)
         {
@@ -204,6 +224,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="arg0">The value to store at index 0 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeListBuilder<T> Create(T arg0)
         {
@@ -219,6 +240,7 @@ namespace NativeCollections
         /// <param name="arg0">The value to store at index 0 in the buffer.</param>
         /// <param name="arg1">The value to store at index 1 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeListBuilder<T> Create(T arg0, T arg1)
         {
@@ -236,6 +258,7 @@ namespace NativeCollections
         /// <param name="arg1">The value to store at index 1 in the buffer.</param>
         /// <param name="arg2">The value to store at index 2 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeListBuilder<T> Create(T arg0, T arg1, T arg2)
         {
@@ -255,6 +278,7 @@ namespace NativeCollections
         /// <param name="arg2">The value to store at index 2 in the buffer.</param>
         /// <param name="arg3">The value to store at index 3 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeListBuilder<T> Create(T arg0, T arg1, T arg2, T arg3)
         {
@@ -276,6 +300,7 @@ namespace NativeCollections
         /// <param name="arg3">The value to store at index 3 in the buffer.</param>
         /// <param name="arg4">The value to store at index 4 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public static UnsafeListBuilder<T> Create(T arg0, T arg1, T arg2, T arg3, T arg4)
         {
             var temp = Create(5, 5);
@@ -298,6 +323,7 @@ namespace NativeCollections
         /// <param name="arg4">The value to store at index 4 in the buffer.</param>
         /// <param name="arg5">The value to store at index 5 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public static UnsafeListBuilder<T> Create(T arg0, T arg1, T arg2, T arg3, T arg4, T arg5)
         {
             var temp = Create(6, 6);
@@ -322,6 +348,7 @@ namespace NativeCollections
         /// <param name="arg5">The value to store at index 5 in the buffer.</param>
         /// <param name="arg6">The value to store at index 6 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public static UnsafeListBuilder<T> Create(T arg0, T arg1, T arg2, T arg3, T arg4, T arg5, T arg6)
         {
             var temp = Create(7, 7);
@@ -348,6 +375,7 @@ namespace NativeCollections
         /// <param name="arg6">The value to store at index 6 in the buffer.</param>
         /// <param name="arg7">The value to store at index 7 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public static UnsafeListBuilder<T> Create(T arg0, T arg1, T arg2, T arg3, T arg4, T arg5, T arg6, T arg7)
         {
             var temp = Create(8, 8);
@@ -376,6 +404,7 @@ namespace NativeCollections
         /// <param name="arg7">The value to store at index 7 in the buffer.</param>
         /// <param name="arg8">The value to store at index 8 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public static UnsafeListBuilder<T> Create(T arg0, T arg1, T arg2, T arg3, T arg4, T arg5, T arg6, T arg7, T arg8)
         {
             var temp = Create(9, 9);
@@ -406,6 +435,7 @@ namespace NativeCollections
         /// <param name="arg8">The value to store at index 8 in the buffer.</param>
         /// <param name="arg9">The value to store at index 9 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public static UnsafeListBuilder<T> Create(T arg0, T arg1, T arg2, T arg3, T arg4, T arg5, T arg6, T arg7, T arg8, T arg9)
         {
             var temp = Create(10, 10);
@@ -438,6 +468,7 @@ namespace NativeCollections
         /// <param name="arg9">The value to store at index 9 in the buffer.</param>
         /// <param name="arg10">The value to store at index 10 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public static UnsafeListBuilder<T> Create(T arg0, T arg1, T arg2, T arg3, T arg4, T arg5, T arg6, T arg7, T arg8, T arg9, T arg10)
         {
             var temp = Create(11, 11);
@@ -472,6 +503,7 @@ namespace NativeCollections
         /// <param name="arg10">The value to store at index 10 in the buffer.</param>
         /// <param name="arg11">The value to store at index 11 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public static UnsafeListBuilder<T> Create(T arg0, T arg1, T arg2, T arg3, T arg4, T arg5, T arg6, T arg7, T arg8, T arg9, T arg10, T arg11)
         {
             var temp = Create(12, 12);
@@ -508,6 +540,7 @@ namespace NativeCollections
         /// <param name="arg11">The value to store at index 11 in the buffer.</param>
         /// <param name="arg12">The value to store at index 12 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public static UnsafeListBuilder<T> Create(T arg0, T arg1, T arg2, T arg3, T arg4, T arg5, T arg6, T arg7, T arg8, T arg9, T arg10, T arg11, T arg12)
         {
             var temp = Create(13, 13);
@@ -546,6 +579,7 @@ namespace NativeCollections
         /// <param name="arg12">The value to store at index 12 in the buffer.</param>
         /// <param name="arg13">The value to store at index 13 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public static UnsafeListBuilder<T> Create(T arg0, T arg1, T arg2, T arg3, T arg4, T arg5, T arg6, T arg7, T arg8, T arg9, T arg10, T arg11, T arg12, T arg13)
         {
             var temp = Create(14, 14);
@@ -586,6 +620,7 @@ namespace NativeCollections
         /// <param name="arg13">The value to store at index 13 in the buffer.</param>
         /// <param name="arg14">The value to store at index 14 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public static UnsafeListBuilder<T> Create(T arg0, T arg1, T arg2, T arg3, T arg4, T arg5, T arg6, T arg7, T arg8, T arg9, T arg10, T arg11, T arg12, T arg13, T arg14)
         {
             var temp = Create(15, 15);
@@ -628,6 +663,7 @@ namespace NativeCollections
         /// <param name="arg14">The value to store at index 14 in the buffer.</param>
         /// <param name="arg15">The value to store at index 15 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public static UnsafeListBuilder<T> Create(T arg0, T arg1, T arg2, T arg3, T arg4, T arg5, T arg6, T arg7, T arg8, T arg9, T arg10, T arg11, T arg12, T arg13, T arg14, T arg15)
         {
             var temp = Create(16, 16);
@@ -655,6 +691,9 @@ namespace NativeCollections
         ///     Performs application-defined tasks associated with
         ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while returning the pooled array.
+        /// </exception>
         public void Dispose()
         {
             var array = _array;
@@ -721,12 +760,15 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public readonly override string ToString() => SR.Format("UnsafeListBuilder<{0}>[{1}]", SR.GetTypeName(typeof(T)), _length);
 
         /// <summary>
         ///     Appends the specified object to this instance.
         /// </summary>
         /// <param name="item">The item to append to this.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="IndexOutOfRangeException">Thrown when the current length is <see cref="int.MaxValue" />.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Append(T item)
         {
@@ -749,6 +791,11 @@ namespace NativeCollections
         ///     Appends the elements of a specified read-only span to this instance.
         /// </summary>
         /// <param name="source">The values to append to this.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when appending <paramref name="source" /> would exceed <see cref="int.MaxValue" /> elements and the capacity
+        ///     cannot be increased.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Append([MustNotSelfAlias] ReadOnlySpan<T> source)
         {
@@ -828,7 +875,10 @@ namespace NativeCollections
         ///     The new length. Must be between 0 and <see cref="Capacity" /> (inclusive).
         /// </param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="length" /> is negative or exceeds the current capacity.
+        ///     Thrown when <paramref name="length" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="length" /> exceeds the current capacity.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void SetLength(int length)
@@ -847,6 +897,7 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int EnsureCapacity(int capacity)
         {
@@ -863,6 +914,7 @@ namespace NativeCollections
         ///     Trims the excess capacity of this based on the current count.
         /// </summary>
         /// <returns>The new capacity of this.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     When the length is less than 90 percent of the capacity rounded down to an integer, the
         ///     requested capacity is the current length. The effective capacity may be rounded up to the next
@@ -886,6 +938,7 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
@@ -922,6 +975,7 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is less than the current count.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
@@ -960,6 +1014,7 @@ namespace NativeCollections
         ///     Increases the capacity of this to a new size that is at least the specified minimum capacity.
         /// </summary>
         /// <param name="additionalCapacityRequired">The number of additional elements that must fit in this.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void Grow(int additionalCapacityRequired = 1)
         {

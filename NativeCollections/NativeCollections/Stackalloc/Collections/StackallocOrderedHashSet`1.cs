@@ -82,7 +82,16 @@ namespace NativeCollections
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown on 32-bit processes when the required byte count including alignment padding exceeds the maximum
+        ///     native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count including alignment padding is representable as a native-sized
+        ///     unsigned integer but exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when <paramref name="capacity" /> is between zero and 7,199,369, inclusive, and memory allocation
+        ///     fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int GetByteCount(int capacity)
@@ -111,11 +120,23 @@ namespace NativeCollections
         ///     storage. The actual capacity can exceed the requested minimum.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="capacity" /> is negative or <paramref name="buffer" />
-        ///     is too small to hold the required number of elements (including alignment padding).
+        ///     Thrown when <paramref name="capacity" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="buffer" /> is too small to hold the required number of elements (including alignment
+        ///     padding).
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown on 32-bit processes when the required byte count including alignment padding exceeds the maximum
+        ///     native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count including alignment padding is representable as a native-sized
+        ///     unsigned integer but exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when <paramref name="capacity" /> is between zero and 7,199,369, inclusive, and memory allocation
+        ///     fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
         /// </exception>
         public static StackallocOrderedHashSet<T> FromBytes([MustBeZeroed] [MustBePinned] Span<byte> buffer, int capacity)
         {
@@ -178,6 +199,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public readonly override string ToString() => SR.Format("StackallocOrderedHashSet<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>
@@ -227,9 +249,6 @@ namespace NativeCollections
         ///     <see cref="InsertResult.AlreadyExists" /> if an equal element is already present;
         ///     <see cref="InsertResult.InsufficientCapacity" /> if this has no available capacity.
         /// </returns>
-        /// <exception cref="InvalidOperationException">
-        ///     Thrown when a concurrent update corrupted the state of this collection.
-        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public InsertResult TryAdd(T item) => TryInsertIgnoreInsertion(-1, item);
 
@@ -242,9 +261,6 @@ namespace NativeCollections
         ///     removed; otherwise, <see langword="false" />. This method also returns
         ///     <see langword="false" /> if <paramref name="item" /> was not found in this.
         /// </returns>
-        /// <exception cref="InvalidOperationException">
-        ///     Thrown when a concurrent update corrupted the state of this collection.
-        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Remove(T item)
         {
@@ -281,9 +297,6 @@ namespace NativeCollections
         ///     removed; otherwise, <see langword="false" />. This method also returns
         ///     <see langword="false" /> if <paramref name="equalValue" /> was not found in this.
         /// </returns>
-        /// <exception cref="InvalidOperationException">
-        ///     Thrown when a concurrent update corrupted the state of this collection.
-        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Remove(T equalValue, out T actualValue)
         {
@@ -314,7 +327,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">The zero-based index of the item to remove.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RemoveAt(int index)
@@ -339,7 +355,10 @@ namespace NativeCollections
         /// <param name="index">The zero-based index of the item to remove.</param>
         /// <param name="item">The removed element.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RemoveAt(int index, out T item)
@@ -489,7 +508,10 @@ namespace NativeCollections
         /// <param name="index">The zero-based index of the element to get.</param>
         /// <returns>A read-only reference to the element at the specified index.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly ref readonly T GetAt(int index)
@@ -585,7 +607,10 @@ namespace NativeCollections
         ///     <see cref="InsertResult.InsufficientCapacity" /> if this has no available capacity.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public InsertResult TryInsert(int index, T item)
@@ -600,9 +625,13 @@ namespace NativeCollections
         /// <param name="index">The zero-based index of the element to get or set.</param>
         /// <param name="item">The value to store at the specified index.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
         /// </exception>
         /// <exception cref="ArgumentException">Thrown when an equal item exists at a different index.</exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails while formatting the duplicate key or item.</exception>
         /// <remarks>
         ///     If the new item compares equal to the item at this index, the existing item is retained.
         /// </remarks>

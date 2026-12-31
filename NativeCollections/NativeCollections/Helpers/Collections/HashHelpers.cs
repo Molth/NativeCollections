@@ -24,14 +24,12 @@ namespace NativeCollections
         /// <summary>
         ///     A lookup table containing 24 index offsets followed by 72 prime numbers.
         /// </summary>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
+        /// </exception>
         /// <remarks>
-        ///     The first 24 values are used to map small capacities to a starting index in the
-        ///     prime list. The remaining 72 values are precomputed primes for hash table sizing.
-        ///     A typical resize algorithm picks the smallest prime larger than twice the previous
-        ///     capacity. Doubling preserves the asymptotic complexity of operations such as add,
-        ///     and using a prime size keeps double hashing (h1(key) + i*h2(key)) from looping because
-        ///     the probe step and the size must be relatively prime. Higher primes trade increased
-        ///     memory for lower computation cost, which is preferred when right-sizing a HashSet.
+        ///     The first 24 values are offsets into the following precomputed prime list, which contains 72 values used
+        ///     for hash table sizing.
         /// </remarks>
         private static ReadOnlySpan<int> LookupTable => new int[96]
         {
@@ -46,20 +44,11 @@ namespace NativeCollections
         /// <summary>
         ///     Gets the precomputed prime numbers used for hash table sizes.
         /// </summary>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
+        /// </exception>
         /// <remarks>
-        ///     Table of prime numbers to use as hash table sizes.
-        ///     A typical resize algorithm would pick the smallest prime number in this array
-        ///     that is larger than twice the previous capacity.
-        ///     Suppose our Hashtable currently has capacity x and enough elements are added
-        ///     such that a resize needs to occur. Resizing first computes 2x then finds the
-        ///     first prime in the table greater than 2x, i.e. if primes are ordered
-        ///     p_1, p_2, ..., p_i, ..., it finds p_n such that p_n-1 &lt; 2x &lt; p_n.
-        ///     Doubling is important for preserving the asymptotic complexity of the
-        ///     hashtable operations such as add. Having a prime guarantees that double
-        ///     hashing does not lead to infinite loops. IE, your hash function will be
-        ///     h1(key) + i*h2(key), 0 &lt;= i &lt; size. h2 and the size must be relatively prime.
-        ///     We prefer the low computation costs of higher prime numbers over the increased
-        ///     memory allocation of a fixed prime number i.e. when right sizing a HashSet.
+        ///     Returns the 72 precomputed prime capacities, excluding the lookup offsets.
         /// </remarks>
         public static ReadOnlySpan<int> Primes => LookupTable.Slice(24);
 
@@ -97,6 +86,10 @@ namespace NativeCollections
         ///     itself if the search reaches <see cref="int.MaxValue" /> without finding a suitable prime.
         /// </returns>
         /// <exception cref="InvalidOperationException">Thrown when <paramref name="min" /> is negative.</exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when <paramref name="min" /> is between zero and 7,199,369, inclusive, and memory allocation
+        ///     fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int GetPrime(int min)
         {
@@ -128,6 +121,13 @@ namespace NativeCollections
         /// </summary>
         /// <param name="oldSize">The current hash table size.</param>
         /// <returns>The hash table size to use after expansion.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when <paramref name="oldSize" /> is between zero and 3,599,684, inclusive, and memory allocation
+        ///     fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when <paramref name="oldSize" /> is greater than or equal to <see cref="MAX_PRIME_ARRAY_LENGTH" />.
+        /// </exception>
         /// <remarks>
         ///     Doubles the current size and returns a prime at least as large as the result. When the
         ///     doubled size exceeds <see cref="MAX_PRIME_ARRAY_LENGTH" /> and the old size is still below that
@@ -165,6 +165,9 @@ namespace NativeCollections
             /// </summary>
             /// <param name="divisor">The divisor for which to precompute a fast-modulo multiplier.</param>
             /// <returns>A helper initialized for <paramref name="divisor" />.</returns>
+            /// <exception cref="DivideByZeroException">
+            ///     Thrown on 64-bit processes when <paramref name="divisor" /> is zero.
+            /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public static FastModImpl Create(uint divisor) => new(Environment.Is64BitProcess ? GetFastModMultiplier(divisor) : 0UL);
 
@@ -174,6 +177,9 @@ namespace NativeCollections
             /// <param name="value">The value for which to calculate the remainder.</param>
             /// <param name="divisor">The divisor used to calculate the remainder.</param>
             /// <returns>The remainder of <paramref name="value" /> divided by <paramref name="divisor" />.</returns>
+            /// <exception cref="DivideByZeroException">
+            ///     Thrown on 32-bit processes when <paramref name="divisor" /> is zero.
+            /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public uint GetRemainder(uint value, uint divisor) => Environment.Is64BitProcess ? FastMod(value, divisor, _fastModMultiplier) : value % divisor;
 
@@ -182,6 +188,9 @@ namespace NativeCollections
             /// </summary>
             /// <param name="divisor">The divisor for which to compute the reciprocal.</param>
             /// <returns>The approximate reciprocal of <paramref name="divisor" />.</returns>
+            /// <exception cref="DivideByZeroException">
+            ///     Thrown when <paramref name="divisor" /> is zero.
+            /// </exception>
             /// <remarks>This should only be used on 64-bit.</remarks>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             private static ulong GetFastModMultiplier(uint divisor) => (ulong.MaxValue / U64.FromU32Unchecked(divisor)).WrappingAdd(1UL);

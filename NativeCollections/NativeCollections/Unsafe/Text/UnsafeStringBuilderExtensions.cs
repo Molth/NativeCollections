@@ -17,6 +17,20 @@ namespace NativeCollections
         ///     Appends the default line terminator to this instance.
         /// </summary>
         /// <param name="builder">The string builder to which to append the result.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         public static void AppendLine(in this UnsafeStringBuilder<char> builder)
         {
             ref var builderRef = ref builder.AsRef();
@@ -32,6 +46,20 @@ namespace NativeCollections
         /// </summary>
         /// <param name="builder">The string builder to which to append the result.</param>
         /// <param name="buffer">The characters to append before the line terminator.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         public static void AppendLine(in this UnsafeStringBuilder<char> builder, [MustNotSelfAlias] ReadOnlySpan<char> buffer)
         {
             ref var builderRef = ref builder.AsRef();
@@ -49,6 +77,20 @@ namespace NativeCollections
         /// </summary>
         /// <param name="builder">The string builder to which to append the result.</param>
         /// <param name="value">The character to append before the line terminator.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         public static void AppendLine(in this UnsafeStringBuilder<char> builder, char value)
         {
             ref var builderRef = ref builder.AsRef();
@@ -69,6 +111,20 @@ namespace NativeCollections
         /// <param name="separator">The separator to place between values.</param>
         /// <param name="values">The values to join and append.</param>
         /// <typeparam name="T">The type of the values to join.</typeparam>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendJoin<T>(in this UnsafeStringBuilder<char> builder, char separator, [MustNotSelfAlias] ReadOnlySpan<T> values)
         {
@@ -92,6 +148,20 @@ namespace NativeCollections
         /// <param name="separator">The separator to place between values.</param>
         /// <param name="values">The values to join and append.</param>
         /// <typeparam name="T">The type of the values to join.</typeparam>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         public static void AppendJoin<T>(in this UnsafeStringBuilder<char> builder, char separator, IEnumerable<T> values)
         {
             ref var builderRef = ref builder.AsRef();
@@ -115,6 +185,20 @@ namespace NativeCollections
         /// <param name="separator">The separator to place between values.</param>
         /// <param name="values">The values to join and append.</param>
         /// <typeparam name="T">The type of the values to join.</typeparam>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendJoin<T>(in this UnsafeStringBuilder<char> builder, [MustNotSelfAlias] ReadOnlySpan<char> separator, [MustNotSelfAlias] ReadOnlySpan<T> values)
         {
@@ -138,6 +222,20 @@ namespace NativeCollections
         /// <param name="separator">The separator to place between values.</param>
         /// <param name="values">The values to join and append.</param>
         /// <typeparam name="T">The type of the values to join.</typeparam>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         public static void AppendJoin<T>(in this UnsafeStringBuilder<char> builder, [MustNotSelfAlias] ReadOnlySpan<char> separator, IEnumerable<T> values)
         {
             ref var builderRef = ref builder.AsRef();
@@ -239,6 +337,17 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="totalWidth" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void PadLeft(in this UnsafeStringBuilder<char> builder, int totalWidth)
         {
@@ -253,6 +362,17 @@ namespace NativeCollections
         /// <param name="totalWidth">The total length of the padded sequence.</param>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="totalWidth" /> is negative.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void PadRight(in this UnsafeStringBuilder<char> builder, int totalWidth)
@@ -285,6 +405,23 @@ namespace NativeCollections
         /// <param name="format">The format specifier for the value.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <typeparam name="T">The type of the value to format.</typeparam>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormat<T>(in this UnsafeStringBuilder<char> builder, T? obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null) where T : struct
         {
@@ -302,6 +439,23 @@ namespace NativeCollections
         /// <param name="format">The format specifier for the value.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <typeparam name="T">The type of the value to format.</typeparam>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormat<T>(in this UnsafeStringBuilder<char> builder, T? obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -320,6 +474,20 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="_">The format string, which is ignored by this overload.</param>
         /// <param name="__">The format provider, which is ignored by this overload.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, bool obj, [MustNotSelfAlias] ReadOnlySpan<char> _ = default, IFormatProvider? __ = null)
         {
@@ -361,6 +529,10 @@ namespace NativeCollections
         /// <param name="clear">
         ///     <see langword="true" /> to clear the handler; otherwise, <see langword="false" />.
         /// </param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormatted(in this UnsafeStringBuilder<char> builder, [MustNotSelfAlias] ref DefaultInterpolatedStringHandler handler, bool clear = true)
         {
@@ -385,6 +557,10 @@ namespace NativeCollections
         /// <param name="clear">
         ///     <see langword="true" /> to clear the handler; otherwise, <see langword="false" />.
         /// </param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormatted(in this UnsafeStringBuilder<char> builder, IFormatProvider? provider, [MustNotSelfAlias] [InterpolatedStringHandlerArgument("provider")] ref DefaultInterpolatedStringHandler handler, bool clear = true)
         {
@@ -408,6 +584,13 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <typeparam name="T">The type of the value to format.</typeparam>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormattable<T>(in this UnsafeStringBuilder<char> builder, T obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null) where T : ISpanFormattable
         {
@@ -426,6 +609,23 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, decimal obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -444,6 +644,23 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, DateTime obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -462,6 +679,23 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, byte obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -480,6 +714,23 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, DateTimeOffset obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -498,6 +749,23 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, double obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -516,6 +784,23 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="_">The format provider, which is ignored by this overload.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, Guid obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? _ = null)
         {
@@ -535,6 +820,23 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, Half obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -554,6 +856,23 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, short obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -572,6 +891,23 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, int obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -590,6 +926,23 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, long obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -608,6 +961,23 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, sbyte obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -626,6 +996,23 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, float obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -644,6 +1031,23 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, TimeSpan obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -662,6 +1066,23 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, ushort obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -680,6 +1101,23 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, uint obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -698,6 +1136,23 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, ulong obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -716,6 +1171,23 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, nint obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -732,6 +1204,23 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, nuint obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -748,6 +1237,21 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="_">The format string, which is ignored by this overload.</param>
         /// <param name="__">The format provider, which is ignored by this overload.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="NullReferenceException">Thrown if <paramref name="obj" /> is null.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormattable(in this UnsafeStringBuilder<char> builder, Version obj, [MustNotSelfAlias] ReadOnlySpan<char> _ = default, IFormatProvider? __ = null)
         {
@@ -761,16 +1265,20 @@ namespace NativeCollections
 #endif
 
         /// <summary>
-        ///     Searches for the specified sequence and returns the index of its first occurrence.
-        ///     If not found, returns -1. Values are compared using IEquatable{T}.Equals(T).
+        ///     Searches the stored bytes for the first occurrence of the UTF-8 encoding of
+        ///     <paramref name="buffer" />.
         /// </summary>
         /// <param name="builder">The string builder to search.</param>
         /// <param name="buffer">The sequence to search for.</param>
         /// <returns>
-        ///     The zero-based character index of the first occurrence of the specified sequence; otherwise, -1.
+        ///     The zero-based UTF-16 code unit index of the first occurrence of the specified sequence; otherwise, -1.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of <paramref name="buffer" /> exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         /// <remarks>
-        ///     The returned index is a character position in the decoded UTF-8 text, not a byte offset.
+        ///     The returned index is a UTF-16 code unit index in the decoded UTF-8 text, not a byte offset.
         /// </remarks>
         [SkipLocalsInit]
         public static int IndexOf(in this UnsafeStringBuilder<byte> builder, ReadOnlySpan<char> buffer)
@@ -786,16 +1294,20 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Searches for the specified sequence and returns the index of its last occurrence.
-        ///     If not found, returns -1. Values are compared using IEquatable{T}.Equals(T).
+        ///     Searches the stored bytes for the last occurrence of the UTF-8 encoding of
+        ///     <paramref name="buffer" />.
         /// </summary>
         /// <param name="builder">The string builder to search.</param>
         /// <param name="buffer">The sequence to search for.</param>
         /// <returns>
-        ///     The zero-based character index of the last occurrence of the specified sequence; otherwise, -1.
+        ///     The zero-based UTF-16 code unit index of the last occurrence of the specified sequence; otherwise, -1.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of <paramref name="buffer" /> exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         /// <remarks>
-        ///     The returned index is a character position in the decoded UTF-8 text, not a byte offset.
+        ///     The returned index is a UTF-16 code unit index in the decoded UTF-8 text, not a byte offset.
         /// </remarks>
         [SkipLocalsInit]
         public static int LastIndexOf(in this UnsafeStringBuilder<byte> builder, ReadOnlySpan<char> buffer)
@@ -811,29 +1323,19 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Searches for the first index of any of the specified values similar to calling
-        ///     IndexOf several times with the logical OR operator. If not found, returns -1.
+        ///     Searches the decoded text for the first occurrence of any UTF-16 code unit in
+        ///     <paramref name="buffer" />.
         /// </summary>
         /// <param name="builder">The string builder to search.</param>
         /// <param name="buffer">The values to search for.</param>
         /// <returns>
-        ///     The zero-based character index of the first occurrence of any of the specified values;
-        ///     otherwise, -1.
+        ///     The zero-based UTF-16 code unit index of the first occurrence of any of the specified values; otherwise,
+        ///     -1.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
-        ///     <list type="bullet">
-        ///         <item>
-        ///             <description>
-        ///                 The search runs over decoded characters instead of the raw UTF-8 bytes.
-        ///             </description>
-        ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 The returned index is a character position and a multi-byte character is
-        ///                 never matched through one of its continuation bytes.
-        ///             </description>
-        ///         </item>
-        ///     </list>
+        ///     The search uses the UTF-16 code units obtained by decoding the stored UTF-8 bytes, so a search
+        ///     value can match an individual surrogate code unit.
         /// </remarks>
         [SkipLocalsInit]
         public static int IndexOfAny(in this UnsafeStringBuilder<byte> builder, ReadOnlySpan<char> buffer)
@@ -849,29 +1351,19 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Searches for the last index of any of the specified values similar to calling
-        ///     LastIndexOf several times with the logical OR operator. If not found, returns -1.
+        ///     Searches the decoded text for the last occurrence of any UTF-16 code unit in
+        ///     <paramref name="buffer" />.
         /// </summary>
         /// <param name="builder">The string builder to search.</param>
         /// <param name="buffer">The values to search for.</param>
         /// <returns>
-        ///     The zero-based character index of the last occurrence of any of the specified values; otherwise,
+        ///     The zero-based UTF-16 code unit index of the last occurrence of any of the specified values; otherwise,
         ///     -1.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
-        ///     <list type="bullet">
-        ///         <item>
-        ///             <description>
-        ///                 The search runs over decoded characters instead of the raw UTF-8 bytes.
-        ///             </description>
-        ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 The returned index is a character position and a multi-byte character is
-        ///                 never matched through one of its continuation bytes.
-        ///             </description>
-        ///         </item>
-        ///     </list>
+        ///     The search uses the UTF-16 code units obtained by decoding the stored UTF-8 bytes, so a search
+        ///     value can match an individual surrogate code unit.
         /// </remarks>
         [SkipLocalsInit]
         public static int LastIndexOfAny(in this UnsafeStringBuilder<byte> builder, ReadOnlySpan<char> buffer)
@@ -887,8 +1379,8 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Searches for the specified values and returns <see langword="true" /> if found. If not
-        ///     found, returns <see langword="false" />. Values are compared using IEquatable{T}.Equals(T).
+        ///     Determines whether the stored byte sequence contains the UTF-8 encoding of
+        ///     <paramref name="buffer" />.
         /// </summary>
         /// <param name="builder">The string builder to search.</param>
         /// <param name="buffer">The sequence to search for.</param>
@@ -896,6 +1388,10 @@ namespace NativeCollections
         ///     <see langword="true" /> if the builder contains the
         ///     specified sequence; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of <paramref name="buffer" /> exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [SkipLocalsInit]
         public static bool Contains(in this UnsafeStringBuilder<byte> builder, ReadOnlySpan<char> buffer)
         {
@@ -909,10 +1405,19 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Removes all occurrences of the specified character sequence from this instance.
+        ///     Removes all occurrences of the UTF-8 encoding of <paramref name="buffer" /> from the stored
+        ///     byte sequence.
         /// </summary>
         /// <param name="builder">The string builder to modify.</param>
         /// <param name="buffer">The character sequence to remove.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of <paramref name="buffer" /> exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [SkipLocalsInit]
         public static void Remove(in this UnsafeStringBuilder<byte> builder, [MustNotSelfAlias] ReadOnlySpan<char> buffer)
         {
@@ -929,9 +1434,21 @@ namespace NativeCollections
         ///     Inserts the sequence of characters into this instance at the specified character position.
         /// </summary>
         /// <param name="builder">The string builder to modify.</param>
-        /// <param name="startIndex">The zero-based character index at which to start the operation.</param>
+        /// <param name="startIndex">The zero-based UTF-16 code unit index at which to start the operation.</param>
         /// <param name="buffer">The sequence to insert.</param>
         /// <returns><see langword="true" /> if the operation succeeded; otherwise, <see langword="false" />.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of <paramref name="buffer" /> exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="startIndex" /> specifies a valid insertion position and the resulting length
+        ///     exceeds <see cref="int.MaxValue" /> bytes.
+        /// </exception>
         /// <remarks>
         ///     <paramref name="startIndex" /> is a character position, not a byte offset. It is
         ///     validated against the decoded character count and mapped to the corresponding
@@ -971,8 +1488,8 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Replaces all occurrences of the specified character sequence
-        ///     in this instance with another specified character sequence.
+        ///     Replaces all occurrences of the UTF-8 encoding of <paramref name="oldValue" /> in the stored
+        ///     byte sequence with the UTF-8 encoding of <paramref name="newValue" />.
         /// </summary>
         /// <param name="builder">The string builder to modify.</param>
         /// <param name="oldValue">The sequence to replace.</param>
@@ -982,6 +1499,20 @@ namespace NativeCollections
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when the result of the replacement would exceed <see cref="int.MaxValue" /> bytes.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the combined UTF-8 byte count of the old and new values exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of <paramref name="oldValue" /> exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of <paramref name="newValue" /> exceeds <see cref="int.MaxValue" />.
         /// </exception>
         [SkipLocalsInit]
         public static bool Replace(in this UnsafeStringBuilder<byte> builder, [MustNotSelfAlias] ReadOnlySpan<char> oldValue, [MustNotSelfAlias] ReadOnlySpan<char> newValue)
@@ -1001,13 +1532,18 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Determines whether the specified sequence appears at the start of the span.
+        ///     Determines whether the stored byte sequence starts with the UTF-8 encoding of
+        ///     <paramref name="buffer" />.
         /// </summary>
         /// <param name="builder">The string builder to search.</param>
         /// <param name="buffer">The sequence to search for.</param>
         /// <returns>
         ///     <see langword="true" /> if this starts with the specified sequence; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of <paramref name="buffer" /> exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [SkipLocalsInit]
         public static bool StartsWith(in this UnsafeStringBuilder<byte> builder, ReadOnlySpan<char> buffer)
         {
@@ -1021,13 +1557,18 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Determines whether the specified sequence appears at the end of the span.
+        ///     Determines whether the stored byte sequence ends with the UTF-8 encoding of
+        ///     <paramref name="buffer" />.
         /// </summary>
         /// <param name="builder">The string builder to search.</param>
         /// <param name="buffer">The sequence to search for.</param>
         /// <returns>
         ///     <see langword="true" /> if this ends with the specified sequence; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of <paramref name="buffer" /> exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [SkipLocalsInit]
         public static bool EndsWith(in this UnsafeStringBuilder<byte> builder, ReadOnlySpan<char> buffer)
         {
@@ -1047,6 +1588,10 @@ namespace NativeCollections
         /// <param name="builder">The string builder to inspect.</param>
         /// <param name="buffer">The sequence to compare with this.</param>
         /// <returns>A value that indicates the relative order of the sequences.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of <paramref name="buffer" /> exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [SkipLocalsInit]
         public static int Compare(in this UnsafeStringBuilder<byte> builder, ReadOnlySpan<char> buffer)
         {
@@ -1070,8 +1615,15 @@ namespace NativeCollections
         ///     Thrown when <paramref name="repeatCount" /> is negative.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the byte count required for <paramref name="repeatCount" /> copies
-        ///     exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when the byte count required for <paramref name="repeatCount" /> copies exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [SkipLocalsInit]
@@ -1109,6 +1661,18 @@ namespace NativeCollections
         /// </summary>
         /// <param name="builder">The string builder to which to append the result.</param>
         /// <param name="buffer">The characters to append.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of <paramref name="buffer" /> exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the UTF-8 byte count of <paramref name="buffer" /> does not exceed <see cref="int.MaxValue" /> and the
+        ///     resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Append(in this UnsafeStringBuilder<byte> builder, [MustNotSelfAlias] ReadOnlySpan<char> buffer)
         {
@@ -1125,6 +1689,14 @@ namespace NativeCollections
         /// </summary>
         /// <param name="builder">The string builder to which to append the result.</param>
         /// <param name="value">The character to append.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [SkipLocalsInit]
         public static void Append(in this UnsafeStringBuilder<byte> builder, char value)
@@ -1137,6 +1709,14 @@ namespace NativeCollections
         ///     Appends the default line terminator to this instance.
         /// </summary>
         /// <param name="builder">The string builder to which to append the result.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendLine(in this UnsafeStringBuilder<byte> builder)
         {
@@ -1151,6 +1731,18 @@ namespace NativeCollections
         /// </summary>
         /// <param name="builder">The string builder to which to append the result.</param>
         /// <param name="buffer">The characters to append before the line terminator.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of <paramref name="buffer" /> exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the UTF-8 byte count of <paramref name="buffer" /> does not exceed <see cref="int.MaxValue" /> and the
+        ///     resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         public static void AppendLine(in this UnsafeStringBuilder<byte> builder, [MustNotSelfAlias] ReadOnlySpan<char> buffer)
         {
             ref var builderRef = ref builder.AsRef();
@@ -1170,6 +1762,14 @@ namespace NativeCollections
         /// </summary>
         /// <param name="builder">The string builder to which to append the result.</param>
         /// <param name="value">The character to append before the line terminator.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [SkipLocalsInit]
         public static void AppendLine(in this UnsafeStringBuilder<byte> builder, char value)
@@ -1183,6 +1783,14 @@ namespace NativeCollections
         /// </summary>
         /// <param name="builder">The string builder to which to append the result.</param>
         /// <param name="buffer">The bytes to append before the line terminator.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         public static void AppendLine(in this UnsafeStringBuilder<byte> builder, [MustNotSelfAlias] ReadOnlySpan<byte> buffer)
         {
             ref var builderRef = ref builder.AsRef();
@@ -1200,6 +1808,14 @@ namespace NativeCollections
         /// </summary>
         /// <param name="builder">The string builder to which to append the result.</param>
         /// <param name="value">The byte to append before the line terminator.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         public static void AppendLine(in this UnsafeStringBuilder<byte> builder, byte value)
         {
             ref var builderRef = ref builder.AsRef();
@@ -1220,6 +1836,27 @@ namespace NativeCollections
         /// <param name="separator">The separator to place between values.</param>
         /// <param name="values">The values to join and append.</param>
         /// <typeparam name="T">The type of the values to join.</typeparam>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the joined UTF-16 text exceeds <see cref="int.MaxValue" /> characters.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the UTF-8 byte count of the joined text does not exceed <see cref="int.MaxValue" /> and the resulting
+        ///     length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of the joined text exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [SkipLocalsInit]
         public static void AppendJoin<T>(in this UnsafeStringBuilder<byte> builder, char separator, [MustNotSelfAlias] ReadOnlySpan<T> values)
         {
@@ -1239,6 +1876,27 @@ namespace NativeCollections
         /// <param name="separator">The separator to place between values.</param>
         /// <param name="values">The values to join and append.</param>
         /// <typeparam name="T">The type of the values to join.</typeparam>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the joined UTF-16 text exceeds <see cref="int.MaxValue" /> characters.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the UTF-8 byte count of the joined text does not exceed <see cref="int.MaxValue" /> and the resulting
+        ///     length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of the joined text exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [SkipLocalsInit]
         public static void AppendJoin<T>(in this UnsafeStringBuilder<byte> builder, char separator, IEnumerable<T> values)
         {
@@ -1258,6 +1916,27 @@ namespace NativeCollections
         /// <param name="separator">The separator to place between values.</param>
         /// <param name="values">The values to join and append.</param>
         /// <typeparam name="T">The type of the values to join.</typeparam>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the joined UTF-16 text exceeds <see cref="int.MaxValue" /> characters.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the UTF-8 byte count of the joined text does not exceed <see cref="int.MaxValue" /> and the resulting
+        ///     length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of the joined text exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [SkipLocalsInit]
         public static void AppendJoin<T>(in this UnsafeStringBuilder<byte> builder, [MustNotSelfAlias] ReadOnlySpan<char> separator, [MustNotSelfAlias] ReadOnlySpan<T> values)
         {
@@ -1277,6 +1956,27 @@ namespace NativeCollections
         /// <param name="separator">The separator to place between values.</param>
         /// <param name="values">The values to join and append.</param>
         /// <typeparam name="T">The type of the values to join.</typeparam>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the joined UTF-16 text exceeds <see cref="int.MaxValue" /> characters.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the UTF-8 byte count of the joined text does not exceed <see cref="int.MaxValue" /> and the resulting
+        ///     length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of the joined text exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [SkipLocalsInit]
         public static void AppendJoin<T>(in this UnsafeStringBuilder<byte> builder, [MustNotSelfAlias] ReadOnlySpan<char> separator, IEnumerable<T> values)
         {
@@ -1318,6 +2018,14 @@ namespace NativeCollections
         /// <param name="clear">
         ///     <see langword="true" /> to clear the handler; otherwise, <see langword="false" />.
         /// </param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the UTF-8 byte count of the formatted string does not exceed <see cref="int.MaxValue" /> and the
+        ///     resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of the formatted string exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormatted(in this UnsafeStringBuilder<byte> builder, [MustNotSelfAlias] ref DefaultInterpolatedStringHandler handler, bool clear = true)
         {
@@ -1342,6 +2050,14 @@ namespace NativeCollections
         /// <param name="clear">
         ///     <see langword="true" /> to clear the handler; otherwise, <see langword="false" />.
         /// </param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the UTF-8 byte count of the formatted string does not exceed <see cref="int.MaxValue" /> and the
+        ///     resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of the formatted string exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormatted(in this UnsafeStringBuilder<byte> builder, IFormatProvider? provider, [MustNotSelfAlias] [InterpolatedStringHandlerArgument("provider")] ref DefaultInterpolatedStringHandler handler, bool clear = true)
         {
@@ -1367,6 +2083,22 @@ namespace NativeCollections
         /// <param name="format">The format specifier for the value.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <typeparam name="T">The type of the value to format.</typeparam>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of the formatted value exceeds <see cref="int.MaxValue" /> in builds
+        ///     targeting .NET Standard 2.1 or .NET 5 through .NET 7.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormat<T>(in this UnsafeStringBuilder<byte> builder, T? obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null) where T : struct
         {
@@ -1384,6 +2116,22 @@ namespace NativeCollections
         /// <param name="format">The format specifier for the value.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <typeparam name="T">The type of the value to format.</typeparam>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of the formatted value exceeds <see cref="int.MaxValue" /> in builds
+        ///     targeting .NET Standard 2.1 or .NET 5 through .NET 7.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormat<T>(in this UnsafeStringBuilder<byte> builder, T? obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1402,6 +2150,14 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="_">The format string, which is ignored by this overload.</param>
         /// <param name="__">The format provider, which is ignored by this overload.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [SkipLocalsInit]
         public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, bool obj, [MustNotSelfAlias] ReadOnlySpan<char> _ = default, IFormatProvider? __ = null)
@@ -1421,6 +2177,13 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <typeparam name="T">The type of the value to format.</typeparam>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormattable<T>(in this UnsafeStringBuilder<byte> builder, T obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null) where T : IUtf8SpanFormattable
         {
@@ -1440,6 +2203,20 @@ namespace NativeCollections
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
         /// <typeparam name="T">The type of the value to format.</typeparam>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when UTF-16 span formatting requires more than <see cref="int.MaxValue" /> characters.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the UTF-8 byte count of the formatted value does not exceed <see cref="int.MaxValue" /> and the
+        ///     resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of the formatted value exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         public static void AppendFormattable<T>(in this UnsafeStringBuilder<byte> builder, T obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null) where T : ISpanFormattable
         {
             ref var builderRef = ref builder.AsRef();
@@ -1457,6 +2234,21 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of the formatted value exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [SkipLocalsInit]
         public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, decimal obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1475,6 +2267,21 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of the formatted value exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [SkipLocalsInit]
         public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, DateTime obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1493,6 +2300,21 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of the formatted value exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [SkipLocalsInit]
         public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, byte obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1511,6 +2333,21 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of the formatted value exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [SkipLocalsInit]
         public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, DateTimeOffset obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1529,6 +2366,21 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of the formatted value exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [SkipLocalsInit]
         public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, double obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1547,6 +2399,18 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="_">The format provider, which is ignored by this overload.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [SkipLocalsInit]
         public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, Guid obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? _ = null)
         {
@@ -1566,6 +2430,21 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of the formatted value exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, Half obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
             ref var builderRef = ref builder.AsRef();
@@ -1584,6 +2463,21 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of the formatted value exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [SkipLocalsInit]
         public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, short obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1602,6 +2496,21 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of the formatted value exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [SkipLocalsInit]
         public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, int obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1620,6 +2529,21 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of the formatted value exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [SkipLocalsInit]
         public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, long obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1638,6 +2562,21 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of the formatted value exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [SkipLocalsInit]
         public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, sbyte obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1656,6 +2595,21 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of the formatted value exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [SkipLocalsInit]
         public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, float obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1674,6 +2628,21 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of the formatted value exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [SkipLocalsInit]
         public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, TimeSpan obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1692,6 +2661,21 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of the formatted value exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [SkipLocalsInit]
         public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, ushort obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1710,6 +2694,21 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of the formatted value exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [SkipLocalsInit]
         public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, uint obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1728,6 +2727,21 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of the formatted value exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [SkipLocalsInit]
         public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, ulong obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1746,6 +2760,21 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of the formatted value exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, nint obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1762,6 +2791,21 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="format">The format string.</param>
         /// <param name="provider">An object that supplies culture-specific formatting information.</param>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of the formatted value exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, nuint obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1778,6 +2822,16 @@ namespace NativeCollections
         /// <param name="obj">The value to format.</param>
         /// <param name="_">The format string, which is ignored by this overload.</param>
         /// <param name="__">The format provider, which is ignored by this overload.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="NullReferenceException">Thrown if <paramref name="obj" /> is null.</exception>
         [SkipLocalsInit]
         public static void AppendFormattable(in this UnsafeStringBuilder<byte> builder, Version obj, [MustNotSelfAlias] ReadOnlySpan<char> _ = default, IFormatProvider? __ = null)
         {

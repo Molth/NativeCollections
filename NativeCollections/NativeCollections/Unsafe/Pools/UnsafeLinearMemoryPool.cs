@@ -39,7 +39,7 @@ namespace NativeCollections
         private readonly int _maxFreeSlabs;
 
         /// <summary>
-        ///     Gets the size of each slab in bytes.
+        ///     The size of each slab data region in bytes, excluding the slab header.
         /// </summary>
         private readonly int _size;
 
@@ -65,7 +65,7 @@ namespace NativeCollections
 
         /// <summary>
         ///     Gets the maximum usable length (in bytes) of a user allocation that can fit
-        ///     within a single slab, assuming the default alignment of <see cref="UIntPtr" />.
+        ///     within a single slab, assuming the default alignment of <see cref="nuint" />.
         /// </summary>
         /// <remarks>
         ///     This value is determined by the slab data region size minus the <c>alignment - 1</c> bytes
@@ -101,15 +101,27 @@ namespace NativeCollections
         ///     bytes for padding. Use <see cref="GetMaxLength(int)" /> to obtain the request limit.
         /// </param>
         /// <param name="maxFreeSlabs">
-        ///     The maximum number of free slabs to keep in the free list. Must be non‑negative.
+        ///     The maximum number of free slabs to keep in the free list. Must be non-negative.
         /// </param>
         /// <returns>A newly allocated memory pool.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="maxLength" /> is less than or
-        ///     equal to zero or <paramref name="maxFreeSlabs" /> is negative.
+        ///     Thrown when <paramref name="maxLength" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="maxLength" /> is zero.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="maxFreeSlabs" /> is negative.
         /// </exception>
         /// <exception cref="OverflowException">
         ///     Thrown when the slab size exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required allocation size exceeds the maximum
+        ///     native-sized signed value in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeLinearMemoryPool Create(int maxLength, int maxFreeSlabs)
@@ -214,7 +226,7 @@ namespace NativeCollections
         ///     Thrown when <paramref name="alignment" /> is negative.
         /// </exception>
         /// <exception cref="ArgumentException">
-        ///     Thrown when <paramref name="alignment" /> is not a power of two.
+        ///     Thrown when <paramref name="alignment" /> is non-negative and is not a power of two.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly int GetMaxLength(int alignment)
@@ -285,18 +297,26 @@ namespace NativeCollections
         ///     Allocates a memory block of the specified length with the specified alignment.
         /// </summary>
         /// <param name="length">
-        ///     The number of bytes to allocate. Must be non‑negative.
+        ///     The number of bytes to allocate. Must be non-negative.
         /// </param>
         /// <param name="alignment">
         ///     The requested power-of-two alignment in bytes, raised to at least the natural alignment of <see cref="nuint" />.
         /// </param>
         /// <returns>A pointer to the allocated memory block.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="length" /> or <paramref name="alignment" /> is
-        ///     negative or <paramref name="length" /> exceeds the maximum allowed within a slab.
+        ///     Thrown when <paramref name="length" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="length" /> exceeds the maximum allowed within a slab.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="alignment" /> is negative.
         /// </exception>
         /// <exception cref="ArgumentException">
-        ///     Thrown when <paramref name="alignment" /> is not a power of two.
+        ///     Thrown when <paramref name="alignment" /> is non-negative and is not a power of two.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when a new slab is required and native memory allocation fails and the configured abort callback returns.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void* Rent(int length, int alignment)
@@ -343,16 +363,22 @@ namespace NativeCollections
         ///     <typeparamref name="T" />, using the natural alignment of <typeparamref name="T" />.
         /// </summary>
         /// <param name="elementCount">
-        ///     The number of elements to allocate. Must be non‑negative.
+        ///     The number of elements to allocate. Must be non-negative.
         /// </param>
         /// <typeparam name="T">The unmanaged type of the elements.</typeparam>
         /// <returns>A pointer to the allocated memory block, typed as <typeparamref name="T" />.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="elementCount" /> is negative or the
-        ///     required byte length exceeds the maximum allowed within a slab.
+        ///     Thrown when <paramref name="elementCount" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the required byte length does not exceed <see cref="int.MaxValue" /> but exceeds the maximum allowed
+        ///     within a slab.
         /// </exception>
         /// <exception cref="OverflowException">
         ///     Thrown when the required byte length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when a new slab is required and native memory allocation fails and the configured abort callback returns.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T* Rent<T>(int elementCount) where T : unmanaged
@@ -400,6 +426,10 @@ namespace NativeCollections
         /// <returns>The number of free slabs retained by this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when additional free slabs are required and native memory allocation fails and the configured abort callback
+        ///     returns.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int EnsureCapacity(int capacity)
@@ -468,6 +498,13 @@ namespace NativeCollections
         /// </summary>
         /// <param name="size">The number of bytes in the slab data region, excluding the slab header.</param>
         /// <returns>A pointer to the newly allocated and initialized slab.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required allocation size exceeds the maximum
+        ///     native-sized signed value in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static MemorySlab* CreateSlab(int size)
         {
@@ -510,7 +547,7 @@ namespace NativeCollections
             public int Count;
 
             /// <summary>
-            ///     Gets the number of bytes currently allocated from this slab.
+            ///     The consumed length of the slab data region, in bytes.
             /// </summary>
             public int Length;
         }

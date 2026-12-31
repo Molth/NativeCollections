@@ -49,8 +49,18 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="length" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when the byte count required for the elements exceeds the maximum native-sized unsigned value on a 32-bit
+        ///     process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum native-sized
+        ///     unsigned value on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeTempPinnedBuffer<T> Create(int length)
@@ -69,8 +79,18 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="length" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when the byte count required for the elements exceeds the maximum native-sized unsigned value on a 32-bit
+        ///     process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum native-sized
+        ///     unsigned value on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeTempPinnedBuffer<T> Create(int length, bool zeroed)
@@ -88,15 +108,32 @@ namespace NativeCollections
         /// <param name="alignment">The required alignment in bytes.</param>
         /// <returns>A pinned temporary buffer with the specified length.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="length" /> or <paramref name="alignment" /> is negative,
-        ///     or the alignment is less than the natural alignment of <typeparamref name="T" />.
+        ///     Thrown when <paramref name="length" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="alignment" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="alignment" /> is non-negative and is less than the natural alignment of
+        ///     <typeparamref name="T" />.
         /// </exception>
         /// <exception cref="ArgumentException">
-        ///     Thrown when <paramref name="alignment" /> is not a power of two.
+        ///     Thrown when <paramref name="alignment" /> is at least the natural alignment of <typeparamref name="T" /> but is not
+        ///     a power of two.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when the byte count required for the elements exceeds the maximum native-sized unsigned value on a 32-bit
+        ///     process.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum native-sized
+        ///     unsigned value on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeTempPinnedBuffer<T> Create(int length, int alignment)
         {
@@ -118,15 +155,32 @@ namespace NativeCollections
         /// <param name="zeroed">Whether to zero-initialize the allocated memory.</param>
         /// <returns>A pinned temporary buffer with the specified length.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="length" /> or <paramref name="alignment" /> is negative,
-        ///     or the alignment is less than the natural alignment of <typeparamref name="T" />.
+        ///     Thrown when <paramref name="length" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="alignment" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="alignment" /> is non-negative and is less than the natural alignment of
+        ///     <typeparamref name="T" />.
         /// </exception>
         /// <exception cref="ArgumentException">
-        ///     Thrown when <paramref name="alignment" /> is not a power of two.
+        ///     Thrown when <paramref name="alignment" /> is at least the natural alignment of <typeparamref name="T" /> but is not
+        ///     a power of two.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when the byte count required for the elements exceeds the maximum native-sized unsigned value on a 32-bit
+        ///     process.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum native-sized
+        ///     unsigned value on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeTempPinnedBuffer<T> Create(int length, int alignment, bool zeroed)
         {
@@ -145,8 +199,18 @@ namespace NativeCollections
         /// </summary>
         /// <param name="buffer">The values to copy into this.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when the byte count required for the elements exceeds the maximum native-sized unsigned value on a 32-bit
+        ///     process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum native-sized
+        ///     unsigned value on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeTempPinnedBuffer<T> Create(ReadOnlySpan<T> buffer)
@@ -161,8 +225,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="arg0">The value to store at index 0 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when the required allocation size including alignment and allocation metadata exceeds
+        ///     <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeTempPinnedBuffer<T> Create(T arg0)
@@ -179,8 +245,10 @@ namespace NativeCollections
         /// <param name="arg0">The value to store at index 0 in the buffer.</param>
         /// <param name="arg1">The value to store at index 1 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when the required allocation size including alignment and allocation metadata exceeds
+        ///     <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeTempPinnedBuffer<T> Create(T arg0, T arg1)
@@ -199,8 +267,10 @@ namespace NativeCollections
         /// <param name="arg1">The value to store at index 1 in the buffer.</param>
         /// <param name="arg2">The value to store at index 2 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when the required allocation size including alignment and allocation metadata exceeds
+        ///     <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeTempPinnedBuffer<T> Create(T arg0, T arg1, T arg2)
@@ -221,8 +291,10 @@ namespace NativeCollections
         /// <param name="arg2">The value to store at index 2 in the buffer.</param>
         /// <param name="arg3">The value to store at index 3 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when the required allocation size including alignment and allocation metadata exceeds
+        ///     <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeTempPinnedBuffer<T> Create(T arg0, T arg1, T arg2, T arg3)
@@ -245,8 +317,10 @@ namespace NativeCollections
         /// <param name="arg3">The value to store at index 3 in the buffer.</param>
         /// <param name="arg4">The value to store at index 4 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when the required allocation size including alignment and allocation metadata exceeds
+        ///     <see cref="int.MaxValue" />.
         /// </exception>
         public static NativeTempPinnedBuffer<T> Create(T arg0, T arg1, T arg2, T arg3, T arg4)
         {
@@ -270,8 +344,10 @@ namespace NativeCollections
         /// <param name="arg4">The value to store at index 4 in the buffer.</param>
         /// <param name="arg5">The value to store at index 5 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when the required allocation size including alignment and allocation metadata exceeds
+        ///     <see cref="int.MaxValue" />.
         /// </exception>
         public static NativeTempPinnedBuffer<T> Create(T arg0, T arg1, T arg2, T arg3, T arg4, T arg5)
         {
@@ -297,8 +373,10 @@ namespace NativeCollections
         /// <param name="arg5">The value to store at index 5 in the buffer.</param>
         /// <param name="arg6">The value to store at index 6 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when the required allocation size including alignment and allocation metadata exceeds
+        ///     <see cref="int.MaxValue" />.
         /// </exception>
         public static NativeTempPinnedBuffer<T> Create(T arg0, T arg1, T arg2, T arg3, T arg4, T arg5, T arg6)
         {
@@ -326,8 +404,10 @@ namespace NativeCollections
         /// <param name="arg6">The value to store at index 6 in the buffer.</param>
         /// <param name="arg7">The value to store at index 7 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when the required allocation size including alignment and allocation metadata exceeds
+        ///     <see cref="int.MaxValue" />.
         /// </exception>
         public static NativeTempPinnedBuffer<T> Create(T arg0, T arg1, T arg2, T arg3, T arg4, T arg5, T arg6, T arg7)
         {
@@ -357,8 +437,10 @@ namespace NativeCollections
         /// <param name="arg7">The value to store at index 7 in the buffer.</param>
         /// <param name="arg8">The value to store at index 8 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when the required allocation size including alignment and allocation metadata exceeds
+        ///     <see cref="int.MaxValue" />.
         /// </exception>
         public static NativeTempPinnedBuffer<T> Create(T arg0, T arg1, T arg2, T arg3, T arg4, T arg5, T arg6, T arg7, T arg8)
         {
@@ -390,8 +472,10 @@ namespace NativeCollections
         /// <param name="arg8">The value to store at index 8 in the buffer.</param>
         /// <param name="arg9">The value to store at index 9 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when the required allocation size including alignment and allocation metadata exceeds
+        ///     <see cref="int.MaxValue" />.
         /// </exception>
         public static NativeTempPinnedBuffer<T> Create(T arg0, T arg1, T arg2, T arg3, T arg4, T arg5, T arg6, T arg7, T arg8, T arg9)
         {
@@ -425,8 +509,10 @@ namespace NativeCollections
         /// <param name="arg9">The value to store at index 9 in the buffer.</param>
         /// <param name="arg10">The value to store at index 10 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when the required allocation size including alignment and allocation metadata exceeds
+        ///     <see cref="int.MaxValue" />.
         /// </exception>
         public static NativeTempPinnedBuffer<T> Create(T arg0, T arg1, T arg2, T arg3, T arg4, T arg5, T arg6, T arg7, T arg8, T arg9, T arg10)
         {
@@ -462,8 +548,10 @@ namespace NativeCollections
         /// <param name="arg10">The value to store at index 10 in the buffer.</param>
         /// <param name="arg11">The value to store at index 11 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when the required allocation size including alignment and allocation metadata exceeds
+        ///     <see cref="int.MaxValue" />.
         /// </exception>
         public static NativeTempPinnedBuffer<T> Create(T arg0, T arg1, T arg2, T arg3, T arg4, T arg5, T arg6, T arg7, T arg8, T arg9, T arg10, T arg11)
         {
@@ -501,8 +589,10 @@ namespace NativeCollections
         /// <param name="arg11">The value to store at index 11 in the buffer.</param>
         /// <param name="arg12">The value to store at index 12 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when the required allocation size including alignment and allocation metadata exceeds
+        ///     <see cref="int.MaxValue" />.
         /// </exception>
         public static NativeTempPinnedBuffer<T> Create(T arg0, T arg1, T arg2, T arg3, T arg4, T arg5, T arg6, T arg7, T arg8, T arg9, T arg10, T arg11, T arg12)
         {
@@ -542,8 +632,10 @@ namespace NativeCollections
         /// <param name="arg12">The value to store at index 12 in the buffer.</param>
         /// <param name="arg13">The value to store at index 13 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when the required allocation size including alignment and allocation metadata exceeds
+        ///     <see cref="int.MaxValue" />.
         /// </exception>
         public static NativeTempPinnedBuffer<T> Create(T arg0, T arg1, T arg2, T arg3, T arg4, T arg5, T arg6, T arg7, T arg8, T arg9, T arg10, T arg11, T arg12, T arg13)
         {
@@ -585,8 +677,10 @@ namespace NativeCollections
         /// <param name="arg13">The value to store at index 13 in the buffer.</param>
         /// <param name="arg14">The value to store at index 14 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when the required allocation size including alignment and allocation metadata exceeds
+        ///     <see cref="int.MaxValue" />.
         /// </exception>
         public static NativeTempPinnedBuffer<T> Create(T arg0, T arg1, T arg2, T arg3, T arg4, T arg5, T arg6, T arg7, T arg8, T arg9, T arg10, T arg11, T arg12, T arg13, T arg14)
         {
@@ -630,8 +724,10 @@ namespace NativeCollections
         /// <param name="arg14">The value to store at index 14 in the buffer.</param>
         /// <param name="arg15">The value to store at index 15 in the buffer.</param>
         /// <returns>A new instance containing the specified values.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown when the required allocation size including alignment and allocation metadata exceeds
+        ///     <see cref="int.MaxValue" />.
         /// </exception>
         public static NativeTempPinnedBuffer<T> Create(T arg0, T arg1, T arg2, T arg3, T arg4, T arg5, T arg6, T arg7, T arg8, T arg9, T arg10, T arg11, T arg12, T arg13, T arg14, T arg15)
         {
@@ -670,6 +766,9 @@ namespace NativeCollections
         ///     Performs application-defined tasks associated with
         ///     freeing, releasing, or resetting unmanaged resources.
         /// </summary>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while returning the pooled storage.
+        /// </exception>
         public void Dispose() => ManagedMemoryAllocator.AlignedFree(_buffer);
 
         /// <summary>
@@ -720,6 +819,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public override string ToString() => SR.Format("NativeTempPinnedBuffer<{0}>[{1}]", SR.GetTypeName(typeof(T)), _length);
     }
 }

@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
 using Microsoft.CodeAnalysis;
@@ -11,10 +10,10 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Roslyn
 {
     /// <summary>
-    ///     Requires the element offset passed to <c>Unsafe.Add</c> to be an <see cref="IntPtr" />.
+    ///     Requires the element offset passed to <c>Unsafe.Add</c> to be a <see cref="nint" />.
     /// </summary>
     /// <remarks>
-    ///     Both the <see cref="int" /> and <see cref="IntPtr" /> overloads count elements, not bytes.
+    ///     Both the <see cref="int" /> and <see cref="nint" /> overloads count elements, not bytes.
     ///     The rule requires a native-sized signed offset.
     /// </remarks>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
@@ -37,7 +36,7 @@ namespace Roslyn
         private static readonly LocalizableString MessageFormat = "Index passed to Unsafe.Add must be 'nint', but found '{0}'";
 
         /// <summary>
-        ///     Flags <c>Unsafe.Add</c> invocations whose second parameter is not <see cref="IntPtr" />.
+        ///     Flags <c>Unsafe.Add</c> invocations whose second parameter is not <see cref="nint" />.
         /// </summary>
         private static readonly DiagnosticDescriptor Rule = new(DIAGNOSTIC_ID, Title, MessageFormat, SR.CATEGORY_SAFETY, DiagnosticSeverity.Error, true);
 
@@ -59,7 +58,7 @@ namespace Roslyn
 
         /// <summary>
         ///     Reports an <c>Unsafe.Add</c> call whose resolved
-        ///     second parameter is not <see cref="IntPtr" />.
+        ///     second parameter is not <see cref="nint" />.
         /// </summary>
         /// <param name="context">The syntax context of the invocation.</param>
         /// <remarks>

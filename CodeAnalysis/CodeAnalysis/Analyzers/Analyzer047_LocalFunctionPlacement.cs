@@ -9,7 +9,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Roslyn
 {
     /// <summary>
-    ///     Requires local functions to follow the final return statement in their scope.
+    ///     Requires local functions to follow the last non-local-function statement when that statement in
+    ///     their statement list is a return.
     /// </summary>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     internal sealed class Analyzer047_LocalFunctionPlacement : DiagnosticAnalyzer
@@ -20,7 +21,7 @@ namespace Roslyn
         public const string DIAGNOSTIC_ID = SR.DIAGNOSTIC_ID_DESIGN + "047";
 
         /// <summary>
-        ///     Flags a local function declared before the final return statement.
+        ///     Flags a local function followed by a final non-local-function statement that is a return.
         /// </summary>
         private static readonly DiagnosticDescriptor Rule = new(DIAGNOSTIC_ID, "Local function placement", "Move local function '{0}' after the final return statement", SR.CATEGORY_SAFETY, DiagnosticSeverity.Error, true);
 

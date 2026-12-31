@@ -5,7 +5,7 @@
 namespace NativeCollections
 {
     /// <summary>
-    ///     Provides the assumed cache line size and the padding type used to align values to a cache line.
+    ///     Provides the assumed cache line size and the padding type used to separate values in memory.
     /// </summary>
     internal static class PaddingHelpers
     {
@@ -21,13 +21,13 @@ namespace NativeCollections
         public const int CACHE_LINE_SIZE = 128;
 
         /// <summary>
-        ///     Pads a field to the length of a cache line so that neighboring fields do not share a cache line with it.
+        ///     Provides padding based on the assumed cache line size.
         /// </summary>
         /// <remarks>
-        ///     In concurrent programming, sometimes it is desirable to make sure commonly accessed pieces of data
-        ///     are not placed into the same cache line. Updating an atomic value invalidates the whole cache line
-        ///     it belongs to, which makes the next access to the same cache line slower for other CPU cores. Use
-        ///     <see cref="CachePadding" /> to ensure updating one piece of data does not invalidate other cached data.
+        ///     In concurrent programming, sometimes it is desirable to make sure commonly accessed pieces of data are
+        ///     not placed into the same cache line. Updating an atomic value invalidates the whole cache line it
+        ///     belongs to, which makes the next access to the same cache line slower for other CPU cores. Use
+        ///     <see cref="CachePadding" /> to reduce the chance that independently accessed data shares a cache line.
         /// </remarks>
         [StructLayout(LayoutKind.Sequential, Size = CACHE_LINE_SIZE)]
         public readonly struct CachePadding

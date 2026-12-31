@@ -37,10 +37,30 @@ namespace NativeCollections
         /// <param name="y">The size of the second dimension.</param>
         /// <returns>A newly allocated array.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="x" /> or <paramref name="y" /> is negative.
+        ///     Thrown when <paramref name="x" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="y" /> is negative.
         /// </exception>
         /// <exception cref="OverflowException">
         ///     Thrown when the total number of elements exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when the required byte count for the elements exceeds the maximum native-sized unsigned
+        ///     integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required byte count including alignment padding and allocation metadata exceeds the maximum native-sized
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required allocation size is representable as a native-sized unsigned integer but exceeds the maximum
+        ///     native-sized signed integer.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeArray2<T> Create(int x, int y)
@@ -64,10 +84,30 @@ namespace NativeCollections
         /// </param>
         /// <returns>A newly allocated array.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="x" /> or <paramref name="y" /> is negative.
+        ///     Thrown when <paramref name="x" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="y" /> is negative.
         /// </exception>
         /// <exception cref="OverflowException">
         ///     Thrown when the total number of elements exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when the required byte count for the elements exceeds the maximum native-sized unsigned
+        ///     integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required byte count including alignment padding and allocation metadata exceeds the maximum native-sized
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required allocation size is representable as a native-sized unsigned integer but exceeds the maximum
+        ///     native-sized signed integer.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeArray2<T> Create(int x, int y, bool zeroed)
@@ -91,14 +131,38 @@ namespace NativeCollections
         /// </param>
         /// <returns>A newly allocated array.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="x" />, <paramref name="y" />, or <paramref name="alignment" /> is negative
-        ///     or <paramref name="alignment" /> is less than the natural alignment of <typeparamref name="T" />.
+        ///     Thrown when <paramref name="x" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="y" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="alignment" /> is less than the natural alignment of <typeparamref name="T" />.
         /// </exception>
         /// <exception cref="ArgumentException">
-        ///     Thrown when <paramref name="alignment" /> is not a power of two.
+        ///     Thrown when <paramref name="alignment" /> is at least the natural alignment of <typeparamref name="T" /> but is not
+        ///     a power of
+        ///     two.
         /// </exception>
         /// <exception cref="OverflowException">
         ///     Thrown when the total number of elements exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when the required byte count for the elements exceeds the maximum native-sized unsigned
+        ///     integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required byte count including alignment padding and allocation metadata exceeds the maximum native-sized
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required allocation size is representable as a native-sized unsigned integer but exceeds the maximum
+        ///     native-sized signed integer.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeArray2<T> Create(int x, int y, int alignment)
@@ -130,14 +194,38 @@ namespace NativeCollections
         /// </param>
         /// <returns>A newly allocated array.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="x" />, <paramref name="y" />, or <paramref name="alignment" /> is negative
-        ///     or <paramref name="alignment" /> is less than the natural alignment of <typeparamref name="T" />.
+        ///     Thrown when <paramref name="x" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="y" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="alignment" /> is less than the natural alignment of <typeparamref name="T" />.
         /// </exception>
         /// <exception cref="ArgumentException">
-        ///     Thrown when <paramref name="alignment" /> is not a power of two.
+        ///     Thrown when <paramref name="alignment" /> is at least the natural alignment of <typeparamref name="T" /> but is not
+        ///     a power of
+        ///     two.
         /// </exception>
         /// <exception cref="OverflowException">
         ///     Thrown when the total number of elements exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when the required byte count for the elements exceeds the maximum native-sized unsigned
+        ///     integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required byte count including alignment padding and allocation metadata exceeds the maximum native-sized
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required allocation size is representable as a native-sized unsigned integer but exceeds the maximum
+        ///     native-sized signed integer.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeArray2<T> Create(int x, int y, int alignment, bool zeroed)
@@ -175,7 +263,10 @@ namespace NativeCollections
         /// <param name="y">The size of the second dimension.</param>
         /// <returns>A two-dimensional array view that wraps <paramref name="buffer" />.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="x" /> or <paramref name="y" /> is negative.
+        ///     Thrown when <paramref name="x" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="y" /> is negative.
         /// </exception>
         /// <exception cref="OverflowException">
         ///     Thrown when the total number of elements exceeds <see cref="int.MaxValue" />.
@@ -241,7 +332,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="x">The zero-based index of the row to access.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="x" /> is negative or greater than or equal to <see cref="X" />.
+        ///     Thrown when <paramref name="x" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="x" /> is greater than or equal to <see cref="X" />.
         /// </exception>
         public NativeArray<T> this[int x]
         {
@@ -259,8 +353,16 @@ namespace NativeCollections
         /// <param name="x">The zero-based index of the row to access.</param>
         /// <param name="y">The zero-based index of the column to access.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="x" /> is negative or greater than or equal to <see cref="X" />,
-        ///     or <paramref name="y" /> is negative or greater than or equal to <see cref="Y" />.
+        ///     Thrown when <paramref name="x" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="x" /> is greater than or equal to <see cref="X" />.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="y" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="y" /> is greater than or equal to <see cref="Y" />.
         /// </exception>
         public ref T this[int x, int y]
         {
@@ -303,6 +405,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public override string ToString() => SR.Format("NativeArray2<{0}>[{1}, {2}]", SR.GetTypeName(typeof(T)), _x, _y);
 
         /// <summary>

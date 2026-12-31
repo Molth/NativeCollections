@@ -20,10 +20,11 @@ namespace NativeCollections
         /// <param name="head">The zero-based index of the first element to copy within the source ring buffer.</param>
         /// <typeparam name="T">The unmanaged element type of the values to copy.</typeparam>
         /// <remarks>
-        ///     This method performs no range validation; callers must ensure that <paramref name="head" /> is
-        ///     less than <paramref name="length" /> when <paramref name="size" /> is non-zero, that the source ring
-        ///     buffer holds <paramref name="length" /> elements, and that <paramref name="destination" /> has
-        ///     room for <paramref name="size" /> elements.
+        ///     This method performs no range validation. When <paramref name="size" /> is non-zero, it must be positive
+        ///     and at most <paramref name="length" />, <paramref name="head" /> must be in the range from zero
+        ///     inclusive to <paramref name="length" /> exclusive, the source ring buffer must hold
+        ///     <paramref name="length" /> elements, and the destination must have room for <paramref name="size" />
+        ///     elements.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Copy<T>(ref T destination, [MustNotSelfAlias] ref T source, int size, int length, int head) where T : unmanaged

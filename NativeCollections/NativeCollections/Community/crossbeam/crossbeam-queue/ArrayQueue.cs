@@ -91,7 +91,7 @@ namespace NativeCollections
             /// </summary>
             /// <remarks>
             ///     This value is a stamp consisting of an index into the buffer and a lap, but packed
-            ///     into a single <see cref="UIntPtr" />. The lower bits represent the index, while the
+            ///     into a single <see cref="nuint" />. The lower bits represent the index, while the
             ///     upper bits represent the lap. Elements are removed from the beginning of the queue.
             /// </remarks>
             private CachePaddedAtomicUsize _head;
@@ -101,7 +101,7 @@ namespace NativeCollections
             /// </summary>
             /// <remarks>
             ///     This value is a stamp consisting of an index into the buffer and a lap, but packed
-            ///     into a single <see cref="UIntPtr" />. The lower bits represent the index, while
+            ///     into a single <see cref="nuint" />. The lower bits represent the index, while
             ///     the upper bits represent the lap. Elements are added to the end of the queue.
             /// </remarks>
             private CachePaddedAtomicUsize _tail;
@@ -151,6 +151,7 @@ namespace NativeCollections
             ///     Returns the string representation of this instance.
             /// </summary>
             /// <returns>The string representation of this instance.</returns>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             public readonly override string ToString() => SR.Format("RawArrayQueue<{0}>", SR.GetTypeName(typeof(T)));
 
             /// <summary>
@@ -194,6 +195,21 @@ namespace NativeCollections
             /// </summary>
             /// <param name="capacity">The requested queue capacity.</param>
             /// <returns>A new bounded queue with a capacity of <paramref name="capacity" />.</returns>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+            /// <exception cref="OverflowException">
+            ///     Thrown when the byte count required for the queue slots exceeds the maximum native-sized unsigned value on a 32-bit
+            ///     process.
+            /// </exception>
+            /// <exception cref="OverflowException">
+            ///     Thrown when using the built-in native allocator and the required byte count plus alignment
+            ///     and allocation metadata exceeds the maximum native-sized unsigned value in the .NET Standard 2.1
+            ///     or .NET 5 builds on a 32-bit process.
+            /// </exception>
+            /// <exception cref="OverflowException">
+            ///     Thrown when using the built-in native allocator and the required allocation size is representable as
+            ///     a native-sized unsigned value but exceeds the maximum native-sized signed value in the .NET Standard
+            ///     2.1 or .NET 5 builds on a 32-bit process.
+            /// </exception>
             public static RawArrayQueue<T> Create(nuint capacity)
             {
                 var buffer = NativeArray<Slot<T>>.Create(I32.FromUsizeUnchecked(capacity));

@@ -120,6 +120,7 @@ namespace NativeCollections
             ///     Creates an empty block.
             /// </summary>
             /// <returns>A pointer to the allocated block.</returns>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             public static Block<T>* AllocateZeroed() => NativeMemoryAllocator.AlignedAllocZeroed<Block<T>>(Usize.FromI32Unchecked(1));
 
             /// <summary>
@@ -150,7 +151,7 @@ namespace NativeCollections
             ///     with its own instantiation cannot be loaded on net5.0 / net6.0 (<see cref="TypeLoadException" />
             ///     when the type is loaded), so every access goes through this property and the queue stays
             ///     usable there. The reinterpretation is layout compatible: <see cref="UnsafeAtomicPtr{T}" />
-            ///     wraps exactly one <see cref="UnsafeAtomicUsize" /> (a single <see cref="UIntPtr" />),
+            ///     wraps exactly one <see cref="UnsafeAtomicUsize" /> (a single <see cref="nuint" />),
             ///     so size and alignment are identical. Do not "simplify" this back into a direct field.
             /// </remarks>
             public ref UnsafeAtomicPtr<Block<T>> Next => ref Unsafe.As<UnsafeAtomicUsize, UnsafeAtomicPtr<Block<T>>>(ref _next);
@@ -282,6 +283,7 @@ namespace NativeCollections
             ///     Returns the string representation of this instance.
             /// </summary>
             /// <returns>The string representation of this instance.</returns>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             public readonly override string ToString() => SR.Format("RawSegQueue<{0}>", SR.GetTypeName(typeof(T)));
 
             /// <summary>
@@ -310,6 +312,9 @@ namespace NativeCollections
             ///     Adds an object to the end of this.
             /// </summary>
             /// <param name="value">The object to add to the end of this.</param>
+            /// <exception cref="OutOfMemoryException">
+            ///     Thrown when allocating a new block fails and the configured abort callback returns.
+            /// </exception>
             public void Enqueue(T value)
             {
                 Backoff backoff = default;
@@ -392,6 +397,9 @@ namespace NativeCollections
             ///     Adds an object to the queue using exclusive mutable access.
             /// </summary>
             /// <param name="value">The object to add to the queue.</param>
+            /// <exception cref="OutOfMemoryException">
+            ///     Thrown when allocating a new block fails and the configured abort callback returns.
+            /// </exception>
             public void EnqueueMut(T value)
             {
                 var tail = _tail.Index.AsRef();

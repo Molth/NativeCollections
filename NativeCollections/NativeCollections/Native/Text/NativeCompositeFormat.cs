@@ -78,7 +78,43 @@ namespace NativeCollections
         ///     Thrown when <paramref name="format" /> is <see langword="null" />.
         /// </exception>
         /// <exception cref="FormatException">
-        ///     Thrown when a format item in <paramref name="format" /> is invalid.
+        ///     Thrown when <paramref name="format" /> contains an unescaped closing brace followed by a different character.
+        /// </exception>
+        /// <exception cref="FormatException">
+        ///     Thrown when a format item in <paramref name="format" /> contains a non-ASCII-digit where the argument index must
+        ///     begin.
+        /// </exception>
+        /// <exception cref="FormatException">
+        ///     Thrown when a format item in <paramref name="format" /> contains an argument index of 10,000,000 or greater.
+        /// </exception>
+        /// <exception cref="FormatException">
+        ///     Thrown when a format item in <paramref name="format" /> contains a non-ASCII-digit where the alignment magnitude
+        ///     must begin.
+        /// </exception>
+        /// <exception cref="FormatException">
+        ///     Thrown when a format item in <paramref name="format" /> contains an alignment magnitude greater than
+        ///     <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="FormatException">
+        ///     Thrown when a format item in <paramref name="format" /> contains an invalid character after its complete
+        ///     argument index and any trailing spaces, where an alignment field, format specifier, or closing brace
+        ///     must begin.
+        /// </exception>
+        /// <exception cref="FormatException">
+        ///     Thrown when a format item in <paramref name="format" /> contains an invalid character after its complete
+        ///     alignment field and any trailing spaces, where a format specifier or closing brace must begin.
+        /// </exception>
+        /// <exception cref="FormatException">
+        ///     Thrown when a format specifier in <paramref name="format" /> contains an opening brace.
+        /// </exception>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> ends before a brace or format item can be completed.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
         /// </exception>
         /// <remarks>
         ///     The numeric value of an index must be less than 10,000,000.
@@ -154,6 +190,12 @@ namespace NativeCollections
         ///     <see langword="true" /> if the format string can be parsed
         ///     successfully; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
         [SkipLocalsInit]
         private static bool TryParseLiterals(ReadOnlySpan<char> format, ref UnsafeListBuilder<(string? Literal, int ArgIndex, int Alignment, string? Format)> segments, ref int failureOffset, ref ExceptionResource failureReason)
         {

@@ -189,30 +189,13 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static long Load(ref long location, Ordering order)
         {
-            if (Environment.Is64BitProcess)
-            {
-                switch (order)
-                {
-                    case Ordering.Relaxed:
-                    case Ordering.Acquire:
-                    case Ordering.AcqRel:
-                        return Volatile.Read(ref location);
-
-                    case Ordering.SeqCst:
-                        return Interlocked.Read(ref location);
-
-                    case Ordering.Release:
-                    default:
-                        ThrowHelpers.ThrowNotSupportedException();
-                        return default;
-                }
-            }
-
             switch (order)
             {
                 case Ordering.Relaxed:
                 case Ordering.Acquire:
                 case Ordering.AcqRel:
+                    return Volatile.Read(ref location);
+
                 case Ordering.SeqCst:
                     return Interlocked.Read(ref location);
 
@@ -233,32 +216,14 @@ namespace NativeCollections
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Store(ref long location, long value, Ordering order)
         {
-            if (Environment.Is64BitProcess)
-            {
-                switch (order)
-                {
-                    case Ordering.Relaxed:
-                    case Ordering.Release:
-                    case Ordering.AcqRel:
-                        Volatile.Write(ref location, value);
-                        return;
-
-                    case Ordering.SeqCst:
-                        Interlocked.Exchange(ref location, value);
-                        return;
-
-                    case Ordering.Acquire:
-                    default:
-                        ThrowHelpers.ThrowNotSupportedException();
-                        return;
-                }
-            }
-
             switch (order)
             {
                 case Ordering.Relaxed:
                 case Ordering.Release:
                 case Ordering.AcqRel:
+                    Volatile.Write(ref location, value);
+                    return;
+
                 case Ordering.SeqCst:
                     Interlocked.Exchange(ref location, value);
                     return;
@@ -333,6 +298,10 @@ namespace NativeCollections
         /// <param name="order">The memory ordering constraint applied to the load operation.</param>
         /// <returns>The loaded value.</returns>
         /// <exception cref="NotSupportedException">Thrown when <paramref name="order" /> is not supported.</exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when <paramref name="order" /> is <see cref="Ordering.SeqCst" />
+        ///     and <paramref name="location" /> is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ushort Load(ref ushort location, Ordering order)
         {
@@ -360,6 +329,10 @@ namespace NativeCollections
         /// <param name="value">The value to store.</param>
         /// <param name="order">The memory ordering constraint applied to the store operation.</param>
         /// <exception cref="NotSupportedException">Thrown when <paramref name="order" /> is not supported.</exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when <paramref name="order" /> is <see cref="Ordering.SeqCst" />
+        ///     and <paramref name="location" /> is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Store(ref ushort location, ushort value, Ordering order)
         {
@@ -503,6 +476,10 @@ namespace NativeCollections
         /// <returns>The original value in <paramref name="location" />.</returns>
         /// <exception cref="NotSupportedException">
         ///     Thrown when the size of <typeparamref name="T" /> differs from the size of the storage type.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the size of <typeparamref name="T" /> is 2 bytes
+        ///     and <paramref name="location" /> is not naturally aligned to 2 bytes.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ushort Update<T>(ref ushort location, T value, delegate* managed<T, T, T> func) where T : unmanaged

@@ -607,6 +607,7 @@ namespace NativeCollections
             /// </summary>
             /// <param name="source">The source key-value pairs.</param>
             /// <returns>A frozen dictionary initialized from <paramref name="source" />.</returns>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             public static SmallFrozenDictionary<TKey, TValue> Create(ReadOnlySpan<KeyValuePair<TKey, TValue>> source)
             {
                 var alignment = MathHelpers.Max(UnsafeUtilities.AlignOf<TKey>(), UnsafeUtilities.AlignOf<TValue>());
@@ -699,6 +700,7 @@ namespace NativeCollections
             /// <summary>
             ///     Gets the maximum key in this.
             /// </summary>
+            /// <exception cref="ArgumentOutOfRangeException">Thrown when this is empty.</exception>
             private TKey Max => _keys[^1];
 
             /// <summary>
@@ -718,6 +720,7 @@ namespace NativeCollections
             /// </summary>
             /// <param name="source">The source key-value pairs.</param>
             /// <returns>A frozen dictionary initialized from <paramref name="source" />.</returns>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             public static SmallComparableFrozenDictionary<TKey, TValue> Create(ReadOnlySpan<KeyValuePair<TKey, TValue>> source)
             {
                 var bucketsByteCount = UnsafeUtilities.AlignUp(Usize.FromI32Unchecked(source.Length) * Usize.FromI32Unchecked(Unsafe.SizeOf<TKey>()), Usize.FromI32Unchecked(CACHE_LINE_SIZE));
@@ -736,6 +739,7 @@ namespace NativeCollections
             /// </summary>
             /// <param name="key">The key used for lookup.</param>
             /// <returns>A reference to the value if the key is found; otherwise, a null reference.</returns>
+            /// <exception cref="ArgumentOutOfRangeException">Thrown when this is empty.</exception>
             /// <remarks>
             ///     The ref null can be detected using <see cref="Unsafe.IsNullRef" />.
             /// </remarks>
@@ -838,6 +842,12 @@ namespace NativeCollections
             /// </summary>
             /// <param name="source">The source key-value pairs.</param>
             /// <returns>A frozen dictionary initialized from <paramref name="source" />.</returns>
+            /// <exception cref="IndexOutOfRangeException">Thrown when <paramref name="source" /> is empty.</exception>
+            /// <exception cref="OverflowException">
+            ///     Thrown on 32-bit processes when calculating the combined size of the hash codes and buckets overflows a native
+            ///     unsigned integer.
+            /// </exception>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             public static Int32FrozenDictionary<TValue> Create(ReadOnlySpan<KeyValuePair<int, TValue>> source)
             {
                 var values = NativeArray<TValue>.Create(source.Length);
@@ -967,6 +977,18 @@ namespace NativeCollections
             /// </summary>
             /// <param name="source">The source key-value pairs.</param>
             /// <returns>A frozen dictionary initialized from <paramref name="source" />.</returns>
+            /// <exception cref="IndexOutOfRangeException">Thrown when <paramref name="source" /> is empty.</exception>
+            /// <exception cref="OverflowException">
+            ///     Thrown on 32-bit processes when calculating the combined size of the hash codes and buckets overflows a native
+            ///     unsigned integer.
+            /// </exception>
+            /// <exception cref="OverflowException">
+            ///     Thrown on 32-bit processes when <typeparamref name="TKey" /> is none of <see cref="byte" />,
+            ///     <see cref="sbyte" />, <see cref="short" />, <see cref="ushort" />, <see cref="int" />,
+            ///     <see cref="uint" />, <see cref="nint" />, <see cref="nuint" />, and calculating the size of the
+            ///     temporary distinct-hash-code index overflows a native unsigned integer.
+            /// </exception>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             public static DefaultFrozenDictionary<TKey, TValue> Create(ReadOnlySpan<KeyValuePair<TKey, TValue>> source)
             {
                 var keysAreHashCodes = KeysAreHashCodes<TKey>();

@@ -57,9 +57,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to combine with the current value.</param>
         /// <returns>The original value.</returns>
-        /// <exception cref="NotSupportedException">
-        ///     Thrown when the size of <typeparamref name="T" /> is
-        ///     not <c>1</c>, <c>2</c>, <c>4</c>, or <c>8</c> bytes.
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the size of <typeparamref name="T" /> is 2 bytes
+        ///     and the underlying value is not naturally aligned to 2 bytes.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T Nand(T value)
@@ -85,9 +85,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to combine with the current value.</param>
         /// <returns>The original value.</returns>
-        /// <exception cref="NotSupportedException">
-        ///     Thrown when the size of <typeparamref name="T" /> is
-        ///     not <c>1</c>, <c>2</c>, <c>4</c>, or <c>8</c> bytes.
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the size of <typeparamref name="T" /> is 2 bytes
+        ///     and the underlying value is not naturally aligned to 2 bytes.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T And(T value)
@@ -113,9 +113,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to combine with the current value.</param>
         /// <returns>The original value.</returns>
-        /// <exception cref="NotSupportedException">
-        ///     Thrown when the size of <typeparamref name="T" /> is
-        ///     not <c>1</c>, <c>2</c>, <c>4</c>, or <c>8</c> bytes.
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the size of <typeparamref name="T" /> is 2 bytes
+        ///     and the underlying value is not naturally aligned to 2 bytes.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T Or(T value)
@@ -141,9 +141,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to combine with the current value.</param>
         /// <returns>The original value.</returns>
-        /// <exception cref="NotSupportedException">
-        ///     Thrown when the size of <typeparamref name="T" /> is
-        ///     not <c>1</c>, <c>2</c>, <c>4</c>, or <c>8</c> bytes.
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the size of <typeparamref name="T" /> is 2 bytes
+        ///     and the underlying value is not naturally aligned to 2 bytes.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T Xor(T value)
@@ -169,9 +169,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to add to the current value.</param>
         /// <returns>The new value stored.</returns>
-        /// <exception cref="NotSupportedException">
-        ///     Thrown when the size of <typeparamref name="T" /> is
-        ///     not <c>1</c>, <c>2</c>, <c>4</c>, or <c>8</c> bytes.
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the size of <typeparamref name="T" /> is 2 bytes
+        ///     and the underlying value is not naturally aligned to 2 bytes.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T Add(T value)
@@ -197,9 +197,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to subtract from the current value.</param>
         /// <returns>The new value stored.</returns>
-        /// <exception cref="NotSupportedException">
-        ///     Thrown when the size of <typeparamref name="T" /> is
-        ///     not <c>1</c>, <c>2</c>, <c>4</c>, or <c>8</c> bytes.
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the size of <typeparamref name="T" /> is 2 bytes
+        ///     and the underlying value is not naturally aligned to 2 bytes.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T Sub(T value)
@@ -225,9 +225,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to compare with the current value.</param>
         /// <returns>The original value.</returns>
-        /// <exception cref="NotSupportedException">
-        ///     Thrown when the size of <typeparamref name="T" /> is
-        ///     not <c>1</c>, <c>2</c>, <c>4</c>, or <c>8</c> bytes.
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the size of <typeparamref name="T" /> is 2 bytes
+        ///     and the underlying value is not naturally aligned to 2 bytes.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T Max(T value)
@@ -273,9 +273,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to compare with the current value.</param>
         /// <returns>The original value.</returns>
-        /// <exception cref="NotSupportedException">
-        ///     Thrown when the size of <typeparamref name="T" /> is
-        ///     not <c>1</c>, <c>2</c>, <c>4</c>, or <c>8</c> bytes.
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the size of <typeparamref name="T" /> is 2 bytes
+        ///     and the underlying value is not naturally aligned to 2 bytes.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T Min(T value)
@@ -322,9 +322,12 @@ namespace NativeCollections
         /// <param name="order">The memory ordering constraint applied to the load operation.</param>
         /// <returns>The loaded value.</returns>
         /// <exception cref="NotSupportedException">
-        ///     Thrown when the size of <typeparamref name="T" /> is
-        ///     not <c>1</c>, <c>2</c>, <c>4</c>, or <c>8</c> bytes, or when
-        ///     <paramref name="order" /> is not supported.
+        ///     Thrown when <paramref name="order" /> is not supported.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the size of <typeparamref name="T" /> is 2 bytes
+        ///     and <paramref name="order" /> is <see cref="Ordering.SeqCst" /> and the underlying value is not
+        ///     naturally aligned to 2 bytes.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T Load(Ordering order)
@@ -351,9 +354,12 @@ namespace NativeCollections
         /// <param name="value">The value to store.</param>
         /// <param name="order">The memory ordering constraint applied to the store operation.</param>
         /// <exception cref="NotSupportedException">
-        ///     Thrown when the size of <typeparamref name="T" /> is
-        ///     not <c>1</c>, <c>2</c>, <c>4</c>, or <c>8</c> bytes, or when
-        ///     <paramref name="order" /> is not supported.
+        ///     Thrown when <paramref name="order" /> is not supported.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the size of <typeparamref name="T" /> is 2 bytes
+        ///     and <paramref name="order" /> is <see cref="Ordering.SeqCst" /> and the underlying value is not
+        ///     naturally aligned to 2 bytes.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Store(T value, Ordering order)
@@ -390,10 +396,6 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to store.</param>
         /// <returns>The original value.</returns>
-        /// <exception cref="NotSupportedException">
-        ///     Thrown when the size of <typeparamref name="T" /> is
-        ///     not <c>1</c>, <c>2</c>, <c>4</c>, or <c>8</c> bytes.
-        /// </exception>
         /// <exception cref="ArgumentException">
         ///     Thrown on targets earlier than .NET 9 when the size of <typeparamref name="T" /> is 2 bytes and
         ///     the underlying value is not naturally aligned to 2 bytes.
@@ -425,10 +427,6 @@ namespace NativeCollections
         /// </param>
         /// <param name="comparand">The value that is compared to the value at the destination.</param>
         /// <returns>The original value.</returns>
-        /// <exception cref="NotSupportedException">
-        ///     Thrown when the size of <typeparamref name="T" /> is
-        ///     not <c>1</c>, <c>2</c>, <c>4</c>, or <c>8</c> bytes.
-        /// </exception>
         /// <exception cref="ArgumentException">
         ///     Thrown on targets earlier than .NET 9 when the size of <typeparamref name="T" /> is 2 bytes and
         ///     the underlying value is not naturally aligned to 2 bytes.
@@ -486,6 +484,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public readonly override string ToString() => SR.Format("UnsafeAtomicEnum<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>

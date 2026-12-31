@@ -34,9 +34,17 @@ namespace NativeCollections
         /// <param name="type">Either <see cref="GCHandleType.Normal" /> or <see cref="GCHandleType.Pinned" />.</param>
         /// <returns>A new monitor lock.</returns>
         /// <exception cref="NotSupportedException">
-        ///     Thrown when <paramref name="type" /> is <see cref="GCHandleType.Weak" /> or
-        ///     <see cref="GCHandleType.WeakTrackResurrection" /> because a weak handle cannot keep the monitor object alive.
+        ///     Thrown when <paramref name="type" /> is <see cref="GCHandleType.Weak" /> because a weak handle cannot keep the
+        ///     monitor object alive.
         /// </exception>
+        /// <exception cref="NotSupportedException">
+        ///     Thrown when <paramref name="type" /> is <see cref="GCHandleType.WeakTrackResurrection" /> because a weak
+        ///     handle cannot keep the monitor object alive.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="type" /> is not a valid <see cref="GCHandleType" /> value.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeMonitorLock Create(GCHandleType type)
         {
@@ -258,8 +266,10 @@ namespace NativeCollections
         ///     <see langword="true" /> if the lock was acquired; otherwise, <see langword="false" />.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when the timeout in milliseconds, truncated toward zero, is less than -1
-        ///     or greater than <see cref="int.MaxValue" />.
+        ///     Thrown when the timeout in milliseconds, truncated toward zero, is less than -1.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the timeout in milliseconds, truncated toward zero, is greater than <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryEnter(TimeSpan timeout) => Monitor.TryEnter(_handle.Target!, timeout);
@@ -278,8 +288,10 @@ namespace NativeCollections
         ///     is set even if an exception occurs during the attempt to acquire the lock.
         /// </param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when the timeout in milliseconds, truncated toward zero, is less than -1
-        ///     or greater than <see cref="int.MaxValue" />.
+        ///     Thrown when the timeout in milliseconds, truncated toward zero, is less than -1.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the timeout in milliseconds, truncated toward zero, is greater than <see cref="int.MaxValue" />.
         /// </exception>
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="lockTaken" /> is not <see langword="false" />.
@@ -300,8 +312,10 @@ namespace NativeCollections
         ///     The thread holds the lock again when this method returns, including after a timeout.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when the timeout in milliseconds, truncated toward zero, is less than -1
-        ///     or greater than <see cref="int.MaxValue" />.
+        ///     Thrown when the timeout in milliseconds, truncated toward zero, is less than -1.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the timeout in milliseconds, truncated toward zero, is greater than <see cref="int.MaxValue" />.
         /// </exception>
         /// <exception cref="SynchronizationLockException">
         ///     Thrown when the current thread does not own the lock.
@@ -313,7 +327,7 @@ namespace NativeCollections
         ///     Releases the lock on an object and blocks the current thread until it reacquires the lock.
         /// </summary>
         /// <returns>
-        ///     <see langword="true" /> if the lock was reacquired; otherwise, <see langword="false" />.
+        ///     Always <see langword="true" /> when this method returns normally.
         /// </returns>
         /// <exception cref="SynchronizationLockException">
         ///     Thrown when the current thread does not own the lock.
@@ -365,8 +379,10 @@ namespace NativeCollections
         ///     The thread holds the lock again when this method returns, including after a timeout.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when the timeout in milliseconds, truncated toward zero, is less than -1
-        ///     or greater than <see cref="int.MaxValue" />.
+        ///     Thrown when the timeout in milliseconds, truncated toward zero, is less than -1.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the timeout in milliseconds, truncated toward zero, is greater than <see cref="int.MaxValue" />.
         /// </exception>
         /// <exception cref="SynchronizationLockException">
         ///     Thrown when the current thread does not own the lock.

@@ -16,9 +16,9 @@ namespace Roslyn
     ///     implement <see cref="IEquatable{T}" />.
     /// </summary>
     /// <remarks>
-    ///     Without the interface the strongly typed overload is invisible to generic
-    ///     containers and to <see cref="EqualityComparer{T}.Default" />, so every
-    ///     comparison silently falls back to the boxing <see cref="object.Equals(object)" /> path.
+    ///     <see cref="EqualityComparer{T}.Default" /> can use a struct's strongly typed equality implementation through
+    ///     <see cref="IEquatable{T}" />. Without the interface a typed overload alone does not provide that contract to
+    ///     the default comparer.
     /// </remarks>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     internal sealed class Analyzer011_StructIEquatable : DiagnosticAnalyzer

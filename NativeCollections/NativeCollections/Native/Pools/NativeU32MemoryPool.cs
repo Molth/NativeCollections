@@ -38,10 +38,26 @@ namespace NativeCollections
         ///     The requested alignment for allocations, in bytes. Must be a power of two.
         /// </param>
         /// <returns>A newly allocated memory pool.</returns>
-        /// <exception cref="ArgumentOutOfRangeException">Thrown when an argument is negative.</exception>
-        /// <exception cref="ArgumentException">Thrown when <paramref name="alignment" /> is not a power of two.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="length" /> is negative.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="maxFreeSlabs" /> is negative.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="alignment" /> is negative.</exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when <paramref name="alignment" /> is non-negative and is not a power of
+        ///     two.
+        /// </exception>
         /// <exception cref="OverflowException">
         ///     Thrown when the aligned node size exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when calculating the combined size of the slab header and nodes overflows a native
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required allocation size exceeds the maximum
+        ///     native-sized signed value in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         /// <remarks>
         ///     Each slab contains exactly 32 nodes, as the allocation bitmap is stored as a <see cref="uint" />.
@@ -169,6 +185,9 @@ namespace NativeCollections
         ///     Retrieves a buffer.
         /// </summary>
         /// <returns>A pointer to a buffer with <see cref="Length" /> bytes.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when a new slab is required and native memory allocation fails and the configured abort callback returns.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void* Rent() => _handle->Rent();
 
@@ -186,6 +205,10 @@ namespace NativeCollections
         /// <returns>The number of free slabs retained by this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when additional free slabs are required and native memory allocation fails and the configured abort callback
+        ///     returns.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int EnsureCapacity(int capacity) => _handle->EnsureCapacity(capacity);

@@ -106,7 +106,16 @@ namespace NativeCollections
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown on 32-bit processes when the required byte count including alignment padding exceeds the maximum
+        ///     native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count including alignment padding is representable as a native-sized
+        ///     unsigned integer but exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when <paramref name="capacity" /> is between zero and 7,199,369, inclusive, and memory allocation
+        ///     fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int GetByteCount(int capacity)
@@ -135,11 +144,23 @@ namespace NativeCollections
         ///     storage. The actual capacity can exceed the requested minimum.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="capacity" /> is negative or <paramref name="buffer" />
-        ///     is too small to hold the required number of elements (including alignment padding).
+        ///     Thrown when <paramref name="capacity" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="buffer" /> is too small to hold the required number of elements (including alignment
+        ///     padding).
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown on 32-bit processes when the required byte count including alignment padding exceeds the maximum
+        ///     native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count including alignment padding is representable as a native-sized
+        ///     unsigned integer but exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when <paramref name="capacity" /> is between zero and 7,199,369, inclusive, and memory allocation
+        ///     fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
         /// </exception>
         public static StackallocDictionary<TKey, TValue> FromBytes([MustBeZeroed] [MustBePinned] Span<byte> buffer, int capacity)
         {
@@ -204,6 +225,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public readonly override string ToString() => SR.Format("StackallocDictionary<{0}, {1}>", SR.GetTypeName(typeof(TKey)), SR.GetTypeName(typeof(TValue)));
 
         /// <summary>
@@ -281,9 +303,6 @@ namespace NativeCollections
         ///     removed; otherwise, <see langword="false" />. This method returns
         ///     <see langword="false" /> if <paramref name="key" /> is not found in this.
         /// </returns>
-        /// <exception cref="InvalidOperationException">
-        ///     Thrown when a concurrent update corrupted the state of this collection.
-        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Remove(TKey key)
         {
@@ -328,9 +347,6 @@ namespace NativeCollections
         ///     <see langword="true" /> if the element is successfully
         ///     found and removed; otherwise, <see langword="false" />.
         /// </returns>
-        /// <exception cref="InvalidOperationException">
-        ///     Thrown when a concurrent update corrupted the state of this collection.
-        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Remove(TKey key, out TValue value)
         {
@@ -478,9 +494,6 @@ namespace NativeCollections
         ///     <see langword="true" /> if the value was found or a new
         ///     entry was added; otherwise, <see langword="false" />.
         /// </returns>
-        /// <exception cref="InvalidOperationException">
-        ///     Thrown when a concurrent update corrupted the state of this collection.
-        /// </exception>
         /// <remarks>
         ///     Items should not be added to or removed from this while the returned pointer is in use.
         /// </remarks>
@@ -558,9 +571,6 @@ namespace NativeCollections
         ///     <see langword="true" /> if the value was found or a new
         ///     entry was added; otherwise, <see langword="false" />.
         /// </returns>
-        /// <exception cref="InvalidOperationException">
-        ///     Thrown when a concurrent update corrupted the state of this collection.
-        /// </exception>
         /// <remarks>
         ///     Items should not be added to or removed from this while the returned pointer is in use.
         /// </remarks>
@@ -630,9 +640,6 @@ namespace NativeCollections
         /// <returns>
         ///     A reference to the value if the key is found; otherwise, a null reference.
         /// </returns>
-        /// <exception cref="InvalidOperationException">
-        ///     Thrown when the dictionary has been modified concurrently.
-        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private readonly ref TValue FindValue(TKey key)
         {

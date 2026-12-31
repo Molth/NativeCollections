@@ -105,7 +105,7 @@ namespace NativeCollections
 #if NET7_0_OR_GREATER
             return Interlocked.Exchange(ref location, value);
 #else
-            return Environment.Is64BitProcess ? Usize.FromI64Unchecked(Interlocked.Exchange(ref Unsafe.As<nuint, long>(ref location), I64.FromUsizeUnchecked(value))) : Usize.FromI32Unchecked(Interlocked.Exchange(ref Unsafe.As<nuint, int>(ref location), I32.FromUsizeUnchecked(value)));
+            return Usize.FromIsizeUnchecked(Interlocked.Exchange(ref Unsafe.As<nuint, nint>(ref location), Isize.FromUsizeUnchecked(value)));
 #endif
         }
 
@@ -127,7 +127,7 @@ namespace NativeCollections
 #if NET7_0_OR_GREATER
             return Interlocked.CompareExchange(ref location, value, comparand);
 #else
-            return Environment.Is64BitProcess ? Usize.FromI64Unchecked(Interlocked.CompareExchange(ref Unsafe.As<nuint, long>(ref location), I64.FromUsizeUnchecked(value), I64.FromUsizeUnchecked(comparand))) : Usize.FromI32Unchecked(Interlocked.CompareExchange(ref Unsafe.As<nuint, int>(ref location), I32.FromUsizeUnchecked(value), I32.FromUsizeUnchecked(comparand)));
+            return Usize.FromIsizeUnchecked(Interlocked.CompareExchange(ref Unsafe.As<nuint, nint>(ref location), Isize.FromUsizeUnchecked(value), Isize.FromUsizeUnchecked(comparand)));
 #endif
         }
 
@@ -519,6 +519,9 @@ namespace NativeCollections
         /// </param>
         /// <param name="value">The value to be added to the integer at <paramref name="location" />.</param>
         /// <returns>The new value stored at <paramref name="location" />.</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when <paramref name="location" /> is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ushort Add(ref ushort location, ushort value)
         {
@@ -539,6 +542,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="location">The 16-bit unsigned value to be loaded.</param>
         /// <returns>The loaded value.</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when <paramref name="location" /> is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ushort Read(ref ushort location) => CompareExchange(ref location, default, default);
 
@@ -549,6 +555,9 @@ namespace NativeCollections
         /// <param name="location">A variable containing the first value to be combined.</param>
         /// <param name="value">The value to be combined with the integer at <paramref name="location" />.</param>
         /// <returns>The original value in <paramref name="location" />.</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when <paramref name="location" /> is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ushort Nand(ref ushort location, ushort value)
         {
@@ -571,6 +580,9 @@ namespace NativeCollections
         /// <param name="location">A variable containing the first value to be combined.</param>
         /// <param name="value">The value to be combined with the integer at <paramref name="location" />.</param>
         /// <returns>The original value in <paramref name="location" />.</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when <paramref name="location" /> is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ushort And(ref ushort location, ushort value)
         {
@@ -593,6 +605,9 @@ namespace NativeCollections
         /// <param name="location">A variable containing the first value to be combined.</param>
         /// <param name="value">The value to be combined with the integer at <paramref name="location" />.</param>
         /// <returns>The original value in <paramref name="location" />.</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when <paramref name="location" /> is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ushort Or(ref ushort location, ushort value)
         {
@@ -615,6 +630,9 @@ namespace NativeCollections
         /// <param name="location">A variable containing the first value to be combined.</param>
         /// <param name="value">The value to be combined with the integer at <paramref name="location" />.</param>
         /// <returns>The original value in <paramref name="location" />.</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when <paramref name="location" /> is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ushort Xor(ref ushort location, ushort value)
         {

@@ -129,7 +129,8 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Compares two values for equality and, if they are equal, replaces the first value, as an atomic operation.
+        ///     Compares the bit representations of two values for equality and, if they are equal, replaces the first
+        ///     value, as an atomic operation.
         /// </summary>
         /// <param name="value">
         ///     The value that replaces the destination value if the comparison results in equality.

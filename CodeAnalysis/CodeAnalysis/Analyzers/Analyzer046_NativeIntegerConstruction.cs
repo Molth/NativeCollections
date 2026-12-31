@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -10,7 +9,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Roslyn
 {
     /// <summary>
-    ///     Prohibits constructing <see cref="IntPtr" /> and <see cref="UIntPtr" /> with <see langword="new" />.
+    ///     Prohibits constructing <see cref="nint" /> and <see cref="nuint" /> with <see langword="new" />.
     /// </summary>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     internal sealed class Analyzer046_NativeIntegerConstruction : DiagnosticAnalyzer
@@ -31,7 +30,7 @@ namespace Roslyn
         private static readonly LocalizableString MessageFormat = "Do not use 'new' to construct '{0}'";
 
         /// <summary>
-        ///     Flags construction of <see cref="IntPtr" /> or <see cref="UIntPtr" /> with
+        ///     Flags construction of <see cref="nint" /> or <see cref="nuint" /> with
         ///     <see langword="new" />.
         /// </summary>
         private static readonly DiagnosticDescriptor Rule = new(DIAGNOSTIC_ID, Title, MessageFormat, SR.CATEGORY_SAFETY, DiagnosticSeverity.Error, true);

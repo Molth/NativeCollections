@@ -53,7 +53,10 @@ namespace NativeCollections
         /// <param name="seed">The seed for the permutation.</param>
         /// <returns>The initialized shuffle.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="count" /> is negative or zero.
+        ///     Thrown when <paramref name="count" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="count" /> is zero.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeFeistelShuffle Create(int count, ulong seed)
@@ -137,7 +140,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">The zero-based index of the id to access.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
         /// </exception>
         public int this[int index]
         {

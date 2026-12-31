@@ -37,8 +37,18 @@ namespace NativeCollections
         /// <param name="maxFreeChunks">The maximum number of free chunks to retain. Must be non-negative.</param>
         /// <returns>A newly allocated concurrent chunked stream.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="size" /> is less than or equal
-        ///     to zero or <paramref name="maxFreeChunks" /> is negative.
+        ///     Thrown when <paramref name="size" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="size" /> is zero.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="maxFreeChunks" /> is negative.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required allocation size exceeds the maximum
+        ///     native-sized signed value in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeConcurrentChunkedStream Create(int size, int maxFreeChunks)
@@ -183,6 +193,10 @@ namespace NativeCollections
         /// <exception cref="IOException">
         ///     Thrown when the resulting stream length exceeds <see cref="int.MaxValue" /> bytes.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when appending bytes requires allocating an additional chunk and memory allocation fails
+        ///     and the configured abort callback returns.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Write([MustNotSelfAlias] byte* buffer, int length) => _handle->Write(buffer, length);
 
@@ -200,6 +214,10 @@ namespace NativeCollections
         /// <param name="buffer">The buffer containing the bytes to write to the stream.</param>
         /// <exception cref="IOException">
         ///     Thrown when the resulting stream length exceeds <see cref="int.MaxValue" /> bytes.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when appending bytes requires allocating an additional chunk and memory allocation fails
+        ///     and the configured abort callback returns.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Write([MustNotSelfAlias] ReadOnlySpan<byte> buffer) => _handle->Write(buffer);
@@ -232,6 +250,10 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="length" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when appending bytes requires allocating an additional chunk and memory allocation fails
+        ///     and the configured abort callback returns.
+        /// </exception>
         /// <remarks>
         ///     The newly exposed bytes are not guaranteed to be zero.
         /// </remarks>
@@ -245,6 +267,10 @@ namespace NativeCollections
         /// <returns>The number of free chunks retained by this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when the requested free-chunk capacity, limited by <see cref="MaxFreeChunks" />, exceeds the
+        ///     number of currently retained free chunks and memory allocation fails and the configured abort callback returns.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int EnsureCapacity(int capacity) => _handle->EnsureCapacity(capacity);

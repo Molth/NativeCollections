@@ -67,6 +67,9 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static NativeIndexAllocator Create(int capacity)
         {

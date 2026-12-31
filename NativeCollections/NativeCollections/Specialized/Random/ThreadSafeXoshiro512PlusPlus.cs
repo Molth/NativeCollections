@@ -82,8 +82,9 @@ namespace NativeCollections
         /// <returns>A string populated with items selected at random from <paramref name="source" />.</returns>
         /// <exception cref="ArgumentException">Thrown when <paramref name="source" /> is empty.</exception>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="stringLength" /> is not zero or a positive number.
+        ///     Thrown when <paramref name="stringLength" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <seealso cref="GetItems{T}(ReadOnlySpan{T}, Span{T})" />
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly string GetString(ReadOnlySpan<char> source, int stringLength) => LocalRandom.GetString(source, stringLength);
@@ -100,6 +101,7 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="stringLength" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly string GetHexString(int stringLength, bool lowercase = false) => LocalRandom.GetHexString(stringLength, lowercase);
 
@@ -474,7 +476,13 @@ namespace NativeCollections
         /// </param>
         /// <returns><see langword="true" /> or <see langword="false" />.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="trueProbability" /> is outside the range [0.0, 1.0].
+        ///     Thrown when <paramref name="trueProbability" /> is less than zero.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="trueProbability" /> is greater than one.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="trueProbability" /> is <see cref="double.NaN" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly bool NextBool(double trueProbability) => LocalRandom.NextBool(trueProbability);

@@ -42,12 +42,13 @@ namespace NativeCollections
         ///     Creates a managed array reference with the specified length and a normal <see cref="GCHandle" />.
         /// </summary>
         /// <param name="length">
-        ///     The number of elements in the array. Must be non‑negative.
+        ///     The number of elements in the array. Must be non-negative.
         /// </param>
         /// <returns>A newly allocated managed array reference.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="length" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeArrayRef<T> Create(int length)
         {
@@ -59,13 +60,20 @@ namespace NativeCollections
         ///     Creates a managed array reference with the specified length and handle type.
         /// </summary>
         /// <param name="length">
-        ///     The number of elements in the array. Must be non‑negative.
+        ///     The number of elements in the array. Must be non-negative.
         /// </param>
         /// <param name="type">The type of GCHandle to use.</param>
         /// <returns>A newly allocated managed array reference.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="length" /> is negative.
         /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="type" /> is not a valid <see cref="GCHandleType" /> value.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when <paramref name="type" /> is <see cref="GCHandleType.Pinned" /> and the object cannot be pinned.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     With a weak handle, the new array can be collected before the first access to
         ///     <see cref="Buffer" />. Use <see cref="GCHandleType.Normal" /> to keep it alive
@@ -86,6 +94,7 @@ namespace NativeCollections
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="buffer" /> is <see langword="null" />.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeArrayRef<T> CreateAndFrom(T[] buffer)
         {
@@ -102,6 +111,13 @@ namespace NativeCollections
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="buffer" /> is <see langword="null" />.
         /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when <paramref name="type" /> is <see cref="GCHandleType.Pinned" /> and the object cannot be pinned.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="type" /> is not a valid <see cref="GCHandleType" /> value.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     When using a weak handle, keep a strong reference to <paramref name="buffer" />
         ///     for as long as the array is needed.
@@ -129,7 +145,18 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">The zero-based index of the element to access.</param>
         /// <exception cref="IndexOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is outside the bounds of the underlying array.
+        ///     Thrown when the underlying array is not <see langword="null" /> and <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="IndexOutOfRangeException">
+        ///     Thrown when the underlying array is not <see langword="null" /> and <paramref name="index" /> is
+        ///     greater than or equal to the array length.
+        /// </exception>
+        /// <exception cref="NullReferenceException">
+        ///     Thrown when the array has been collected through a weak handle.
+        /// </exception>
+        /// <exception cref="ArrayTypeMismatchException">
+        ///     Thrown when the underlying array has been covariantly converted and its runtime element type is not
+        ///     <typeparamref name="T" />.
         /// </exception>
         public ref T this[int index]
         {
@@ -187,6 +214,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public override string ToString() => SR.Format("NativeArrayRef<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>
@@ -273,6 +301,9 @@ namespace NativeCollections
             ///     <see langword="true" /> if the enumerator was successfully advanced to the next element;
             ///     <see langword="false" /> if the enumerator has passed the end of the collection.
             /// </returns>
+            /// <exception cref="NullReferenceException">
+            ///     Thrown when the array had already been collected through a weak handle when the enumerator was created.
+            /// </exception>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public bool MoveNext()
             {
@@ -295,6 +326,17 @@ namespace NativeCollections
             ///     Gets the element in the collection at the current position of the enumerator.
             /// </summary>
             /// <value>The element in the collection at the current position of the enumerator.</value>
+            /// <exception cref="IndexOutOfRangeException">
+            ///     Thrown when the underlying array is not <see langword="null" /> and the enumerator is positioned
+            ///     before the first element.
+            /// </exception>
+            /// <exception cref="NullReferenceException">
+            ///     Thrown when the array had already been collected through a weak handle when the enumerator was created.
+            /// </exception>
+            /// <exception cref="ArrayTypeMismatchException">
+            ///     Thrown when the underlying array has been covariantly converted and its runtime element type is not
+            ///     <typeparamref name="T" />.
+            /// </exception>
             public readonly ref T Current
             {
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]

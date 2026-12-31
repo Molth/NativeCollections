@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Runtime.CompilerServices;
-
 #if NET7_0_OR_GREATER
 using System.Numerics;
 #endif
@@ -23,6 +22,9 @@ namespace NativeCollections
         /// <param name="value">The argument to validate as non-negative.</param>
         /// <param name="paramName">The name of the parameter with which <paramref name="value" /> corresponds.</param>
         /// <typeparam name="T">The type of the value to validate.</typeparam>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="value" /> is negative.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ThrowIfNegative<T>(T value, ExceptionArgument paramName) where T : unmanaged,
 #if NET7_0_OR_GREATER
@@ -45,6 +47,12 @@ namespace NativeCollections
         /// <param name="value">The argument to validate as non-zero and non-negative.</param>
         /// <param name="paramName">The name of the parameter with which <paramref name="value" /> corresponds.</param>
         /// <typeparam name="T">The type of the value to validate.</typeparam>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="value" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="value" /> is zero.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ThrowIfNegativeOrZero<T>(T value, ExceptionArgument paramName) where T : unmanaged,
 #if NET7_0_OR_GREATER
@@ -67,6 +75,9 @@ namespace NativeCollections
         /// <param name="value">The argument to validate as non-zero.</param>
         /// <param name="paramName">The name of the parameter with which <paramref name="value" /> corresponds.</param>
         /// <typeparam name="T">The type of the value to validate.</typeparam>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="value" /> is zero.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ThrowIfZero<T>(T value, ExceptionArgument paramName) where T : unmanaged,
 #if NET7_0_OR_GREATER
@@ -91,6 +102,9 @@ namespace NativeCollections
         /// <param name="other">The value to compare with <paramref name="value" />.</param>
         /// <param name="paramName">The name of the parameter with which <paramref name="value" /> corresponds.</param>
         /// <typeparam name="T">The type of the values to compare.</typeparam>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="value" /> is greater than or equal to <paramref name="other" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ThrowIfGreaterThanOrEqual<T>(T value, T other, ExceptionArgument paramName) where T : unmanaged, IComparable<T>
         {
@@ -106,6 +120,9 @@ namespace NativeCollections
         /// <param name="other">The value to compare with <paramref name="value" />.</param>
         /// <param name="paramName">The name of the parameter with which <paramref name="value" /> corresponds.</param>
         /// <typeparam name="T">The type of the values to compare.</typeparam>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="value" /> is greater than <paramref name="other" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ThrowIfGreaterThan<T>(T value, T other, ExceptionArgument paramName) where T : unmanaged, IComparable<T>
         {
@@ -123,6 +140,9 @@ namespace NativeCollections
         /// <param name="other">The value to compare with <paramref name="value" />.</param>
         /// <param name="paramName">The name of the parameter with which <paramref name="value" /> corresponds.</param>
         /// <typeparam name="T">The type of the values to compare.</typeparam>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="value" /> is less than <paramref name="other" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ThrowIfLessThan<T>(T value, T other, ExceptionArgument paramName) where T : unmanaged, IComparable<T>
         {
@@ -138,6 +158,9 @@ namespace NativeCollections
         /// <param name="other">The value to compare with <paramref name="value" />.</param>
         /// <param name="paramName">The name of the parameter with which <paramref name="value" /> corresponds.</param>
         /// <typeparam name="T">The type of the values to compare.</typeparam>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="value" /> is not equal to <paramref name="other" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ThrowIfNotEqual<T>(T value, T other, ExceptionArgument paramName) where T : unmanaged, IEquatable<T>
         {
@@ -150,6 +173,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The alignment value to validate.</param>
         /// <param name="paramName">The name of the parameter with which <paramref name="value" /> corresponds.</param>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when <paramref name="value" /> is not a power of two.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ThrowIfAlignmentNotBePow2(nuint value, ExceptionArgument paramName)
         {
@@ -165,6 +191,9 @@ namespace NativeCollections
         /// <param name="bitOffset">The bit offset of the value inside the enclosing 4-byte word.</param>
         /// <param name="bitWidth">The width of the value in bits.</param>
         /// <param name="paramName">The name of the parameter with which the location corresponds.</param>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when <paramref name="bitOffset" /> is not aligned to <paramref name="bitWidth" />.
+        /// </exception>
         /// <remarks>
         ///     The width mask wraps, so a <paramref name="bitWidth" /> of zero gives an all-ones mask
         ///     and only a zero <paramref name="bitOffset" /> is accepted.
@@ -182,6 +211,15 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The argument to validate as a probability in the range [0.0, 1.0] inclusive.</param>
         /// <param name="paramName">The name of the parameter with which <paramref name="value" /> corresponds.</param>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="value" /> is less than zero.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="value" /> is greater than one.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="value" /> is <see cref="double.NaN" />.
+        /// </exception>
         /// <remarks>
         ///     <see cref="double.NaN" /> compares false against both bounds, so the test is written
         ///     as a negated in-range check in order to reject it.
@@ -201,6 +239,9 @@ namespace NativeCollections
         ///     The name of the parameter with which <paramref name="argument" /> corresponds.
         /// </param>
         /// <typeparam name="T">The type of the reference type argument.</typeparam>
+        /// <exception cref="ArgumentNullException">
+        ///     Thrown when <paramref name="argument" /> is <see langword="null" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ThrowIfNull<T>(T? argument, ExceptionArgument paramName) where T : class
         {
@@ -215,6 +256,9 @@ namespace NativeCollections
         /// <param name="paramName">
         ///     The name of the parameter with which <paramref name="argument" /> corresponds.
         /// </param>
+        /// <exception cref="ArgumentNullException">
+        ///     Thrown when <paramref name="argument" /> is <see langword="null" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ThrowIfNull(void* argument, ExceptionArgument paramName)
         {
@@ -230,6 +274,9 @@ namespace NativeCollections
         ///     The name of the parameter with which <paramref name="argument" /> corresponds.
         /// </param>
         /// <typeparam name="T">The type of the elements in the buffer.</typeparam>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when <paramref name="argument" /> is empty.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ThrowIfSpanEmpty<T>(Span<T> argument, ExceptionArgument paramName)
         {
@@ -245,6 +292,9 @@ namespace NativeCollections
         ///     The name of the parameter with which <paramref name="argument" /> corresponds.
         /// </param>
         /// <typeparam name="T">The type of the elements in the buffer.</typeparam>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when <paramref name="argument" /> is empty.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ThrowIfReadOnlySpanEmpty<T>(ReadOnlySpan<T> argument, ExceptionArgument paramName)
         {
@@ -259,6 +309,9 @@ namespace NativeCollections
         /// <param name="value">The collection version captured by the enumerator.</param>
         /// <param name="other">The current collection version.</param>
         /// <typeparam name="T">The type of the collection version values.</typeparam>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when <paramref name="value" /> is not equal to <paramref name="other" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ThrowIfEnumFailedVersion<T>(T value, T other) where T : unmanaged, IEquatable<T>
         {
@@ -271,6 +324,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The seek position to validate.</param>
         /// <typeparam name="T">The type of the position value.</typeparam>
+        /// <exception cref="IOException">
+        ///     Thrown when <paramref name="value" /> is negative.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ThrowIfSeekBeforeBegin<T>(T value) where T : unmanaged,
 #if NET7_0_OR_GREATER
@@ -292,6 +348,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The stream length value to validate.</param>
         /// <typeparam name="T">The type of the length value.</typeparam>
+        /// <exception cref="IOException">
+        ///     Thrown when <paramref name="value" /> is negative.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ThrowIfStreamTooLong<T>(T value) where T : unmanaged,
 #if NET7_0_OR_GREATER
@@ -313,6 +372,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The queue count to validate.</param>
         /// <typeparam name="T">The type of the count value.</typeparam>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when <paramref name="value" /> is zero.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ThrowIfEmptyQueue<T>(T value) where T : unmanaged,
 #if NET7_0_OR_GREATER
@@ -336,6 +398,9 @@ namespace NativeCollections
         /// <param name="value">The current stack index to validate.</param>
         /// <param name="other">The stack capacity to compare against.</param>
         /// <typeparam name="T">The type of the index and capacity values.</typeparam>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when <paramref name="value" /> is greater than or equal to <paramref name="other" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ThrowIfEmptyStack<T>(T value, T other) where T : unmanaged, IComparable<T>
         {
@@ -349,6 +414,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The hashtable capacity to validate.</param>
         /// <typeparam name="T">The type of the capacity value.</typeparam>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when <paramref name="value" /> is negative.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ThrowIfHashtableCapacityOverflow<T>(T value) where T : unmanaged,
 #if NET7_0_OR_GREATER
@@ -371,6 +439,9 @@ namespace NativeCollections
         /// </summary>
         /// <typeparam name="TFrom">The source unmanaged type.</typeparam>
         /// <typeparam name="TTo">The destination unmanaged type.</typeparam>
+        /// <exception cref="NotSupportedException">
+        ///     Thrown when the sizes of <typeparamref name="TFrom" /> and <typeparamref name="TTo" /> differ.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ThrowIfNotSameSizes<TFrom, TTo>() where TFrom : unmanaged where TTo : unmanaged
         {
@@ -384,6 +455,9 @@ namespace NativeCollections
         /// <param name="argument">The value to validate.</param>
         /// <param name="paramName">The name of the parameter with which <paramref name="argument" /> corresponds.</param>
         /// <typeparam name="T">The type of the value to validate.</typeparam>
+        /// <exception cref="ArgumentNullException">
+        ///     Thrown when <paramref name="argument" /> does not represent a created instance.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ThrowIfNotCreated<T>(ref T argument, ExceptionArgument paramName) where T : unmanaged, IIsCreated
         {
@@ -396,6 +470,8 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The key value that was not found.</param>
         /// <typeparam name="T">The type of the key value.</typeparam>
+        /// <exception cref="KeyNotFoundException">Thrown for the specified missing key.</exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails while formatting the missing key.</exception>
         [DoesNotReturn]
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void ThrowKeyNotFoundException<T>(T? value) => throw new KeyNotFoundException(value?.ToString());
@@ -405,6 +481,8 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The duplicate key value.</param>
         /// <typeparam name="T">The type of the key value.</typeparam>
+        /// <exception cref="ArgumentException">Thrown for the specified duplicate key.</exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails while formatting the duplicate key.</exception>
         [DoesNotReturn]
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void ThrowAddingDuplicateWithKeyException<T>(T? value) => throw new ArgumentException(SR.Format(SR.Argument_AddingDuplicateWithKey, value));
@@ -412,6 +490,7 @@ namespace NativeCollections
         /// <summary>
         ///     Throws an <see cref="ArgumentException" /> for invalid seek origin.
         /// </summary>
+        /// <exception cref="ArgumentException">Always thrown.</exception>
         [DoesNotReturn]
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void ThrowInvalidSeekOriginException() => throw new ArgumentException(SR.Argument_InvalidSeekOrigin, SR.parameter_loc);
@@ -420,6 +499,7 @@ namespace NativeCollections
         ///     Throws an <see cref="IOException" /> indicating that the
         ///     stream would be longer than <see cref="int.MaxValue" /> bytes.
         /// </summary>
+        /// <exception cref="IOException">Always thrown.</exception>
         [DoesNotReturn]
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void ThrowStreamTooLongException() => throw new IOException(SR.IO_StreamTooLong);
@@ -427,6 +507,7 @@ namespace NativeCollections
         /// <summary>
         ///     Throws an <see cref="ArgumentException" /> for differing array lengths.
         /// </summary>
+        /// <exception cref="ArgumentException">Always thrown.</exception>
         [DoesNotReturn]
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void ThrowArrayLengthsDifferException() => throw new ArgumentException(SR.Argument_ArrayLengthsDiffer);
@@ -434,6 +515,7 @@ namespace NativeCollections
         /// <summary>
         ///     Throws an <see cref="OutOfMemoryException" />.
         /// </summary>
+        /// <exception cref="OutOfMemoryException">Always thrown.</exception>
         [DoesNotReturn]
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void ThrowOutOfMemoryException() => throw new OutOfMemoryException();
@@ -442,6 +524,7 @@ namespace NativeCollections
         ///     Throws an <see cref="ArgumentNullException" /> for null arguments.
         /// </summary>
         /// <param name="paramName">The name of the parameter that is null.</param>
+        /// <exception cref="ArgumentNullException">Always thrown.</exception>
         [DoesNotReturn]
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void ThrowArgumentNullException(ExceptionArgument paramName) => throw new ArgumentNullException(GetArgumentName(paramName));
@@ -449,6 +532,7 @@ namespace NativeCollections
         /// <summary>
         ///     Throws an <see cref="InvalidOperationException" /> for concurrent operations not supported.
         /// </summary>
+        /// <exception cref="InvalidOperationException">Always thrown.</exception>
         [DoesNotReturn]
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void ThrowConcurrentOperationsNotSupportedException() => throw new InvalidOperationException(SR.InvalidOperation_ConcurrentOperationsNotSupported);
@@ -459,6 +543,7 @@ namespace NativeCollections
         /// <param name="value">The required alignment value in bytes.</param>
         /// <param name="paramName">The name of the parameter with unaligned memory.</param>
         /// <typeparam name="T">The type of the alignment value.</typeparam>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown for the specified required alignment.</exception>
         [DoesNotReturn]
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void ThrowMustBeAlignedToException<T>(T value, ExceptionArgument paramName) where T : unmanaged => throw new ArgumentOutOfRangeException(GetArgumentName(paramName), SR.Format(SR.ArgumentOutOfRange_MustBeAlignedTo, value));
@@ -467,6 +552,7 @@ namespace NativeCollections
         ///     Throws an <see cref="ArgumentException" /> for buffers not from a memory pool.
         /// </summary>
         /// <param name="paramName">The name of the parameter with the invalid buffer.</param>
+        /// <exception cref="ArgumentException">Always thrown.</exception>
         [DoesNotReturn]
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void ThrowBufferNotFromPoolException(ExceptionArgument paramName) => throw new ArgumentException(SR.Argument_BufferNotFromPool, GetArgumentName(paramName));
@@ -475,6 +561,7 @@ namespace NativeCollections
         ///     Throws a <see cref="NotSupportedException" /> indicating
         ///     that the Equals method cannot be called in this context.
         /// </summary>
+        /// <exception cref="NotSupportedException">Always thrown.</exception>
         [DoesNotReturn]
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void ThrowCannotCallEqualsException() => throw new NotSupportedException(SR.NotSupported_CannotCallEquals);
@@ -483,6 +570,7 @@ namespace NativeCollections
         ///     Throws a <see cref="NotSupportedException" /> indicating
         ///     that the GetHashCode method cannot be called in this context.
         /// </summary>
+        /// <exception cref="NotSupportedException">Always thrown.</exception>
         [DoesNotReturn]
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void ThrowCannotCallGetHashCodeException() => throw new NotSupportedException(SR.NotSupported_CannotCallGetHashCode);
@@ -490,6 +578,7 @@ namespace NativeCollections
         /// <summary>
         ///     Throws a <see cref="NotSupportedException" />.
         /// </summary>
+        /// <exception cref="NotSupportedException">Always thrown.</exception>
         [DoesNotReturn]
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void ThrowNotSupportedException() => throw new NotSupportedException();
@@ -500,6 +589,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="offset">The offset where the format is invalid.</param>
         /// <param name="reason">The reason why the format is invalid.</param>
+        /// <exception cref="FormatException">Thrown for the specified invalid format and offset.</exception>
         [DoesNotReturn]
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void ThrowFormatInvalidString(int offset, ExceptionResource reason) => throw new FormatException(SR.Format(SR.Format_InvalidStringWithOffsetAndReason, offset, GetResourceString(reason)));
@@ -507,6 +597,7 @@ namespace NativeCollections
         /// <summary>
         ///     Throws a <see cref="FormatException" /> indicating that the index is out of range for the format.
         /// </summary>
+        /// <exception cref="FormatException">Always thrown.</exception>
         [DoesNotReturn]
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void ThrowFormatIndexOutOfRange() => throw new FormatException(SR.Format_IndexOutOfRange);
@@ -514,6 +605,7 @@ namespace NativeCollections
         /// <summary>
         ///     Throws an <see cref="InvalidOperationException" />.
         /// </summary>
+        /// <exception cref="InvalidOperationException">Always thrown.</exception>
         [DoesNotReturn]
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void ThrowInvalidOperationException() => throw new InvalidOperationException();
@@ -597,6 +689,9 @@ namespace NativeCollections
         /// <param name="value">The argument to validate as less than or equal to <paramref name="other" />.</param>
         /// <param name="other">The value to compare with <paramref name="value" />.</param>
         /// <param name="paramName">The name of the parameter with which <paramref name="value" /> corresponds.</param>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="value" /> is greater than <paramref name="other" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ThrowIfGreaterThan(nuint value, nuint other, ExceptionArgument paramName)
         {
@@ -613,6 +708,9 @@ namespace NativeCollections
         /// </param>
         /// <param name="other">The value to compare with <paramref name="value" />.</param>
         /// <param name="paramName">The name of the parameter with which <paramref name="value" /> corresponds.</param>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="value" /> is less than <paramref name="other" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ThrowIfLessThan(nuint value, nuint other, ExceptionArgument paramName)
         {

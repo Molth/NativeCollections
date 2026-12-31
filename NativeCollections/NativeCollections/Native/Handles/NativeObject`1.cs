@@ -32,6 +32,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The object that the GC handle is created for.</param>
         /// <returns>A wrapper for the newly allocated GC handle.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeObject<T> CreateAndFrom(T value) => new(GCHandle.Alloc(value));
 
@@ -44,6 +45,13 @@ namespace NativeCollections
         ///     <see cref="GCHandleType.Pinned" /> is specified.
         /// </param>
         /// <returns>A wrapper for the newly allocated GC handle.</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when <paramref name="type" /> is <see cref="GCHandleType.Pinned" /> and the object cannot be pinned.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="type" /> is not a valid <see cref="GCHandleType" /> value.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     With a weak handle, keep a strong reference to the target for as long as it is needed.
         ///     For a boxed value, retaining the original value does not keep the box alive.
@@ -70,13 +78,21 @@ namespace NativeCollections
         public GCHandle Handle => _handle;
 
         /// <summary>
-        ///     Gets the object this handle represents.
+        ///     Gets the object this handle represents, or <see langword="null" /> if the handle has no live target.
         /// </summary>
         public object? Target => _handle.Target;
 
         /// <summary>
         ///     Gets the value of the underlying object.
         /// </summary>
+        /// <exception cref="InvalidCastException">
+        ///     Thrown when the target of the supplied GC handle is non-null and cannot be cast to
+        ///     <typeparamref name="T" />.
+        /// </exception>
+        /// <exception cref="NullReferenceException">
+        ///     Thrown when the GC handle target is <see langword="null" /> and <typeparamref name="T" /> is a
+        ///     non-nullable value type.
+        /// </exception>
         public T Value
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -113,6 +129,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public override string ToString() => SR.Format("NativeObject<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>

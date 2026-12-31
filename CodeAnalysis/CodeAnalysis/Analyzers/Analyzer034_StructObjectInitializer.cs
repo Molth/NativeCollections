@@ -9,8 +9,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Roslyn
 {
     /// <summary>
-    ///     Requires a struct value to be created through a constructor and a static factory instead of an
-    ///     object initializer.
+    ///     Requires a struct value to be created through a constructor and a static factory instead of an object or
+    ///     collection initializer.
     /// </summary>
     /// <remarks>
     ///     An object initializer creates the value first and assigns its members afterwards, so a struct that

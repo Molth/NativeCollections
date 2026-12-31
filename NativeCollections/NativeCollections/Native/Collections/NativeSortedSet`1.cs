@@ -33,9 +33,32 @@ namespace NativeCollections
         /// <param name="maxFreeSlabs">The maximum number of free slabs to retain. Must be non-negative.</param>
         /// <returns>A newly allocated sorted set.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="size" /> is less than or equal to zero or
-        ///     <paramref name="maxFreeSlabs" /> is negative.
+        ///     Thrown when <paramref name="size" /> is negative.
         /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="size" /> is zero.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="maxFreeSlabs" /> is negative.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the aligned node size exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when calculating the combined size of the slab header and nodes overflows a native
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required byte count including alignment padding and allocation metadata exceeds the maximum native-sized
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required allocation size is representable as a native-sized unsigned integer but exceeds the maximum
+        ///     native-sized signed integer.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeSortedSet<T> Create(int size, int maxFreeSlabs)
         {
@@ -100,6 +123,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public override string ToString() => SR.Format("NativeSortedSet<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>
@@ -144,6 +168,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if the element is added to the instance;
         ///     <see langword="false" /> if the element is already present.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Add(T item) => _handle->Add(item);
 
@@ -153,6 +178,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="equalValue">The value used for equality comparison to locate an existing element.</param>
         /// <param name="actualValue">The value to add, or to replace the existing element with if found.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     The element is replaced in place and the set is not reordered, so
         ///     <paramref name="actualValue" /> must compare equal to <paramref name="equalValue" />.
@@ -239,6 +265,7 @@ namespace NativeCollections
         /// <param name="count">The maximum number of elements to copy. Must be non-negative.</param>
         /// <returns>The actual number of elements copied from this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="count" /> is negative.</exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int CopyTo([MustNotSelfAlias] Span<T> buffer, int count) => _handle->CopyTo(buffer, count);
 
@@ -251,6 +278,7 @@ namespace NativeCollections
         /// <param name="count">The maximum number of elements to copy. Must be non-negative.</param>
         /// <returns>The actual number of elements copied from this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="count" /> is negative.</exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int CopyTo([MustNotSelfAlias] Span<byte> buffer, int count) => CopyTo(MemoryMarshal.Cast<byte, T>(buffer), count);
 
@@ -262,6 +290,7 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void CopyTo([MustNotSelfAlias] Span<T> buffer) => _handle->CopyTo(buffer);
 
@@ -273,6 +302,7 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="buffer" /> has insufficient length to hold all the elements of this.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void CopyTo([MustNotSelfAlias] Span<byte> buffer) => _handle->CopyTo(buffer);
 
@@ -280,6 +310,7 @@ namespace NativeCollections
         ///     Returns an enumerator that iterates through the collection.
         /// </summary>
         /// <returns>An enumerator that iterates through the collection.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     The returned enumerator allocates native memory that must be released by calling
         ///     <see cref="UnsafeSortedSet{T}.Enumerator.Dispose" />.

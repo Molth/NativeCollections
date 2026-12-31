@@ -36,6 +36,7 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="length" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeBitArray Create(int length)
         {
@@ -52,6 +53,7 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="length" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeBitArray Create(int length, bool defaultValue)
         {
@@ -92,6 +94,10 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when the property is set to a negative value.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when setting the property requires reallocating the underlying integer buffer and memory
+        ///     allocation fails and the configured abort callback returns.
+        /// </exception>
         public int Length
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -115,7 +121,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">The zero-based index of the bit to get or set.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Length" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Length" />.
         /// </exception>
         public bool this[int index]
         {
@@ -199,6 +208,10 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="length" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when changing the bit length requires reallocating the underlying integer buffer and memory
+        ///     allocation fails and the configured abort callback returns.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void SetLength(int length) => _handle->SetLength(length);
 
@@ -208,7 +221,10 @@ namespace NativeCollections
         /// <param name="index">The zero-based index of the value to get.</param>
         /// <returns>The value of the bit at position <paramref name="index" />.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Length" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Length" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Get(int index) => _handle->Get(index);
@@ -219,7 +235,10 @@ namespace NativeCollections
         /// <param name="index">The zero-based index of the value to set.</param>
         /// <param name="value">The bool value to assign to the bit.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Length" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Length" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Set(int index, bool value) => _handle->Set(index, value);
@@ -416,7 +435,10 @@ namespace NativeCollections
         /// <param name="index">The zero-based index of the bit to get.</param>
         /// <returns>The storage slot for the bit at <paramref name="index" />.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is outside the range of this.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Length" />.
         /// </exception>
         public NativeBitArraySlot GetSlot(int index) => _handle->GetSlot(index);
 

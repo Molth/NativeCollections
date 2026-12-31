@@ -49,6 +49,27 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when the byte count of the bucket and entry arrays including any alignment
+        ///     padding exceeds the range of a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required byte count including alignment padding and allocation metadata exceeds the maximum native-sized
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required allocation size is representable as a native-sized unsigned integer but exceeds the maximum
+        ///     native-sized signed integer.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when <paramref name="capacity" /> is between zero and 7,199,369, inclusive, and memory allocation
+        ///     fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
+        /// </exception>
         /// <remarks>
         ///     The requested capacity is clamped to a minimum of 2; read <see cref="Capacity" /> for the effective value.
         /// </remarks>
@@ -90,6 +111,34 @@ namespace NativeCollections
         /// <exception cref="KeyNotFoundException">
         ///     Thrown when the property is retrieved and <paramref name="key" /> does not exist in the collection.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when setting a missing key requires growth and the byte count of the bucket
+        ///     and entry arrays including any alignment padding exceeds the range of a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when setting a missing key requires
+        ///     growth and the built-in allocator's required byte count including alignment padding and allocation
+        ///     metadata exceeds the maximum native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when setting a missing key requires
+        ///     growth and the built-in allocator's required allocation size is representable as a native-sized unsigned
+        ///     integer but exceeds the maximum native-sized signed integer.
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown on 64-bit processes when setting a missing key requires growth at a capacity of 2,147,483,587 or greater.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when the property is retrieved and memory allocation fails while formatting a missing key.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when setting a missing key requires growth and native memory allocation fails and the configured abort
+        ///     callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when setting a missing key requires growth, <see cref="Capacity" /> is at most 3,599,684, and
+        ///     memory allocation fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
+        /// </exception>
         public TValue this[TKey key]
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -128,6 +177,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public override string ToString() => SR.Format("NativeOrderedDictionary<{0}, {1}>", SR.GetTypeName(typeof(TKey)), SR.GetTypeName(typeof(TValue)));
 
         /// <summary>
@@ -172,6 +222,32 @@ namespace NativeCollections
         /// <exception cref="ArgumentException">
         ///     Thrown when an element with the same key already exists in this.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when inserting a new element requires growth and the byte count of the bucket
+        ///     and entry arrays including any alignment padding exceeds the range of a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required byte count including alignment padding
+        ///     and allocation metadata exceeds the maximum native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required allocation size is representable as a native-sized
+        ///     unsigned integer but exceeds the maximum native-sized signed integer.
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown on 64-bit processes when inserting a new element requires growth at a capacity of 2,147,483,587 or greater.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth and native memory allocation fails and the configured abort
+        ///     callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth, <see cref="Capacity" /> is at most 3,599,684, and
+        ///     memory allocation fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails while formatting the duplicate key.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Add(TKey key, TValue value) => _handle->Add(key, value);
 
@@ -184,6 +260,31 @@ namespace NativeCollections
         ///     <see langword="true" /> if the key/value pair was successfully
         ///     added to this; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when inserting a new element requires growth and the byte count of the bucket
+        ///     and entry arrays including any alignment padding exceeds the range of a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required byte count including alignment padding
+        ///     and allocation metadata exceeds the maximum native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required allocation size is representable as a native-sized
+        ///     unsigned integer but exceeds the maximum native-sized signed integer.
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown on 64-bit processes when inserting a new element requires growth at a capacity of 2,147,483,587 or greater.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth and native memory allocation fails and the configured abort
+        ///     callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth, <see cref="Capacity" /> is at most 3,599,684, and
+        ///     memory allocation fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryAdd(TKey key, TValue value) => _handle->TryAdd(key, value);
 
@@ -196,9 +297,6 @@ namespace NativeCollections
         ///     removed; otherwise, <see langword="false" />. This method returns
         ///     <see langword="false" /> if <paramref name="key" /> is not found in this.
         /// </returns>
-        /// <exception cref="InvalidOperationException">
-        ///     Thrown when a concurrent update corrupted the state of this collection.
-        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Remove(TKey key) => _handle->Remove(key);
 
@@ -212,9 +310,6 @@ namespace NativeCollections
         ///     <see langword="true" /> if the element is successfully
         ///     found and removed; otherwise, <see langword="false" />.
         /// </returns>
-        /// <exception cref="InvalidOperationException">
-        ///     Thrown when a concurrent update corrupted the state of this collection.
-        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Remove(TKey key, out TValue value) => _handle->Remove(key, out value);
 
@@ -223,7 +318,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">The zero-based index of the item to remove.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RemoveAt(int index) => _handle->RemoveAt(index);
@@ -234,7 +332,10 @@ namespace NativeCollections
         /// <param name="index">The zero-based index of the item to remove.</param>
         /// <param name="keyValuePair">The removed key/value pair at the specified index.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RemoveAt(int index, out KeyValuePair<TKey, TValue> keyValuePair) => _handle->RemoveAt(index, out keyValuePair);
@@ -340,8 +441,30 @@ namespace NativeCollections
         /// </summary>
         /// <param name="key">The key used for lookup.</param>
         /// <returns>A reference to the value associated with the specified key.</returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when inserting a new element requires growth and the byte count of the bucket
+        ///     and entry arrays including any alignment padding exceeds the range of a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required byte count including alignment padding
+        ///     and allocation metadata exceeds the maximum native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required allocation size is representable as a native-sized
+        ///     unsigned integer but exceeds the maximum native-sized signed integer.
+        /// </exception>
         /// <exception cref="InvalidOperationException">
-        ///     Thrown when a concurrent update corrupted the state of this collection.
+        ///     Thrown on 64-bit processes when inserting a new element requires growth at a capacity of 2,147,483,587 or greater.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth and native memory allocation fails and the configured abort
+        ///     callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth, <see cref="Capacity" /> is at most 3,599,684, and
+        ///     memory allocation fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
         /// </exception>
         /// <remarks>
         ///     Items should not be added to or removed from this
@@ -357,8 +480,30 @@ namespace NativeCollections
         /// <param name="key">The key used for lookup.</param>
         /// <param name="exists">Whether or not the given key already existed in this.</param>
         /// <returns>A reference to the value associated with the specified key.</returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when inserting a new element requires growth and the byte count of the bucket
+        ///     and entry arrays including any alignment padding exceeds the range of a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required byte count including alignment padding
+        ///     and allocation metadata exceeds the maximum native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required allocation size is representable as a native-sized
+        ///     unsigned integer but exceeds the maximum native-sized signed integer.
+        /// </exception>
         /// <exception cref="InvalidOperationException">
-        ///     Thrown when a concurrent update corrupted the state of this collection.
+        ///     Thrown on 64-bit processes when inserting a new element requires growth at a capacity of 2,147,483,587 or greater.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth and native memory allocation fails and the configured abort
+        ///     callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth, <see cref="Capacity" /> is at most 3,599,684, and
+        ///     memory allocation fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
         /// </exception>
         /// <remarks>
         ///     Items should not be added to or removed from this
@@ -373,7 +518,10 @@ namespace NativeCollections
         /// <param name="index">The zero-based index of the pair to get.</param>
         /// <returns>The key at the specified index.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public TKey GetKeyAt(int index) => _handle->GetKeyAt(index);
@@ -384,7 +532,10 @@ namespace NativeCollections
         /// <param name="index">The zero-based index of the pair to get.</param>
         /// <returns>A reference to the value at the specified index.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ref TValue GetValueAt(int index) => ref _handle->GetValueAt(index);
@@ -443,7 +594,10 @@ namespace NativeCollections
         /// <param name="index">The zero-based index of the pair to get.</param>
         /// <returns>The element at the specified index.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public KeyValuePair<TKey, TValue> GetAt(int index) => _handle->GetAt(index);
@@ -454,7 +608,10 @@ namespace NativeCollections
         /// <param name="index">The zero-based index of the pair to get.</param>
         /// <returns>A pair containing the key and a pointer to the value at the specified index.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public KeyValuePair<TKey, NativePtr<TValue>> GetReferenceAt(int index) => _handle->GetReferenceAt(index);
@@ -509,8 +666,37 @@ namespace NativeCollections
         ///     Thrown when an element with the same key already exists in this.
         /// </exception>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
         /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than <see cref="Count" />.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when inserting a new element requires growth and the byte count of the bucket
+        ///     and entry arrays including any alignment padding exceeds the range of a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required byte count including alignment padding
+        ///     and allocation metadata exceeds the maximum native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required allocation size is representable as a native-sized
+        ///     unsigned integer but exceeds the maximum native-sized signed integer.
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown on 64-bit processes when inserting a new element requires growth at a capacity of 2,147,483,587 or greater.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth and native memory allocation fails and the configured abort
+        ///     callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth, <see cref="Capacity" /> is at most 3,599,684, and
+        ///     memory allocation fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails while formatting the duplicate key.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Insert(int index, TKey key, TValue value) => _handle->Insert(index, key, value);
 
@@ -520,7 +706,10 @@ namespace NativeCollections
         /// <param name="index">The zero-based index of the element to get or set.</param>
         /// <param name="value">The value to store at the specified index.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
         /// </exception>
         /// <remarks>
         ///     Replacing the value at an existing index does not change the order of the
@@ -537,9 +726,13 @@ namespace NativeCollections
         /// <param name="key">The key to store at the specified index.</param>
         /// <param name="value">The value to store at the specified index.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
         /// </exception>
         /// <exception cref="ArgumentException">Thrown when <paramref name="key" /> already exists at a different index.</exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails while formatting the duplicate key or item.</exception>
         /// <remarks>
         ///     When <paramref name="key" /> equals the existing key, only the value is replaced;
         ///     the order is preserved, enumerators are not invalidated, and the version counter
@@ -559,6 +752,28 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when increasing the capacity is required and the byte count of the bucket and
+        ///     entry arrays including any alignment padding exceeds the range of a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when increasing the capacity is
+        ///     required and the built-in allocator's required byte count including alignment padding and allocation
+        ///     metadata exceeds the maximum native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when increasing the capacity is
+        ///     required and the built-in allocator's required allocation size is representable as a native-sized
+        ///     unsigned integer but exceeds the maximum native-sized signed integer.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when <paramref name="capacity" /> exceeds <see cref="Capacity" /> and native memory allocation
+        ///     fails and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when <paramref name="capacity" /> exceeds <see cref="Capacity" />, is at most 7,199,369, and
+        ///     memory allocation fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int EnsureCapacity(int capacity) => _handle->EnsureCapacity(capacity);
 
@@ -566,6 +781,15 @@ namespace NativeCollections
         ///     Trims the excess capacity of this based on the current count.
         /// </summary>
         /// <returns>The new capacity of this.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when <see cref="Count" /> is less than <see cref="Capacity" />, the capacity selected for
+        ///     <see cref="Count" /> is less than <see cref="Capacity" />, and native memory allocation fails
+        ///     and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when <see cref="Count" /> is less than <see cref="Capacity" />, is at most 7,199,369, and memory
+        ///     allocation fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int TrimExcess() => _handle->TrimExcess();
 
@@ -579,6 +803,16 @@ namespace NativeCollections
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when <paramref name="capacity" /> is at least <see cref="Count" />, less than
+        ///     <see cref="Capacity" />, the capacity selected for it is less than <see cref="Capacity" />, and native
+        ///     memory allocation fails and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when <paramref name="capacity" /> is at least <see cref="Count" />, less than
+        ///     <see cref="Capacity" />, at most 7,199,369, and memory allocation fails in the .NET Standard 2.1, .NET
+        ///     5, or .NET 6 builds.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int TrimExcess(int capacity) => _handle->TrimExcess(capacity);

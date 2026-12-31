@@ -93,11 +93,27 @@ namespace NativeCollections
         /// <param name="capacity">The initial number of entries that the instance can hold. Must be non-negative.</param>
         /// <returns>A native string table with the specified initial capacity.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="capacity" /> is negative or greater than 805,306,368.
+        ///     Thrown when <paramref name="capacity" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="capacity" /> is greater than 805,306,368.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required entry or index storage size exceeds the maximum native-sized value.
+        ///     Thrown when the required entry byte count exceeds the maximum native-sized unsigned integer on a 32-bit process.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required entry byte count fits in a native-sized unsigned integer but adding the state
+        ///     size exceeds that range on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required entry storage allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required index allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     The requested capacity is clamped to a minimum of 8.
         /// </remarks>
@@ -143,10 +159,24 @@ namespace NativeCollections
         /// <param name="text">The UTF-16 code units to intern.</param>
         /// <returns>The id of the interned text.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the byte length of <paramref name="text" /> exceeds <see cref="int.MaxValue" />,
-        ///     adding a new entry would exceed the maximum entry count or the required text, entry, or index storage
-        ///     size exceeds the maximum native-sized value.
+        ///     Thrown when the byte length of <paramref name="text" /> exceeds <see cref="int.MaxValue" />.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the bucket count cannot be doubled.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required index identifier byte count exceeds the maximum native-sized unsigned integer on a 32-bit
+        ///     process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required index allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required text allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int Intern(ReadOnlySpan<char> text)
         {
@@ -303,9 +333,7 @@ namespace NativeCollections
         ///     Allocates the next entry page without moving the earlier pages.
         /// </summary>
         /// <param name="state">The owner of the pages.</param>
-        /// <exception cref="OverflowException">
-        ///     Thrown when the entry page storage size exceeds the maximum native-sized value.
-        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     Page lengths double from eight entries, and the first call also allocates the page directory.
         /// </remarks>
@@ -330,8 +358,10 @@ namespace NativeCollections
         /// <param name="state">The owner of the text blocks.</param>
         /// <param name="text">The text to copy.</param>
         /// <returns>The stored address, or null for empty text.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the text block storage size exceeds the maximum native-sized value.
+        ///     Thrown when the required text allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static char* SaveText(State* state, ReadOnlySpan<char> text)
@@ -409,8 +439,10 @@ namespace NativeCollections
         /// <param name="state">The owner of the text blocks.</param>
         /// <param name="text">The text to copy.</param>
         /// <returns>The stored address.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the text block storage size exceeds the maximum native-sized value.
+        ///     Thrown when the required text allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
         /// </exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static char* SaveInNewBlock(State* state, ReadOnlySpan<char> text)
@@ -445,9 +477,21 @@ namespace NativeCollections
         /// <param name="bucket">The vacant bucket returned by the lookup.</param>
         /// <returns>The new one-based entry number.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when adding a new entry would exceed the maximum entry count or the required text, entry, or index storage
-        ///     size exceeds the maximum native-sized value.
+        ///     Thrown when the bucket count cannot be doubled.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required index identifier byte count exceeds the maximum native-sized unsigned integer on a 32-bit
+        ///     process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required index allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required text allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static int Insert(State* state, ReadOnlySpan<char> text, uint hashCode, int bucket)
         {
@@ -485,8 +529,14 @@ namespace NativeCollections
         /// <param name="buckets">The power-of-two bucket count.</param>
         /// <returns>The empty index.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the index storage size exceeds the maximum native-sized value.
+        ///     Thrown when the required index identifier byte count exceeds the maximum native-sized unsigned integer on a 32-bit
+        ///     process.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required index allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static Index AllocateIndex(int buckets)
         {
@@ -506,8 +556,14 @@ namespace NativeCollections
         /// <param name="state">The owner of the index.</param>
         /// <param name="buckets">The new bucket count.</param>
         /// <exception cref="OverflowException">
-        ///     Thrown when the replacement index storage size exceeds the maximum native-sized value.
+        ///     Thrown when the required index identifier byte count exceeds the maximum native-sized unsigned integer on a 32-bit
+        ///     process.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required index allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static void GrowIndex(State* state, int buckets)
         {

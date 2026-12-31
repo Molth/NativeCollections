@@ -68,20 +68,25 @@ namespace NativeCollections
         /// <summary>
         ///     Configures custom memory allocation handlers.
         /// </summary>
-        /// <param name="alignedAlloc">The callback used to allocate aligned memory.</param>
-        /// <param name="alignedAllocZeroed">The callback used to allocate zeroed aligned memory.</param>
+        /// <param name="alignedAlloc">
+        ///     The callback used to allocate aligned memory, or <see langword="null" /> to use the built-in allocation
+        ///     path.
+        /// </param>
+        /// <param name="alignedAllocZeroed">
+        ///     The callback used to allocate zeroed aligned memory, or <see langword="null" /> to allocate through
+        ///     <see cref="AlignedAlloc(nuint, nuint)" /> and zero the requested bytes.
+        /// </param>
         /// <param name="alignedFree">
-        ///     The callback used to free aligned memory. It receives the pointer passed to
-        ///     <see cref="AlignedFree" />, including null.
+        ///     The callback used to free aligned memory. It receives the pointer passed to <see cref="AlignedFree" />,
+        ///     including null. If the callback is <see langword="null" />, the built-in free path is used.
         /// </param>
         /// <param name="abort">
-        ///     The callback invoked when an allocation fails, or <see langword="null" /> to use the default
-        ///     behavior that terminates the process with <see cref="ERROR_OUTOFMEMORY" />.
+        ///     The callback invoked when the built-in allocator throws <see cref="OutOfMemoryException" /> or a
+        ///     configured allocation callback returns <see langword="null" />. A <see langword="null" /> callback
+        ///     selects the default behavior that terminates the process with <see cref="ERROR_OUTOFMEMORY" />.
         /// </param>
         /// <remarks>
-        ///     The callback is invoked before the failure is reported to the caller. Returning from the
-        ///     callback does not make the allocation succeed; the allocating method throws
-        ///     <see cref="OutOfMemoryException" /> afterwards.
+        ///     When the abort callback returns, the allocating method throws <see cref="OutOfMemoryException" />.
         /// </remarks>
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void Custom(delegate* managed<nuint, nuint, void*> alignedAlloc, delegate* managed<nuint, nuint, void*> alignedAllocZeroed, delegate* managed<void*, void> alignedFree, delegate* managed<void> abort = null)
@@ -99,14 +104,28 @@ namespace NativeCollections
         /// <typeparam name="T">The unmanaged element type of the block to allocate.</typeparam>
         /// <returns>A pointer to the allocated aligned block of memory.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the byte count required for <paramref name="elementCount" /> elements
-        ///     exceeds the maximum native-sized value.
+        ///     Thrown when the byte count required for <paramref name="elementCount" /> elements exceeds the maximum native-sized
+        ///     unsigned value.
         /// </exception>
-        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned value when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed value when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when the built-in allocator reports insufficient memory and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when a configured allocation callback returns <see langword="null" /> and the configured abort callback
+        ///     returns.
+        /// </exception>
         /// <remarks>
-        ///     When the allocation fails, the abort callback is invoked. If the process does not exit in
-        ///     that callback, this method always throws <see cref="OutOfMemoryException" />; a failed
-        ///     allocation is never reported as a <see langword="null" /> pointer.
+        ///     The default abort callback terminates the process.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static T* AlignedAlloc<T>(nuint elementCount) where T : unmanaged
@@ -122,14 +141,28 @@ namespace NativeCollections
         /// <typeparam name="T">The unmanaged element type of the block to allocate.</typeparam>
         /// <returns>A pointer to the allocated and zeroed aligned block of memory.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the byte count required for <paramref name="elementCount" /> elements
-        ///     exceeds the maximum native-sized value.
+        ///     Thrown when the byte count required for <paramref name="elementCount" /> elements exceeds the maximum native-sized
+        ///     unsigned value.
         /// </exception>
-        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned value when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed value when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when the built-in allocator reports insufficient memory and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when a configured allocation callback returns <see langword="null" /> and the configured abort callback
+        ///     returns.
+        /// </exception>
         /// <remarks>
-        ///     When the allocation fails, the abort callback is invoked. If the process does not exit in
-        ///     that callback, this method always throws <see cref="OutOfMemoryException" />; a failed
-        ///     allocation is never reported as a <see langword="null" /> pointer.
+        ///     The default abort callback terminates the process.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static T* AlignedAllocZeroed<T>(nuint elementCount) where T : unmanaged
@@ -150,14 +183,24 @@ namespace NativeCollections
         ///     Thrown when <paramref name="alignment" /> is not a power of two.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required allocation size overflows a native-sized integer
-        ///     on .NET versions earlier than .NET 6.
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned value when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds.
         /// </exception>
-        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed value when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when the built-in allocator reports insufficient memory and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when a configured allocation callback returns <see langword="null" /> and the configured abort callback
+        ///     returns.
+        /// </exception>
         /// <remarks>
-        ///     When the allocation fails, the abort callback is invoked. If the process does not exit in
-        ///     that callback, this method always throws <see cref="OutOfMemoryException" />; a failed
-        ///     allocation is never reported as a <see langword="null" /> pointer.
+        ///     The default abort callback terminates the process.
         /// </remarks>
         [Customizable]
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -229,14 +272,24 @@ namespace NativeCollections
         ///     Thrown when <paramref name="alignment" /> is not a power of two.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required allocation size overflows a native-sized integer
-        ///     on .NET versions earlier than .NET 6.
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned value when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds.
         /// </exception>
-        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed value when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when the built-in allocator reports insufficient memory and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when a configured allocation callback returns <see langword="null" /> and the configured abort callback
+        ///     returns.
+        /// </exception>
         /// <remarks>
-        ///     When the allocation fails, the abort callback is invoked. If the process does not exit in
-        ///     that callback, this method always throws <see cref="OutOfMemoryException" />; a failed
-        ///     allocation is never reported as a <see langword="null" /> pointer.
+        ///     The default abort callback terminates the process.
         /// </remarks>
         [Customizable]
         [MethodImpl(MethodImplOptions.NoInlining)]

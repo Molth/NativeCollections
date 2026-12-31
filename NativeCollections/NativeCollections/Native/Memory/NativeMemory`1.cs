@@ -38,6 +38,9 @@ namespace NativeCollections
         ///     Gets the memory block handled by the memory manager of this instance.
         /// </summary>
         /// <value>The memory block handled by the memory manager of this instance.</value>
+        /// <exception cref="NullReferenceException">
+        ///     Thrown when the memory manager has been collected through a weak handle.
+        /// </exception>
         public Memory<T> Memory
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -56,6 +59,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="memoryManager">The memory manager to wrap.</param>
         /// <returns>A native memory wrapper that owns a new GC handle to <paramref name="memoryManager" />.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeMemory<T> CreateAndFrom(NativeMemoryManager<T> memoryManager) => new(GCHandle.Alloc(memoryManager));
 
@@ -69,6 +73,13 @@ namespace NativeCollections
         ///     A native memory wrapper that owns a GC handle of
         ///     <paramref name="type" /> to <paramref name="memoryManager" />.
         /// </returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when <paramref name="type" /> is <see cref="GCHandleType.Pinned" /> and the object cannot be pinned.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="type" /> is not a valid <see cref="GCHandleType" /> value.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     With a weak handle, keep the manager alive independently until all operations
         ///     that access it, including disposal of the manager, have completed.
@@ -106,6 +117,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public override string ToString() => SR.Format("NativeMemory<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>
@@ -166,11 +178,15 @@ namespace NativeCollections
         ///     <see langword="true" /> to release the native buffer held by <see cref="Manager" />
         ///     as well; <see langword="false" /> to release only the GC handle.
         /// </param>
+        /// <exception cref="NullReferenceException">
+        ///     Thrown when <paramref name="disposing" /> is <see langword="true" /> and the memory manager has been
+        ///     collected through a weak handle.
+        /// </exception>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 The GC handle is always released.
+        ///                 The GC handle is released after any requested disposal of the memory manager completes.
         ///             </description>
         ///         </item>
         ///         <item>

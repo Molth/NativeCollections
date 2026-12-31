@@ -171,6 +171,20 @@ namespace NativeCollections
         ///     Writes the specified string to the handler.
         /// </summary>
         /// <param name="value">The string to write.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void AppendLiteral(string value)
         {
@@ -183,6 +197,20 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to write.</param>
         /// <typeparam name="T">The type of the value to write.</typeparam>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         public void AppendFormatted<T>(T? value) where T : struct
         {
             if (!value.HasValue)
@@ -201,6 +229,20 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to write.</param>
         /// <typeparam name="T">The type of the value to write.</typeparam>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         public void AppendFormatted<T>(T value)
         {
             ref var sbRef = ref _stringBuilder.AsRef();
@@ -223,6 +265,28 @@ namespace NativeCollections
         /// <param name="value">The value to write.</param>
         /// <param name="format">The format string.</param>
         /// <typeparam name="T">The type of the value to write.</typeparam>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="value" /> has a value, no custom formatter is obtained and
+        ///     <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="value" /> has a value, the custom formatter returns <see langword="null" />
+        ///     and <paramref name="format" /> is invalid for the value being formatted during fallback formatting.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         public void AppendFormatted<T>(T? value, string? format) where T : struct
         {
             if (!value.HasValue)
@@ -242,6 +306,28 @@ namespace NativeCollections
         /// <param name="value">The value to write.</param>
         /// <param name="format">The format string.</param>
         /// <typeparam name="T">The type of the value to write.</typeparam>
+        /// <exception cref="FormatException">
+        ///     Thrown when no custom formatter is obtained and <paramref name="format" /> is invalid for the value being
+        ///     formatted.
+        /// </exception>
+        /// <exception cref="FormatException">
+        ///     Thrown when a custom formatter is obtained, the custom formatter returns <see langword="null" />
+        ///     and <paramref name="format" /> is invalid for the value being formatted during fallback formatting.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         public void AppendFormatted<T>(T value, string? format)
         {
             ref var sbRef = ref _stringBuilder.AsRef();
@@ -267,6 +353,24 @@ namespace NativeCollections
         ///     negative, it indicates left-aligned and the required minimum is the absolute value.
         /// </param>
         /// <typeparam name="T">The type of the value to write.</typeparam>
+        /// <exception cref="OverflowException">
+        ///     Thrown when <paramref name="alignment" /> is <see cref="int.MinValue" /> and the formatted value contains no
+        ///     characters.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         public void AppendFormatted<T>(T? value, int alignment) where T : struct
         {
             if (!value.HasValue)
@@ -291,6 +395,24 @@ namespace NativeCollections
         ///     negative, it indicates left-aligned and the required minimum is the absolute value.
         /// </param>
         /// <typeparam name="T">The type of the value to write.</typeparam>
+        /// <exception cref="OverflowException">
+        ///     Thrown when <paramref name="alignment" /> is <see cref="int.MinValue" /> and the formatted value contains no
+        ///     characters.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         public void AppendFormatted<T>(T value, int alignment) => AppendFormatted(value, alignment, null);
 
         /// <summary>
@@ -303,6 +425,32 @@ namespace NativeCollections
         /// </param>
         /// <param name="format">The format string.</param>
         /// <typeparam name="T">The type of the value to write.</typeparam>
+        /// <exception cref="OverflowException">
+        ///     Thrown when <paramref name="alignment" /> is <see cref="int.MinValue" /> and the formatted value contains no
+        ///     characters.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="value" /> has a value, no custom formatter is obtained and
+        ///     <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="value" /> has a value, the custom formatter returns <see langword="null" />
+        ///     and <paramref name="format" /> is invalid for the value being formatted during fallback formatting.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         public void AppendFormatted<T>(T? value, int alignment, string? format) where T : struct
         {
             if (!value.HasValue)
@@ -328,6 +476,32 @@ namespace NativeCollections
         /// </param>
         /// <param name="format">The format string.</param>
         /// <typeparam name="T">The type of the value to write.</typeparam>
+        /// <exception cref="OverflowException">
+        ///     Thrown when <paramref name="alignment" /> is <see cref="int.MinValue" /> and the formatted value contains no
+        ///     characters.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="FormatException">
+        ///     Thrown when no custom formatter is obtained and <paramref name="format" /> is invalid for the value being
+        ///     formatted.
+        /// </exception>
+        /// <exception cref="FormatException">
+        ///     Thrown when a custom formatter is obtained, the custom formatter returns <see langword="null" />
+        ///     and <paramref name="format" /> is invalid for the value being formatted during fallback formatting.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void AppendFormatted<T>(T value, int alignment, string? format)
         {
@@ -360,6 +534,28 @@ namespace NativeCollections
         /// </param>
         /// <param name="format">The format string.</param>
         /// <typeparam name="T">The type of the value to format.</typeparam>
+        /// <exception cref="FormatException">
+        ///     Thrown when no custom formatter is obtained and <paramref name="format" /> is invalid for the value being
+        ///     formatted.
+        /// </exception>
+        /// <exception cref="FormatException">
+        ///     Thrown when a custom formatter is obtained, the custom formatter returns <see langword="null" />
+        ///     and <paramref name="format" /> is invalid for the value being formatted during fallback formatting.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [SkipLocalsInit]
         private void AppendFormattedWithTempSpace<T>(T value, int alignment, string? format)
         {
@@ -385,6 +581,20 @@ namespace NativeCollections
         ///     Writes the specified character span to the handler.
         /// </summary>
         /// <param name="value">The span to write.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         public void AppendFormatted([MustNotSelfAlias] ReadOnlySpan<char> value)
         {
             ref var sbRef = ref _stringBuilder.AsRef();
@@ -400,6 +610,24 @@ namespace NativeCollections
         ///     negative, it indicates left-aligned and the required minimum is the absolute value.
         /// </param>
         /// <param name="format">The format string.</param>
+        /// <exception cref="OverflowException">
+        ///     Thrown when <paramref name="alignment" /> is <see cref="int.MinValue" /> and the formatted value contains no
+        ///     characters.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         public void AppendFormatted([MustNotSelfAlias] ReadOnlySpan<char> value, int alignment, string? format = null)
         {
             ref var sbRef = ref _stringBuilder.AsRef();
@@ -432,6 +660,20 @@ namespace NativeCollections
         ///     Writes the specified value to the handler.
         /// </summary>
         /// <param name="value">The value to write.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         public void AppendFormatted(string? value)
         {
             if (!_hasCustomFormatter)
@@ -454,6 +696,24 @@ namespace NativeCollections
         ///     negative, it indicates left-aligned and the required minimum is the absolute value.
         /// </param>
         /// <param name="format">The format string.</param>
+        /// <exception cref="OverflowException">
+        ///     Thrown when <paramref name="alignment" /> is <see cref="int.MinValue" /> and the formatted value contains no
+        ///     characters.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         public void AppendFormatted(string? value, int alignment, string? format = null) => AppendFormatted<string?>(value, alignment, format);
 
         /// <summary>
@@ -465,6 +725,32 @@ namespace NativeCollections
         ///     negative, it indicates left-aligned and the required minimum is the absolute value.
         /// </param>
         /// <param name="format">The format string.</param>
+        /// <exception cref="OverflowException">
+        ///     Thrown when <paramref name="alignment" /> is <see cref="int.MinValue" /> and the formatted value contains no
+        ///     characters.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="FormatException">
+        ///     Thrown when no custom formatter is obtained and <paramref name="format" /> is invalid for the value being
+        ///     formatted.
+        /// </exception>
+        /// <exception cref="FormatException">
+        ///     Thrown when a custom formatter is obtained, the custom formatter returns <see langword="null" />
+        ///     and <paramref name="format" /> is invalid for the value being formatted during fallback formatting.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         public void AppendFormatted(object? value, int alignment = 0, string? format = null) => AppendFormatted<object?>(value, alignment, format);
     }
 }

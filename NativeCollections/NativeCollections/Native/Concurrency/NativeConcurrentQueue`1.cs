@@ -76,6 +76,7 @@ namespace NativeCollections
         ///     Creates a new instance of this class.
         /// </summary>
         /// <returns>A new instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeConcurrentQueue<T> Create() => new(NativeObject<ConcurrentQueue<T>>.CreateAndFrom(new ConcurrentQueue<T>()));
 
@@ -109,6 +110,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public override string ToString() => SR.Format("NativeConcurrentQueue<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>
@@ -142,6 +144,7 @@ namespace NativeCollections
         /// <summary>
         ///     Removes all objects from this.
         /// </summary>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Clear() => Handle.Clear();
 
@@ -151,6 +154,7 @@ namespace NativeCollections
         /// <param name="item">
         ///     The object to add to the end of this.
         /// </param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Enqueue(T item) => Handle.Enqueue(item);
 

@@ -348,13 +348,13 @@ namespace Roslyn
         }
 
         /// <summary>
-        ///     Determines whether the constant expression must stay a compile-time
-        ///     constant and therefore must not be replaced by a helper call.
+        ///     Determines whether the node has a compile-time constant value.
         /// </summary>
         /// <param name="node">The expression to inspect.</param>
         /// <param name="semanticModel">The semantic model used to evaluate the constant.</param>
         /// <returns>
-        ///     <see langword="true" /> when the expression must stay constant; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> when the node has a compile-time constant value; otherwise,
+        ///     <see langword="false" />.
         /// </returns>
         public static bool MustKeepConstantExpression(SyntaxNode node, SemanticModel semanticModel) => semanticModel.GetConstantValue(node).HasValue;
 

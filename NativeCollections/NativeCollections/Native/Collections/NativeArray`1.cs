@@ -45,6 +45,23 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="length" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when the required byte count for the elements exceeds the maximum native-sized unsigned
+        ///     integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required byte count including alignment padding and allocation metadata exceeds the maximum native-sized
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required allocation size is representable as a native-sized unsigned integer but exceeds the maximum
+        ///     native-sized signed integer.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeArray<T> Create(int length)
         {
@@ -67,6 +84,23 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="length" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when the required byte count for the elements exceeds the maximum native-sized unsigned
+        ///     integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required byte count including alignment padding and allocation metadata exceeds the maximum native-sized
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required allocation size is representable as a native-sized unsigned integer but exceeds the maximum
+        ///     native-sized signed integer.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeArray<T> Create(int length, bool zeroed)
         {
@@ -87,11 +121,32 @@ namespace NativeCollections
         /// </param>
         /// <returns>A newly allocated array.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="length" /> or <paramref name="alignment" /> is negative or
-        ///     <paramref name="alignment" /> is less than the natural alignment of <typeparamref name="T" />.
+        ///     Thrown when <paramref name="length" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="alignment" /> is less than the natural alignment of <typeparamref name="T" />.
         /// </exception>
         /// <exception cref="ArgumentException">
-        ///     Thrown when <paramref name="alignment" /> is not a power of two.
+        ///     Thrown when <paramref name="alignment" /> is at least the natural alignment of <typeparamref name="T" /> but is not
+        ///     a power of
+        ///     two.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when the required byte count for the elements exceeds the maximum native-sized unsigned
+        ///     integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required byte count including alignment padding and allocation metadata exceeds the maximum native-sized
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required allocation size is representable as a native-sized unsigned integer but exceeds the maximum
+        ///     native-sized signed integer.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeArray<T> Create(int length, int alignment)
@@ -120,11 +175,32 @@ namespace NativeCollections
         /// </param>
         /// <returns>A newly allocated array.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="length" /> or <paramref name="alignment" /> is negative or
-        ///     <paramref name="alignment" /> is less than the natural alignment of <typeparamref name="T" />.
+        ///     Thrown when <paramref name="length" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="alignment" /> is less than the natural alignment of <typeparamref name="T" />.
         /// </exception>
         /// <exception cref="ArgumentException">
-        ///     Thrown when <paramref name="alignment" /> is not a power of two.
+        ///     Thrown when <paramref name="alignment" /> is at least the natural alignment of <typeparamref name="T" /> but is not
+        ///     a power of
+        ///     two.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when the required byte count for the elements exceeds the maximum native-sized unsigned
+        ///     integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required byte count including alignment padding and allocation metadata exceeds the maximum native-sized
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required allocation size is representable as a native-sized unsigned integer but exceeds the maximum
+        ///     native-sized signed integer.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeArray<T> Create(int length, int alignment, bool zeroed)
@@ -170,9 +246,6 @@ namespace NativeCollections
         /// </summary>
         /// <param name="buffer">The byte span to wrap.</param>
         /// <returns>The aligned array view.</returns>
-        /// <exception cref="OverflowException">
-        ///     Thrown when the required alignment offset cannot be represented by an <see cref="int" /> span index.
-        /// </exception>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="buffer" /> is too short to apply the required alignment padding.
         /// </exception>
@@ -189,7 +262,10 @@ namespace NativeCollections
         ///     Thrown when <paramref name="alignment" /> is not a power of two.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required alignment offset cannot be represented by an <see cref="int" /> span index.
+        ///     Thrown when aligning the buffer address overflows a native-sized integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the alignment offset exceeds <see cref="int.MaxValue" />.
         /// </exception>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="buffer" /> is too short to apply the required alignment padding.
@@ -208,7 +284,10 @@ namespace NativeCollections
         ///     Thrown when <paramref name="alignment" /> is not a power of two.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required alignment offset cannot be represented by an <see cref="int" /> span index.
+        ///     Thrown when aligning the buffer address overflows a native-sized integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the alignment offset exceeds <see cref="int.MaxValue" />.
         /// </exception>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="buffer" /> is too short to apply the required alignment padding.
@@ -236,7 +315,12 @@ namespace NativeCollections
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown on 32-bit processes when the required byte count including alignment padding exceeds the maximum
+        ///     native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count including alignment padding is representable as a native-sized
+        ///     unsigned integer but exceeds <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int GetByteCount(int capacity)
@@ -262,7 +346,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">The zero-based index of the element to access.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Length" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Length" />.
         /// </exception>
         public ref T this[int index]
         {
@@ -319,6 +406,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public override string ToString() => SR.Format("NativeArray<{0}>[{1}]", SR.GetTypeName(typeof(T)), _length);
 
         /// <summary>
@@ -370,6 +458,9 @@ namespace NativeCollections
         /// <returns>
         ///     A native array that views the same memory reinterpreted as <typeparamref name="TTo" /> elements.
         /// </returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the number of elements in the resulting view exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public NativeArray<TTo> Cast<TTo>() where TTo : unmanaged => NativeArray<TTo>.From(MemoryMarshal.Cast<T, TTo>(AsSpan()));
 
@@ -393,7 +484,10 @@ namespace NativeCollections
         /// <param name="start">The starting element index.</param>
         /// <returns>A slice of this starting at <paramref name="start" />.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="start" /> is negative or greater than <see cref="Length" />.
+        ///     Thrown when <paramref name="start" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="start" /> is greater than <see cref="Length" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public NativeArray<T> Slice(int start) => From(AsSpan().Slice(start));
@@ -407,8 +501,13 @@ namespace NativeCollections
         ///     A slice of this starting at <paramref name="start" /> with <paramref name="length" /> elements.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="start" /> or <paramref name="length" /> is negative, or
-        ///     <paramref name="start" /> + <paramref name="length" /> is greater than <see cref="Length" />.
+        ///     Thrown when <paramref name="start" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="length" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="start" /> plus <paramref name="length" /> exceeds <see cref="Length" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public NativeArray<T> Slice(int start, int length) => From(AsSpan().Slice(start, length));
@@ -483,6 +582,9 @@ namespace NativeCollections
             ///     Gets the element in the collection at the current position of the enumerator.
             /// </summary>
             /// <value>The element in the collection at the current position of the enumerator.</value>
+            /// <exception cref="ArgumentOutOfRangeException">
+            ///     Thrown when the enumerator is positioned before the first element.
+            /// </exception>
             public readonly ref T Current
             {
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]

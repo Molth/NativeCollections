@@ -90,6 +90,11 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when the capacity is set to a value less than the current <see cref="Length" />.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
         public int Capacity
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -103,7 +108,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">The byte offset from the start of the buffer at which to access a byte.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Capacity" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Capacity" />.
         /// </exception>
         public readonly ref byte this[int index]
         {
@@ -138,6 +146,11 @@ namespace NativeCollections
         /// <returns>A newly allocated stream.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
         /// </exception>
         /// <remarks>
         ///     The requested capacity is clamped to a minimum of 2; read <see cref="Capacity" /> for the effective value.
@@ -233,8 +246,17 @@ namespace NativeCollections
         ///     The new position within the stream, calculated by combining the initial reference point and the offset.
         /// </returns>
         /// <exception cref="IOException">
-        ///     Thrown when seeking is attempted before the beginning of the stream, including
-        ///     when <paramref name="offset" /> overflows the 32-bit position and wraps below zero.
+        ///     Thrown when the requested position is before the beginning of the stream.
+        /// </exception>
+        /// <exception cref="IOException">
+        ///     Thrown when <paramref name="loc" /> is <see cref="SeekOrigin.Current" /> and adding
+        ///     <paramref name="offset" /> to the current position overflows the 32-bit signed position
+        ///     and wraps below zero.
+        /// </exception>
+        /// <exception cref="IOException">
+        ///     Thrown when <paramref name="loc" /> is <see cref="SeekOrigin.End" /> and adding
+        ///     <paramref name="offset" /> to the stream length overflows the 32-bit signed position and wraps below
+        ///     zero.
         /// </exception>
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="loc" /> is not a valid <see cref="SeekOrigin" />.
@@ -302,6 +324,11 @@ namespace NativeCollections
         /// <param name="length">The new length of the stream in bytes.</param>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="length" /> is negative.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void SetLength(int length)
@@ -374,6 +401,11 @@ namespace NativeCollections
         /// <exception cref="IOException">
         ///     Thrown when the resulting position would exceed <see cref="int.MaxValue" />.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Write([MustNotSelfAlias] byte* buffer, int length)
         {
@@ -388,6 +420,11 @@ namespace NativeCollections
         /// <param name="buffer">The buffer containing the bytes to write to the stream.</param>
         /// <exception cref="IOException">
         ///     Thrown when the resulting position would exceed <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Write([MustNotSelfAlias] ReadOnlySpan<byte> buffer)
@@ -416,6 +453,11 @@ namespace NativeCollections
         /// <param name="value">The byte to write to the stream.</param>
         /// <exception cref="IOException">
         ///     Thrown when the resulting stream length exceeds <see cref="int.MaxValue" /> bytes.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void WriteByte(byte value)
@@ -446,6 +488,11 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is less than the current length.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void SetCapacity(int capacity)
         {
@@ -466,6 +513,11 @@ namespace NativeCollections
         ///     Increases the capacity of this to a new size that is at least the specified minimum capacity.
         /// </summary>
         /// <param name="capacity">The minimum capacity to ensure, in bytes.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void Grow(int capacity) => SetCapacity(CollectionHelpers.GrowCapacity(_capacity, capacity));
 

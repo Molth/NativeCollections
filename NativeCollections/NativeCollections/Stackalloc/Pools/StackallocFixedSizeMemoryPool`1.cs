@@ -73,11 +73,26 @@ namespace NativeCollections
         /// </summary>
         /// <param name="capacity">The number of blocks to store. Must be non-negative.</param>
         /// <returns>
-        ///     The minimum byte count needed to allocate a buffer capable of
-        ///     holding <paramref name="capacity" /> blocks with proper alignment.
+        ///     The required buffer byte count, including worst-case alignment padding, for storing
+        ///     <paramref name="capacity" /> blocks with proper alignment.
         /// </returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when <paramref name="capacity" /> is negative or the required size exceeds
+        ///     Thrown when <paramref name="capacity" /> is negative.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when the byte count required for the blocks exceeds the maximum native-sized
+        ///     unsigned value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when rounding the representable block-storage byte count up to the bitmap
+        ///     alignment exceeds the maximum native-sized unsigned value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when the representable aligned block-storage size plus occupancy bitmap
+        ///     storage and alignment padding exceeds the maximum native-sized unsigned value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required buffer size is representable as a native-sized unsigned value but exceeds
         ///     <see cref="int.MaxValue" />.
         /// </exception>
         public static int GetByteCount(int capacity) => GetLayout(capacity, out _, out _, out _);
@@ -93,7 +108,22 @@ namespace NativeCollections
         ///     <see cref="GetByteCount" />.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when <paramref name="capacity" /> is negative or the required size exceeds
+        ///     Thrown when <paramref name="capacity" /> is negative.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when the byte count required for the blocks exceeds the maximum native-sized
+        ///     unsigned value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when rounding the representable block-storage byte count up to the bitmap
+        ///     alignment exceeds the maximum native-sized unsigned value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when the representable aligned block-storage size plus occupancy bitmap
+        ///     storage and alignment padding exceeds the maximum native-sized unsigned value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required buffer size is representable as a native-sized unsigned value but exceeds
         ///     <see cref="int.MaxValue" />.
         /// </exception>
         public static StackallocFixedSizeMemoryPool<T> FromBytes([MustBePinned] Span<byte> buffer, int capacity)
@@ -116,7 +146,22 @@ namespace NativeCollections
         /// <param name="alignment">The alignment required by the block type or the bitmap words.</param>
         /// <returns>The required buffer size in bytes, including worst-case alignment padding.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when <paramref name="capacity" /> is negative or the required size exceeds
+        ///     Thrown when <paramref name="capacity" /> is negative.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when the byte count required for the blocks exceeds the maximum native-sized
+        ///     unsigned value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when rounding the representable block-storage byte count up to the bitmap
+        ///     alignment exceeds the maximum native-sized unsigned value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when the representable aligned block-storage size plus occupancy bitmap
+        ///     storage and alignment padding exceeds the maximum native-sized unsigned value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required buffer size is representable as a native-sized unsigned value but exceeds
         ///     <see cref="int.MaxValue" />.
         /// </exception>
         private static int GetLayout(int capacity, out int directoryCount, out nuint bitmapOffset, out nuint alignment)
@@ -381,6 +426,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public override string ToString() => SR.Format("StackallocFixedSizeMemoryPool<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>

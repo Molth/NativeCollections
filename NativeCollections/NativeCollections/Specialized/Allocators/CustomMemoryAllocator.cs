@@ -127,8 +127,21 @@ namespace NativeCollections
         /// <typeparam name="T">The unmanaged element type of the block to allocate.</typeparam>
         /// <returns>A pointer to the allocated aligned block of memory.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the byte count required for <paramref name="elementCount" /> elements
-        ///     exceeds the maximum native-sized value.
+        ///     Thrown when the byte count required for <paramref name="elementCount" /> elements exceeds the maximum native-sized
+        ///     unsigned value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned value when using the default allocator with the built-in native allocation path in
+        ///     the .NET Standard 2.1 or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed value when using the default allocator with the built-in native
+        ///     allocation path in the .NET Standard 2.1 or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when using the default allocator, native memory allocation fails, and the configured abort callback returns.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T* AlignedAlloc<T>(nuint elementCount) where T : unmanaged
@@ -144,8 +157,21 @@ namespace NativeCollections
         /// <typeparam name="T">The unmanaged element type of the block to allocate.</typeparam>
         /// <returns>A pointer to the allocated and zeroed aligned block of memory.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the byte count required for <paramref name="elementCount" /> elements
-        ///     exceeds the maximum native-sized value.
+        ///     Thrown when the byte count required for <paramref name="elementCount" /> elements exceeds the maximum native-sized
+        ///     unsigned value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned value when using the default allocator with the built-in native allocation path in
+        ///     the .NET Standard 2.1 or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed value when using the default allocator with the built-in native
+        ///     allocation path in the .NET Standard 2.1 or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when using the default allocator, native memory allocation fails, and the configured abort callback returns.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T* AlignedAllocZeroed<T>(nuint elementCount) where T : unmanaged
@@ -162,6 +188,22 @@ namespace NativeCollections
         ///     The alignment, in bytes, of the block to allocate. This must be a power of <c>2</c>.
         /// </param>
         /// <returns>A pointer to the allocated aligned block of memory.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when using the default allocator, native memory allocation fails, and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when using the default allocator and <paramref name="alignment" /> is not a power of two.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned value when using the default allocator with the built-in native allocation path in
+        ///     the .NET Standard 2.1 or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed value when using the default allocator with the built-in native
+        ///     allocation path in the .NET Standard 2.1 or .NET 5 builds.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void* AlignedAlloc(nuint byteCount, nuint alignment) => _callbacks.AlignedAlloc(_user, byteCount, alignment);
 
@@ -173,6 +215,22 @@ namespace NativeCollections
         ///     The alignment, in bytes, of the block to allocate. This must be a power of <c>2</c>.
         /// </param>
         /// <returns>A pointer to the allocated and zeroed aligned block of memory.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when using the default allocator, native memory allocation fails, and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when using the default allocator and <paramref name="alignment" /> is not a power of two.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned value when using the default allocator with the built-in native allocation path in
+        ///     the .NET Standard 2.1 or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed value when using the default allocator with the built-in native
+        ///     allocation path in the .NET Standard 2.1 or .NET 5 builds.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void* AlignedAllocZeroed(nuint byteCount, nuint alignment) => _callbacks.AlignedAllocZeroed(_user, byteCount, alignment);
 

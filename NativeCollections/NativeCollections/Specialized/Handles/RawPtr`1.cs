@@ -20,7 +20,7 @@ namespace NativeCollections
     internal unsafe struct RawPtr<T> : IIsCreated, IDisposable, IEquatable<RawPtr<T>> where T : unmanaged
     {
         /// <summary>
-        ///     Represents a contiguous region of arbitrary memory.
+        ///     The pointer to the underlying value.
         /// </summary>
         public T* Handle;
 
@@ -110,6 +110,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public readonly override string ToString() => SR.Format("UnsafePtr<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>
@@ -130,16 +131,16 @@ namespace NativeCollections
         public readonly RawPtr<TTo> Cast<TTo>() where TTo : unmanaged => RawPtr<TTo>.From((TTo*)Handle);
 
         /// <summary>
-        ///     Returns a span over the entire contents of this.
+        ///     Returns a span over one element at the referenced address.
         /// </summary>
-        /// <returns>A span over the entire contents of this.</returns>
+        /// <returns>A span of length 1.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly Span<T> AsSpan() => MemoryMarshal.CreateSpan(ref Unsafe.AsRef<T>(Handle), 1);
 
         /// <summary>
-        ///     Returns a read-only span over the entire contents of this.
+        ///     Returns a read-only span over one element at the referenced address.
         /// </summary>
-        /// <returns>A read-only span over the entire contents of this.</returns>
+        /// <returns>A read-only span of length 1.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly ReadOnlySpan<T> AsReadOnlySpan() => MemoryMarshal.CreateReadOnlySpan(ref Unsafe.AsRef<T>(Handle), 1);
 

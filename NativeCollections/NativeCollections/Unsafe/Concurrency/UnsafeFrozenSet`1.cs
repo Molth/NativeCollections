@@ -68,6 +68,19 @@ namespace NativeCollections
         /// </summary>
         /// <param name="source">The set from which to create this.</param>
         /// <returns>A new instance initialized from <paramref name="source" />.</returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when <paramref name="source" /> contains more than 10 elements
+        ///     and calculating the combined size of the hash codes and buckets overflows a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when <paramref name="source" /> contains more than 10 elements,
+        ///     <typeparamref name="T" /> is none of <see cref="byte" />, <see cref="sbyte" />, <see cref="short" />,
+        ///     <see cref="ushort" />, <see cref="int" />, <see cref="uint" />, <see cref="nint" />,
+        ///     <see cref="nuint" />, and calculating the size of the temporary distinct-hash-code index overflows a
+        ///     native unsigned integer.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="NullReferenceException">Thrown if <paramref name="source" /> is null.</exception>
         /// <remarks>
         ///     The source comparer is not retained. Elements must remain distinct under
         ///     the equality rules of the frozen collection.
@@ -89,6 +102,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="source">The set from which to create this.</param>
         /// <returns>A new instance initialized from <paramref name="source" />.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public static UnsafeFrozenSet<T> Create(NativeHashSet<T> source)
         {
             using (var items = NativeArray<T>.Create(source.Count))
@@ -103,6 +117,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="source">The set from which to create this.</param>
         /// <returns>A new instance initialized from <paramref name="source" />.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public static UnsafeFrozenSet<T> Create(UnsafeHashSet<T> source)
         {
             using (var items = NativeArray<T>.Create(source.Count))
@@ -117,6 +132,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="source">The set from which to create this.</param>
         /// <returns>A new instance initialized from <paramref name="source" />.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public static UnsafeFrozenSet<T> Create(StackallocHashSet<T> source)
         {
             using (var items = NativeArray<T>.Create(source.Count))
@@ -131,6 +147,18 @@ namespace NativeCollections
         /// </summary>
         /// <param name="source">The items from which to create this.</param>
         /// <returns>A new instance initialized from <paramref name="source" />.</returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when <paramref name="source" /> contains more than 10 elements
+        ///     and calculating the combined size of the hash codes and buckets overflows a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when <paramref name="source" /> contains more than 10 elements,
+        ///     <typeparamref name="T" /> is none of <see cref="byte" />, <see cref="sbyte" />, <see cref="short" />,
+        ///     <see cref="ushort" />, <see cref="int" />, <see cref="uint" />, <see cref="nint" />,
+        ///     <see cref="nuint" />, and calculating the size of the temporary distinct-hash-code index overflows a
+        ///     native unsigned integer.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeFrozenSet<T> Create([MustBeDistinct] ReadOnlySpan<T> source) => new(Initialize(source));
 
@@ -164,6 +192,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public override string ToString() => SR.Format("UnsafeFrozenSet<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>
@@ -193,6 +222,18 @@ namespace NativeCollections
         /// </summary>
         /// <param name="source">The span of items to initialize from.</param>
         /// <returns>A handle to the frozen set that represents <paramref name="source" />.</returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when <paramref name="source" /> contains more than 10 elements
+        ///     and calculating the combined size of the hash codes and buckets overflows a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when <paramref name="source" /> contains more than 10 elements,
+        ///     <typeparamref name="T" /> is none of <see cref="byte" />, <see cref="sbyte" />, <see cref="short" />,
+        ///     <see cref="ushort" />, <see cref="int" />, <see cref="uint" />, <see cref="nint" />,
+        ///     <see cref="nuint" />, and calculating the size of the temporary distinct-hash-code index overflows a
+        ///     native unsigned integer.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static UnsafeFrozenSetHandle<T> Initialize([MustBeDistinct] ReadOnlySpan<T> source)
         {

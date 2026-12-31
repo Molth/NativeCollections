@@ -25,6 +25,15 @@ namespace NativeCollections
         ///     <see langword="true" /> if all of the characters were encoded into the destination;
         ///     <see langword="false" /> if the destination was too small to contain all the encoded bytes.
         /// </returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the encoded byte count exceeds <see cref="int.MaxValue" /> in builds targeting .NET Standard 2.1 or
+        ///     .NET 5 through .NET 7.
+        /// </exception>
+        /// <exception cref="NullReferenceException">Thrown if <paramref name="encoding" /> is null.</exception>
+        /// <exception cref="EncoderFallbackException">
+        ///     Thrown when an encoding fallback occurs and <paramref name="encoding" /> uses
+        ///     <see cref="EncoderExceptionFallback" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool TryGetBytes(Encoding encoding, ReadOnlySpan<char> chars, Span<byte> bytes, out int bytesWritten)
         {

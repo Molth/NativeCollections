@@ -30,7 +30,7 @@ namespace NativeCollections
         public bool IsCreated => _handle != null;
 
         /// <summary>
-        ///     Represents a contiguous region of arbitrary memory.
+        ///     Gets the pointer to the underlying value.
         /// </summary>
         public T* Handle
         {
@@ -119,6 +119,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public override string ToString() => SR.Format("NativePtr<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>
@@ -139,16 +140,16 @@ namespace NativeCollections
         public NativePtr<TTo> Cast<TTo>() where TTo : unmanaged => NativePtr<TTo>.From((TTo*)_handle);
 
         /// <summary>
-        ///     Returns a span over the entire contents of this.
+        ///     Returns a span over one element at the referenced address.
         /// </summary>
-        /// <returns>A span over the entire contents of this.</returns>
+        /// <returns>A span of length 1.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Span<T> AsSpan() => MemoryMarshal.CreateSpan(ref Unsafe.AsRef<T>(_handle), 1);
 
         /// <summary>
-        ///     Returns a read-only span over the entire contents of this.
+        ///     Returns a read-only span over one element at the referenced address.
         /// </summary>
-        /// <returns>A read-only span over the entire contents of this.</returns>
+        /// <returns>A read-only span of length 1.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ReadOnlySpan<T> AsReadOnlySpan() => MemoryMarshal.CreateReadOnlySpan(ref Unsafe.AsRef<T>(_handle), 1);
 

@@ -190,9 +190,6 @@ namespace NativeCollections
         ///     A minimum spin count after which <code>Thread.Sleep(1)</code> may be
         ///     used. A value of -1 disables the use of <code>Thread.Sleep(1)</code>.
         /// </param>
-        /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="sleep1Threshold" /> is less than -1.
-        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void SpinUntilUnlocked(int sleep1Threshold)
         {

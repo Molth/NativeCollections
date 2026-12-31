@@ -11,10 +11,10 @@ namespace NativeCollections
     ///     Performs exponential backoff in spin loops.
     /// </summary>
     /// <remarks>
-    ///     Backing off in spin loops reduces contention and improves overall performance. This primitive can
-    ///     execute <c>YIELD</c> and <c>PAUSE</c> instructions and yield the current thread to the operating
-    ///     system scheduler. The spin count doubles up to <see cref="SPIN_LIMIT" />. After that step,
-    ///     <see cref="Spin" /> keeps the maximum spin count and <see cref="Snooze" /> yields.
+    ///     Backing off in spin loops reduces contention and improves overall performance. This primitive can execute
+    ///     <c>YIELD</c> and <c>PAUSE</c> instructions and yield the current thread to the operating system scheduler.
+    ///     The spin count doubles up to 2 raised to <see cref="SPIN_LIMIT" />. After that step, <see cref="Spin" />
+    ///     keeps the maximum spin count and <see cref="Snooze" /> yields.
     /// </remarks>
     [StructLayout(LayoutKind.Sequential)]
     internal struct Backoff

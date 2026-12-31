@@ -162,14 +162,42 @@ namespace NativeCollections
         /// </param>
         /// <returns>A newly allocated memory pool.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="size" /> is less than or equal to zero or <paramref name="length" />,
-        ///     <paramref name="maxFreeSlabs" />, or <paramref name="alignment" /> is negative.
+        ///     Thrown when <paramref name="size" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="size" /> is zero.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="length" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="maxFreeSlabs" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="alignment" /> is negative.
         /// </exception>
         /// <exception cref="ArgumentException">
-        ///     Thrown when <paramref name="alignment" /> is not a power of two.
+        ///     Thrown when <paramref name="alignment" /> is non-negative and is not a power of two.
         /// </exception>
         /// <exception cref="OverflowException">
         ///     Thrown when the aligned node size exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when calculating the combined size of the slab header and nodes overflows a native
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required byte count plus alignment
+        ///     and allocation metadata exceeds the maximum native-sized unsigned value in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required allocation size is representable as a
+        ///     native-sized unsigned value but exceeds the maximum native-sized signed value in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         /// <remarks>
         ///     The total size of a slab can exceed <see cref="int.MaxValue" /> bytes on 64-bit runtimes.
@@ -333,6 +361,9 @@ namespace NativeCollections
         ///     Retrieves a buffer.
         /// </summary>
         /// <returns>A pointer to a buffer with <see cref="Length" /> bytes.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when a new slab is required and native memory allocation fails and the configured abort callback returns.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void* Rent()
         {
@@ -426,6 +457,10 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when additional free slabs are required and native memory allocation fails and the configured abort callback
+        ///     returns.
+        /// </exception>
         public int EnsureCapacity(int capacity)
         {
             ThrowHelpers.ThrowIfNegative(capacity, ExceptionArgument.capacity);
@@ -499,6 +534,23 @@ namespace NativeCollections
         /// <returns>
         ///     A pointer to the newly allocated slab whose free list holds <paramref name="size" /> nodes.
         /// </returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when calculating the combined size of the slab header and nodes overflows a native
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required byte count plus alignment
+        ///     and allocation metadata exceeds the maximum native-sized unsigned value in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required allocation size is representable as a
+        ///     native-sized unsigned value but exceeds the maximum native-sized signed value in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static MemorySlab* CreateSlab(int alignedSlabSize, int size, int fullNodeSize, int alignment)
         {
@@ -555,7 +607,7 @@ namespace NativeCollections
             public MemoryNode* Sentinel;
 
             /// <summary>
-            ///     Gets the number of elements contained in this.
+            ///     The number of currently available nodes in this slab.
             /// </summary>
             public int Count;
         }

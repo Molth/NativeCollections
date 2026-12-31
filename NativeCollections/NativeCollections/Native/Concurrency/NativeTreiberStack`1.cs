@@ -35,6 +35,9 @@ namespace NativeCollections
         ///     Creates a new instance of this class.
         /// </summary>
         /// <returns>A new instance.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeTreiberStack<T> Create()
         {
@@ -64,6 +67,9 @@ namespace NativeCollections
         ///     Counts above <see cref="int.MaxValue" /> wrap to the low 32 bits.
         /// </summary>
         /// <value>The number of elements contained in this.</value>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
         /// <remarks>
         ///     For determining whether the collection contains any items, use of the
         ///     <see cref="IsEmpty" /> property is recommended rather than retrieving the
@@ -101,6 +107,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public override string ToString() => SR.Format("NativeTreiberStack<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>
@@ -134,6 +141,9 @@ namespace NativeCollections
         /// <summary>
         ///     Removes all objects from this.
         /// </summary>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Clear() => _handle->Clear();
 
@@ -143,6 +153,9 @@ namespace NativeCollections
         /// <param name="item">
         ///     The object to push onto this.
         /// </param>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Push(T item) => _handle->Push(item);
 
@@ -157,6 +170,9 @@ namespace NativeCollections
         ///     <see langword="true" /> if the object was successfully removed and
         ///     returned from the top of this; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryPop(out T result) => _handle->TryPop(out result);
     }

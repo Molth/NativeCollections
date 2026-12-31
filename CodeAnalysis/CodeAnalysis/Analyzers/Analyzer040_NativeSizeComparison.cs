@@ -21,7 +21,7 @@ namespace Roslyn
     ///     with <c>8</c>.
     ///     <para>
     ///         With tiered compilation, CoreCLR may emit a call to the getter in Tier 0 even when it folds
-    ///         <c>Unsafe.SizeOf&lt;IntPtr&gt;() == 8</c> immediately. When recompiling a hot caller at Tier 1,
+    ///         <c>Unsafe.SizeOf&lt;nint&gt;() == 8</c> immediately. When recompiling a hot caller at Tier 1,
     ///         the JIT can inline the getter, fold both checks to the same constant and eliminate the unused
     ///         branch. Tier 0 code size alone therefore cannot predict steady-state performance.
     ///     </para>
@@ -130,11 +130,11 @@ namespace Roslyn
         /// <param name="semanticModel">The semantic model that resolves the expression.</param>
         /// <returns>
         ///     <see langword="true" /> when the expression is <c>sizeof(nint)</c>, <c>sizeof(nuint)</c>,
-        ///     <see cref="Unsafe.SizeOf{T}()" /> for <c>nint</c> or <c>nuint</c>, <see cref="IntPtr.Size" /> or
-        ///     <see cref="UIntPtr.Size" />; otherwise, <see langword="false" />.
+        ///     <see cref="Unsafe.SizeOf{T}()" /> for <see cref="nint" /> or <see cref="nuint" />,
+        ///     <see cref="IntPtr.Size" /> or <see cref="UIntPtr.Size" />; otherwise, <see langword="false" />.
         /// </returns>
         /// <remarks>
-        ///     The operand type is resolved semantically, so the <see cref="IntPtr" /> and <see cref="UIntPtr" /> names,
+        ///     The operand type is resolved semantically, so the <see cref="nint" /> and <see cref="nuint" /> names,
         ///     their aliases and a qualified name are recognized alike.
         /// </remarks>
         private static bool IsNativeSize(ExpressionSyntax expression, SemanticModel semanticModel)

@@ -52,6 +52,9 @@ namespace NativeCollections
         ///     Creates a new instance.
         /// </summary>
         /// <returns>A new instance.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeConcurrentReaderWriterLock Create() => new(NativeMemoryAllocator.AlignedAllocZeroed<UnsafeConcurrentReaderWriterLock>(Usize.FromI32Unchecked(1)));
 

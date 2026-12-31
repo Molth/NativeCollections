@@ -1,7 +1,6 @@
 using System;
 using System.Globalization;
 using System.Runtime.CompilerServices;
-
 #if NET8_0_OR_GREATER
 using System.Text;
 #endif
@@ -23,6 +22,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if <paramref name="provider" /> supplies
         ///     a custom formatter; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="NullReferenceException">Thrown if <paramref name="provider" /> is null.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool HasCustomFormatter(IFormatProvider provider) => provider.GetType() != typeof(CultureInfo) && provider.GetFormat(typeof(ICustomFormatter)) != null;
 
@@ -43,6 +43,10 @@ namespace NativeCollections
         ///     <see langword="true" /> if the value was formatted into the destination;
         ///     otherwise, <see langword="false" /> if the destination was too small.
         /// </returns>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     Character-sequence values (<see cref="string" />, <see cref="ArraySegment{T}" /> of
         ///     <see cref="char" />, <see cref="ReadOnlyMemory{T}" /> and <see cref="Memory{T}" /> of
@@ -437,6 +441,10 @@ namespace NativeCollections
         ///     <see langword="true" /> if the value was formatted into the destination;
         ///     otherwise, <see langword="false" /> if the destination was too small.
         /// </returns>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     When <paramref name="format" /> is empty, <see langword="null" /> is passed as the
         ///     format string to <see cref="IFormattable" /> so that the value uses its default formatting.

@@ -8,7 +8,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Roslyn
 {
     /// <summary>
-    ///     Requires wrapping helpers to accept and return the numeric type of their extension class.
+    ///     Requires a wrapping extension helper to have a receiver and a by-value return type that match the numeric
+    ///     type of its extension class.
     /// </summary>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     internal sealed class Analyzer049_WrappingSignature : DiagnosticAnalyzer
@@ -19,7 +20,8 @@ namespace Roslyn
         public const string DIAGNOSTIC_ID = SR.DIAGNOSTIC_ID_DESIGN + "049";
 
         /// <summary>
-        ///     Requires wrapping helpers to accept and return the numeric type of their extension class.
+        ///     Requires a wrapping extension helper to have a receiver and a by-value return type that match the
+        ///     numeric type of its extension class.
         /// </summary>
         private static readonly DiagnosticDescriptor Rule = new(DIAGNOSTIC_ID, "Wrapping helper signature", "The receiver and return type of '{0}' must both match '{1}'", SR.CATEGORY_SAFETY, DiagnosticSeverity.Error, true);
 

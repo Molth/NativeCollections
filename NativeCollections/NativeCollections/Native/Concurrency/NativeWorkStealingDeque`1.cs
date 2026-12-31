@@ -74,9 +74,22 @@ namespace NativeCollections
         /// <param name="capacity">The maximum number of items, which must be positive.</param>
         /// <returns>The owner of the deque's native allocation.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="capacity" /> is less than or equal to zero.
+        ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
-        /// <exception cref="OverflowException">The allocation size does not fit in a native-sized integer.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="capacity" /> is zero.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when calculating the combined size of the deque state and ring slots overflows a native
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required allocation size exceeds the maximum
+        ///     native-sized signed value in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static NativeWorkStealingDeque<T> Create(int capacity)
         {
@@ -210,6 +223,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public override string ToString() => SR.Format("NativeWorkStealingDeque<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>

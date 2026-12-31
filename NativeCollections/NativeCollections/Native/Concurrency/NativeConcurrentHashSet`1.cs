@@ -47,7 +47,10 @@ namespace NativeCollections
         /// <value>
         ///     The number of elements contained in this.
         /// </value>
-        /// <exception cref="OverflowException">Thrown when the hash set contains too many elements.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on a 64-bit runtime that checks the accumulated count for overflow (including .NET 8 and later)
+        ///     when the number of elements exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         /// <remarks>
         ///     Count has snapshot semantics and represents the number
         ///     of items in this at the moment when Count was accessed.
@@ -70,6 +73,7 @@ namespace NativeCollections
         ///     default initial capacity, and uses the default comparer for the element type.
         /// </summary>
         /// <returns>A new instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeConcurrentHashSet<T> Create()
         {
@@ -90,9 +94,18 @@ namespace NativeCollections
         /// </param>
         /// <returns>A new instance.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="concurrencyLevel" /> is less than 1 (except -1 on .NET 8 and later)
-        ///     or <paramref name="capacity" /> is negative.
+        ///     Thrown when <paramref name="concurrencyLevel" /> is less than -1.
         /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="concurrencyLevel" /> is zero.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="concurrencyLevel" /> is -1 on .NET versions earlier than .NET 8.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="capacity" /> is negative.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeConcurrentHashSet<T> Create(int concurrencyLevel, int capacity)
         {
@@ -130,6 +143,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public override string ToString() => SR.Format("NativeConcurrentHashSet<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>
@@ -163,6 +177,7 @@ namespace NativeCollections
         /// <summary>
         ///     Removes all elements from this.
         /// </summary>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Clear() => Handle.Clear();
 
@@ -174,6 +189,13 @@ namespace NativeCollections
         ///     <see langword="true" /> if the element was successfully
         ///     added to this; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when attempting to insert a missing key or element and memory allocation fails.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on a 64-bit process when inserting a new element causes the number of elements guarded by a
+        ///     dictionary lock to exceed <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Add(T item) => Handle.TryAdd(item, default);
 
@@ -201,6 +223,10 @@ namespace NativeCollections
         ///     Returns an enumerator that iterates through the collection.
         /// </summary>
         /// <returns>An enumerator that iterates through the collection.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <remarks>
+        ///     The enumerator does not capture a snapshot; it can observe concurrent changes after creation.
+        /// </remarks>
         public Enumerator GetEnumerator() => Enumerator.From(AllocEnumerator(Handle));
 
         /// <summary>
@@ -208,6 +234,8 @@ namespace NativeCollections
         /// </summary>
         /// <param name="handle">The hash set to enumerate.</param>
         /// <returns>A native object that holds an enumerator for the hash set.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="NullReferenceException">Thrown if <paramref name="handle" /> is null.</exception>
         private static NativeObject<IEnumerator<KeyValuePair<T, bool>>> AllocEnumerator(ConcurrentDictionary<T, bool> handle) => NativeObject<IEnumerator<KeyValuePair<T, bool>>>.CreateAndFrom(BoxEnumerator(handle));
 
         /// <summary>
@@ -215,6 +243,8 @@ namespace NativeCollections
         /// </summary>
         /// <param name="handle">The hash set to enumerate.</param>
         /// <returns>An enumerator for the hash set.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="NullReferenceException">Thrown if <paramref name="handle" /> is null.</exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static IEnumerator<KeyValuePair<T, bool>> BoxEnumerator(ConcurrentDictionary<T, bool> handle) => handle.GetEnumerator();
 
@@ -262,6 +292,10 @@ namespace NativeCollections
             /// <summary>
             ///     Sets the enumerator to its initial position, which is before the first element in the collection.
             /// </summary>
+            /// <exception cref="NotSupportedException">
+            ///     Thrown on runtimes that do not support resetting the underlying dictionary enumerator, including
+            ///     .NET Core 3.0 and .NET Core 3.1.
+            /// </exception>
             public void Reset() => Handle.Reset();
 
             /// <summary>

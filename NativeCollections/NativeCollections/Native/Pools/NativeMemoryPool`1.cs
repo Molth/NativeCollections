@@ -38,11 +38,27 @@ namespace NativeCollections
         /// </param>
         /// <returns>A newly allocated memory pool.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="size" /> is less than or equal to zero or
-        ///     <paramref name="maxFreeSlabs" /> is negative.
+        ///     Thrown when <paramref name="size" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="size" /> is zero.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="maxFreeSlabs" /> is negative.
         /// </exception>
         /// <exception cref="OverflowException">
         ///     Thrown when the aligned node size exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when calculating the combined size of the slab header and nodes overflows a native
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required allocation size exceeds the maximum
+        ///     native-sized signed value in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeMemoryPool<T> Create(int size, int maxFreeSlabs)
@@ -66,16 +82,43 @@ namespace NativeCollections
         /// </param>
         /// <returns>A newly allocated memory pool.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="size" /> is less than or equal to zero,
-        ///     <paramref name="length" /> is less than <see cref="Unsafe.SizeOf{T}" />,
-        ///     <paramref name="maxFreeSlabs" /> is negative, or <paramref name="alignment" />
-        ///     is less than <see cref="UnsafeUtilities.AlignOf{T}" />.
+        ///     Thrown when <paramref name="size" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="size" /> is zero.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="length" /> is less than <see cref="Unsafe.SizeOf{T}" />.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="maxFreeSlabs" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="alignment" /> is less than <see cref="UnsafeUtilities.AlignOf{T}" />.
         /// </exception>
         /// <exception cref="ArgumentException">
-        ///     Thrown when <paramref name="alignment" /> is not a power of two.
+        ///     Thrown when <paramref name="alignment" /> is at least <see cref="UnsafeUtilities.AlignOf{T}" /> but is not a power
+        ///     of two.
         /// </exception>
         /// <exception cref="OverflowException">
         ///     Thrown when the aligned node size exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when calculating the combined size of the slab header and nodes overflows a native
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required byte count plus alignment
+        ///     and allocation metadata exceeds the maximum native-sized unsigned value in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required allocation size is representable as a
+        ///     native-sized unsigned value but exceeds the maximum native-sized signed value in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeMemoryPool<T> Create(int size, int length, int maxFreeSlabs, int alignment)
@@ -154,6 +197,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public override string ToString() => SR.Format("NativeMemoryPool<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>
@@ -205,6 +249,9 @@ namespace NativeCollections
         ///     Retrieves a buffer.
         /// </summary>
         /// <returns>A pointer to a buffer with <see cref="Length" /> bytes.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when a new slab is required and native memory allocation fails and the configured abort callback returns.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T* Rent() => _handle->Rent();
 
@@ -222,6 +269,10 @@ namespace NativeCollections
         /// <returns>The number of free slabs retained by this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when additional free slabs are required and native memory allocation fails and the configured abort callback
+        ///     returns.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int EnsureCapacity(int capacity) => _handle->EnsureCapacity(capacity);

@@ -16,7 +16,9 @@ namespace NativeCollections
         /// <param name="value">The value to copy into the newly allocated memory.</param>
         /// <typeparam name="T">The unmanaged type of the value to copy into the allocated memory.</typeparam>
         /// <returns>A pointer to the allocated aligned block of memory.</returns>
-        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static T* New<T>(ref T value) where T : unmanaged
         {
@@ -39,9 +41,12 @@ namespace NativeCollections
         ///     the natural alignment of <typeparamref name="T" />.
         /// </exception>
         /// <exception cref="ArgumentException">
-        ///     Thrown when <paramref name="alignment" /> is not a power of two.
+        ///     Thrown when <paramref name="alignment" /> is at least the natural alignment of <typeparamref name="T" /> but is not
+        ///     a power of two.
         /// </exception>
-        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static T* New<T>(ref T value, nuint alignment) where T : unmanaged
         {

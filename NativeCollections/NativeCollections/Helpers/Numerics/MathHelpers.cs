@@ -1,8 +1,5 @@
-﻿using System.Runtime.CompilerServices;
-
-#if NET5_0_OR_GREATER
-using System;
-#endif
+﻿using System;
+using System.Runtime.CompilerServices;
 
 // ReSharper disable ALL
 
@@ -108,6 +105,12 @@ namespace NativeCollections
         /// <param name="left">The dividend.</param>
         /// <param name="right">The divisor.</param>
         /// <returns>The quotient and the remainder of the specified numbers.</returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the dividend is the minimum signed native-sized integer and the divisor is -1.
+        /// </exception>
+        /// <exception cref="DivideByZeroException">
+        ///     Thrown when <paramref name="right" /> is zero.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static (nint Quotient, nint Remainder) DivRem(nint left, nint right)
         {
@@ -125,6 +128,12 @@ namespace NativeCollections
         /// <param name="left">The dividend.</param>
         /// <param name="right">The divisor.</param>
         /// <returns>The quotient and the remainder of the specified numbers.</returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown when <paramref name="left" /> is <see cref="int.MinValue" /> and <paramref name="right" /> is -1.
+        /// </exception>
+        /// <exception cref="DivideByZeroException">
+        ///     Thrown when <paramref name="right" /> is zero.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static (int Quotient, int Remainder) DivRem(int left, int right)
         {

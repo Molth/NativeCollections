@@ -174,6 +174,10 @@ namespace NativeCollections
         ///     Exits the pinned epoch and triggers garbage collection if necessary.
         /// </summary>
         /// <param name="epoch">The epoch value returned from a prior call to <see cref="Pin" />.</param>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when re-enqueuing a deferred action during collection requires a new block and native memory
+        ///     allocation fails and the configured abort callback returns.
+        /// </exception>
         /// <remarks>
         ///     This method decrements the pin counter for the specified epoch. The unpinning
         ///     counter is incremented by one per call, and a collection attempt is made whenever
@@ -195,6 +199,10 @@ namespace NativeCollections
         /// <summary>
         ///     Collects and executes deferred actions.
         /// </summary>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when re-enqueuing a deferred action during collection requires a new block and native memory
+        ///     allocation fails and the configured abort callback returns.
+        /// </exception>
         /// <remarks>
         ///     This method attempts to advance the global epoch when the previous epoch has no
         ///     active pins. It then processes expired bags while the slot remains eligible for collection.
@@ -244,6 +252,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="epoch">The epoch value returned from <see cref="Pin" />.</param>
         /// <param name="data">The pointer to be freed.</param>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
         /// <remarks>
         ///     The pointer will be deallocated using <see cref="NativeMemoryAllocator.AlignedFree" />.
         ///     This method is thread-safe. Enqueuing can wait for another thread to finish linking a segment.
@@ -261,6 +272,9 @@ namespace NativeCollections
         /// </param>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="call" /> is <see langword="null" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         /// <remarks>
         ///     This method is thread-safe. Enqueuing can wait for another thread to finish linking a segment.

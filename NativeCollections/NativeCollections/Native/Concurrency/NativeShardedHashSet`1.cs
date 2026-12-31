@@ -40,7 +40,10 @@ namespace NativeCollections
         /// <value>
         ///     The number of items contained in this.
         /// </value>
-        /// <exception cref="OverflowException">Thrown when the hash set contains too many elements.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 64-bit processes when the sum of the separately observed shard counts exceeds
+        ///     <see cref="int.MaxValue" />.
+        /// </exception>
         /// <remarks>
         ///     Each shard is read while its read lock is held, so the counts
         ///     are accumulated shard by shard rather than captured atomically
@@ -60,6 +63,14 @@ namespace NativeCollections
         ///     default initial capacity, and uses the default comparer for the element type.
         /// </summary>
         /// <returns>A new instance.</returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when calculating the shard table size overflows a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when calculating the combined size of a shard's buckets and entries overflows a native
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeShardedHashSet<T> Create() => Create(-1, 31);
 
@@ -75,9 +86,42 @@ namespace NativeCollections
         /// </param>
         /// <returns>A new instance.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="concurrencyLevel" /> is less than 1 and not -1,
-        ///     or <paramref name="capacity" /> is negative.
+        ///     Thrown when <paramref name="concurrencyLevel" /> is less than -1.
         /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="concurrencyLevel" /> is zero.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="capacity" /> is negative.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when calculating the shard table size overflows a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required byte count for the shard table including alignment padding and allocation metadata exceeds the
+        ///     maximum native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required allocation size for the shard table is representable as a native-sized unsigned integer but
+        ///     exceeds the maximum native-sized signed integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when calculating the combined size of a shard's buckets and entries overflows a native
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required byte count for a shard's buckets and entries including alignment padding and allocation
+        ///     metadata exceeds the maximum native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required allocation size for a shard's buckets and entries is representable as a native-sized unsigned
+        ///     integer but exceeds the maximum native-sized signed integer.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     The concurrency level is rounded up to a power of two, capped at 2^30 shards.
         ///     Each shard may round up the requested capacity independently. A shard can
@@ -133,6 +177,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public override string ToString() => SR.Format("NativeShardedHashSet<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>
@@ -191,6 +236,32 @@ namespace NativeCollections
         ///     <see langword="true" /> if the element was successfully
         ///     added to this; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when inserting a new element requires growth and the byte count of the bucket
+        ///     and entry arrays including any alignment padding exceeds the range of a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required byte count for the shard including alignment
+        ///     padding and allocation metadata exceeds the maximum native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required allocation size for the shard is representable as
+        ///     a native-sized unsigned integer but exceeds the maximum native-sized signed integer.
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown on 64-bit processes when inserting a new element requires growth in a shard at a capacity of
+        ///     2,147,483,587 or greater.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth in a shard and native memory allocation fails
+        ///     and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth in a shard whose capacity is at most 3,599,684 and
+        ///     memory allocation fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
+        /// </exception>
         public bool Add(T item)
         {
             ref var shard = ref GetShard(U32.FromI32Unchecked(item.GetHashCode()));
@@ -267,7 +338,10 @@ namespace NativeCollections
         /// <returns>
         ///     The total number of items contained in all of <paramref name="shards" />.
         /// </returns>
-        /// <exception cref="OverflowException">Thrown when the hash set contains too many elements.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 64-bit processes when the sum of the separately observed shard counts exceeds
+        ///     <see cref="int.MaxValue" />.
+        /// </exception>
         /// <remarks>
         ///     Each shard is read while its read lock is held, so the counts
         ///     are accumulated shard by shard rather than captured atomically.

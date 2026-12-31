@@ -92,20 +92,43 @@ namespace NativeCollections
         ///     Creates a bucket using the default memory allocator.
         /// </summary>
         /// <param name="capacity">
-        ///     The maximum number of buffers that can be retained in the bucket. Must be non‑negative.
+        ///     The maximum number of buffers that can be retained in the bucket. Must be non-negative.
         /// </param>
         /// <param name="length">
-        ///     The size (in bytes) of each allocated buffer. Must be non‑negative.
+        ///     The size (in bytes) of each allocated buffer. Must be non-negative.
         /// </param>
         /// <param name="alignment">
         ///     The required alignment (in bytes) for each buffer. Must be a power of two.
         /// </param>
         /// <returns>A newly allocated bucket.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="capacity" />, <paramref name="length" />, or <paramref name="alignment" /> is negative.
+        ///     Thrown when <paramref name="capacity" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="length" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="alignment" /> is negative.
         /// </exception>
         /// <exception cref="ArgumentException">
-        ///     Thrown when <paramref name="alignment" /> is not a power of two.
+        ///     Thrown when <paramref name="alignment" /> is non-negative and is not a power of two.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the pointer table exceeds the maximum native-sized unsigned value on a
+        ///     32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required byte count plus alignment
+        ///     and allocation metadata exceeds the maximum native-sized unsigned value in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required allocation size is representable as a
+        ///     native-sized unsigned value but exceeds the maximum native-sized signed value in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeMemoryBucket Create(int capacity, int length, int alignment) => CreateAndFrom(capacity, length, alignment, CustomMemoryAllocator.Default);
@@ -114,10 +137,10 @@ namespace NativeCollections
         ///     Creates a bucket using a custom memory allocator.
         /// </summary>
         /// <param name="capacity">
-        ///     The maximum number of buffers that can be retained in the bucket. Must be non‑negative.
+        ///     The maximum number of buffers that can be retained in the bucket. Must be non-negative.
         /// </param>
         /// <param name="length">
-        ///     The size (in bytes) of each allocated buffer. Must be non‑negative.
+        ///     The size (in bytes) of each allocated buffer. Must be non-negative.
         /// </param>
         /// <param name="alignment">
         ///     The required alignment (in bytes) for each buffer. Must be a power of two.
@@ -128,10 +151,33 @@ namespace NativeCollections
         /// </param>
         /// <returns>A newly allocated bucket.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="capacity" />, <paramref name="length" />, or <paramref name="alignment" /> is negative.
+        ///     Thrown when <paramref name="capacity" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="length" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="alignment" /> is negative.
         /// </exception>
         /// <exception cref="ArgumentException">
-        ///     Thrown when <paramref name="alignment" /> is not a power of two.
+        ///     Thrown when <paramref name="alignment" /> is non-negative and is not a power of two.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the pointer table exceeds the maximum native-sized unsigned value on a
+        ///     32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required byte count plus alignment
+        ///     and allocation metadata exceeds the maximum native-sized unsigned value in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required allocation size is representable as a
+        ///     native-sized unsigned value but exceeds the maximum native-sized signed value in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeMemoryBucket CreateAndFrom(int capacity, int length, int alignment, CustomMemoryAllocator allocator)
@@ -220,6 +266,15 @@ namespace NativeCollections
         ///     Retrieves a buffer.
         /// </summary>
         /// <returns>A pointer to a buffer with <see cref="Length" /> bytes.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when a new buffer is required, the default allocator is selected, native memory allocation fails,
+        ///     and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when a new buffer is required, the selected allocator uses the built-in native allocation path,
+        ///     and the required allocation size exceeds the maximum native-sized signed value in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void* Rent()
         {

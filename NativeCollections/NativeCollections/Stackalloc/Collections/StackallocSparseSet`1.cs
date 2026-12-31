@@ -65,9 +65,14 @@ namespace NativeCollections
         /// <exception cref="KeyNotFoundException">
         ///     Thrown when the property is retrieved and <paramref name="key" /> does not exist in the collection.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when the property is retrieved and memory allocation fails while formatting a missing key.
+        /// </exception>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when setting a value if <paramref name="key" /> is negative or greater than or equal to
-        ///     <see cref="Capacity" />.
+        ///     Thrown when setting a value if <paramref name="key" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when setting a value if <paramref name="key" /> is greater than or equal to <see cref="Capacity" />.
         /// </exception>
         public TValue this[int key]
         {
@@ -177,7 +182,12 @@ namespace NativeCollections
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown on 32-bit processes when the required byte count including alignment padding exceeds the maximum
+        ///     native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count including alignment padding is representable as a native-sized
+        ///     unsigned integer but exceeds <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int GetByteCount(int capacity)
@@ -205,11 +215,19 @@ namespace NativeCollections
         ///     storage and holds up to <paramref name="capacity" /> elements.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="capacity" /> is negative or <paramref name="buffer" />
-        ///     is too small to hold the required number of elements (including alignment padding).
+        ///     Thrown when <paramref name="capacity" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="buffer" /> is too small to hold the required number of elements (including alignment
+        ///     padding).
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required byte count exceeds <see cref="int.MaxValue" />.
+        ///     Thrown on 32-bit processes when the required byte count including alignment padding exceeds the maximum
+        ///     native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count including alignment padding is representable as a native-sized
+        ///     unsigned integer but exceeds <see cref="int.MaxValue" />.
         /// </exception>
         public static StackallocSparseSet<TValue> FromBytes([MustBePinned] Span<byte> buffer, int capacity)
         {
@@ -269,6 +287,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public readonly override string ToString() => SR.Format("StackallocSparseSet<{0}>", SR.GetTypeName(typeof(TValue)));
 
         /// <summary>
@@ -313,7 +332,10 @@ namespace NativeCollections
         ///     added to this; otherwise, <see langword="false" />.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="key" /> is negative or greater than or equal to <see cref="Capacity" />.
+        ///     Thrown when <paramref name="key" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="key" /> is greater than or equal to <see cref="Capacity" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Add(int key, TValue value)
@@ -343,7 +365,10 @@ namespace NativeCollections
         ///     <see cref="InsertResult.Overwritten" /> if an existing value was replaced.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="key" /> is negative or greater than or equal to <see cref="Capacity" />.
+        ///     Thrown when <paramref name="key" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="key" /> is greater than or equal to <see cref="Capacity" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public InsertResult Insert(int key, TValue value)
@@ -523,7 +548,10 @@ namespace NativeCollections
         /// <param name="index">The zero-based index of the pair to get.</param>
         /// <returns>The key at the specified index.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly int GetKeyAt(int index)
@@ -538,7 +566,10 @@ namespace NativeCollections
         /// <param name="index">The zero-based index of the pair to get.</param>
         /// <returns>A reference to the value at the specified index.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly ref TValue GetValueAt(int index)
@@ -634,7 +665,10 @@ namespace NativeCollections
         /// <param name="index">The zero-based index of the pair to get.</param>
         /// <returns>The element at the specified index.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly KeyValuePair<int, TValue> GetAt(int index)
@@ -649,7 +683,10 @@ namespace NativeCollections
         /// <param name="index">The zero-based index of the pair to get.</param>
         /// <returns>A pair containing the key and a pointer to the value at the specified index.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly KeyValuePair<int, NativePtr<TValue>> GetReferenceAt(int index)
@@ -718,7 +755,10 @@ namespace NativeCollections
         /// <param name="index">The zero-based index of the element to get or set.</param>
         /// <param name="value">The value to store at the specified index.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void SetAt(int index, TValue value)
@@ -733,7 +773,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">The zero-based index of the item to remove.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RemoveAt(int index)
@@ -759,7 +802,10 @@ namespace NativeCollections
         /// <param name="index">The zero-based index of the item to remove.</param>
         /// <param name="keyValuePair">The removed key/value pair at the specified index.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RemoveAt(int index, out KeyValuePair<int, TValue> keyValuePair)
@@ -997,7 +1043,10 @@ namespace NativeCollections
             /// </summary>
             /// <param name="index">The zero-based index of the key to get.</param>
             /// <exception cref="ArgumentOutOfRangeException">
-            ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+            ///     Thrown when <paramref name="index" /> is negative.
+            /// </exception>
+            /// <exception cref="ArgumentOutOfRangeException">
+            ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
             /// </exception>
             public int this[int index]
             {
@@ -1139,7 +1188,10 @@ namespace NativeCollections
             /// </summary>
             /// <param name="index">The zero-based index of the value in the collection.</param>
             /// <exception cref="ArgumentOutOfRangeException">
-            ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+            ///     Thrown when <paramref name="index" /> is negative.
+            /// </exception>
+            /// <exception cref="ArgumentOutOfRangeException">
+            ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
             /// </exception>
             public ref TValue this[int index]
             {

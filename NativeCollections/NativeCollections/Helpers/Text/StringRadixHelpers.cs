@@ -75,9 +75,7 @@ namespace NativeCollections
         /// <param name="root">The root storage that owns the directory.</param>
         /// <param name="page">The high byte of a single page, or -1 for the full alphabet.</param>
         /// <returns>The one-based index of the new direct group.</returns>
-        /// <exception cref="OverflowException">
-        ///     Thrown when the dense-directory storage size exceeds the maximum native-sized value.
-        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static int AllocateDenseGroup(ref RootData root, int page)
         {
@@ -137,8 +135,9 @@ namespace NativeCollections
         /// <param name="index">The child-edge hash index.</param>
         /// <param name="additional">The number of additional indexed children.</param>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required child-edge index capacity exceeds the maximum representable value.
+        ///     Thrown when the required child-edge index storage size exceeds the maximum native-sized value.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void EnsureIndexCapacity(ref UnsafeDictionary<ulong, int> index, int additional)
         {
@@ -155,6 +154,7 @@ namespace NativeCollections
         /// <exception cref="OverflowException">
         ///     Thrown when the required child-edge index storage size exceeds the maximum native-sized value.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static void GrowIndex(ref UnsafeDictionary<ulong, int> index, int required)
         {
@@ -179,8 +179,14 @@ namespace NativeCollections
         /// <typeparam name="TNode">The concrete node layout.</typeparam>
         /// <returns>The allocated storage.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the node storage size exceeds the maximum native-sized value.
+        ///     Thrown when the required node storage byte count exceeds the maximum native-sized unsigned integer on a
+        ///     32-bit process.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required node allocation size exceeds the maximum native-sized signed integer when using
+        ///     the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public static TNode* AllocateNodes<TNode>(int capacity) where TNode : unmanaged
         {
             var bytes = Usize.FromI32Unchecked(capacity) * Usize.FromI32Unchecked(Unsafe.SizeOf<TNode>());
@@ -197,8 +203,14 @@ namespace NativeCollections
         /// <param name="requiredCapacity">The required node count.</param>
         /// <typeparam name="TNode">The concrete node layout.</typeparam>
         /// <exception cref="OverflowException">
-        ///     Thrown when the node storage size exceeds the maximum native-sized value.
+        ///     Thrown when the required node storage byte count exceeds the maximum native-sized unsigned integer on a
+        ///     32-bit process using either the .NET 6 or later built-in native allocator or a custom native allocator.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required node allocation size exceeds the maximum native-sized signed integer when using
+        ///     the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void GrowNodes<TNode>(ref TNode* storage, int nodeCount, ref int nodeCapacity, int requiredCapacity) where TNode : unmanaged
         {
@@ -218,6 +230,11 @@ namespace NativeCollections
         /// <param name="labelBytes">The bytes already written.</param>
         /// <param name="labelCapacity">The current capacity in bytes.</param>
         /// <param name="required">The required number of label bytes.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void GrowLabels(ref byte* labels, int labelBytes, ref int labelCapacity, int required)
         {

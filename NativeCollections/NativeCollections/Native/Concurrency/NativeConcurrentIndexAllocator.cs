@@ -93,7 +93,21 @@ namespace NativeCollections
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the backing allocation size cannot be represented.
+        ///     Thrown on 32-bit processes when calculating the combined size of the level descriptors and padded
+        ///     and packed nodes overflows a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required byte count plus alignment
+        ///     and allocation metadata exceeds the maximum native-sized unsigned value in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required allocation size is representable as a
+        ///     native-sized unsigned value but exceeds the maximum native-sized signed value in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         /// <remarks>
         ///     The backing allocation stores the level descriptors, padded nodes, and any packed leaf words in that order.

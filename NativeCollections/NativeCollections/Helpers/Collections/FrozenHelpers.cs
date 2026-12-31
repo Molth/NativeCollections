@@ -106,6 +106,17 @@ namespace NativeCollections
             ///     <see langword="false" />. If <see langword="false" />, duplicate handling will be performed.
             /// </param>
             /// <returns>A new <see cref="FrozenHashTable" /> instance.</returns>
+            /// <exception cref="IndexOutOfRangeException">Thrown when <paramref name="hashCodes" /> is empty.</exception>
+            /// <exception cref="OverflowException">
+            ///     Thrown on 32-bit processes when calculating the combined size of the hash codes and buckets overflows a native
+            ///     unsigned integer.
+            /// </exception>
+            /// <exception cref="OverflowException">
+            ///     Thrown on 32-bit processes when <paramref name="hashCodesAreUnique" /> is <see langword="false" />
+            ///     and calculating the size of the temporary distinct-hash-code index overflows a native unsigned
+            ///     integer.
+            /// </exception>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             public static FrozenHashTable Create(Span<int> hashCodes, bool hashCodesAreUnique)
             {
                 var num1 = CalculateNumBuckets(hashCodes, hashCodesAreUnique);
@@ -200,6 +211,13 @@ namespace NativeCollections
             /// <param name="hashCodes">The hash codes to be stored.</param>
             /// <param name="hashCodesAreUnique">Whether the hash codes are already unique.</param>
             /// <returns>The recommended bucket count.</returns>
+            /// <exception cref="IndexOutOfRangeException">Thrown when <paramref name="hashCodes" /> is empty.</exception>
+            /// <exception cref="OverflowException">
+            ///     Thrown on 32-bit processes when <paramref name="hashCodesAreUnique" /> is <see langword="false" />
+            ///     and calculating the size of the temporary distinct-hash-code index overflows a native unsigned
+            ///     integer.
+            /// </exception>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
             /// <remarks>
             ///     This method attempts to balance the number of buckets against collision
             ///     probability to achieve good performance for lookup operations.

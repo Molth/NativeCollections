@@ -5,8 +5,7 @@
 namespace NativeCollections
 {
     /// <summary>
-    ///     Specifies that the decorated struct is a stack-allocated collection that expects a fixed buffer
-    ///     to be provided by the caller (e.g., via <see langword="stackalloc" /> or a fixed managed buffer).
+    ///     Specifies that the decorated struct is a collection backed by a fixed buffer provided by the caller.
     /// </summary>
     [AttributeUsage(AttributeTargets.Struct)]
     internal sealed class StackallocCollectionAttribute : Attribute

@@ -82,12 +82,13 @@ namespace Roslyn
         }
 
         /// <summary>
-        ///     Determines whether the operation changes its behavior when the project-wide checked context is enabled.
+        ///     Classifies built-in integral addition, subtraction, multiplication, unary minus, increment and
+        ///     decrement operations as wrapping candidates.
         /// </summary>
         /// <param name="operation">The operation to classify.</param>
         /// <returns>
-        ///     <see langword="true" /> when the operation needs an explicit
-        ///     wrapping helper; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> when the operation is a wrapping candidate; otherwise,
+        ///     <see langword="false" />.
         /// </returns>
         /// <remarks>
         ///     Only the arithmetic operations are classified, because the conversion

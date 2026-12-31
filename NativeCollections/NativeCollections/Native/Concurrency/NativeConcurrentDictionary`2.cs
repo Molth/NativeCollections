@@ -39,6 +39,20 @@ namespace NativeCollections
         /// <exception cref="KeyNotFoundException">
         ///     Thrown when the property is retrieved and <paramref name="key" /> does not exist in the collection.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when the property is retrieved and memory allocation fails while formatting a missing key.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when setting a missing key requires inserting an entry and memory allocation fails.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when setting an existing key, <typeparamref name="TValue" /> is a type for which the runtime
+        ///     replaces the entry instead of writing the value atomically, and memory allocation fails.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on a 64-bit process when setting a missing key causes the number of elements guarded by a
+        ///     dictionary lock to exceed <see cref="int.MaxValue" />.
+        /// </exception>
         public TValue this[TKey key]
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -68,7 +82,8 @@ namespace NativeCollections
         ///     The number of key/value pairs contained in this.
         /// </value>
         /// <exception cref="OverflowException">
-        ///     Thrown when the dictionary contains too many elements.
+        ///     Thrown on a 64-bit runtime that checks the accumulated count for overflow (including .NET 8 and later)
+        ///     when the number of elements exceeds <see cref="int.MaxValue" />.
         /// </exception>
         /// <remarks>
         ///     Count has snapshot semantics and represents the number
@@ -102,6 +117,7 @@ namespace NativeCollections
         ///     the default initial capacity, and uses the default comparer for the key type.
         /// </summary>
         /// <returns>A new instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeConcurrentDictionary<TKey, TValue> Create()
         {
@@ -122,9 +138,18 @@ namespace NativeCollections
         /// </param>
         /// <returns>A new instance.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="concurrencyLevel" /> is less than 1 (except -1 on .NET 8 and later)
-        ///     or <paramref name="capacity" /> is negative.
+        ///     Thrown when <paramref name="concurrencyLevel" /> is less than -1.
         /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="concurrencyLevel" /> is zero.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="concurrencyLevel" /> is -1 on .NET versions earlier than .NET 8.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="capacity" /> is negative.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeConcurrentDictionary<TKey, TValue> Create(int concurrencyLevel, int capacity)
         {
@@ -162,6 +187,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public override string ToString() => SR.Format("NativeConcurrentDictionary<{0}, {1}>", SR.GetTypeName(typeof(TKey)), SR.GetTypeName(typeof(TValue)));
 
         /// <summary>
@@ -195,6 +221,7 @@ namespace NativeCollections
         /// <summary>
         ///     Removes all keys and values from this.
         /// </summary>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Clear() => Handle.Clear();
 
@@ -209,6 +236,13 @@ namespace NativeCollections
         ///     <see langword="true" /> if the key/value pair was successfully
         ///     added to this; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when attempting to insert a missing key or element and memory allocation fails.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on a 64-bit process when inserting a new element causes the number of elements guarded by a
+        ///     dictionary lock to exceed <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryAdd(TKey key, TValue value) => Handle.TryAdd(key, value);
 
@@ -290,6 +324,11 @@ namespace NativeCollections
         ///     was equal to <paramref name="comparisonValue" /> and replaced with
         ///     <paramref name="newValue" />; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when the existing value equals <paramref name="comparisonValue" />, <typeparamref name="TValue" />
+        ///     is a type for which the runtime replaces the entry instead of writing the value atomically, and memory
+        ///     allocation fails.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryUpdate(TKey key, TValue newValue, TValue comparisonValue) => Handle.TryUpdate(key, newValue, comparisonValue);
 
@@ -304,6 +343,13 @@ namespace NativeCollections
         /// </returns>
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="valueFactory" /> is <see langword="null" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when attempting to insert a missing key or element and memory allocation fails.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on a 64-bit process when inserting a new element causes the number of elements guarded by a
+        ///     dictionary lock to exceed <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public TValue GetOrAdd(TKey key, Func<TKey, TValue> valueFactory) => Handle.GetOrAdd(key, valueFactory);
@@ -322,6 +368,13 @@ namespace NativeCollections
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="valueFactory" /> is <see langword="null" />.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when attempting to insert a missing key or element and memory allocation fails.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on a 64-bit process when inserting a new element causes the number of elements guarded by a
+        ///     dictionary lock to exceed <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public TValue GetOrAdd<TArg>(TKey key, Func<TKey, TArg, TValue> valueFactory, TArg factoryArgument) => Handle.GetOrAdd(key, valueFactory, factoryArgument);
 
@@ -334,6 +387,13 @@ namespace NativeCollections
         ///     The value for the key. This will be either the existing value for the key
         ///     if the key is already in this, or the new value if the key was not in this.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when attempting to insert a missing key or element and memory allocation fails.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on a 64-bit process when inserting a new element causes the number of elements guarded by a
+        ///     dictionary lock to exceed <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public TValue GetOrAdd(TKey key, TValue value) => Handle.GetOrAdd(key, value);
 
@@ -355,8 +415,15 @@ namespace NativeCollections
         ///     the key was absent) or the result of updateValueFactory (if the key was present).
         /// </returns>
         /// <exception cref="ArgumentNullException">
-        ///     Thrown when <paramref name="addValueFactory" /> or
-        ///     <paramref name="updateValueFactory" /> is <see langword="null" />.
+        ///     Thrown when <paramref name="addValueFactory" /> is <see langword="null" />.
+        /// </exception>
+        /// <exception cref="ArgumentNullException">
+        ///     Thrown when <paramref name="updateValueFactory" /> is <see langword="null" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on a 64-bit process when inserting a new element causes the number of elements guarded by a
+        ///     dictionary lock to exceed <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public TValue AddOrUpdate<TArg>(TKey key, Func<TKey, TArg, TValue> addValueFactory, Func<TKey, TValue, TArg, TValue> updateValueFactory, TArg factoryArgument) => Handle.AddOrUpdate(key, addValueFactory, updateValueFactory, factoryArgument);
@@ -375,8 +442,15 @@ namespace NativeCollections
         ///     the key was absent) or the result of updateValueFactory (if the key was present).
         /// </returns>
         /// <exception cref="ArgumentNullException">
-        ///     Thrown when <paramref name="addValueFactory" /> or
-        ///     <paramref name="updateValueFactory" /> is <see langword="null" />.
+        ///     Thrown when <paramref name="addValueFactory" /> is <see langword="null" />.
+        /// </exception>
+        /// <exception cref="ArgumentNullException">
+        ///     Thrown when <paramref name="updateValueFactory" /> is <see langword="null" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on a 64-bit process when inserting a new element causes the number of elements guarded by a
+        ///     dictionary lock to exceed <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public TValue AddOrUpdate(TKey key, Func<TKey, TValue> addValueFactory, Func<TKey, TValue, TValue> updateValueFactory) => Handle.AddOrUpdate(key, addValueFactory, updateValueFactory);
@@ -397,6 +471,11 @@ namespace NativeCollections
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="updateValueFactory" /> is <see langword="null" />.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on a 64-bit process when inserting a new element causes the number of elements guarded by a
+        ///     dictionary lock to exceed <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public TValue AddOrUpdate(TKey key, TValue addValue, Func<TKey, TValue, TValue> updateValueFactory) => Handle.AddOrUpdate(key, addValue, updateValueFactory);
 
@@ -404,6 +483,10 @@ namespace NativeCollections
         ///     Returns an enumerator that iterates through the collection.
         /// </summary>
         /// <returns>An enumerator that iterates through the collection.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <remarks>
+        ///     The enumerator does not capture a snapshot; it can observe concurrent changes after creation.
+        /// </remarks>
         public Enumerator GetEnumerator() => Enumerator.From(AllocEnumerator(Handle));
 
         /// <summary>
@@ -411,6 +494,8 @@ namespace NativeCollections
         /// </summary>
         /// <param name="handle">The dictionary to enumerate.</param>
         /// <returns>A native object that holds an enumerator for the dictionary.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="NullReferenceException">Thrown if <paramref name="handle" /> is null.</exception>
         private static NativeObject<IEnumerator<KeyValuePair<TKey, TValue>>> AllocEnumerator(ConcurrentDictionary<TKey, TValue> handle) => NativeObject<IEnumerator<KeyValuePair<TKey, TValue>>>.CreateAndFrom(BoxEnumerator(handle));
 
         /// <summary>
@@ -418,6 +503,8 @@ namespace NativeCollections
         /// </summary>
         /// <param name="handle">The dictionary to enumerate.</param>
         /// <returns>An enumerator for the dictionary.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="NullReferenceException">Thrown if <paramref name="handle" /> is null.</exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static IEnumerator<KeyValuePair<TKey, TValue>> BoxEnumerator(ConcurrentDictionary<TKey, TValue> handle) => handle.GetEnumerator();
 
@@ -465,6 +552,10 @@ namespace NativeCollections
             /// <summary>
             ///     Sets the enumerator to its initial position, which is before the first element in the collection.
             /// </summary>
+            /// <exception cref="NotSupportedException">
+            ///     Thrown on runtimes that do not support resetting the underlying dictionary enumerator, including
+            ///     .NET Core 3.0 and .NET Core 3.1.
+            /// </exception>
             public void Reset() => Handle.Reset();
 
             /// <summary>
@@ -509,7 +600,8 @@ namespace NativeCollections
             ///     Gets the number of elements contained in this.
             /// </summary>
             /// <exception cref="OverflowException">
-            ///     Thrown when the dictionary contains too many elements.
+            ///     Thrown on a 64-bit runtime that checks the accumulated count for overflow (including .NET 8 and
+            ///     later) when the number of elements exceeds <see cref="int.MaxValue" />.
             /// </exception>
             /// <remarks>
             ///     Count has snapshot semantics and represents the number
@@ -536,6 +628,10 @@ namespace NativeCollections
             ///     Returns an enumerator that iterates through the collection.
             /// </summary>
             /// <returns>An enumerator that iterates through the collection.</returns>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+            /// <remarks>
+            ///     The enumerator does not capture a snapshot; it can observe concurrent changes after creation.
+            /// </remarks>
             public Enumerator GetEnumerator() => Enumerator.From(AllocEnumerator(Handle));
 
             /// <summary>
@@ -583,6 +679,10 @@ namespace NativeCollections
                 ///     Sets the enumerator to its initial position, which
                 ///     is before the first element in the collection.
                 /// </summary>
+                /// <exception cref="NotSupportedException">
+                ///     Thrown on runtimes that do not support resetting the underlying dictionary enumerator, including
+                ///     .NET Core 3.0 and .NET Core 3.1.
+                /// </exception>
                 public void Reset() => Handle.Reset();
 
                 /// <summary>
@@ -628,7 +728,8 @@ namespace NativeCollections
             ///     Gets the number of elements contained in this.
             /// </summary>
             /// <exception cref="OverflowException">
-            ///     Thrown when the dictionary contains too many elements.
+            ///     Thrown on a 64-bit runtime that checks the accumulated count for overflow (including .NET 8 and
+            ///     later) when the number of elements exceeds <see cref="int.MaxValue" />.
             /// </exception>
             /// <remarks>
             ///     Count has snapshot semantics and represents the number
@@ -655,6 +756,10 @@ namespace NativeCollections
             ///     Returns an enumerator that iterates through the collection.
             /// </summary>
             /// <returns>An enumerator that iterates through the collection.</returns>
+            /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+            /// <remarks>
+            ///     The enumerator does not capture a snapshot; it can observe concurrent changes after creation.
+            /// </remarks>
             public Enumerator GetEnumerator() => Enumerator.From(AllocEnumerator(Handle));
 
             /// <summary>
@@ -702,6 +807,10 @@ namespace NativeCollections
                 ///     Sets the enumerator to its initial position, which
                 ///     is before the first element in the collection.
                 /// </summary>
+                /// <exception cref="NotSupportedException">
+                ///     Thrown on runtimes that do not support resetting the underlying dictionary enumerator, including
+                ///     .NET Core 3.0 and .NET Core 3.1.
+                /// </exception>
                 public void Reset() => Handle.Reset();
 
                 /// <summary>

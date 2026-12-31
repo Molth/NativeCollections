@@ -104,7 +104,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">The zero-based index of the element to access.</param>
         /// <exception cref="IndexOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is outside the bounds of the underlying buffer.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="IndexOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to the length of the underlying buffer.
         /// </exception>
         /// <remarks>
         ///     The index is validated against <see cref="Capacity" /> by the underlying
@@ -152,8 +155,10 @@ namespace NativeCollections
         /// <param name="length">The initial number of elements considered in use.</param>
         /// <returns>A builder that uses <paramref name="buffer" /> as its storage.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="length" /> is negative or greater than the length of
-        ///     <paramref name="buffer" />.
+        ///     Thrown when <paramref name="length" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="length" /> is greater than the length of <paramref name="buffer" />.
         /// </exception>
         /// <remarks>
         ///     If the builder grows, it allocates separate storage and stops referring to the original span.
@@ -175,6 +180,21 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements exceeds the maximum native-sized unsigned value on a 32-bit
+        ///     process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements fits in a native-sized unsigned value but adding
+        ///     alignment and allocation metadata exceeds that value range when using the built-in native allocator in
+        ///     the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeStringBuilder<T> Create(int capacity)
         {
@@ -195,8 +215,28 @@ namespace NativeCollections
         /// </param>
         /// <returns>A newly allocated builder.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="capacity" /> or <paramref name="length" /> is
-        ///     negative or <paramref name="length" /> exceeds <paramref name="capacity" />.
+        ///     Thrown when <paramref name="capacity" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="length" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="length" /> exceeds <paramref name="capacity" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements exceeds the maximum native-sized unsigned value on a 32-bit
+        ///     process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements fits in a native-sized unsigned value but adding
+        ///     alignment and allocation metadata exceeds that value range when using the built-in native allocator in
+        ///     the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeStringBuilder<T> Create(int capacity, int length)
@@ -227,6 +267,24 @@ namespace NativeCollections
         ///     Appends the specified read-only span to this instance.
         /// </summary>
         /// <param name="buffer">The values to append to this.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements exceeds the maximum native-sized unsigned value on a 32-bit
+        ///     process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements fits in a native-sized unsigned value but adding
+        ///     alignment and allocation metadata exceeds that value range when using the built-in native allocator in
+        ///     the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Append([MustNotSelfAlias] ReadOnlySpan<T> buffer)
         {
@@ -290,6 +348,21 @@ namespace NativeCollections
         ///     Removes all occurrences of the specified sequence from this instance.
         /// </summary>
         /// <param name="buffer">The sequence to remove.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements exceeds the maximum native-sized unsigned value on a 32-bit
+        ///     process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements fits in a native-sized unsigned value but adding
+        ///     alignment and allocation metadata exceeds that value range when using the built-in native allocator in
+        ///     the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Remove([MustNotSelfAlias] ReadOnlySpan<T> buffer) => Replace(buffer, (ReadOnlySpan<T>)Array.Empty<T>());
 
@@ -299,6 +372,24 @@ namespace NativeCollections
         /// <param name="startIndex">The zero-based index at which to insert the buffer.</param>
         /// <param name="buffer">The sequence to insert.</param>
         /// <returns><see langword="true" /> if the operation succeeded; otherwise, <see langword="false" />.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements exceeds the maximum native-sized unsigned value on a 32-bit
+        ///     process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements fits in a native-sized unsigned value but adding
+        ///     alignment and allocation metadata exceeds that value range when using the built-in native allocator in
+        ///     the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Insert(int startIndex, [MustNotSelfAlias] ReadOnlySpan<T> buffer)
         {
@@ -326,6 +417,21 @@ namespace NativeCollections
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when the result of the replacement would exceed <see cref="int.MaxValue" /> elements.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements exceeds the maximum native-sized unsigned value on a 32-bit
+        ///     process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements fits in a native-sized unsigned value but adding
+        ///     alignment and allocation metadata exceeds that value range when using the built-in native allocator in
+        ///     the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
         /// </exception>
         [SkipLocalsInit]
         public bool Replace([MustNotSelfAlias] ReadOnlySpan<T> oldValue, [MustNotSelfAlias] ReadOnlySpan<T> newValue)
@@ -410,6 +516,24 @@ namespace NativeCollections
         /// <returns>
         ///     A newly allocated array that holds the result and whose length is at least <paramref name="dstLength" />.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements exceeds the maximum native-sized unsigned value on a 32-bit
+        ///     process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements fits in a native-sized unsigned value but adding
+        ///     alignment and allocation metadata exceeds that value range when using the built-in native allocator in
+        ///     the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the result of the replacement would exceed <see cref="int.MaxValue" /> elements.
+        /// </exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         private readonly NativeArray<T> ReplaceHelper(int oldValueLength, ReadOnlySpan<T> newValue, ReadOnlySpan<int> indices, out int dstLength)
         {
@@ -473,6 +597,24 @@ namespace NativeCollections
         ///     Appends the specified value to this instance.
         /// </summary>
         /// <param name="value">The value to append to this.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements exceeds the maximum native-sized unsigned value on a 32-bit
+        ///     process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements fits in a native-sized unsigned value but adding
+        ///     alignment and allocation metadata exceeds that value range when using the built-in native allocator in
+        ///     the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Append(T value)
         {
@@ -487,6 +629,24 @@ namespace NativeCollections
         /// <param name="repeatCount">The number of times to append the value.</param>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="repeatCount" /> is negative.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements exceeds the maximum native-sized unsigned value on a 32-bit
+        ///     process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements fits in a native-sized unsigned value but adding
+        ///     alignment and allocation metadata exceeds that value range when using the built-in native allocator in
+        ///     the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Append(T value, int repeatCount)
@@ -555,6 +715,24 @@ namespace NativeCollections
         /// <param name="startIndex">The zero-based index at which to insert the value.</param>
         /// <param name="value">The value to insert.</param>
         /// <returns><see langword="true" /> if the operation succeeded; otherwise, <see langword="false" />.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements exceeds the maximum native-sized unsigned value on a 32-bit
+        ///     process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements fits in a native-sized unsigned value but adding
+        ///     alignment and allocation metadata exceeds that value range when using the built-in native allocator in
+        ///     the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Insert(int startIndex, T value)
         {
@@ -807,7 +985,10 @@ namespace NativeCollections
         /// <param name="start">The zero-based starting element index of the slice.</param>
         /// <returns>A slice of this beginning at <paramref name="start" />.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="start" /> is negative or greater than <see cref="Length" />.
+        ///     Thrown when <paramref name="start" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="start" /> is greater than <see cref="Length" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly Span<T> Substring(int start) => Text.Slice(start);
@@ -822,8 +1003,13 @@ namespace NativeCollections
         ///     A slice of this beginning at <paramref name="start" /> with <paramref name="length" /> elements.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="start" /> or <paramref name="length" /> is negative, or when
-        ///     <paramref name="start" /> plus <paramref name="length" /> exceeds <see cref="Length" />.
+        ///     Thrown when <paramref name="start" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="length" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="start" /> plus <paramref name="length" /> exceeds <see cref="Length" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly Span<T> Substring(int start, int length) => Text.Slice(start, length);
@@ -894,6 +1080,9 @@ namespace NativeCollections
         /// </summary>
         /// <typeparam name="TTo">The type to reinterpret the elements as.</typeparam>
         /// <returns>A span over the elements currently considered part of this.</returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the number of elements in the resulting view exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly Span<TTo> Cast<TTo>() where TTo : unmanaged => MemoryMarshal.Cast<T, TTo>(AsSpan());
 
@@ -906,7 +1095,13 @@ namespace NativeCollections
         ///     A span over the elements currently considered part of this, starting at <paramref name="start" />.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="start" /> is negative or greater than <see cref="Length" />.
+        ///     Thrown when <paramref name="start" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="start" /> is greater than <see cref="Length" />.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the number of elements in the resulting view exceeds <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly Span<TTo> Cast<TTo>(int start) where TTo : unmanaged => MemoryMarshal.Cast<T, TTo>(AsSpan().Slice(start));
@@ -919,8 +1114,16 @@ namespace NativeCollections
         /// <typeparam name="TTo">The type to reinterpret the elements as.</typeparam>
         /// <returns>A span over the specified portion of the elements currently considered part of this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="start" /> or <paramref name="length" /> is negative, or when
-        ///     <paramref name="start" /> plus <paramref name="length" /> exceeds <see cref="Length" />.
+        ///     Thrown when <paramref name="start" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="length" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="start" /> plus <paramref name="length" /> exceeds <see cref="Length" />.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the number of elements in the resulting view exceeds <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly Span<TTo> Cast<TTo>(int start, int length) where TTo : unmanaged => MemoryMarshal.Cast<T, TTo>(AsSpan().Slice(start, length));
@@ -968,6 +1171,14 @@ namespace NativeCollections
         ///     Returns the hash code for this instance.
         /// </summary>
         /// <returns>The hash code for this instance.</returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown when <typeparamref name="T" /> is <see cref="char" />, the byte length of the written characters
+        ///     exceeds <see cref="int.MaxValue" />, and the default string hash implementation is used.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when <typeparamref name="T" /> is not <see cref="char" /> and the byte length of the written
+        ///     elements exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         /// <remarks>
         ///     For <see cref="char" />, this method uses the string hash. For all other element types,
         ///     it hashes the raw bytes of the written elements, including any padding. Equal elements
@@ -991,6 +1202,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     For <see cref="char" />, the result contains the written characters. For <see cref="byte" />,
         ///     the written bytes are decoded as UTF-8. For other types, the result identifies the element
@@ -1034,8 +1246,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="count">The number of elements by which to advance the length.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="count" /> is negative or
-        ///     would make the length exceed <see cref="Capacity" />.
+        ///     Thrown when <paramref name="count" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="count" /> would make the length exceed <see cref="Capacity" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Advance(int count)
@@ -1050,8 +1264,10 @@ namespace NativeCollections
         /// <param name="sizeHint">The length of the returned span.</param>
         /// <returns>A span starting at the current length of this with <paramref name="sizeHint" /> elements.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="sizeHint" /> is negative
-        ///     or does not fit in the unused portion of the buffer.
+        ///     Thrown when <paramref name="sizeHint" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="sizeHint" /> does not fit in the unused portion of the buffer.
         /// </exception>
         /// <remarks>
         ///     When <paramref name="sizeHint" /> is 0, the returned span is empty; no minimum space is reserved.
@@ -1068,6 +1284,21 @@ namespace NativeCollections
         /// <param name="padding">The value with which to pad the sequence.</param>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="totalWidth" /> is negative.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements exceeds the maximum native-sized unsigned value on a 32-bit
+        ///     process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements fits in a native-sized unsigned value but adding
+        ///     alignment and allocation metadata exceeds that value range when using the built-in native allocator in
+        ///     the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void PadLeft(int totalWidth, T padding)
@@ -1091,6 +1322,21 @@ namespace NativeCollections
         /// <param name="padding">The value with which to pad the sequence.</param>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="totalWidth" /> is negative.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements exceeds the maximum native-sized unsigned value on a 32-bit
+        ///     process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements fits in a native-sized unsigned value but adding
+        ///     alignment and allocation metadata exceeds that value range when using the built-in native allocator in
+        ///     the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void PadRight(int totalWidth, T padding)
@@ -1200,6 +1446,21 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements exceeds the maximum native-sized unsigned value on a 32-bit
+        ///     process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements fits in a native-sized unsigned value but adding
+        ///     alignment and allocation metadata exceeds that value range when using the built-in native allocator in
+        ///     the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int EnsureCapacity(int capacity)
         {
@@ -1216,6 +1477,7 @@ namespace NativeCollections
         ///     Trims the excess capacity of this based on the current count.
         /// </summary>
         /// <returns>The new capacity of this.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     When the length is less than 90 percent of the capacity rounded down to an integer, the capacity
         ///     is reduced to the current length.
@@ -1238,6 +1500,7 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
@@ -1273,6 +1536,21 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is less than the current length.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements exceeds the maximum native-sized unsigned value on a 32-bit
+        ///     process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements fits in a native-sized unsigned value but adding
+        ///     alignment and allocation metadata exceeds that value range when using the built-in native allocator in
+        ///     the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
         public void SetCapacity(int capacity)
         {
             ThrowHelpers.ThrowIfLessThan(capacity, _length, ExceptionArgument.capacity);
@@ -1295,6 +1573,21 @@ namespace NativeCollections
         ///     Increases the capacity of this to a new size that is at least the specified minimum capacity.
         /// </summary>
         /// <param name="additionalCapacityRequired">The number of additional elements that must fit in this.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements exceeds the maximum native-sized unsigned value on a 32-bit
+        ///     process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for the elements fits in a native-sized unsigned value but adding
+        ///     alignment and allocation metadata exceeds that value range when using the built-in native allocator in
+        ///     the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void Grow(int additionalCapacityRequired)
         {

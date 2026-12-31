@@ -65,14 +65,25 @@ namespace NativeCollections
         /// <param name="alignment">The required non-zero power-of-two alignment in bytes.</param>
         /// <returns>A newly allocated concurrent memory pool.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="length" /> is zero or negative, or
-        ///     <paramref name="alignment" /> is negative.
+        ///     Thrown when <paramref name="length" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="length" /> is zero.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="alignment" /> is negative.
         /// </exception>
         /// <exception cref="ArgumentException">
-        ///     Thrown when <paramref name="alignment" /> is zero or is not a power of two.
+        ///     Thrown when <paramref name="alignment" /> is zero.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when <paramref name="alignment" /> is positive and is not a power of two.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the aligned block length or the slab size cannot be represented.
+        ///     Thrown when the aligned block length exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static NativeConcurrentMemoryPool Create(int length, int alignment)
@@ -162,8 +173,13 @@ namespace NativeCollections
         ///     Rents an aligned block whose contents are unspecified.
         /// </summary>
         /// <returns>The address of the rented block.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when allocating a new slab fails and the configured abort callback returns.
+        /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the slab allocation exceeds the backing allocator's size range.
+        ///     Thrown when allocating a new slab using the built-in native allocator and the required allocation size
+        ///     exceeds the maximum native-sized signed value in the .NET Standard 2.1 or .NET 5 builds on a 32-bit
+        ///     process.
         /// </exception>
         public void* Rent()
         {
@@ -209,6 +225,14 @@ namespace NativeCollections
         /// <param name="local">The preferred shard.</param>
         /// <param name="index">The preferred shard index.</param>
         /// <returns>The rented block.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when allocating a new slab fails and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when allocating a new slab using the built-in native allocator and the required allocation size
+        ///     exceeds the maximum native-sized signed value in the .NET Standard 2.1 or .NET 5 builds on a 32-bit
+        ///     process.
+        /// </exception>
         /// <remarks>
         ///     The search prefers local storage, following the thread-locality principle used by
         ///     <see href="https://google.github.io/tcmalloc/design.html">TCMalloc</see>.

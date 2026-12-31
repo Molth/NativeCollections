@@ -106,7 +106,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">The byte offset from the start of the buffer at which to access a byte.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Length" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Length" />.
         /// </exception>
         public readonly byte* this[int index]
         {
@@ -177,8 +180,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="count">The number of bytes by which to advance the position.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="count" /> is negative or the resulting position
-        ///     would exceed <see cref="Length" />.
+        ///     Thrown when <paramref name="count" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting position would exceed <see cref="Length" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Advance(int count)
@@ -213,7 +218,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="position">The position to set.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when the position is set to a negative value or a value greater than <see cref="Length" />.
+        ///     Thrown when the position is set to a negative value.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the position is set to a value greater than <see cref="Length" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void SetPosition(int position)
@@ -306,6 +314,9 @@ namespace NativeCollections
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="alignment" /> is not a power of two.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when rounding the current address up to <paramref name="alignment" /> overflows a native unsigned integer.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryAlignedAlloc(nuint byteCount, nuint alignment, out void* ptr)
         {
@@ -337,6 +348,9 @@ namespace NativeCollections
         /// <returns><see langword="true" /> if the allocation succeeded; otherwise, <see langword="false" />.</returns>
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="alignment" /> is not a power of two.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when rounding the current address up to the requested alignment overflows a native unsigned integer.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryAlignedAllocZeroed(nuint byteCount, nuint alignment, out void* ptr)

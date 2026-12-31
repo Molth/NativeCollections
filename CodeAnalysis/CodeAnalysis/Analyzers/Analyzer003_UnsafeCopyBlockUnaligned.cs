@@ -1,4 +1,3 @@
-#pragma warning disable CS8019
 using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
 using Microsoft.CodeAnalysis;

@@ -111,7 +111,7 @@ namespace Roslyn
             var leading = node.GetLeadingTrivia();
             var trailing = node.GetTrailingTrivia();
             var result = node.NormalizeWhitespace(" ", " ");
-            return (T)result.WithLeadingTrivia(leading).WithTrailingTrivia(trailing);
+            return result.WithLeadingTrivia(leading).WithTrailingTrivia(trailing);
         }
 
         /// <summary>

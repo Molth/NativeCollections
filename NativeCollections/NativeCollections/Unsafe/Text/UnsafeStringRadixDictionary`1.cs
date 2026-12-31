@@ -172,8 +172,14 @@ namespace NativeCollections
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the node storage size exceeds the maximum native-sized value.
+        ///     Thrown when the required node storage byte count exceeds the maximum native-sized unsigned integer on a
+        ///     32-bit process.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required node allocation size exceeds the maximum native-sized signed integer when using
+        ///     the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     The requested capacity is clamped to a minimum of 2 and includes the root node.
         /// </remarks>
@@ -213,9 +219,38 @@ namespace NativeCollections
         ///     Thrown when the property is retrieved and <paramref name="key" /> does not exist in the collection.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required node or value storage size exceeds the maximum native-sized value,
-        ///     or the encoded label size or total label storage size exceeds <see cref="int.MaxValue" /> bytes.
+        ///     Thrown when inserting a new key requires a node count greater than <see cref="int.MaxValue" />.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when inserting a new key requires a node storage byte count greater than the maximum native-sized
+        ///     unsigned integer on a 32-bit process using either the .NET 6 or later built-in native allocator or a
+        ///     custom native allocator.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when inserting a new key requires a node allocation size greater than the maximum native-sized
+        ///     signed integer when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a
+        ///     32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when inserting a new key requires a child-edge index storage size greater than the maximum native-sized
+        ///     value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when inserting a new key requires a combined value and free-index storage size greater than the maximum
+        ///     native-sized value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when inserting a new key requires a label allocation size greater than the maximum native-sized
+        ///     signed integer when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a
+        ///     32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when inserting a new key requires an encoded label size greater than <see cref="int.MaxValue" /> bytes.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when inserting a new key requires a total label storage size greater than <see cref="int.MaxValue" /> bytes.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public TValue this[ReadOnlySpan<char> key]
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -240,9 +275,38 @@ namespace NativeCollections
         ///     Thrown when an element with the same key already exists in this.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required node or value storage size exceeds the maximum native-sized value,
-        ///     or the encoded label size or total label storage size exceeds <see cref="int.MaxValue" /> bytes.
+        ///     Thrown when inserting a new key requires a node count greater than <see cref="int.MaxValue" />.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when inserting a new key requires a node storage byte count greater than the maximum native-sized
+        ///     unsigned integer on a 32-bit process using either the .NET 6 or later built-in native allocator or a
+        ///     custom native allocator.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when inserting a new key requires a node allocation size greater than the maximum native-sized
+        ///     signed integer when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a
+        ///     32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when inserting a new key requires a child-edge index storage size greater than the maximum native-sized
+        ///     value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when inserting a new key requires a combined value and free-index storage size greater than the maximum
+        ///     native-sized value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when inserting a new key requires a label allocation size greater than the maximum native-sized
+        ///     signed integer when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a
+        ///     32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when inserting a new key requires an encoded label size greater than <see cref="int.MaxValue" /> bytes.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when inserting a new key requires a total label storage size greater than <see cref="int.MaxValue" /> bytes.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Add(ReadOnlySpan<char> key, TValue value)
         {
@@ -260,9 +324,38 @@ namespace NativeCollections
         ///     added to this; otherwise, <see langword="false" />.
         /// </returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required node or value storage size exceeds the maximum native-sized value,
-        ///     or the encoded label size or total label storage size exceeds <see cref="int.MaxValue" /> bytes.
+        ///     Thrown when inserting a new key requires a node count greater than <see cref="int.MaxValue" />.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when inserting a new key requires a node storage byte count greater than the maximum native-sized
+        ///     unsigned integer on a 32-bit process using either the .NET 6 or later built-in native allocator or a
+        ///     custom native allocator.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when inserting a new key requires a node allocation size greater than the maximum native-sized
+        ///     signed integer when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a
+        ///     32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when inserting a new key requires a child-edge index storage size greater than the maximum native-sized
+        ///     value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when inserting a new key requires a combined value and free-index storage size greater than the maximum
+        ///     native-sized value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when inserting a new key requires a label allocation size greater than the maximum native-sized
+        ///     signed integer when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a
+        ///     32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when inserting a new key requires an encoded label size greater than <see cref="int.MaxValue" /> bytes.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when inserting a new key requires a total label storage size greater than <see cref="int.MaxValue" /> bytes.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryAdd(ReadOnlySpan<char> key, TValue value) => Insert(key, value, false);
 
@@ -356,6 +449,7 @@ namespace NativeCollections
         /// <summary>
         ///     Releases unused storage and discards paths that no longer lead to a live entry.
         /// </summary>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     Adjacent labels along a path are merged when they use the same encoding and the intermediate
         ///     node has no value or other surviving children.
@@ -474,6 +568,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="plan">The live state and the destination-to-source traversal queue.</param>
         /// <param name="target">The replacement dictionary.</param>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails.
+        /// </exception>
         private readonly void CopyLiveTree(TrimEntry* plan, [MustNotSelfAlias] ref UnsafeStringRadixDictionary<TValue> target)
         {
             ref var entries = ref Unsafe.AsRef<TrimEntry>(plan);
@@ -604,6 +701,7 @@ namespace NativeCollections
         /// <exception cref="KeyNotFoundException">
         ///     Always thrown with <paramref name="key" /> as the missing key.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static void ThrowMissingKey(ReadOnlySpan<char> key) => ThrowHelpers.ThrowKeyNotFoundException(key.ToString());
 
@@ -614,6 +712,7 @@ namespace NativeCollections
         /// <exception cref="ArgumentException">
         ///     Always thrown with <paramref name="key" /> as the duplicate key.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static void ThrowDuplicateKey(ReadOnlySpan<char> key) => ThrowHelpers.ThrowAddingDuplicateWithKeyException(key.ToString());
 
@@ -732,6 +831,7 @@ namespace NativeCollections
         /// <param name="count">The number of children when using a single page.</param>
         /// <param name="migrate">Whether affected entries must be removed from the current hash index.</param>
         /// <param name="expanded">A full table replacing the current group's page, or null.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         private void BuildDirectGroup(ref Node parent, int index, int count, bool migrate, int* expanded)
         {
@@ -837,6 +937,7 @@ namespace NativeCollections
         ///     Registers every child of a wide node under the stable first child index.
         /// </summary>
         /// <param name="parent">The parent whose index capacity has already been reserved.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         private void IndexChildren(ref Node parent)
         {
             ref var nodes = ref Unsafe.AsRef<Node>(_nodes);
@@ -858,9 +959,38 @@ namespace NativeCollections
         /// <param name="overwrite">Whether an existing value should be replaced.</param>
         /// <returns>Whether a new entry was inserted.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required node, index, or value storage size exceeds the maximum native-sized value,
-        ///     or the encoded label size or total label storage size exceeds <see cref="int.MaxValue" /> bytes.
+        ///     Thrown when inserting a new key requires a node count greater than <see cref="int.MaxValue" />.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when inserting a new key requires a node storage byte count greater than the maximum native-sized
+        ///     unsigned integer on a 32-bit process using either the .NET 6 or later built-in native allocator or a
+        ///     custom native allocator.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when inserting a new key requires a node allocation size greater than the maximum native-sized
+        ///     signed integer when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a
+        ///     32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when inserting a new key requires a child-edge index storage size greater than the maximum native-sized
+        ///     value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when inserting a new key requires a combined value and free-index storage size greater than the maximum
+        ///     native-sized value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when inserting a new key requires a label allocation size greater than the maximum native-sized
+        ///     signed integer when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a
+        ///     32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when inserting a new key requires an encoded label size greater than <see cref="int.MaxValue" /> bytes.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when inserting a new key requires a total label storage size greater than <see cref="int.MaxValue" /> bytes.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         private bool Insert([MustNotSelfAlias] ReadOnlySpan<char> key, TValue value, bool overwrite)
         {
             ref var nodes = ref Unsafe.AsRef<Node>(_nodes);
@@ -913,9 +1043,33 @@ namespace NativeCollections
         /// <param name="label">The unmatched key suffix.</param>
         /// <param name="value">The value to store.</param>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required node, index, or value storage size exceeds the maximum native-sized value,
-        ///     or the encoded label size or total label storage size exceeds <see cref="int.MaxValue" /> bytes.
+        ///     Thrown when the required node count exceeds <see cref="int.MaxValue" />.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required node storage byte count exceeds the maximum native-sized unsigned integer on a
+        ///     32-bit process using either the .NET 6 or later built-in native allocator or a custom native allocator.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required node allocation size exceeds the maximum native-sized signed integer when using
+        ///     the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required index storage size exceeds the maximum native-sized value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required value storage size exceeds the maximum native-sized value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the encoded label size exceeds <see cref="int.MaxValue" /> bytes.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when total label storage size exceeds <see cref="int.MaxValue" /> bytes.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required label allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         private void AddLeaf(int parentIndex, [MustNotSelfAlias] ReadOnlySpan<char> label, TValue value)
         {
             var index = _nodeCount;
@@ -1009,9 +1163,33 @@ namespace NativeCollections
         /// <param name="suffix">The unmatched portion of the new key.</param>
         /// <param name="value">The value to store.</param>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required node or value storage size exceeds the maximum native-sized value,
-        ///     or the encoded label size or total label storage size exceeds <see cref="int.MaxValue" /> bytes.
+        ///     Thrown when the required node count exceeds <see cref="int.MaxValue" />.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required node storage byte count exceeds the maximum native-sized unsigned integer on a
+        ///     32-bit process using either the .NET 6 or later built-in native allocator or a custom native allocator.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required node allocation size exceeds the maximum native-sized signed integer when using
+        ///     the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required index storage size exceeds the maximum native-sized value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required value storage size exceeds the maximum native-sized value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the encoded label size exceeds <see cref="int.MaxValue" /> bytes.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when total label storage size exceeds <see cref="int.MaxValue" /> bytes.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required label allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         private void SplitEdge(int index, int common, [MustNotSelfAlias] ReadOnlySpan<char> suffix, TValue value)
         {
             var movedIndex = _nodeCount;
@@ -1046,8 +1224,12 @@ namespace NativeCollections
         ///     Reserves a new value slot when no previously allocated slot can be reused.
         /// </summary>
         /// <exception cref="OverflowException">
+        ///     Thrown when the required value count exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OverflowException">
         ///     Thrown when the required value storage size exceeds the maximum native-sized value.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void EnsureValueSlot()
         {
@@ -1086,6 +1268,7 @@ namespace NativeCollections
         /// <exception cref="OverflowException">
         ///     Thrown when the combined value and free-index storage size exceeds the maximum native-sized value.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         private void GrowValues(int requiredCapacity)
         {
@@ -1113,8 +1296,14 @@ namespace NativeCollections
         /// </summary>
         /// <param name="requiredCapacity">The required node count.</param>
         /// <exception cref="OverflowException">
-        ///     Thrown when the node storage size exceeds the maximum native-sized value.
+        ///     Thrown when the required node storage byte count exceeds the maximum native-sized unsigned integer on a
+        ///     32-bit process using either the .NET 6 or later built-in native allocator or a custom native allocator.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required node allocation size exceeds the maximum native-sized signed integer when using
+        ///     the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void EnsureNodes(int requiredCapacity)
         {
@@ -1165,8 +1354,16 @@ namespace NativeCollections
         /// <param name="latin1">When this method returns, indicates whether the label was encoded as Latin-1 bytes.</param>
         /// <returns>The byte offset of the label.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the encoded label size or total label storage size exceeds <see cref="int.MaxValue" /> bytes.
+        ///     Thrown when the encoded label size exceeds <see cref="int.MaxValue" /> bytes.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when total label storage size exceeds <see cref="int.MaxValue" /> bytes.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required label allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         private int AppendLabel([MustNotSelfAlias] ReadOnlySpan<char> label, out bool latin1)
         {
             latin1 = IsLatin1(label);
@@ -1188,6 +1385,11 @@ namespace NativeCollections
         ///     Ensures that native label storage can hold the required number of bytes.
         /// </summary>
         /// <param name="required">The required number of label bytes.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size exceeds the maximum native-sized signed integer
+        ///     when using the built-in native allocator in the .NET Standard 2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void EnsureLabelCapacity(int required)
         {
@@ -1225,6 +1427,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public readonly override string ToString() => SR.Format("UnsafeStringRadixDictionary<{0}>", SR.GetTypeName(typeof(TValue)));
 
         /// <summary>

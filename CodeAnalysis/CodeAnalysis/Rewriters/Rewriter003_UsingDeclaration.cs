@@ -12,9 +12,10 @@ namespace Roslyn
     /// </summary>
     /// <remarks>
     ///     A using declaration disposes its resource when the enclosing scope ends. Replacing it with a using
-    ///     statement keeps the same lifetime because every following statement in the same block becomes
-    ///     the body of the statement. A declaration that is followed by no statements is left unchanged,
-    ///     since the declaration already ends the scope without a following statement to enclose.
+    ///     statement keeps the same lifetime because every following statement in the same block becomes the
+    ///     body of the statement. The declaration is left unchanged if there are no following statements,
+    ///     conversion would cross a preprocessor directive boundary, or an earlier statement refers to a
+    ///     local function that would move into the new block.
     /// </remarks>
     internal sealed class Rewriter003_UsingDeclaration : CSharpSyntaxRewriter
     {
@@ -49,9 +50,10 @@ namespace Roslyn
         /// <param name="sourceNode">The original node whose layout supplies the indentation and line ending.</param>
         /// <returns>The rewritten statement list.</returns>
         /// <remarks>
-        ///     Only the first using declaration has to be considered. The conversion moves every statement after the
-        ///     declaration into the using statement, so a later declaration is processed as part of that nested block
-        ///     on a subsequent visit. A labeled declaration is converted while keeping its label on the new statement.
+        ///     Only the first using declaration has to be considered. The conversion moves every statement
+        ///     after the declaration into the using statement, so a later declaration is processed as part of
+        ///     that nested block during the recursive visit of the newly constructed using statement. A
+        ///     labeled declaration is converted while keeping its label on the new statement.
         /// </remarks>
         private static SyntaxList<StatementSyntax> RewriteStatements(SyntaxList<StatementSyntax> statements, SyntaxNode sourceNode)
         {

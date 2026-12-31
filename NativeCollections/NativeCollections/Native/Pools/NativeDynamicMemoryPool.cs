@@ -29,8 +29,7 @@ namespace NativeCollections
         private readonly nuint _size;
 
         /// <summary>
-        ///     Expected maximum number of blocks that can be allocated
-        ///     from the pool (used for overhead pre‑computation).
+        ///     The block count used to calculate the reserved allocation overhead.
         /// </summary>
         private readonly nuint _blocks;
 
@@ -68,10 +67,36 @@ namespace NativeCollections
         /// </param>
         /// <returns>A newly allocated dynamic memory pool.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when the alignment or size requirements are not met, or when TLSF pool creation fails.
+        ///     Thrown when the aligned data region is smaller than the minimum.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the aligned data region is greater than or equal to the maximum supported block size.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the total allocation size calculation overflows.
+        ///     Thrown when the byte count required for the per-block overhead of <paramref name="blocks" /> blocks
+        ///     exceeds the maximum native-sized unsigned value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for TLSF metadata and per-block overhead exceeds the maximum
+        ///     native-sized unsigned value, while the per-block overhead is representable as a native-sized unsigned
+        ///     value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when adding <paramref name="size" /> to the representable byte count required for TLSF metadata
+        ///     and per-block overhead exceeds the maximum native-sized unsigned value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required byte count plus alignment
+        ///     and allocation metadata exceeds the maximum native-sized unsigned value in the .NET Standard 2.1
+        ///     or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required allocation size is representable as a
+        ///     native-sized unsigned value but exceeds the maximum native-sized signed value in the .NET Standard 2.1
+        ///     or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         /// <remarks>
         ///     Creating a pool whose aligned data region reaches the upper bound of the TLSF
@@ -130,8 +155,7 @@ namespace NativeCollections
         public nuint Size => _size;
 
         /// <summary>
-        ///     Expected maximum number of blocks that can be allocated
-        ///     from the pool (used for overhead pre‑computation).
+        ///     The block count used to calculate the reserved allocation overhead.
         /// </summary>
         public nuint Blocks => _blocks;
 
@@ -312,7 +336,9 @@ namespace NativeCollections
         ///     Returns to the pool an object that was previously obtained via
         ///     <see cref="TryRent(nuint, nuint, out void*)" /> on the same instance.
         /// </summary>
-        /// <param name="ptr">The pointer to the buffer to return to the pool.</param>
+        /// <param name="ptr">
+        ///     The pointer to the buffer to return to the pool, or <see langword="null" /> to do nothing.
+        /// </param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Return(void* ptr)
         {

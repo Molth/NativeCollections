@@ -35,6 +35,21 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when the required byte count for the elements exceeds the maximum native-sized unsigned
+        ///     integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required byte count including alignment padding and allocation metadata exceeds the maximum native-sized
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required allocation size is representable as a native-sized unsigned integer but exceeds the maximum
+        ///     native-sized signed integer.
+        /// </exception>
         /// <remarks>
         ///     The requested capacity is clamped to a minimum of 2; read <see cref="Capacity" /> for the effective value.
         /// </remarks>
@@ -95,6 +110,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public override string ToString() => SR.Format("NativeSortedList<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>
@@ -145,6 +161,25 @@ namespace NativeCollections
         /// </summary>
         /// <param name="item">The object to add.</param>
         /// <exception cref="ArgumentException">Thrown when <paramref name="item" /> already exists in this.</exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth and native memory allocation fails and the configured abort
+        ///     callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails while formatting the duplicate item.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when inserting the new element requires growth and the required byte count
+        ///     for the elements exceeds the maximum native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting the new element
+        ///     requires growth and the built-in allocator's required byte count including alignment padding
+        ///     and allocation metadata exceeds the maximum native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting the new element
+        ///     requires growth and the built-in allocator's required allocation size is representable as a native-sized
+        ///     unsigned integer but exceeds the maximum native-sized signed integer.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Add(T item) => _handle->Add(item);
 
@@ -156,6 +191,24 @@ namespace NativeCollections
         ///     <see langword="true" /> if the object was successfully added to the list;
         ///     <see langword="false" /> if the object already exists in the list.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth and native memory allocation fails and the configured abort
+        ///     callback returns.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when inserting the new element requires growth and the required byte count
+        ///     for the elements exceeds the maximum native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting the new element
+        ///     requires growth and the built-in allocator's required byte count including alignment padding
+        ///     and allocation metadata exceeds the maximum native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting the new element
+        ///     requires growth and the built-in allocator's required allocation size is representable as a native-sized
+        ///     unsigned integer but exceeds the maximum native-sized signed integer.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryAdd(T item) => _handle->TryAdd(item);
 
@@ -176,7 +229,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">The zero-based index of the item to remove.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RemoveAt(int index) => _handle->RemoveAt(index);
@@ -187,7 +243,10 @@ namespace NativeCollections
         /// <param name="index">The zero-based index of the item to remove.</param>
         /// <param name="item">The removed element.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RemoveAt(int index, out T item) => _handle->RemoveAt(index, out item);
@@ -219,8 +278,17 @@ namespace NativeCollections
         /// <param name="index">The zero-based starting index of the range of elements to remove.</param>
         /// <param name="count">The number of elements to remove.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> or <paramref name="count" /> is negative, or
-        ///     <paramref name="index" /> and <paramref name="count" /> do not denote a valid range of elements in this.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="count" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than <see cref="Count" />.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is valid and <paramref name="count" /> exceeds the number of
+        ///     elements remaining from <paramref name="index" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void RemoveRange(int index, int count) => _handle->RemoveRange(index, count);
@@ -231,7 +299,10 @@ namespace NativeCollections
         /// <param name="index">The zero-based index of the element to get.</param>
         /// <returns>A read-only reference to the element at the specified index.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Count" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Count" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ref readonly T GetAt(int index) => ref _handle->GetAt(index);
@@ -272,6 +343,21 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when increasing the capacity is required and the required byte count for the
+        ///     elements exceeds the maximum native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when increasing the capacity is
+        ///     required and the built-in allocator's required byte count including alignment padding and allocation
+        ///     metadata exceeds the maximum native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when increasing the capacity is
+        ///     required and the built-in allocator's required allocation size is representable as a native-sized
+        ///     unsigned integer but exceeds the maximum native-sized signed integer.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int EnsureCapacity(int capacity) => _handle->EnsureCapacity(capacity);
 
@@ -279,6 +365,7 @@ namespace NativeCollections
         ///     Trims the excess capacity of this based on the current count.
         /// </summary>
         /// <returns>The new capacity of this.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int TrimExcess() => _handle->TrimExcess();
 
@@ -290,6 +377,7 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     If <paramref name="capacity" /> is less than <see cref="Count" /> or is greater than or equal to
         ///     the current capacity, the capacity is left unchanged.
@@ -303,6 +391,21 @@ namespace NativeCollections
         /// <param name="capacity">The new capacity.</param>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is less than the current count.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when the required byte count for the elements exceeds the maximum native-sized unsigned
+        ///     integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required byte count including alignment padding and allocation metadata exceeds the maximum native-sized
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required allocation size is representable as a native-sized unsigned integer but exceeds the maximum
+        ///     native-sized signed integer.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void SetCapacity(int capacity) => _handle->SetCapacity(capacity);

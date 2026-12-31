@@ -57,6 +57,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to combine with the current value.</param>
         /// <returns>The original value.</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the underlying value is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ushort Nand(ushort value) => InterlockedHelpers.Nand(ref _value, value);
 
@@ -66,6 +69,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to combine with the current value.</param>
         /// <returns>The original value.</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the underlying value is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ushort And(ushort value) => InterlockedHelpers.And(ref _value, value);
 
@@ -75,6 +81,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to combine with the current value.</param>
         /// <returns>The original value.</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the underlying value is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ushort Or(ushort value) => InterlockedHelpers.Or(ref _value, value);
 
@@ -84,6 +93,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to combine with the current value.</param>
         /// <returns>The original value.</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the underlying value is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ushort Xor(ushort value) => InterlockedHelpers.Xor(ref _value, value);
 
@@ -92,6 +104,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to add to the current value.</param>
         /// <returns>The new value stored.</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the underlying value is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ushort Add(ushort value) => InterlockedHelpers.Add(ref _value, value);
 
@@ -100,6 +115,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to subtract from the current value.</param>
         /// <returns>The new value stored.</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the underlying value is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ushort Sub(ushort value) => Add(value.WrappingNeg());
 
@@ -108,6 +126,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to compare with the current value.</param>
         /// <returns>The original value.</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the underlying value is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ushort Max(ushort value) => AtomicHelpers.Update(ref _value, value, &Math.Max);
 
@@ -116,6 +137,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to compare with the current value.</param>
         /// <returns>The original value.</returns>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when the underlying value is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ushort Min(ushort value) => AtomicHelpers.Update(ref _value, value, &Math.Min);
 
@@ -125,6 +149,10 @@ namespace NativeCollections
         /// <param name="order">The memory ordering constraint applied to the load operation.</param>
         /// <returns>The loaded value.</returns>
         /// <exception cref="NotSupportedException">Thrown when <paramref name="order" /> is not supported.</exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when <paramref name="order" /> is <see cref="Ordering.SeqCst" />
+        ///     and the underlying value is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ushort Load(Ordering order) => AtomicHelpers.Load(ref _value, order);
 
@@ -134,6 +162,10 @@ namespace NativeCollections
         /// <param name="value">The value to store.</param>
         /// <param name="order">The memory ordering constraint applied to the store operation.</param>
         /// <exception cref="NotSupportedException">Thrown when <paramref name="order" /> is not supported.</exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on targets earlier than .NET 9 when <paramref name="order" /> is <see cref="Ordering.SeqCst" />
+        ///     and the underlying value is not naturally aligned to 2 bytes.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Store(ushort value, Ordering order) => AtomicHelpers.Store(ref _value, value, order);
 

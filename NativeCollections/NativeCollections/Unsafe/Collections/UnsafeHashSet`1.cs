@@ -69,6 +69,27 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when the byte count of the bucket and entry arrays including any alignment
+        ///     padding exceeds the range of a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required byte count including alignment padding and allocation metadata exceeds the maximum native-sized
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required allocation size is representable as a native-sized unsigned integer but exceeds the maximum
+        ///     native-sized signed integer.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when <paramref name="capacity" /> is between zero and 7,199,369, inclusive, and memory allocation
+        ///     fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
+        /// </exception>
         /// <remarks>
         ///     The requested capacity is clamped to a minimum of 2; read <see cref="Capacity" /> for the effective value.
         /// </remarks>
@@ -132,6 +153,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public readonly override string ToString() => SR.Format("UnsafeHashSet<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>
@@ -187,8 +209,30 @@ namespace NativeCollections
         ///     <see langword="true" /> if the element is added to the instance;
         ///     <see langword="false" /> if the element is already present.
         /// </returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when inserting a new element requires growth and the byte count of the bucket
+        ///     and entry arrays including any alignment padding exceeds the range of a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required byte count including alignment padding
+        ///     and allocation metadata exceeds the maximum native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required allocation size is representable as a native-sized
+        ///     unsigned integer but exceeds the maximum native-sized signed integer.
+        /// </exception>
         /// <exception cref="InvalidOperationException">
-        ///     Thrown when a concurrent update corrupted the state of this collection.
+        ///     Thrown on 64-bit processes when inserting a new element requires growth at a capacity of 2,147,483,587 or greater.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth and native memory allocation fails and the configured abort
+        ///     callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth, <see cref="Capacity" /> is at most 3,599,684, and
+        ///     memory allocation fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Add(T item)
@@ -247,9 +291,6 @@ namespace NativeCollections
         ///     removed; otherwise, <see langword="false" />. This method also returns
         ///     <see langword="false" /> if <paramref name="item" /> was not found in this.
         /// </returns>
-        /// <exception cref="InvalidOperationException">
-        ///     Thrown when a concurrent update corrupted the state of this collection.
-        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Remove(T item)
         {
@@ -297,9 +338,6 @@ namespace NativeCollections
         ///     removed; otherwise, <see langword="false" />. This method also returns
         ///     <see langword="false" /> if <paramref name="equalValue" /> was not found in this.
         /// </returns>
-        /// <exception cref="InvalidOperationException">
-        ///     Thrown when a concurrent update corrupted the state of this collection.
-        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Remove(T equalValue, out T actualValue)
         {
@@ -411,6 +449,28 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when increasing the capacity is required and the byte count of the bucket and
+        ///     entry arrays including any alignment padding exceeds the range of a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when increasing the capacity is
+        ///     required and the built-in allocator's required byte count including alignment padding and allocation
+        ///     metadata exceeds the maximum native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when increasing the capacity is
+        ///     required and the built-in allocator's required allocation size is representable as a native-sized
+        ///     unsigned integer but exceeds the maximum native-sized signed integer.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when <paramref name="capacity" /> exceeds <see cref="Capacity" /> and native memory allocation
+        ///     fails and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when <paramref name="capacity" /> exceeds <see cref="Capacity" />, is at most 7,199,369, and
+        ///     memory allocation fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int EnsureCapacity(int capacity)
         {
@@ -429,6 +489,15 @@ namespace NativeCollections
         ///     Trims the excess capacity of this based on the current count.
         /// </summary>
         /// <returns>The new capacity of this.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when <see cref="Count" /> is less than <see cref="Capacity" />, the capacity selected for
+        ///     <see cref="Count" /> is less than <see cref="Capacity" />, and native memory allocation fails
+        ///     and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when <see cref="Count" /> is less than <see cref="Capacity" />, is at most 7,199,369, and memory
+        ///     allocation fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int TrimExcess() => TrimExcess(Count);
 
@@ -442,6 +511,16 @@ namespace NativeCollections
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="capacity" /> is negative.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when <paramref name="capacity" /> is at least <see cref="Count" />, less than
+        ///     <see cref="Capacity" />, the capacity selected for it is less than <see cref="Capacity" />, and native
+        ///     memory allocation fails and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when <paramref name="capacity" /> is at least <see cref="Count" />, less than
+        ///     <see cref="Capacity" />, at most 7,199,369, and memory allocation fails in the .NET Standard 2.1, .NET
+        ///     5, or .NET 6 builds.
         /// </exception>
         public int TrimExcess(int capacity)
         {
@@ -488,6 +567,27 @@ namespace NativeCollections
         ///     Performs initialization of the object.
         /// </summary>
         /// <param name="capacity">The minimum capacity to ensure.</param>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when the byte count of the bucket and entry arrays including any alignment
+        ///     padding exceeds the range of a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required byte count including alignment padding and allocation metadata exceeds the maximum native-sized
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required allocation size is representable as a native-sized unsigned integer but exceeds the maximum
+        ///     native-sized signed integer.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when <paramref name="capacity" /> is between zero and 7,199,369, inclusive, and memory allocation
+        ///     fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
+        /// </exception>
         private void Initialize(int capacity)
         {
             var size = HashHelpers.GetPrime(capacity);
@@ -504,6 +604,30 @@ namespace NativeCollections
         /// <summary>
         ///     Resizes this to the specified new capacity.
         /// </summary>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when the byte count of the bucket and entry arrays including any alignment
+        ///     padding exceeds the range of a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required byte count including alignment padding and allocation metadata exceeds the maximum native-sized
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required allocation size is representable as a native-sized unsigned integer but exceeds the maximum
+        ///     native-sized signed integer.
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown on 64-bit processes when the current capacity is 2,147,483,587 or greater.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when <see cref="Capacity" /> is at most 3,599,684 and memory allocation fails in the .NET
+        ///     Standard 2.1, .NET 5, or .NET 6 builds.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void Resize() => Resize(HashHelpers.ExpandPrime(_count));
 
@@ -511,6 +635,21 @@ namespace NativeCollections
         ///     Resizes this to the specified new capacity.
         /// </summary>
         /// <param name="newSize">The new size of the buckets and entries arrays.</param>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when the byte count of the bucket and entry arrays including any alignment
+        ///     padding exceeds the range of a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required byte count including alignment padding and allocation metadata exceeds the maximum native-sized
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required allocation size is representable as a native-sized unsigned integer but exceeds the maximum
+        ///     native-sized signed integer.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         private void Resize(int newSize)
         {
             var oldBuckets = _buckets;

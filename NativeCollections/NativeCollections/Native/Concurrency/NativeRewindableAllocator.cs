@@ -207,6 +207,9 @@ namespace NativeCollections
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="initialCapacity" /> exceeds 512 MiB.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
         /// <remarks>
         ///     The control block and descriptor tables follow the initial standard segment in one native allocation.
         /// </remarks>
@@ -245,11 +248,30 @@ namespace NativeCollections
         /// <typeparam name="T">The unmanaged element type.</typeparam>
         /// <returns>A non-null pointer aligned to <see cref="UnsafeUtilities.AlignOf{T}" />.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when computing the element byte count, rounding the segment size, or computing
-        ///     the native allocation size overflows.
+        ///     Thrown when computing the element byte count overflows.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when rounding the segment size overflows.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when a new dedicated segment is required, the built-in native allocator is used,
+        ///     and the required byte count plus alignment and allocation metadata exceeds the maximum native-sized
+        ///     unsigned value in the .NET Standard 2.1 or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when a new dedicated segment is required, the built-in native allocator is used,
+        ///     and the required allocation size is representable as a native-sized unsigned value but exceeds the
+        ///     maximum native-sized signed value in the .NET Standard 2.1 or .NET 5 builds.
         /// </exception>
         /// <exception cref="InvalidOperationException">
-        ///     Thrown when the request requires a new page or dedicated segment but the corresponding limit is reached.
+        ///     Thrown when the request requires allocation from the remaining page budget and the page budget is exhausted.
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when a dedicated segment is needed, no compatible retained segment is available, and the dedicated segment
+        ///     limit is reached.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         /// <remarks>
         ///     Concurrent calls are supported on a live allocator.
@@ -271,11 +293,30 @@ namespace NativeCollections
         /// <typeparam name="T">The unmanaged element type.</typeparam>
         /// <returns>A non-null pointer aligned to <see cref="UnsafeUtilities.AlignOf{T}" />.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when computing the element byte count, rounding the segment size, or computing
-        ///     the native allocation size overflows.
+        ///     Thrown when computing the element byte count overflows.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when rounding the segment size overflows.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when a new dedicated segment is required, the built-in native allocator is used,
+        ///     and the required byte count plus alignment and allocation metadata exceeds the maximum native-sized
+        ///     unsigned value in the .NET Standard 2.1 or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when a new dedicated segment is required, the built-in native allocator is used,
+        ///     and the required allocation size is representable as a native-sized unsigned value but exceeds the
+        ///     maximum native-sized signed value in the .NET Standard 2.1 or .NET 5 builds.
         /// </exception>
         /// <exception cref="InvalidOperationException">
-        ///     Thrown when the request requires a new page or dedicated segment but the corresponding limit is reached.
+        ///     Thrown when the request requires allocation from the remaining page budget and the page budget is exhausted.
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when a dedicated segment is needed, no compatible retained segment is available, and the dedicated segment
+        ///     limit is reached.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         /// <remarks>
         ///     Concurrent calls are supported on a live allocator. See
@@ -295,14 +336,33 @@ namespace NativeCollections
         /// <param name="alignment">The required non-zero power-of-two alignment in bytes.</param>
         /// <returns>A non-null pointer aligned to <paramref name="alignment" />.</returns>
         /// <exception cref="ArgumentException">
-        ///     Thrown when <paramref name="alignment" /> is zero or is not a power of two.
+        ///     Thrown when <paramref name="alignment" /> is zero.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when <paramref name="alignment" /> is non-zero and is not a power of two.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when rounding the dedicated segment size or computing the underlying native
-        ///     allocation size overflows.
+        ///     Thrown when rounding the dedicated segment size overflows.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when a new dedicated segment is required, the built-in native allocator is used,
+        ///     and the required byte count plus alignment and allocation metadata exceeds the maximum native-sized
+        ///     unsigned value in the .NET Standard 2.1 or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when a new dedicated segment is required, the built-in native allocator is used,
+        ///     and the required allocation size is representable as a native-sized unsigned value but exceeds the
+        ///     maximum native-sized signed value in the .NET Standard 2.1 or .NET 5 builds.
         /// </exception>
         /// <exception cref="InvalidOperationException">
-        ///     Thrown when the request requires a new page or dedicated segment but the corresponding limit is reached.
+        ///     Thrown when the request requires allocation from the remaining page budget and the page budget is exhausted.
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when a dedicated segment is needed, no compatible retained segment is available, and the dedicated segment
+        ///     limit is reached.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         /// <remarks>
         ///     Concurrent calls are supported on a live allocator.
@@ -370,14 +430,33 @@ namespace NativeCollections
         /// <param name="alignment">The required non-zero power-of-two alignment in bytes.</param>
         /// <returns>A non-null pointer aligned to <paramref name="alignment" />.</returns>
         /// <exception cref="ArgumentException">
-        ///     Thrown when <paramref name="alignment" /> is zero or is not a power of two.
+        ///     Thrown when <paramref name="alignment" /> is zero.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when <paramref name="alignment" /> is non-zero and is not a power of two.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when rounding the dedicated segment size or computing the underlying native
-        ///     allocation size overflows.
+        ///     Thrown when rounding the dedicated segment size overflows.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when a new dedicated segment is required, the built-in native allocator is used,
+        ///     and the required byte count plus alignment and allocation metadata exceeds the maximum native-sized
+        ///     unsigned value in the .NET Standard 2.1 or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when a new dedicated segment is required, the built-in native allocator is used,
+        ///     and the required allocation size is representable as a native-sized unsigned value but exceeds the
+        ///     maximum native-sized signed value in the .NET Standard 2.1 or .NET 5 builds.
         /// </exception>
         /// <exception cref="InvalidOperationException">
-        ///     Thrown when the request requires a new page or dedicated segment but the corresponding limit is reached.
+        ///     Thrown when the request requires allocation from the remaining page budget and the page budget is exhausted.
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when a dedicated segment is needed, no compatible retained segment is available, and the dedicated segment
+        ///     limit is reached.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         /// <remarks>
         ///     Concurrent calls are supported on a live allocator. See
@@ -533,6 +612,9 @@ namespace NativeCollections
         /// <returns>The aligned allocation.</returns>
         /// <exception cref="InvalidOperationException">
         ///     Thrown when the page budget is exhausted and no remaining space can hold the request.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         /// <remarks>
         ///     The idea of assigning pages to a thread-local allocation path comes from
@@ -752,6 +834,9 @@ namespace NativeCollections
         /// <exception cref="InvalidOperationException">
         ///     Thrown when a standard page is needed but the page budget is exhausted.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
         /// <remarks>
         ///     At each size there is at most one unassigned chunk. Always split the smallest
         ///     available chunk that fits, so the lower levels filled by the split are empty.
@@ -804,6 +889,9 @@ namespace NativeCollections
         /// <exception cref="InvalidOperationException">
         ///     Thrown when the page budget is exhausted.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         private byte* AllocatePage()
         {
@@ -828,6 +916,9 @@ namespace NativeCollections
         /// <exception cref="InvalidOperationException">
         ///     Thrown when the page budget is exhausted.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static byte* AllocatePageSlow(State* state)
         {
@@ -849,6 +940,9 @@ namespace NativeCollections
         /// <exception cref="InvalidOperationException">
         ///     Thrown when the page budget is exhausted.
         /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static byte* TakeStandardPage(State* state)
         {
@@ -867,6 +961,9 @@ namespace NativeCollections
         /// <param name="claimed">The number of pages already claimed.</param>
         /// <param name="limit">The current standard page budget.</param>
         /// <returns>The newly claimed page.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static byte* AdvanceStandardPage(State* state, nuint claimed, nuint limit)
         {
@@ -885,6 +982,9 @@ namespace NativeCollections
         /// <param name="state">The allocator state.</param>
         /// <param name="remainingPages">The remaining page budget.</param>
         /// <returns>The start of the new active segment.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
         /// <remarks>
         ///     Increasing capacity by half, rounded down to whole pages, fits the 8,192-page budget in at most
         ///     20 descriptors from the four-page minimum, including the final partial segment.
@@ -920,8 +1020,24 @@ namespace NativeCollections
         ///     Thrown when the page-aligned capacity of <paramref name="byteCount" /> overflows a
         ///     native-sized integer.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when a new dedicated segment is required, the built-in native allocator is used,
+        ///     and the required byte count plus alignment and allocation metadata exceeds the maximum native-sized
+        ///     unsigned value in the .NET Standard 2.1 or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when a new dedicated segment is required, the built-in native allocator is used,
+        ///     and the required allocation size is representable as a native-sized unsigned value but exceeds the
+        ///     maximum native-sized signed value in the .NET Standard 2.1 or .NET 5 builds.
+        /// </exception>
         /// <exception cref="InvalidOperationException">
-        ///     Thrown when the request requires a new page or dedicated segment but the corresponding limit is reached.
+        ///     Thrown when no compatible retained segment is available and the dedicated segment limit is reached.
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown when no compatible retained segment is available and the page budget is exhausted.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         private byte* AllocateDedicated(nuint byteCount, nuint alignment)

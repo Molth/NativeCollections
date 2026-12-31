@@ -14,13 +14,14 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Roslyn
 {
     /// <summary>
-    ///     Requires every member of the analyzed library to carry a complete documentation comment.
+    ///     Requires each documentable source declaration to carry the required documentation elements.
     /// </summary>
     /// <remarks>
-    ///     A complete comment starts with a <c>&lt;summary&gt;</c> element and documents every parameter,
-    ///     every type parameter and, for a value-returning method, the returned value. The check runs on
-    ///     the declared symbol, so a partial declaration is documented once across all of its parts, and a
-    ///     member that the compiler generates is not reported.
+    ///     A complete comment contains a <c>&lt;summary&gt;</c> element and documents every parameter, every
+    ///     type parameter and, for a non-obsolete value-returning method or operator, the returned value.
+    ///     This analyzer checks element presence, not ordering; ordering is checked separately. The check
+    ///     runs on the declared symbol, so a partial declaration is documented once across its parts, and
+    ///     implicitly declared members are not reported.
     /// </remarks>
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     internal sealed class Analyzer032_DocCommentCompleteness : DiagnosticAnalyzer

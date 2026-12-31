@@ -103,7 +103,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">The zero-based character index within the underlying buffer.</param>
         /// <exception cref="IndexOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is outside the bounds of the underlying buffer.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="IndexOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to the length of the underlying buffer.
         /// </exception>
         /// <remarks>
         ///     The index is validated against <see cref="Capacity" /> by the underlying
@@ -148,8 +151,10 @@ namespace NativeCollections
         ///     <paramref name="length" /> characters considered in use.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="length" /> is negative or greater than the length of
-        ///     <paramref name="buffer" />.
+        ///     Thrown when <paramref name="length" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="length" /> is greater than the length of <paramref name="buffer" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static UnsafeString From([MustBePinned] Span<char> buffer, int length)
@@ -210,8 +215,8 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Searches for the specified sequence and returns the index of its first occurrence.
-        ///     If not found, returns -1. Values are compared using IEquatable{T}.Equals(T).
+        ///     Searches for the specified sequence and returns the index of its first occurrence. If not found, returns
+        ///     -1. Values are compared using IEquatable{T}.Equals(T).
         /// </summary>
         /// <param name="buffer">The sequence to search for.</param>
         /// <returns>The zero-based index of the first occurrence of the specified sequence; otherwise, -1.</returns>
@@ -264,6 +269,17 @@ namespace NativeCollections
         ///     Removes all occurrences of the specified character sequence from this instance.
         /// </summary>
         /// <param name="buffer">The character sequence to remove.</param>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Remove([MustNotSelfAlias] ReadOnlySpan<char> buffer) => Replace(buffer, "");
 
@@ -300,6 +316,17 @@ namespace NativeCollections
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when the result of the replacement would exceed <see cref="int.MaxValue" /> characters.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
         /// </exception>
         [SkipLocalsInit]
         public bool Replace([MustNotSelfAlias] ReadOnlySpan<char> oldValue, [MustNotSelfAlias] ReadOnlySpan<char> newValue)
@@ -382,6 +409,20 @@ namespace NativeCollections
         ///     <see langword="true" /> if the result fits in <see cref="Capacity" /> and
         ///     was written to <paramref name="dst" />; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required byte count plus alignment and allocation metadata exceeds the maximum
+        ///     native-sized unsigned integer when using the built-in native allocator in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size is representable as a native-sized unsigned value but exceeds
+        ///     the maximum native-sized signed integer when using the built-in native allocator in the .NET Standard
+        ///     2.1 or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the result of the replacement would exceed <see cref="int.MaxValue" /> characters.
+        /// </exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         private readonly bool ReplaceHelper(int oldValueLength, ReadOnlySpan<char> newValue, ReadOnlySpan<int> indices, out NativeArray<char> dst)
         {
@@ -879,7 +920,10 @@ namespace NativeCollections
         /// <param name="start">The zero-based starting character index of the slice.</param>
         /// <returns>A slice of this beginning at <paramref name="start" />.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="start" /> is negative or greater than <see cref="Length" />.
+        ///     Thrown when <paramref name="start" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="start" /> is greater than <see cref="Length" />.
         /// </exception>
         /// <remarks>
         ///     The returned string is a view over the same buffer as this instance;
@@ -899,8 +943,13 @@ namespace NativeCollections
         ///     A slice of this beginning at <paramref name="start" /> with <paramref name="length" /> characters.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="start" /> or <paramref name="length" /> is negative, or when
-        ///     <paramref name="start" /> plus <paramref name="length" /> exceeds <see cref="Length" />.
+        ///     Thrown when <paramref name="start" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="length" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="start" /> plus <paramref name="length" /> exceeds <see cref="Length" />.
         /// </exception>
         /// <remarks>
         ///     The returned string is a view over the same buffer as this instance;
@@ -976,6 +1025,9 @@ namespace NativeCollections
         /// </summary>
         /// <typeparam name="TTo">The type to reinterpret the characters as.</typeparam>
         /// <returns>A span over the characters currently considered part of this.</returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the number of elements in the resulting view exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly Span<TTo> Cast<TTo>() where TTo : unmanaged => MemoryMarshal.Cast<char, TTo>(AsSpan());
 
@@ -989,7 +1041,13 @@ namespace NativeCollections
         ///     A span over the characters currently considered part of this, starting at <paramref name="start" />.
         /// </returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="start" /> is negative or greater than <see cref="Length" />.
+        ///     Thrown when <paramref name="start" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="start" /> is greater than <see cref="Length" />.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the number of elements in the resulting view exceeds <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly Span<TTo> Cast<TTo>(int start) where TTo : unmanaged => MemoryMarshal.Cast<char, TTo>(AsSpan().Slice(start));
@@ -1002,8 +1060,16 @@ namespace NativeCollections
         /// <typeparam name="TTo">The type to reinterpret the characters as.</typeparam>
         /// <returns>A span over the specified portion of the characters currently considered part of this.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="start" /> or <paramref name="length" /> is negative, or when
-        ///     <paramref name="start" /> plus <paramref name="length" /> exceeds <see cref="Length" />.
+        ///     Thrown when <paramref name="start" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="length" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="start" /> plus <paramref name="length" /> exceeds <see cref="Length" />.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the number of elements in the resulting view exceeds <see cref="int.MaxValue" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly Span<TTo> Cast<TTo>(int start, int length) where TTo : unmanaged => MemoryMarshal.Cast<char, TTo>(AsSpan().Slice(start, length));
@@ -1051,6 +1117,10 @@ namespace NativeCollections
         ///     Returns the hash code for this instance.
         /// </summary>
         /// <returns>The hash code for this instance.</returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte length of the text exceeds <see cref="int.MaxValue" /> and the default hash implementation is
+        ///     used.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly override int GetHashCode() => GetHashCode(Text);
 
@@ -1058,6 +1128,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public readonly override string ToString() => Text.ToString();
 
         /// <summary>
@@ -1087,8 +1158,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="count">The number of characters by which to advance the length.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="count" /> is negative or
-        ///     would make the length exceed <see cref="Capacity" />.
+        ///     Thrown when <paramref name="count" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="count" /> would make the length exceed <see cref="Capacity" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Advance(int count)
@@ -1103,8 +1176,10 @@ namespace NativeCollections
         /// <param name="sizeHint">The length of the returned span.</param>
         /// <returns>A span starting at the current length of this with <paramref name="sizeHint" /> elements.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="sizeHint" /> is negative
-        ///     or does not fit in the unused portion of the buffer.
+        ///     Thrown when <paramref name="sizeHint" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="sizeHint" /> does not fit in the unused portion of the buffer.
         /// </exception>
         /// <remarks>
         ///     When <paramref name="sizeHint" /> is 0, the returned span is empty; no minimum space is reserved.
@@ -1510,6 +1585,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="buffer">The characters to hash.</param>
         /// <returns>The hash code for the specified characters.</returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte length of the text exceeds <see cref="int.MaxValue" /> and the default hash implementation is
+        ///     used.
+        /// </exception>
         [Customizable]
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int GetHashCode(ReadOnlySpan<char> buffer)
@@ -1529,6 +1608,10 @@ namespace NativeCollections
         /// <returns>The hash code for the specified characters.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
         ///     Thrown when <paramref name="charCount" /> is negative.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte length of the text exceeds <see cref="int.MaxValue" /> and the default hash implementation is
+        ///     used.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int GetHashCode(char* ptr, int charCount)
@@ -1554,6 +1637,10 @@ namespace NativeCollections
         ///     <see langword="true" /> if <paramref name="obj" /> is <see langword="null" /> or the formatted
         ///     value was appended; otherwise, <see langword="false" /> if the remaining space is insufficient.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool AppendFormat<T>(T? obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null) where T : struct => !obj.HasValue || AppendFormat(obj.GetValueOrDefault(), format, provider);
 
@@ -1568,6 +1655,10 @@ namespace NativeCollections
         ///     <see langword="true" /> if the formatted value was appended; otherwise,
         ///     <see langword="false" /> if the remaining space is insufficient.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool AppendFormat<T>(T? obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1613,6 +1704,7 @@ namespace NativeCollections
         /// <returns>
         ///     <see langword="true" /> if the formatted value was appended; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails in builds targeting .NET 6 through .NET 9.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool AppendFormatted([MustNotSelfAlias] ref DefaultInterpolatedStringHandler handler, bool clear = true)
         {
@@ -1639,6 +1731,7 @@ namespace NativeCollections
         /// <returns>
         ///     <see langword="true" /> if the formatted value was appended; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails in builds targeting .NET 6 through .NET 9.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool AppendFormatted(IFormatProvider? provider, [MustNotSelfAlias] [InterpolatedStringHandlerArgument("provider")] ref DefaultInterpolatedStringHandler handler, bool clear = true)
         {
@@ -1665,6 +1758,9 @@ namespace NativeCollections
         ///     <see langword="true" /> if the value was successfully
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool AppendFormattable<T>(T obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null) where T : ISpanFormattable
         {
@@ -1687,6 +1783,9 @@ namespace NativeCollections
         ///     <see langword="true" /> if the value was successfully
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool AppendFormattable(decimal obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1709,6 +1808,9 @@ namespace NativeCollections
         ///     <see langword="true" /> if the value was successfully
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool AppendFormattable(DateTime obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1731,6 +1833,9 @@ namespace NativeCollections
         ///     <see langword="true" /> if the value was successfully
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool AppendFormattable(byte obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1753,6 +1858,9 @@ namespace NativeCollections
         ///     <see langword="true" /> if the value was successfully
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool AppendFormattable(DateTimeOffset obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1775,6 +1883,9 @@ namespace NativeCollections
         ///     <see langword="true" /> if the value was successfully
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool AppendFormattable(double obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1797,6 +1908,9 @@ namespace NativeCollections
         ///     <see langword="true" /> if the value was successfully
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool AppendFormattable(Guid obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? _ = null)
         {
@@ -1820,6 +1934,9 @@ namespace NativeCollections
         ///     <see langword="true" /> if the value was successfully
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool AppendFormattable(Half obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1843,6 +1960,9 @@ namespace NativeCollections
         ///     <see langword="true" /> if the value was successfully
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool AppendFormattable(short obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1865,6 +1985,9 @@ namespace NativeCollections
         ///     <see langword="true" /> if the value was successfully
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool AppendFormattable(int obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1887,6 +2010,9 @@ namespace NativeCollections
         ///     <see langword="true" /> if the value was successfully
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool AppendFormattable(long obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1909,6 +2035,9 @@ namespace NativeCollections
         ///     <see langword="true" /> if the value was successfully
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool AppendFormattable(sbyte obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1931,6 +2060,9 @@ namespace NativeCollections
         ///     <see langword="true" /> if the value was successfully
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool AppendFormattable(float obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1953,6 +2085,9 @@ namespace NativeCollections
         ///     <see langword="true" /> if the value was successfully
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool AppendFormattable(TimeSpan obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1975,6 +2110,9 @@ namespace NativeCollections
         ///     <see langword="true" /> if the value was successfully
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool AppendFormattable(ushort obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -1997,6 +2135,9 @@ namespace NativeCollections
         ///     <see langword="true" /> if the value was successfully
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool AppendFormattable(uint obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -2019,6 +2160,9 @@ namespace NativeCollections
         ///     <see langword="true" /> if the value was successfully
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool AppendFormattable(ulong obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
         {
@@ -2041,6 +2185,9 @@ namespace NativeCollections
         ///     <see langword="true" /> if the value was successfully
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool AppendFormattable(nint obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null) => Environment.Is64BitProcess ? AppendFormattable(I64.FromIsizeUnchecked(obj), format, provider) : AppendFormattable(I32.FromIsizeUnchecked(obj), format, provider);
 
@@ -2054,6 +2201,9 @@ namespace NativeCollections
         ///     <see langword="true" /> if the value was successfully
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="FormatException">
+        ///     Thrown when <paramref name="format" /> is invalid for the value being formatted.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool AppendFormattable(nuint obj, [MustNotSelfAlias] ReadOnlySpan<char> format = default, IFormatProvider? provider = null) => Environment.Is64BitProcess ? AppendFormattable(U64.FromUsizeUnchecked(obj), format, provider) : AppendFormattable(U32.FromUsizeUnchecked(obj), format, provider);
 
@@ -2067,6 +2217,7 @@ namespace NativeCollections
         ///     <see langword="true" /> if the value was successfully
         ///     formatted and appended; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="NullReferenceException">Thrown if <paramref name="obj" /> is null.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool AppendFormattable(Version obj, [MustNotSelfAlias] ReadOnlySpan<char> _ = default, IFormatProvider? __ = null)
         {

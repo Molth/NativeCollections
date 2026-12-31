@@ -114,7 +114,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="index">The byte offset from the start of the buffer at which to access a byte.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="index" /> is negative or greater than or equal to <see cref="Length" />.
+        ///     Thrown when <paramref name="index" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="index" /> is greater than or equal to <see cref="Length" />.
         /// </exception>
         public readonly byte* this[int index]
         {
@@ -185,8 +188,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="count">The number of bytes by which to advance the position.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="count" /> is negative or the resulting position
-        ///     would exceed <see cref="Length" />.
+        ///     Thrown when <paramref name="count" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the resulting position would exceed <see cref="Length" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Advance(int count)
@@ -221,7 +226,10 @@ namespace NativeCollections
         /// </summary>
         /// <param name="position">The position to set.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when the position is set to a negative value or a value greater than <see cref="Length" />.
+        ///     Thrown when the position is set to a negative value.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the position is set to a value greater than <see cref="Length" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void SetPosition(int position)
@@ -290,8 +298,11 @@ namespace NativeCollections
         /// <param name="count">The number of values to write.</param>
         /// <typeparam name="T">The unmanaged element type of the values to write.</typeparam>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="count" /> is negative or the remaining space is insufficient
-        ///     to write <paramref name="count" /> values of type <typeparamref name="T" />.
+        ///     Thrown when <paramref name="count" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the remaining space is insufficient to write <paramref name="count" /> values of type
+        ///     <typeparamref name="T" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Write<T>([MustNotSelfAlias] T* obj, int count) where T : unmanaged
@@ -401,8 +412,10 @@ namespace NativeCollections
         /// <param name="buffer">The source buffer containing the bytes to write.</param>
         /// <param name="length">The number of bytes to write.</param>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="length" /> is negative or the remaining
-        ///     space is insufficient to write <paramref name="length" /> bytes.
+        ///     Thrown when <paramref name="length" /> is negative.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when the remaining space is insufficient to write <paramref name="length" /> bytes.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void WriteBytes([MustNotSelfAlias] byte* buffer, int length)

@@ -43,6 +43,35 @@ namespace NativeCollections
         /// <exception cref="KeyNotFoundException">
         ///     Thrown when the property is retrieved and <paramref name="key" /> does not exist in the collection.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when setting a missing key requires growth and the byte count of the bucket
+        ///     and entry arrays including any alignment padding exceeds the range of a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when setting a missing key requires
+        ///     growth and the built-in allocator's required byte count for the shard including alignment padding and
+        ///     allocation metadata exceeds the maximum native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when setting a missing key requires
+        ///     growth and the built-in allocator's required allocation size for the shard is representable as a
+        ///     native-sized unsigned integer but exceeds the maximum native-sized signed integer.
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown on 64-bit processes when setting a missing key requires growth in a shard at a capacity of
+        ///     2,147,483,587 or greater.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when the property is retrieved and memory allocation fails while formatting a missing key.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when setting a missing key requires growth in a shard and native memory allocation fails
+        ///     and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when setting a missing key requires growth in a shard whose capacity is at most 3,599,684 and
+        ///     memory allocation fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
+        /// </exception>
         public TValue this[TKey key]
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -73,7 +102,10 @@ namespace NativeCollections
         /// <value>
         ///     The number of key/value pairs contained in this.
         /// </value>
-        /// <exception cref="OverflowException">Thrown when the dictionary contains too many elements.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 64-bit processes when the sum of the separately observed shard counts exceeds
+        ///     <see cref="int.MaxValue" />.
+        /// </exception>
         /// <remarks>
         ///     Each shard is read while its read lock is held, so the counts
         ///     are accumulated shard by shard rather than captured atomically
@@ -103,6 +135,14 @@ namespace NativeCollections
         ///     the default initial capacity, and uses the default comparer for the key type.
         /// </summary>
         /// <returns>A new instance.</returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when calculating the shard table size overflows a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when calculating the combined size of a shard's buckets and entries overflows a native
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeShardedDictionary<TKey, TValue> Create() => Create(-1, 31);
 
@@ -118,9 +158,42 @@ namespace NativeCollections
         /// </param>
         /// <returns>A new instance.</returns>
         /// <exception cref="ArgumentOutOfRangeException">
-        ///     Thrown when <paramref name="concurrencyLevel" /> is less than 1 and not -1,
-        ///     or <paramref name="capacity" /> is negative.
+        ///     Thrown when <paramref name="concurrencyLevel" /> is less than -1.
         /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="concurrencyLevel" /> is zero.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="capacity" /> is negative.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when calculating the shard table size overflows a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required byte count for the shard table including alignment padding and allocation metadata exceeds the
+        ///     maximum native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required allocation size for the shard table is representable as a native-sized unsigned integer but
+        ///     exceeds the maximum native-sized signed integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when calculating the combined size of a shard's buckets and entries overflows a native
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required byte count for a shard's buckets and entries including alignment padding and allocation
+        ///     metadata exceeds the maximum native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when the built-in allocator's
+        ///     required allocation size for a shard's buckets and entries is representable as a native-sized unsigned
+        ///     integer but exceeds the maximum native-sized signed integer.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         /// <remarks>
         ///     The concurrency level is rounded up to a power of two, capped at 2^30 shards.
         ///     Each shard may round up the requested capacity independently. A shard can
@@ -176,6 +249,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public override string ToString() => SR.Format("NativeShardedDictionary<{0}, {1}>", SR.GetTypeName(typeof(TKey)), SR.GetTypeName(typeof(TValue)));
 
         /// <summary>
@@ -237,6 +311,32 @@ namespace NativeCollections
         ///     <see langword="true" /> if the key/value pair was successfully
         ///     added to this; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when inserting a new element requires growth and the byte count of the bucket
+        ///     and entry arrays including any alignment padding exceeds the range of a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required byte count for the shard including alignment
+        ///     padding and allocation metadata exceeds the maximum native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required allocation size for the shard is representable as
+        ///     a native-sized unsigned integer but exceeds the maximum native-sized signed integer.
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown on 64-bit processes when inserting a new element requires growth in a shard at a capacity of
+        ///     2,147,483,587 or greater.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth in a shard and native memory allocation fails
+        ///     and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth in a shard whose capacity is at most 3,599,684 and
+        ///     memory allocation fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
+        /// </exception>
         public bool TryAdd(TKey key, TValue value)
         {
             ref var shard = ref GetShard(U32.FromI32Unchecked(key.GetHashCode()));
@@ -382,6 +482,32 @@ namespace NativeCollections
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="valueFactory" /> is <see langword="null" />.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when inserting a new element requires growth and the byte count of the bucket
+        ///     and entry arrays including any alignment padding exceeds the range of a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required byte count for the shard including alignment
+        ///     padding and allocation metadata exceeds the maximum native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required allocation size for the shard is representable as
+        ///     a native-sized unsigned integer but exceeds the maximum native-sized signed integer.
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown on 64-bit processes when inserting a new element requires growth in a shard at a capacity of
+        ///     2,147,483,587 or greater.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth in a shard and native memory allocation fails
+        ///     and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth in a shard whose capacity is at most 3,599,684 and
+        ///     memory allocation fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
+        /// </exception>
         /// <remarks>
         ///     <paramref name="valueFactory" /> runs while the write lock of the target shard is held;
         ///     it must not call back into this dictionary instance.
@@ -415,6 +541,32 @@ namespace NativeCollections
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="valueFactory" /> is <see langword="null" />.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when inserting a new element requires growth and the byte count of the bucket
+        ///     and entry arrays including any alignment padding exceeds the range of a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required byte count for the shard including alignment
+        ///     padding and allocation metadata exceeds the maximum native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required allocation size for the shard is representable as
+        ///     a native-sized unsigned integer but exceeds the maximum native-sized signed integer.
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown on 64-bit processes when inserting a new element requires growth in a shard at a capacity of
+        ///     2,147,483,587 or greater.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth in a shard and native memory allocation fails
+        ///     and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth in a shard whose capacity is at most 3,599,684 and
+        ///     memory allocation fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
+        /// </exception>
         /// <remarks>
         ///     <paramref name="valueFactory" /> runs while the write lock of the target shard is held;
         ///     it must not call back into this dictionary instance.
@@ -443,6 +595,32 @@ namespace NativeCollections
         ///     The value for the key. This will be either the existing value for the key
         ///     if the key is already in this, or the new value if the key was not in this.
         /// </returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when inserting a new element requires growth and the byte count of the bucket
+        ///     and entry arrays including any alignment padding exceeds the range of a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required byte count for the shard including alignment
+        ///     padding and allocation metadata exceeds the maximum native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required allocation size for the shard is representable as
+        ///     a native-sized unsigned integer but exceeds the maximum native-sized signed integer.
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown on 64-bit processes when inserting a new element requires growth in a shard at a capacity of
+        ///     2,147,483,587 or greater.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth in a shard and native memory allocation fails
+        ///     and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth in a shard whose capacity is at most 3,599,684 and
+        ///     memory allocation fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
+        /// </exception>
         public TValue GetOrAdd(TKey key, TValue value)
         {
             ref var shard = ref GetShard(U32.FromI32Unchecked(key.GetHashCode()));
@@ -475,8 +653,36 @@ namespace NativeCollections
         ///     the key was absent) or the result of updateValueFactory (if the key was present).
         /// </returns>
         /// <exception cref="ArgumentNullException">
-        ///     Thrown when <paramref name="addValueFactory" /> or
-        ///     <paramref name="updateValueFactory" /> is <see langword="null" />.
+        ///     Thrown when <paramref name="addValueFactory" /> is <see langword="null" />.
+        /// </exception>
+        /// <exception cref="ArgumentNullException">
+        ///     Thrown when <paramref name="updateValueFactory" /> is <see langword="null" />.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when inserting a new element requires growth and the byte count of the bucket
+        ///     and entry arrays including any alignment padding exceeds the range of a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required byte count for the shard including alignment
+        ///     padding and allocation metadata exceeds the maximum native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required allocation size for the shard is representable as
+        ///     a native-sized unsigned integer but exceeds the maximum native-sized signed integer.
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown on 64-bit processes when inserting a new element requires growth in a shard at a capacity of
+        ///     2,147,483,587 or greater.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth in a shard and native memory allocation fails
+        ///     and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth in a shard whose capacity is at most 3,599,684 and
+        ///     memory allocation fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
         /// </exception>
         /// <remarks>
         ///     Both factories run while the write lock of the target shard is held; they must not
@@ -519,8 +725,36 @@ namespace NativeCollections
         ///     the key was absent) or the result of updateValueFactory (if the key was present).
         /// </returns>
         /// <exception cref="ArgumentNullException">
-        ///     Thrown when <paramref name="addValueFactory" /> or
-        ///     <paramref name="updateValueFactory" /> is <see langword="null" />.
+        ///     Thrown when <paramref name="addValueFactory" /> is <see langword="null" />.
+        /// </exception>
+        /// <exception cref="ArgumentNullException">
+        ///     Thrown when <paramref name="updateValueFactory" /> is <see langword="null" />.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when inserting a new element requires growth and the byte count of the bucket
+        ///     and entry arrays including any alignment padding exceeds the range of a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required byte count for the shard including alignment
+        ///     padding and allocation metadata exceeds the maximum native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required allocation size for the shard is representable as
+        ///     a native-sized unsigned integer but exceeds the maximum native-sized signed integer.
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown on 64-bit processes when inserting a new element requires growth in a shard at a capacity of
+        ///     2,147,483,587 or greater.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth in a shard and native memory allocation fails
+        ///     and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth in a shard whose capacity is at most 3,599,684 and
+        ///     memory allocation fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
         /// </exception>
         /// <remarks>
         ///     Both factories run while the write lock of the target shard is held; they must not
@@ -565,6 +799,32 @@ namespace NativeCollections
         /// <exception cref="ArgumentNullException">
         ///     Thrown when <paramref name="updateValueFactory" /> is <see langword="null" />.
         /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when inserting a new element requires growth and the byte count of the bucket
+        ///     and entry arrays including any alignment padding exceeds the range of a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required byte count for the shard including alignment
+        ///     padding and allocation metadata exceeds the maximum native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required allocation size for the shard is representable as
+        ///     a native-sized unsigned integer but exceeds the maximum native-sized signed integer.
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown on 64-bit processes when inserting a new element requires growth in a shard at a capacity of
+        ///     2,147,483,587 or greater.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth in a shard and native memory allocation fails
+        ///     and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth in a shard whose capacity is at most 3,599,684 and
+        ///     memory allocation fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
+        /// </exception>
         /// <remarks>
         ///     <paramref name="updateValueFactory" /> runs while the write lock of the target shard
         ///     is held; it must not call back into this dictionary instance.
@@ -601,6 +861,32 @@ namespace NativeCollections
         /// </summary>
         /// <param name="key">The key to insert.</param>
         /// <param name="value">The value to insert.</param>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when inserting a new element requires growth and the byte count of the bucket
+        ///     and entry arrays including any alignment padding exceeds the range of a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required byte count for the shard including alignment
+        ///     padding and allocation metadata exceeds the maximum native-sized unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes in the .NET Standard 2.1 or .NET 5 builds when inserting a new element
+        ///     requires growth and the built-in allocator's required allocation size for the shard is representable as
+        ///     a native-sized unsigned integer but exceeds the maximum native-sized signed integer.
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        ///     Thrown on 64-bit processes when inserting a new element requires growth in a shard at a capacity of
+        ///     2,147,483,587 or greater.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth in a shard and native memory allocation fails
+        ///     and the configured abort callback returns.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when inserting a new element requires growth in a shard whose capacity is at most 3,599,684 and
+        ///     memory allocation fails in the .NET Standard 2.1, .NET 5, or .NET 6 builds.
+        /// </exception>
         private void TryInsertOverwriteExisting(TKey key, TValue value)
         {
             ref var shard = ref GetShard(U32.FromI32Unchecked(key.GetHashCode()));
@@ -637,7 +923,10 @@ namespace NativeCollections
         /// <returns>
         ///     The total number of key/value pairs contained in all of <paramref name="shards" />.
         /// </returns>
-        /// <exception cref="OverflowException">Thrown when the dictionary contains too many elements.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 64-bit processes when the sum of the separately observed shard counts exceeds
+        ///     <see cref="int.MaxValue" />.
+        /// </exception>
         /// <remarks>
         ///     Each shard is read while its read lock is held, so the counts
         ///     are accumulated shard by shard rather than captured atomically.
@@ -823,7 +1112,8 @@ namespace NativeCollections
             ///     The number of keys contained in this.
             /// </value>
             /// <exception cref="OverflowException">
-            ///     Thrown when the dictionary contains too many elements.
+            ///     Thrown on 64-bit processes when the sum of the separately observed shard counts exceeds
+            ///     <see cref="int.MaxValue" />.
             /// </exception>
             /// <remarks>
             ///     Each shard is read while its read lock is held, so the counts
@@ -937,7 +1227,8 @@ namespace NativeCollections
             ///     The number of values contained in this.
             /// </value>
             /// <exception cref="OverflowException">
-            ///     Thrown when the dictionary contains too many elements.
+            ///     Thrown on 64-bit processes when the sum of the separately observed shard counts exceeds
+            ///     <see cref="int.MaxValue" />.
             /// </exception>
             /// <remarks>
             ///     Each shard is read while its read lock is held, so the counts

@@ -52,6 +52,9 @@ namespace NativeCollections
         /// </summary>
         /// <param name="initialCapacity">The standard backing page size in bytes, including metadata, or zero to use 64 KiB.</param>
         /// <returns>The initialized allocator.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
+        /// </exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static NativeConcurrentLinearAllocator Create(nuint initialCapacity = 0)
         {
@@ -73,7 +76,24 @@ namespace NativeCollections
         /// <typeparam name="T">The unmanaged element type.</typeparam>
         /// <returns>The address of the allocated storage.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the element byte count or the backing allocation size cannot be represented.
+        ///     Thrown when calculating the element byte count overflows a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when calculating the page size including the header and alignment padding overflows a native unsigned
+        ///     integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required byte count plus alignment
+        ///     and allocation metadata exceeds the maximum native-sized unsigned value in the .NET Standard 2.1
+        ///     or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required allocation size is representable as a
+        ///     native-sized unsigned value but exceeds the maximum native-sized signed value in the .NET Standard 2.1
+        ///     or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         /// <remarks>The contents of the returned storage are unspecified.</remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -90,7 +110,24 @@ namespace NativeCollections
         /// <typeparam name="T">The unmanaged element type.</typeparam>
         /// <returns>The address of the allocated storage.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the element byte count or the backing allocation size cannot be represented.
+        ///     Thrown when calculating the element byte count overflows a native unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when calculating the page size including the header and alignment padding overflows a native unsigned
+        ///     integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required byte count plus alignment
+        ///     and allocation metadata exceeds the maximum native-sized unsigned value in the .NET Standard 2.1
+        ///     or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required allocation size is representable as a
+        ///     native-sized unsigned value but exceeds the maximum native-sized signed value in the .NET Standard 2.1
+        ///     or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T* AlignedAllocZeroed<T>(nuint elementCount) where T : unmanaged
@@ -106,10 +143,27 @@ namespace NativeCollections
         /// <param name="alignment">The required non-zero power-of-two alignment in bytes.</param>
         /// <returns>The address of the allocated storage.</returns>
         /// <exception cref="ArgumentException">
-        ///     Thrown when <paramref name="alignment" /> is zero or is not a power of two.
+        ///     Thrown when <paramref name="alignment" /> is zero.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when <paramref name="alignment" /> is non-zero and is not a power of two.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the backing allocation size cannot be represented.
+        ///     Thrown when adding the page header and alignment padding to the requested byte count overflows a native unsigned
+        ///     integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required byte count plus alignment
+        ///     and allocation metadata exceeds the maximum native-sized unsigned value in the .NET Standard 2.1
+        ///     or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required allocation size is representable as a
+        ///     native-sized unsigned value but exceeds the maximum native-sized signed value in the .NET Standard 2.1
+        ///     or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         /// <remarks>The contents of the returned storage are unspecified.</remarks>
         public void* AlignedAlloc(nuint byteCount, nuint alignment)
@@ -137,10 +191,27 @@ namespace NativeCollections
         /// <param name="alignment">The required non-zero power-of-two alignment in bytes.</param>
         /// <returns>The address of the allocated storage.</returns>
         /// <exception cref="ArgumentException">
-        ///     Thrown when <paramref name="alignment" /> is zero or is not a power of two.
+        ///     Thrown when <paramref name="alignment" /> is zero.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when <paramref name="alignment" /> is non-zero and is not a power of two.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the backing allocation size cannot be represented.
+        ///     Thrown when adding the page header and alignment padding to the requested byte count overflows a native unsigned
+        ///     integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required byte count plus alignment
+        ///     and allocation metadata exceeds the maximum native-sized unsigned value in the .NET Standard 2.1
+        ///     or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required allocation size is representable as a
+        ///     native-sized unsigned value but exceeds the maximum native-sized signed value in the .NET Standard 2.1
+        ///     or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         public void* AlignedAllocZeroed(nuint byteCount, nuint alignment)
         {
@@ -169,7 +240,21 @@ namespace NativeCollections
         /// <param name="mask">The effective alignment minus one.</param>
         /// <returns>The aligned block address.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the backing allocation size cannot be represented.
+        ///     Thrown when adding the page header and alignment padding to the requested byte count overflows a native unsigned
+        ///     integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required byte count plus alignment
+        ///     and allocation metadata exceeds the maximum native-sized unsigned value in the .NET Standard 2.1
+        ///     or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required allocation size is representable as a
+        ///     native-sized unsigned value but exceeds the maximum native-sized signed value in the .NET Standard 2.1
+        ///     or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static void* AllocateContended(Shard* shards, uint start, nuint size, nuint mask)
@@ -193,7 +278,21 @@ namespace NativeCollections
         /// <param name="mask">The effective alignment minus one.</param>
         /// <returns>The aligned block address.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the backing allocation size cannot be represented.
+        ///     Thrown when adding the page header and alignment padding to the requested byte count overflows a native unsigned
+        ///     integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required byte count plus alignment
+        ///     and allocation metadata exceeds the maximum native-sized unsigned value in the .NET Standard 2.1
+        ///     or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required allocation size is representable as a
+        ///     native-sized unsigned value but exceeds the maximum native-sized signed value in the .NET Standard 2.1
+        ///     or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static void* AllocateClaimed(Shard* shard, nuint size, nuint mask)
@@ -222,7 +321,21 @@ namespace NativeCollections
         /// <param name="mask">The effective alignment minus one.</param>
         /// <returns>The aligned block address.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the backing allocation size cannot be represented.
+        ///     Thrown when adding the page header and alignment padding to the requested byte count overflows a native unsigned
+        ///     integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required byte count plus alignment
+        ///     and allocation metadata exceeds the maximum native-sized unsigned value in the .NET Standard 2.1
+        ///     or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required allocation size is representable as a
+        ///     native-sized unsigned value but exceeds the maximum native-sized signed value in the .NET Standard 2.1
+        ///     or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static void* RefillClaimed(Shard* shard, nuint size, nuint mask)
@@ -351,7 +464,21 @@ namespace NativeCollections
         /// <param name="mask">The effective alignment minus one.</param>
         /// <returns>The aligned block address.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the backing allocation size cannot be represented.
+        ///     Thrown when adding the page header and alignment padding to the requested byte count overflows a native unsigned
+        ///     integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required byte count plus alignment
+        ///     and allocation metadata exceeds the maximum native-sized unsigned value in the .NET Standard 2.1
+        ///     or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required allocation size is representable as a
+        ///     native-sized unsigned value but exceeds the maximum native-sized signed value in the .NET Standard 2.1
+        ///     or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static void* AllocateDedicated(nuint size, nuint mask)
@@ -372,7 +499,21 @@ namespace NativeCollections
         /// <param name="mask">The effective alignment minus one.</param>
         /// <returns>The aligned block address.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the backing allocation size cannot be represented.
+        ///     Thrown when adding the page header and alignment padding to the requested byte count overflows a native unsigned
+        ///     integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required byte count plus alignment
+        ///     and allocation metadata exceeds the maximum native-sized unsigned value in the .NET Standard 2.1
+        ///     or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required allocation size is representable as a
+        ///     native-sized unsigned value but exceeds the maximum native-sized signed value in the .NET Standard 2.1
+        ///     or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         /// <remarks>A dedicated allocation leaves the current standard page in place.</remarks>
         [MethodImpl(MethodImplOptions.NoInlining)]

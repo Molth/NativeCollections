@@ -6,21 +6,25 @@ namespace NativeCollections
     ///     Atomic memory orderings.
     /// </summary>
     /// <remarks>
-    ///     Memory orderings specify the way atomic operations synchronize memory. In its weakest
-    ///     <see cref="Relaxed" />, only the memory directly touched by the operation is synchronized.
+    ///     Memory orderings specify the way atomic operations synchronize memory. <see cref="Relaxed" /> requests atomicity
+    ///     without additional ordering constraints.
     ///     On the other hand, a store-load pair of <see cref="SeqCst" /> operations synchronizes other
     ///     memory while additionally preserving a total order of such operations across all threads.
     ///     <br />
-    ///     Memory orderings are
+    ///     The ordering names correspond to
     ///     <see href="https://en.cppreference.com/w/cpp/atomic/memory_order">
-    ///         the same as those of C++20
+    ///         C++20
+    ///         memory orderings
     ///     </see>
     ///     .
+    ///     The implementation can provide stronger ordering than requested: <see cref="Relaxed" /> loads and stores use
+    ///     the same underlying volatile operations as <see cref="Acquire" /> loads and <see cref="Release" /> stores,
+    ///     respectively.
     /// </remarks>
     public enum Ordering
     {
         /// <summary>
-        ///     No ordering constraints, only atomic operations.
+        ///     Requests atomicity without additional ordering constraints.
         /// </summary>
         /// <remarks>
         ///     Corresponds to <c>memory_order_relaxed</c> in C++20.
@@ -28,15 +32,12 @@ namespace NativeCollections
         Relaxed,
 
         /// <summary>
-        ///     When coupled with a store, all previous operations become ordered before
-        ///     any load of this value with <see cref="Acquire" /> (or stronger) ordering.
+        ///     When coupled with a store, all previous operations become ordered before an <see cref="Acquire" /> (or
+        ///     stronger) load that observes that store.
         /// </summary>
         /// <remarks>
-        ///     In particular, all previous writes become visible to all threads that
-        ///     perform an <see cref="Acquire" /> (or stronger) load of this value.
-        ///     <br />
-        ///     Notice that using this ordering for an operation that combines
-        ///     loads and stores leads to a <see cref="Relaxed" /> load operation!
+        ///     All previous writes become visible to a thread that performs an <see cref="Acquire" /> (or stronger)
+        ///     load that observes that store.
         ///     <br />
         ///     This ordering is only applicable for operations that can perform a store.
         ///     <br />
@@ -52,9 +53,6 @@ namespace NativeCollections
         /// <remarks>
         ///     In particular, all subsequent loads will see data written before the store.
         ///     <br />
-        ///     Notice that using this ordering for an operation that combines
-        ///     loads and stores leads to a <see cref="Relaxed" /> store operation!
-        ///     <br />
         ///     This ordering is only applicable for operations that can perform a load.
         ///     <br />
         ///     Corresponds to <c>memory_order_acquire</c> in C++20.
@@ -67,10 +65,6 @@ namespace NativeCollections
         /// <remarks>
         ///     For loads it uses <see cref="Acquire" /> ordering. For
         ///     stores it uses the <see cref="Release" /> ordering.
-        ///     <br />
-        ///     Notice that in the case of <c>compare_and_swap</c>, it is possible that the operation
-        ///     ends up not performing any store and hence it has just <see cref="Acquire" /> ordering.
-        ///     However, <see cref="AcqRel" /> will never perform <see cref="Relaxed" /> accesses.
         ///     <br />
         ///     Corresponds to <c>memory_order_acq_rel</c> in C++20.
         /// </remarks>

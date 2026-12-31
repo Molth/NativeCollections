@@ -76,7 +76,29 @@ namespace NativeCollections
         ///     Thrown when <paramref name="capacity" /> is negative.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the backing allocation size cannot be represented.
+        ///     Thrown on 32-bit processes when the byte count required for the blocks exceeds the maximum native-sized
+        ///     unsigned value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when rounding the representable block-storage byte count up to the bitmap
+        ///     alignment exceeds the maximum native-sized unsigned value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on 32-bit processes when adding the occupancy bitmap storage to the representable aligned
+        ///     block-storage size exceeds the maximum native-sized unsigned value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required byte count plus alignment and
+        ///     allocation metadata exceeds the maximum native-sized unsigned value in the .NET Standard 2.1 or .NET 5
+        ///     builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when using the built-in native allocator and the required allocation size is representable as a
+        ///     native-sized unsigned value but exceeds the maximum native-sized signed value in the .NET Standard 2.1
+        ///     or .NET 5 builds on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when native memory allocation fails and the configured abort callback returns.
         /// </exception>
         public static NativeFixedSizeMemoryPool<T> Create(int capacity)
         {
@@ -345,6 +367,7 @@ namespace NativeCollections
         ///     Returns the string representation of this instance.
         /// </summary>
         /// <returns>The string representation of this instance.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         public override string ToString() => SR.Format("NativeFixedSizeMemoryPool<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>
