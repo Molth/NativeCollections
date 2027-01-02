@@ -45,7 +45,7 @@ namespace NativeCollections
         private int _version;
 
         /// <summary>
-        ///     Pre-computed multiplier for use on 64-bit performing faster modulo operations.
+        ///     Precomputed multiplier for use on 64-bit performing faster modulo operations.
         /// </summary>
         private readonly HashHelpers.FastModImpl _fastModImpl;
 

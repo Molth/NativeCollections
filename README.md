@@ -43,7 +43,7 @@ Apply each rule where its conditions hold. For a question limited to documented 
 ### Assess safety at the call boundary
 
 - Identify the conditions required for each access and which party establishes and maintains them. Trace what types, construction, validation, and delegated operations guarantee. An unchecked operation may rely on an earlier guarantee only while it holds on every path to the access.
-- Establish the caller's documented obligations before use and preserve them through the last dependent operation. Safety depends on these obligations and the implementation's guarantees, not on whether the operation uses an `unsafe` context, an `Unsafe` identifier, or native storage.
+- Establish the caller's documented obligations before use and preserve them through the last dependent operation. Safety depends on these obligations and the implementation's guarantees, not on whether the operation uses an `unsafe` context, a name prefixed with `Unsafe`, or native storage.
 - Treat analyzer results as evidence only for the rules and code paths actually checked. When relying on a diagnostic or its absence, verify which analyzers ran in the consuming build. A package reference, clean build, or passing tests alone cannot establish that a borrowed address remains valid through its last use.
 - Trace values through argument preparation, implicit conversions, and wrappers. Verify units, signedness, range, and overflow behavior at each step that can change the result. A later conversion cannot recover discarded bits. Account for the caller's build settings and the target pointer width.
 - If neither the implementation nor the caller contract establishes a necessary condition, report the gap. Do not invent a precondition. The frequency of low-level operations alone cannot establish failure probability.
@@ -119,7 +119,7 @@ Apply these rules to types whose representation or storage the selected library 
 
 ### Preserve source attribution
 
-The [license](LICENSE) requires all copies or substantial portions of the software to include its copyright and permission notices. A repository link, license identifier, or AI credit alone cannot satisfy this condition.
+The [license](LICENSE) requires all copies or substantial portions of the software to include its copyright and permission notices. A repository link, license id, or AI credit alone cannot satisfy this condition.
 
 Apply these additional project instructions when reusing NativeCollections source or documentation. Calling the public API alone does not establish that source or documentation was copied. Check separately whether the deliverable includes the library itself. These instructions do not change the license terms.
 

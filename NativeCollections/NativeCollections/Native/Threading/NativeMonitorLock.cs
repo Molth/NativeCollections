@@ -217,7 +217,7 @@ namespace NativeCollections
 
         /// <summary>
         ///     Releases the lock on an object and blocks the current thread until it reacquires the
-        ///     lock. If the specified time-out interval elapses, the thread enters the ready queue.
+        ///     lock. If the specified timeout interval elapses, the thread enters the ready queue.
         /// </summary>
         /// <param name="millisecondsTimeout">
         ///     The number of milliseconds to wait before the thread enters the ready queue.
@@ -299,7 +299,7 @@ namespace NativeCollections
 
         /// <summary>
         ///     Releases the lock on an object and blocks the current thread until it reacquires the
-        ///     lock. If the specified time-out interval elapses, the thread enters the ready queue.
+        ///     lock. If the specified timeout interval elapses, the thread enters the ready queue.
         /// </summary>
         /// <param name="timeout">
         ///     A <see cref="TimeSpan" /> representing the amount of
@@ -335,7 +335,7 @@ namespace NativeCollections
 
         /// <summary>
         ///     Releases the lock on an object and blocks the current thread until it reacquires
-        ///     the lock. If the specified time-out interval elapses, the thread enters the ready
+        ///     the lock. If the specified timeout interval elapses, the thread enters the ready
         ///     queue. This method also specifies whether the synchronization domain for the context
         ///     (if in a synchronized context) is exited before the wait and reacquired afterward.
         /// </summary>
@@ -361,7 +361,7 @@ namespace NativeCollections
 
         /// <summary>
         ///     Releases the lock on an object and blocks the current thread until it reacquires the lock. If
-        ///     the specified time-out interval elapses, the thread enters the ready queue. Optionally exits the
+        ///     the specified timeout interval elapses, the thread enters the ready queue. Optionally exits the
         ///     synchronization domain for the synchronized context before the wait and reacquires the domain afterward.
         /// </summary>
         /// <param name="timeout">

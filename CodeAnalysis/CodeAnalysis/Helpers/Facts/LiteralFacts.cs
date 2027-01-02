@@ -49,7 +49,7 @@ namespace Roslyn
         /// <returns>The suffix that writes a literal of the type, or <see langword="null" /> when it has none.</returns>
         /// <remarks>
         ///     The overload resolves a declaration whose type is written as an alias or as a qualified name,
-        ///     which the name based mapping cannot classify.
+        ///     which the name-based mapping cannot classify.
         /// </remarks>
         public static string? GetLiteralSuffix(SpecialType type) => type switch
         {
@@ -625,7 +625,7 @@ namespace Roslyn
         }
 
         /// <summary>
-        ///     Separates an identifier or literal from adjacent word tokens after a rewrite.
+        ///     Separates name or literal tokens from adjacent word tokens after a rewrite.
         /// </summary>
         /// <param name="original">The expression being replaced.</param>
         /// <param name="replacement">The replacement with its exterior trivia.</param>

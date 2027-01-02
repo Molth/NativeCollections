@@ -956,7 +956,7 @@ namespace NativeCollections
             public UnsafeReaderWriterLock RwLock;
 
             /// <summary>
-            ///     The underlying hash map holding the key‑value pairs for this shard.
+            ///     The underlying hash map holding the key-value pairs for this shard.
             /// </summary>
             public UnsafeDictionary<TKey, TValue> HashMap;
         }

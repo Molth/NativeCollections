@@ -239,7 +239,6 @@ namespace NativeCollections
             if (source.IsEmpty)
             {
                 handle = GetUnsafeHandle<EmptyFrozenSet<T>, T>();
-                Unsafe.As<FrozenSetValue, EmptyFrozenSet<T>>(ref handle.Value) = default;
                 return handle;
             }
 

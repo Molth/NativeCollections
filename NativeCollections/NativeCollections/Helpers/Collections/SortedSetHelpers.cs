@@ -64,11 +64,11 @@ namespace NativeCollections
         public struct Node<T> where T : unmanaged, IComparable<T>
         {
             /// <summary>
-            ///     Determines whether the given node is non‑null and red.
+            ///     Determines whether the given node is non-null and red.
             /// </summary>
             /// <param name="node">The node to check.</param>
             /// <returns>
-            ///     <see langword="true" /> if the node is non‑null and red; otherwise, <see langword="false" />.
+            ///     <see langword="true" /> if the node is non-null and red; otherwise, <see langword="false" />.
             /// </returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public static bool IsNonNullRed(Node<T>* node) => node != null && node->IsRed;
@@ -305,7 +305,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Represents a node in a red‑black tree that stores a key‑value pair.
+        ///     Represents a node in a red‑black tree that stores a key-value pair.
         /// </summary>
         /// <typeparam name="TKey">
         ///     The type of the key, which must implement <see cref="IComparable{TKey}" />.
@@ -315,11 +315,11 @@ namespace NativeCollections
         public struct Node<TKey, TValue> where TKey : unmanaged, IComparable<TKey> where TValue : unmanaged
         {
             /// <summary>
-            ///     Determines whether the given node is non‑null and red.
+            ///     Determines whether the given node is non-null and red.
             /// </summary>
             /// <param name="node">The node to check.</param>
             /// <returns>
-            ///     <see langword="true" /> if the node is non‑null and red; otherwise, <see langword="false" />.
+            ///     <see langword="true" /> if the node is non-null and red; otherwise, <see langword="false" />.
             /// </returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             public static bool IsNonNullRed(Node<TKey, TValue>* node) => node != null && node->IsRed;

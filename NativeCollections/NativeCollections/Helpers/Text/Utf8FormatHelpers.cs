@@ -557,7 +557,7 @@ namespace NativeCollections
         public static bool TryGetBytes(ReadOnlySpan<char> chars, Span<byte> bytes, out int bytesWritten) => EncodingHelpers.TryGetBytes(Encoding.UTF8, chars, bytes, out bytesWritten);
 
         /// <summary>
-        ///     Represents a 2‑byte structure used for unaligned memory operations.
+        ///     Represents a 2-byte structure used for unaligned memory operations.
         /// </summary>
         [StructLayout(LayoutKind.Sequential, Size = 2)]
         public readonly struct DummyBytes2
@@ -569,7 +569,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Represents a 3‑byte structure used for unaligned memory operations.
+        ///     Represents a 3-byte structure used for unaligned memory operations.
         /// </summary>
         [StructLayout(LayoutKind.Sequential, Size = 3)]
         public readonly struct DummyBytes3

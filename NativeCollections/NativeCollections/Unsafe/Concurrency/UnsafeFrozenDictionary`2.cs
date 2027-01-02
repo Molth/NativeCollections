@@ -284,7 +284,6 @@ namespace NativeCollections
             if (source.IsEmpty)
             {
                 handle = GetUnsafeHandle<EmptyFrozenDictionary<TKey, TValue>, TKey, TValue>();
-                Unsafe.As<FrozenDictionaryValue, EmptyFrozenDictionary<TKey, TValue>>(ref handle.Value) = default;
                 return handle;
             }
 

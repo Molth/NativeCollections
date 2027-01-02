@@ -423,7 +423,7 @@ namespace NativeCollections
         /// </summary>
         /// <param name="bufferSize">The buffer size (in elements).</param>
         /// <returns>
-        ///     The zero‑based index of the bucket that can accommodate the specified
+        ///     The zero-based index of the bucket that can accommodate the specified
         ///     size. Buckets correspond to powers of two, starting from 16.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

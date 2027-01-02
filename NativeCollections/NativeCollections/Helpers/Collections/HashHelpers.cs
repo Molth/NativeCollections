@@ -149,14 +149,14 @@ namespace NativeCollections
         public readonly struct FastModImpl
         {
             /// <summary>
-            ///     Pre-computed multiplier for use on 64-bit performing faster modulo operations.
+            ///     Precomputed multiplier for use on 64-bit performing faster modulo operations.
             /// </summary>
             private readonly ulong _fastModMultiplier;
 
             /// <summary>
             ///     Initializes a new instance with the specified multiplier.
             /// </summary>
-            /// <param name="fastModMultiplier">The pre-computed multiplier used for fast modulo operations.</param>
+            /// <param name="fastModMultiplier">The precomputed multiplier used for fast modulo operations.</param>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             private FastModImpl(ulong fastModMultiplier) => _fastModMultiplier = fastModMultiplier;
 
@@ -196,11 +196,11 @@ namespace NativeCollections
             private static ulong GetFastModMultiplier(uint divisor) => (ulong.MaxValue / U64.FromU32Unchecked(divisor)).WrappingAdd(1UL);
 
             /// <summary>
-            ///     Performs a mod operation using the multiplier pre-computed with <see cref="GetFastModMultiplier" />.
+            ///     Performs a mod operation using the multiplier precomputed with <see cref="GetFastModMultiplier" />.
             /// </summary>
             /// <param name="value">The value to reduce.</param>
             /// <param name="divisor">The divisor used for the mod operation.</param>
-            /// <param name="multiplier">The multiplier pre-computed by <see cref="GetFastModMultiplier" />.</param>
+            /// <param name="multiplier">The multiplier precomputed by <see cref="GetFastModMultiplier" />.</param>
             /// <returns>The remainder of <paramref name="value" /> divided by <paramref name="divisor" />.</returns>
             /// <remarks>This should only be used on 64-bit.</remarks>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]

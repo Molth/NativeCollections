@@ -252,7 +252,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Removes all leading white-space characters from this instance.
+        ///     Removes all leading whitespace characters from this instance.
         /// </summary>
         /// <param name="builder">The string builder to modify.</param>
         public static void TrimStart(in this UnsafeStringBuilder<char> builder)
@@ -279,7 +279,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Removes all trailing white-space characters from this instance.
+        ///     Removes all trailing whitespace characters from this instance.
         /// </summary>
         /// <param name="builder">The string builder to modify.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -298,7 +298,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Removes all leading and trailing white-space characters from this instance.
+        ///     Removes all leading and trailing whitespace characters from this instance.
         /// </summary>
         /// <param name="builder">The string builder to modify.</param>
         public static void Trim(in this UnsafeStringBuilder<char> builder)
@@ -382,12 +382,12 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Indicates whether this is uninitialized, empty, or consists only of white-space characters.
+        ///     Indicates whether this is uninitialized, empty, or consists only of whitespace characters.
         /// </summary>
         /// <param name="builder">The string builder to inspect.</param>
         /// <returns>
         ///     <see langword="true" /> if this is uninitialized, empty, or consists
-        ///     only of white-space characters; otherwise, <see langword="false" />.
+        ///     only of whitespace characters; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool IsNullOrWhiteSpace(in this UnsafeStringBuilder<char> builder)
@@ -1431,7 +1431,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Inserts the sequence of characters into this instance at the specified character position.
+        ///     Inserts the sequence of characters into this instance at the specified UTF-16 code unit index.
         /// </summary>
         /// <param name="builder">The string builder to modify.</param>
         /// <param name="startIndex">The zero-based UTF-16 code unit index at which to start the operation.</param>

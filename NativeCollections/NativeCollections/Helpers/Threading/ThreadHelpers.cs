@@ -10,7 +10,7 @@ namespace NativeCollections
     {
         /// <summary>
         ///     Gets the maximum number of spin waits per spin iteration. This value is used to control
-        ///     the spinning behavior in spinlock implementations, balancing CPU consumption and responsiveness.
+        ///     the spinning behavior in spin lock implementations, balancing CPU consumption and responsiveness.
         /// </summary>
         /// <remarks>
         ///     The value of 7 is a heuristic assumption based on common processor architectures and

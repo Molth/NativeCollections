@@ -5,7 +5,7 @@
 namespace NativeCollections
 {
     /// <summary>
-    ///     Provides an implementation of the XxHash64 hash algorithm for generating a 64-bit hash.
+    ///     Provides an implementation of the xxHash64 hash algorithm for generating a 64-bit hash.
     /// </summary>
     /// <remarks>
     ///     The implementation is based on <see href="https://github.com/DoumanAsh/xxhash-rust">xxhash-rust</see>.

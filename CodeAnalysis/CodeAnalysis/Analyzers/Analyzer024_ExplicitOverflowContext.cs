@@ -67,7 +67,7 @@ namespace Roslyn
         /// <remarks>
         ///     Only the keyword is reported, because that is the part the developer
         ///     has to remove. An <see langword="unchecked" /> statement is never
-        ///     a helper body, since the canonical helpers are expression bodied.
+        ///     a helper body, since the canonical helpers are expression-bodied.
         /// </remarks>
         private static void AnalyzeContext(SyntaxNodeAnalysisContext context)
         {

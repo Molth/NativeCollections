@@ -39,7 +39,7 @@ namespace NativeCollections
         ///     C.
         /// </summary>
         /// <remarks>
-        ///     This type is a cross‑language port from a C implementation. The logic,
+        ///     This type is a cross-language port from a C implementation. The logic,
         ///     data structures, and memory layout follow the original C design, while
         ///     being re‑implemented in C# with appropriate interop considerations.
         /// </remarks>

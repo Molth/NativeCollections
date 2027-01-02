@@ -23,12 +23,12 @@ namespace Roslyn
     internal static class ArithmeticFacts
     {
         /// <summary>
-        ///     The lower-case name suffixes that identify a value as
+        ///     The lowercase name suffixes that identify a value as
         ///     a byte count, length, capacity, alignment or stride.
         /// </summary>
         /// <remarks>
         ///     Matching by word suffix makes <c>bucketsByteCount</c>, <c>nativeSize</c> and <c>minimumCapacity</c>
-        ///     size names while an unrelated id that merely contains those letters is not matched.
+        ///     size names while an unrelated name that merely contains those letters is not matched.
         /// </remarks>
         private static readonly string[] SizeNameSuffixes = ["bytecount", "byteoffset", "bytesize", "bytes", "size", "length", "capacity", "alignment", "overhead", "stride", "elementcount"];
 
@@ -239,7 +239,7 @@ namespace Roslyn
         ///     denotes a size, length, capacity, alignment or offset.
         /// </summary>
         /// <param name="node">The expression to inspect.</param>
-        /// <param name="semanticModel">The semantic model used to classify the ids.</param>
+        /// <param name="semanticModel">The semantic model used to classify the names.</param>
         /// <returns>
         ///     <see langword="true" /> when the expression reads a
         ///     size-named value; otherwise, <see langword="false" />.
@@ -247,7 +247,7 @@ namespace Roslyn
         /// <remarks>
         ///     The name decides on its own, so a parameter such as <c>alignment</c> or a local such as <c>byteCount</c>
         ///     marks the arithmetic that uses it as size arithmetic even when the result is assigned to a name
-        ///     that does not read like a size. Ids that resolve to a type are skipped, because the wrapper
+        ///     that does not read like a size. Names that resolve to a type are skipped, because the wrapper
         ///     type names <c>Isize</c> and <c>Usize</c> end with the <c>size</c> suffix without describing a size.
         /// </remarks>
         private static bool ReadsSizeNamedValue(SyntaxNode node, SemanticModel semanticModel) => node.DescendantNodesAndSelf(child => child is not InvocationExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: "nameof" } } invocation || semanticModel.GetOperation(invocation) is not INameOfOperation).OfType<SimpleNameSyntax>().Any(identifier => identifier.Parent is not NameColonSyntax && semanticModel.GetSymbolInfo(identifier).Symbol is not INamespaceOrTypeSymbol && IsSizeName(identifier.Identifier.ValueText));
@@ -255,7 +255,7 @@ namespace Roslyn
         /// <summary>
         ///     Determines whether the name denotes a size, length, capacity, alignment or offset.
         /// </summary>
-        /// <param name="name">The id or parameter name to classify.</param>
+        /// <param name="name">The name to classify.</param>
         /// <returns>
         ///     <see langword="true" /> when the name ends with one of the
         ///     size suffixes; otherwise, <see langword="false" />.
@@ -302,7 +302,7 @@ namespace Roslyn
         /// </summary>
         /// <param name="expression">The left side of the assignment.</param>
         /// <returns>
-        ///     The id or member name, or <see langword="null" /> when the target has no simple name.
+        ///     The assigned name, or <see langword="null" /> when the target has no simple name.
         /// </returns>
         private static string? GetAssignedName(ExpressionSyntax expression) => SyntaxHelpers.UnwrapParentheses(expression) switch
         {

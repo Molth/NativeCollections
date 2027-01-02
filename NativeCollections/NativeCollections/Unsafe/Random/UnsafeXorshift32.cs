@@ -217,7 +217,7 @@ namespace NativeCollections
         ///     The non-zero endpoint of the range, or zero for a result of zero.
         /// </param>
         /// <returns>
-        ///     A 64-bit double-precision floating point number in the range [0,
+        ///     A 64-bit double-precision floating-point number in the range [0,
         ///     <paramref name="maxValue" />) if <paramref name="maxValue" /> is positive,
         ///     or (<paramref name="maxValue" />, 0] if <paramref name="maxValue" /> is
         ///     negative. However, if <paramref name="maxValue" /> equals 0, 0 is returned.
@@ -240,7 +240,7 @@ namespace NativeCollections
         ///     must be greater than or equal to <paramref name="minValue" />.
         /// </param>
         /// <returns>
-        ///     A 64-bit double-precision floating point number greater than or equal to <paramref name="minValue" />,
+        ///     A 64-bit double-precision floating-point number greater than or equal to <paramref name="minValue" />,
         ///     and less than <paramref name="maxValue" />; that is, the range of return values
         ///     includes <paramref name="minValue" /> but not <paramref name="maxValue" />. If the bounds are equal,
         ///     the result is <paramref name="minValue" /> for finite bounds and NaN for infinite bounds.
@@ -264,7 +264,7 @@ namespace NativeCollections
         ///     The non-zero endpoint of the range, or zero for a result of zero.
         /// </param>
         /// <returns>
-        ///     A 32-bit single-precision floating point number in the range [0,
+        ///     A 32-bit single-precision floating-point number in the range [0,
         ///     <paramref name="maxValue" />) if <paramref name="maxValue" /> is positive,
         ///     or (<paramref name="maxValue" />, 0] if <paramref name="maxValue" /> is
         ///     negative. However, if <paramref name="maxValue" /> equals 0, 0 is returned.
@@ -287,7 +287,7 @@ namespace NativeCollections
         ///     must be greater than or equal to <paramref name="minValue" />.
         /// </param>
         /// <returns>
-        ///     A 32-bit single-precision floating point number greater than or equal to <paramref name="minValue" />,
+        ///     A 32-bit single-precision floating-point number greater than or equal to <paramref name="minValue" />,
         ///     and less than <paramref name="maxValue" />; that is, the range of return values
         ///     includes <paramref name="minValue" /> but not <paramref name="maxValue" />. If the bounds are equal,
         ///     the result is <paramref name="minValue" /> for finite bounds and NaN for infinite bounds.
@@ -473,7 +473,7 @@ namespace NativeCollections
         ///     Returns a random floating-point number that is greater than or equal to 0.0, and less than 1.0.
         /// </summary>
         /// <returns>
-        ///     A 64-bit double-precision floating point number that is greater than or equal to 0.0, and less than 1.0.
+        ///     A 64-bit double-precision floating-point number that is greater than or equal to 0.0, and less than 1.0.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public double NextF64() => _state.NextF64();
@@ -482,7 +482,7 @@ namespace NativeCollections
         ///     Returns a random floating-point number that is greater than or equal to 0.0, and less than 1.0.
         /// </summary>
         /// <returns>
-        ///     A 32-bit single-precision floating point number that is greater than or equal to 0.0, and less than 1.0.
+        ///     A 32-bit single-precision floating-point number that is greater than or equal to 0.0, and less than 1.0.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public float NextF32() => _state.NextF32();

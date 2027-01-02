@@ -286,7 +286,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Updates a child bit and propagates a change between empty and nonempty directory words.
+        ///     Updates a child bit and propagates a change between empty and non-empty directory words.
         /// </summary>
         /// <param name="directory">The root of the implicit tree.</param>
         /// <param name="child">The child whose availability changed.</param>

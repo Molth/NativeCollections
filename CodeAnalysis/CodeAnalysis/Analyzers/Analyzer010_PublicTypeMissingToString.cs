@@ -202,7 +202,7 @@ namespace Roslyn
         }
 
         /// <summary>
-        ///     Reports <c>DESIGN010</c> on the id of the type.
+        ///     Reports <c>DESIGN010</c> on the type name.
         /// </summary>
         /// <param name="context">The syntax context of the type declaration.</param>
         /// <param name="typeDeclaration">The type that misses or mistypes the override.</param>

@@ -737,10 +737,10 @@ namespace NativeCollections
         public static int GetByteArrayLengthFromBitLength(int n) => I32.FromU32Unchecked(U32.FromI32Unchecked(n).WrappingAdd(7U) >> 3);
 
         /// <summary>
-        ///     Calculates the minimum number of 32‑bit signed integers required to store the specified number of bits.
+        ///     Calculates the minimum number of 32-bit signed integers required to store the specified number of bits.
         /// </summary>
         /// <param name="n">The number of bits.</param>
-        /// <returns>The number of 32‑bit signed integers needed to store <paramref name="n" /> bits.</returns>
+        /// <returns>The number of 32-bit signed integers needed to store <paramref name="n" /> bits.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int GetInt32ArrayLengthFromBitLength(int n) => I32.FromU32Unchecked(U32.FromI32Unchecked(n.WrappingSub(1).WrappingAdd(1 << 5)) >> 5);
 

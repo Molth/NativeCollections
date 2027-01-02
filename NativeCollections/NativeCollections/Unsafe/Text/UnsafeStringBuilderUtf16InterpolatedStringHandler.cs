@@ -349,8 +349,8 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to write.</param>
         /// <param name="alignment">
-        ///     Minimum number of characters that should be written for this value. If the value is
-        ///     negative, it indicates left-aligned and the required minimum is the absolute value.
+        ///     The minimum width in UTF-16 code units, given by the absolute alignment value.
+        ///     A negative alignment left-aligns the formatted value; a positive alignment right-aligns it.
         /// </param>
         /// <typeparam name="T">The type of the value to write.</typeparam>
         /// <exception cref="OverflowException">
@@ -391,8 +391,8 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to write.</param>
         /// <param name="alignment">
-        ///     Minimum number of characters that should be written for this value. If the value is
-        ///     negative, it indicates left-aligned and the required minimum is the absolute value.
+        ///     The minimum width in UTF-16 code units, given by the absolute alignment value.
+        ///     A negative alignment left-aligns the formatted value; a positive alignment right-aligns it.
         /// </param>
         /// <typeparam name="T">The type of the value to write.</typeparam>
         /// <exception cref="OverflowException">
@@ -420,8 +420,8 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to write.</param>
         /// <param name="alignment">
-        ///     Minimum number of characters that should be written for this value. If the value is
-        ///     negative, it indicates left-aligned and the required minimum is the absolute value.
+        ///     The minimum width in UTF-16 code units, given by the absolute alignment value.
+        ///     A negative alignment left-aligns the formatted value; a positive alignment right-aligns it.
         /// </param>
         /// <param name="format">The format string.</param>
         /// <typeparam name="T">The type of the value to write.</typeparam>
@@ -471,8 +471,8 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to write.</param>
         /// <param name="alignment">
-        ///     Minimum number of characters that should be written for this value. If the value is
-        ///     negative, it indicates left-aligned and the required minimum is the absolute value.
+        ///     The minimum width in UTF-16 code units, given by the absolute alignment value.
+        ///     A negative alignment left-aligns the formatted value; a positive alignment right-aligns it.
         /// </param>
         /// <param name="format">The format string.</param>
         /// <typeparam name="T">The type of the value to write.</typeparam>
@@ -529,8 +529,8 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to format.</param>
         /// <param name="alignment">
-        ///     Minimum number of characters that should be written for this value. If the value is
-        ///     negative, it indicates left-aligned and the required minimum is the absolute value.
+        ///     The minimum width in UTF-16 code units, given by the absolute alignment value.
+        ///     A negative alignment left-aligns the formatted value; a positive alignment right-aligns it.
         /// </param>
         /// <param name="format">The format string.</param>
         /// <typeparam name="T">The type of the value to format.</typeparam>
@@ -606,8 +606,8 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The span to write.</param>
         /// <param name="alignment">
-        ///     Minimum number of characters that should be written for this value. If the value is
-        ///     negative, it indicates left-aligned and the required minimum is the absolute value.
+        ///     The minimum width in UTF-16 code units, given by the absolute alignment value.
+        ///     A negative alignment left-aligns the formatted value; a positive alignment right-aligns it.
         /// </param>
         /// <param name="format">The format string.</param>
         /// <exception cref="OverflowException">
@@ -692,8 +692,8 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to write.</param>
         /// <param name="alignment">
-        ///     Minimum number of characters that should be written for this value. If the value is
-        ///     negative, it indicates left-aligned and the required minimum is the absolute value.
+        ///     The minimum width in UTF-16 code units, given by the absolute alignment value.
+        ///     A negative alignment left-aligns the formatted value; a positive alignment right-aligns it.
         /// </param>
         /// <param name="format">The format string.</param>
         /// <exception cref="OverflowException">
@@ -721,8 +721,8 @@ namespace NativeCollections
         /// </summary>
         /// <param name="value">The value to write.</param>
         /// <param name="alignment">
-        ///     Minimum number of characters that should be written for this value. If the value is
-        ///     negative, it indicates left-aligned and the required minimum is the absolute value.
+        ///     The minimum width in UTF-16 code units, given by the absolute alignment value.
+        ///     A negative alignment left-aligns the formatted value; a positive alignment right-aligns it.
         /// </param>
         /// <param name="format">The format string.</param>
         /// <exception cref="OverflowException">

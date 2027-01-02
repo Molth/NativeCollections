@@ -42,7 +42,7 @@ namespace NativeCollections
 
         /// <summary>
         ///     Computes the actual buffer index for a given logical index in a ring buffer,
-        ///     taking into account the current head position and handling wrap-around.
+        ///     taking into account the current head position and handling wraparound.
         /// </summary>
         /// <param name="index">The logical index (0‑based) of the element within the ring buffer.</param>
         /// <param name="head">The current head position (starting offset) of the ring buffer.</param>

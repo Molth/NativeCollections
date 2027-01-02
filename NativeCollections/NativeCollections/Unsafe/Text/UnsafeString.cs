@@ -692,7 +692,7 @@ namespace NativeCollections
         public readonly void Fill(char value) => Text.Fill(value);
 
         /// <summary>
-        ///     Removes all leading white-space characters from this instance.
+        ///     Removes all leading whitespace characters from this instance.
         /// </summary>
         public void TrimStart()
         {
@@ -717,7 +717,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Removes all trailing white-space characters from this instance.
+        ///     Removes all trailing whitespace characters from this instance.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void TrimEnd()
@@ -734,7 +734,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Removes all leading and trailing white-space characters from this instance.
+        ///     Removes all leading and trailing whitespace characters from this instance.
         /// </summary>
         public void Trim()
         {
@@ -839,7 +839,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Removes all leading occurrences of a set of characters specified in a readonly span from this instance.
+        ///     Removes all leading occurrences of a set of characters specified in a read-only span from this instance.
         /// </summary>
         /// <param name="buffer">The characters to trim.</param>
         public void TrimStart(ReadOnlySpan<char> buffer)
@@ -865,7 +865,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Removes all trailing occurrences of a set of characters specified in a readonly span from this instance.
+        ///     Removes all trailing occurrences of a set of characters specified in a read-only span from this instance.
         /// </summary>
         /// <param name="buffer">The characters to trim.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -884,7 +884,7 @@ namespace NativeCollections
 
         /// <summary>
         ///     Removes all leading and trailing occurrences of a set of
-        ///     characters specified in a readonly span from this instance.
+        ///     characters specified in a read-only span from this instance.
         /// </summary>
         /// <param name="buffer">The characters to trim.</param>
         public void Trim(ReadOnlySpan<char> buffer)
@@ -1359,11 +1359,11 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Indicates whether this is uninitialized, empty, or consists only of white-space characters.
+        ///     Indicates whether this is uninitialized, empty, or consists only of whitespace characters.
         /// </summary>
         /// <returns>
         ///     <see langword="true" /> if this is uninitialized, empty, or consists
-        ///     only of white-space characters; otherwise, <see langword="false" />.
+        ///     only of whitespace characters; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly bool IsNullOrWhiteSpace()
@@ -1543,7 +1543,7 @@ namespace NativeCollections
         private static readonly char[] _NewLineChars = "\r\f\u0085\u2028\u2029\n".ToCharArray();
 
         /// <summary>
-        ///     Gets the set of white space characters.
+        ///     Gets the set of whitespace characters.
         /// </summary>
         private static readonly char[] _WhiteSpaceChars = "\t\n\v\f\r\u0020\u0085\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000".ToCharArray();
 
@@ -1563,7 +1563,7 @@ namespace NativeCollections
         public static ReadOnlySpan<char> NewLineChars => _NewLineChars;
 
         /// <summary>
-        ///     Gets the set of white space characters.
+        ///     Gets the set of whitespace characters.
         /// </summary>
         public static ReadOnlySpan<char> WhiteSpaceChars => _WhiteSpaceChars;
 

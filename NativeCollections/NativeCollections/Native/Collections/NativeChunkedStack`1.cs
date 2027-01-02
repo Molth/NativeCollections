@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 namespace NativeCollections
 {
     /// <summary>
-    ///     Represents a variable size last-in-first-out (LIFO) collection of instances of the same specified type.
+    ///     Represents a variable size last-in, first-out (LIFO) collection of instances of the same specified type.
     /// </summary>
     /// <typeparam name="T">The type of elements in the chunked stack.</typeparam>
     [StructLayout(LayoutKind.Sequential)]

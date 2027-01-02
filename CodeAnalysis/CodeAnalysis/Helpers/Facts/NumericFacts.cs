@@ -104,7 +104,7 @@ namespace Roslyn
         /// <remarks>
         ///     A narrowing conversion can always lose information. A signed-to-unsigned conversion
         ///     can as well, and so can an unsigned-to-signed conversion whose target is not wider than
-        ///     the source. A floating point value can lose information when it converts to an integral
+        ///     the source. A floating-point value can lose information when it converts to an integral
         ///     type, while the other direction only loses precision and never throws. For a native type,
         ///     the conversion must fit on both 32-bit and 64-bit targets to rule out overflow.
         /// </remarks>
@@ -174,11 +174,11 @@ namespace Roslyn
         }
 
         /// <summary>
-        ///     Determines whether the type is a floating point type.
+        ///     Determines whether the type is a floating-point type.
         /// </summary>
         /// <param name="type">The type to classify.</param>
         /// <returns>
-        ///     <see langword="true" /> when the type is floating point; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> when the type is floating-point; otherwise, <see langword="false" />.
         /// </returns>
         private static bool IsFloatingPoint(ITypeSymbol? type) => type?.SpecialType is SpecialType.System_Single or SpecialType.System_Double;
 

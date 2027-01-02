@@ -231,7 +231,7 @@ namespace Roslyn
         /// <param name="assignment">The assignment to inspect.</param>
         /// <returns><see langword="true" /> when the assignment is pointer arithmetic; otherwise, <see langword="false" />.</returns>
         /// <remarks>
-        ///     The left side may be a field or another member access, not only an id. Symbol comparison keeps
+        ///     The left side may be a field or another member access, not only a simple name. Symbol comparison keeps
         ///     the rule precise for forms such as <c>this.Pointer = this.Pointer + offset</c>.
         /// </remarks>
         private static bool IsPointerArithmeticAssignment(SyntaxNodeAnalysisContext context, AssignmentExpressionSyntax assignment)

@@ -165,7 +165,7 @@ namespace NativeCollections
         ///     Thrown when the bucket count cannot be doubled.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required index identifier byte count exceeds the maximum native-sized unsigned integer on a 32-bit
+        ///     Thrown when the required index id byte count exceeds the maximum native-sized unsigned integer on a 32-bit
         ///     process.
         /// </exception>
         /// <exception cref="OverflowException">
@@ -478,7 +478,7 @@ namespace NativeCollections
         ///     Thrown when the bucket count cannot be doubled.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required index identifier byte count exceeds the maximum native-sized unsigned integer on a 32-bit
+        ///     Thrown when the required index id byte count exceeds the maximum native-sized unsigned integer on a 32-bit
         ///     process.
         /// </exception>
         /// <exception cref="OverflowException">
@@ -527,7 +527,7 @@ namespace NativeCollections
         /// <param name="buckets">The power-of-two bucket count.</param>
         /// <returns>The empty index.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required index identifier byte count exceeds the maximum native-sized unsigned integer on a 32-bit
+        ///     Thrown when the required index id byte count exceeds the maximum native-sized unsigned integer on a 32-bit
         ///     process.
         /// </exception>
         /// <exception cref="OverflowException">
@@ -554,7 +554,7 @@ namespace NativeCollections
         /// <param name="state">The owner of the index.</param>
         /// <param name="buckets">The new bucket count.</param>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required index identifier byte count exceeds the maximum native-sized unsigned integer on a 32-bit
+        ///     Thrown when the required index id byte count exceeds the maximum native-sized unsigned integer on a 32-bit
         ///     process.
         /// </exception>
         /// <exception cref="OverflowException">

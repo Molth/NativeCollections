@@ -935,7 +935,7 @@ namespace NativeCollections
             ///     Creates the counter and stream rows for four consecutive blocks.
             /// </summary>
             /// <param name="counter">The counter for the first block.</param>
-            /// <param name="stream">The stream identifier shared by all four blocks.</param>
+            /// <param name="stream">The stream id shared by all four blocks.</param>
             /// <returns>The counter and stream rows in block order.</returns>
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             private static Vector512<uint> CreateQuadCounters(ulong counter, ulong stream) => Vector512.Create(counter, stream, counter.WrappingAdd(1UL), stream, counter.WrappingAdd(2UL), stream, counter.WrappingAdd(3UL), stream).AsUInt32();

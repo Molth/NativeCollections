@@ -262,7 +262,7 @@ namespace Roslyn
         /// <param name="handleSymbol">The symbol of the pointer variable that receives the allocation.</param>
         /// <param name="valueSymbol">The symbol of the value variable that is copied into the allocation.</param>
         /// <param name="semanticModel">
-        ///     The semantic model used to resolve the invoked method and the assigned ids.
+        ///     The semantic model used to resolve the invoked method and variable references.
         /// </param>
         /// <returns>
         ///     <see langword="true" /> when the assignment copies the value represented by
@@ -314,7 +314,7 @@ namespace Roslyn
         /// <param name="declaration">The statement that declares the handle.</param>
         /// <param name="asRefUse">The statement that copies the value into the allocation.</param>
         /// <param name="assignmentUse">The statement that stores the handle.</param>
-        /// <param name="semanticModel">The semantic model used to resolve id references.</param>
+        /// <param name="semanticModel">The semantic model used to resolve variable references.</param>
         /// <returns>
         ///     <see langword="true" /> when the handle is referenced elsewhere; otherwise, <see langword="false" />.
         /// </returns>

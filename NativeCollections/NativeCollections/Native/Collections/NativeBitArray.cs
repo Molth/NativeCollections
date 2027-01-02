@@ -70,10 +70,10 @@ namespace NativeCollections
         public static int GetByteArrayLengthFromBitLength(int n) => UnsafeBitArray.GetByteArrayLengthFromBitLength(n);
 
         /// <summary>
-        ///     Calculates the minimum number of 32‑bit signed integers required to store the specified number of bits.
+        ///     Calculates the minimum number of 32-bit signed integers required to store the specified number of bits.
         /// </summary>
         /// <param name="n">The number of bits.</param>
-        /// <returns>The number of 32‑bit signed integers needed to store <paramref name="n" /> bits.</returns>
+        /// <returns>The number of 32-bit signed integers needed to store <paramref name="n" /> bits.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int GetInt32ArrayLengthFromBitLength(int n) => UnsafeBitArray.GetInt32ArrayLengthFromBitLength(n);
 

@@ -49,7 +49,7 @@ namespace NativeCollections
         /// <returns>
         ///     <see langword="true" /> if <typeparamref name="T" /> is a small integer
         ///     type (byte, sbyte, short, ushort, int, uint) or a native-sized integer type
-        ///     (nint, nuint) on a 32‑bit process; otherwise, <see langword="false" />.
+        ///     (nint, nuint) on a 32-bit process; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static bool KeysAreHashCodes<T>() where T : unmanaged, IEquatable<T>
@@ -77,7 +77,7 @@ namespace NativeCollections
             private readonly NativeArray<Bucket> _buckets;
 
             /// <summary>
-            ///     Pre-computed multiplier for use on 64-bit performing faster modulo operations.
+            ///     Precomputed multiplier for use on 64-bit performing faster modulo operations.
             /// </summary>
             private readonly HashHelpers.FastModImpl _fastModImpl;
 

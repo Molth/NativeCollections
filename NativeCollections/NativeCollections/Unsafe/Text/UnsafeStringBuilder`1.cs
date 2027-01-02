@@ -905,7 +905,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Removes all leading occurrences of a set of elements specified in a readonly span from this builder.
+        ///     Removes all leading occurrences of a set of elements specified in a read-only span from this builder.
         /// </summary>
         /// <param name="buffer">The elements to trim.</param>
         public void TrimStart(ReadOnlySpan<T> buffer)
@@ -931,7 +931,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Removes all trailing occurrences of a set of elements specified in a readonly span from this builder.
+        ///     Removes all trailing occurrences of a set of elements specified in a read-only span from this builder.
         /// </summary>
         /// <param name="buffer">The elements to trim.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -949,7 +949,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Removes all leading and trailing occurrences of a set of elements specified in a readonly span from this builder.
+        ///     Removes all leading and trailing occurrences of a set of elements specified in a read-only span from this builder.
         /// </summary>
         /// <param name="buffer">The elements to trim.</param>
         public void Trim(ReadOnlySpan<T> buffer)

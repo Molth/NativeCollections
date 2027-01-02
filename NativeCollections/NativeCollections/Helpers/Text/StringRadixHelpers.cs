@@ -513,7 +513,7 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     A direct table for one high-byte page or the full UTF-16 alphabet.
+        ///     A direct table for one high-byte page or all UTF-16 code units.
         /// </summary>
         [StructLayout(LayoutKind.Sequential)]
         public struct DenseGroup

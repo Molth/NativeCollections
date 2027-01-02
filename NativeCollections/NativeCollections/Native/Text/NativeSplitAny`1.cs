@@ -100,7 +100,7 @@ namespace NativeCollections
         public override string ToString() => SR.Format("NativeSplitAny<{0}>", SR.GetTypeName(typeof(T)));
 
         /// <summary>
-        ///     Gets a value that indicates whether the source span is nonempty.
+        ///     Gets a value that indicates whether the source span is non-empty.
         ///     An empty source can still be enumerated.
         /// </summary>
         public bool IsCreated => !_buffer.IsEmpty;

@@ -1002,7 +1002,7 @@ namespace Roslyn
         /// <param name="type">The type to map.</param>
         /// <returns>The wrapper type name, or <see langword="null" /> for an unmapped type.</returns>
         /// <remarks>
-        ///     The mapping excludes floating point types, <see cref="decimal" /> and <see cref="char" />.
+        ///     The mapping excludes floating-point types, <see cref="decimal" /> and <see cref="char" />.
         /// </remarks>
         private static string? GetWrappingTypeName(ITypeSymbol? type) => type?.SpecialType switch
         {

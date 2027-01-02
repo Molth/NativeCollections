@@ -466,7 +466,7 @@ namespace NativeCollections
 
         /// <summary>
         ///     Publishes a candidate bit in the parent and propagates
-        ///     availability while each parent changes from empty to nonempty.
+        ///     availability while each parent changes from empty to non-empty.
         /// </summary>
         /// <param name="level">The level of the child to publish.</param>
         /// <param name="word">The word index within its level.</param>

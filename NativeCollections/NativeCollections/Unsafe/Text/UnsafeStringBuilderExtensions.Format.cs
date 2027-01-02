@@ -14,10 +14,10 @@ namespace NativeCollections
         /// <param name="builderRef">Reference to the string builder to which literal text is appended.</param>
         /// <param name="format">The format string containing placeholders.</param>
         /// <param name="position">The current position in the format string; updated to after the parsed item.</param>
-        /// <param name="width">The minimum width in characters, or 0 if no alignment is specified.</param>
+        /// <param name="width">The minimum width in UTF-16 code units, or 0 if no alignment is specified.</param>
         /// <param name="leftJustify"><see langword="true" /> if left‑justified; otherwise, right‑justified.</param>
         /// <param name="itemFormatSpan1">The format specifier for the argument (after ':'), or empty if none.</param>
-        /// <param name="index">The zero‑based argument index of the placeholder.</param>
+        /// <param name="index">The zero-based argument index of the placeholder.</param>
         /// <returns>
         ///     <see langword="true" /> if a valid format item was parsed;
         ///     <see langword="false" /> if the end of the string was reached.
@@ -188,7 +188,7 @@ namespace NativeCollections
         /// <param name="builderRef">Reference to the string builder to append to.</param>
         /// <param name="itemFormatSpan1">The format specifier for the argument, or empty for default.</param>
         /// <param name="arg">The argument to format and append.</param>
-        /// <param name="width">The minimum width in characters, or 0 if no alignment is specified.</param>
+        /// <param name="width">The minimum width in UTF-16 code units, or 0 if no alignment is specified.</param>
         /// <param name="leftJustify">
         ///     <see langword="true" /> to left‑justify (pad right);
         ///     <see langword="false" /> to right‑justify (pad left).
@@ -282,7 +282,7 @@ namespace NativeCollections
         /// <param name="itemFormat">A cached string for the format specifier; may be updated internally.</param>
         /// <param name="itemFormatSpan1">The format specifier for the argument, or empty for default.</param>
         /// <param name="arg">The argument to format and append.</param>
-        /// <param name="width">The minimum width in characters, or 0 if no alignment is specified.</param>
+        /// <param name="width">The minimum width in UTF-16 code units, or 0 if no alignment is specified.</param>
         /// <param name="leftJustify">
         ///     <see langword="true" /> to left‑justify (pad right);
         ///     <see langword="false" /> to right‑justify (pad left).
@@ -430,16 +430,16 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Parses the next format item from the format string, appending literal UTF‑8 text to the
+        ///     Parses the next format item from the format string, appending literal UTF-8 text to the
         ///     builder, and extracts the argument index, alignment, formatting string, and alignment direction.
         /// </summary>
-        /// <param name="builderRef">Reference to the UTF‑8 string builder to which literal text is appended.</param>
+        /// <param name="builderRef">Reference to the UTF-8 string builder to which literal text is appended.</param>
         /// <param name="format">The format string containing placeholders.</param>
         /// <param name="position">The current position in the format string; updated to after the parsed item.</param>
-        /// <param name="width">The minimum width in characters, or 0 if no alignment is specified.</param>
+        /// <param name="width">The minimum width in UTF-16 code units, or 0 if no alignment is specified.</param>
         /// <param name="leftJustify"><see langword="true" /> if left‑justified; otherwise, right‑justified.</param>
         /// <param name="itemFormatSpan1">The format specifier for the argument (after ':'), or empty if none.</param>
-        /// <param name="index">The zero‑based argument index of the placeholder.</param>
+        /// <param name="index">The zero-based argument index of the placeholder.</param>
         /// <returns>
         ///     <see langword="true" /> if a valid format item was parsed;
         ///     <see langword="false" /> if the end of the string was reached.
@@ -601,13 +601,13 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the UTF‑8 formatted representation of an argument
+        ///     Appends the UTF-8 formatted representation of an argument
         ///     to the builder, considering alignment and format specifier.
         /// </summary>
-        /// <param name="builderRef">Reference to the UTF‑8 string builder to append to.</param>
+        /// <param name="builderRef">Reference to the UTF-8 string builder to append to.</param>
         /// <param name="itemFormatSpan1">The format specifier for the argument, or empty for default.</param>
         /// <param name="arg">The argument to format and append.</param>
-        /// <param name="width">The minimum width in characters, or 0 if no alignment is specified.</param>
+        /// <param name="width">The minimum width in UTF-16 code units, or 0 if no alignment is specified.</param>
         /// <param name="leftJustify">
         ///     <see langword="true" /> to left‑justify (pad right);
         ///     <see langword="false" /> to right‑justify (pad left).
@@ -698,10 +698,10 @@ namespace NativeCollections
         }
 
         /// <summary>
-        ///     Appends the UTF‑8 formatted representation of an argument to the builder,
+        ///     Appends the UTF-8 formatted representation of an argument to the builder,
         ///     using the provided format provider and optional custom formatter.
         /// </summary>
-        /// <param name="builderRef">Reference to the UTF‑8 string builder to append to.</param>
+        /// <param name="builderRef">Reference to the UTF-8 string builder to append to.</param>
         /// <param name="provider">
         ///     The <see cref="IFormatProvider" /> to use for formatting; may be <see langword="null" />.
         /// </param>
@@ -711,7 +711,7 @@ namespace NativeCollections
         /// <param name="itemFormat">A cached string for the format specifier; may be updated internally.</param>
         /// <param name="itemFormatSpan1">The format specifier for the argument, or empty for default.</param>
         /// <param name="arg">The argument to format and append.</param>
-        /// <param name="width">The minimum width in characters, or 0 if no alignment is specified.</param>
+        /// <param name="width">The minimum width in UTF-16 code units, or 0 if no alignment is specified.</param>
         /// <param name="leftJustify">
         ///     <see langword="true" /> to left‑justify (pad right);
         ///     <see langword="false" /> to right‑justify (pad left).
